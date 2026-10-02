@@ -7,6 +7,9 @@ those modules: the entry of derived_modules in Build.act names it.
 """
 
 import std.build.derive as derive
+import yang
+
+import ietf_device_paths
 
 import stratoweave.build as swbuild
 import stratoweave.device_schema as swds
@@ -177,6 +180,22 @@ xr_paths = [
     "/ipv4-bgp-oper:bgp/instances/instance/instance-active/vrfs/vrf/neighbors/neighbor/reset-reason",
     "/ipv4-bgp-oper:bgp/instances/instance/instance-active/vrfs/vrf/neighbors/neighbor/last-notify-error-code",
     "/ipv4-bgp-oper:bgp/instances/instance/instance-active/vrfs/vrf/neighbors/neighbor/last-notify-error-subcode",
+    "/um-route-policy-cfg:routing-policy/sets/prefix-sets/prefix-set/set-name",
+    "/um-route-policy-cfg:routing-policy/sets/prefix-sets/prefix-set/rpl-prefix-set",
+    "/um-route-policy-cfg:routing-policy/sets/tag-sets/tag-set/set-name",
+    "/um-route-policy-cfg:routing-policy/sets/tag-sets/tag-set/rpl-tag-set",
+    "/um-route-policy-cfg:routing-policy/sets/community-sets/community-set/set-name",
+    "/um-route-policy-cfg:routing-policy/sets/community-sets/community-set/rpl-community-set",
+    "/um-route-policy-cfg:routing-policy/sets/as-path-sets/as-path-set/set-name",
+    "/um-route-policy-cfg:routing-policy/sets/as-path-sets/as-path-set/rplas-path-set",
+    "/um-ntp-cfg:ntp/peer-server/ipv4/ipv4-peer-server/address",
+    "/um-ntp-cfg:ntp/peer-server/ipv4/ipv4-peer-server/type",
+    "/um-ntp-cfg:ntp/peer-server/ipv6/ipv6-peer-server/address",
+    "/um-ntp-cfg:ntp/peer-server/ipv6/ipv6-peer-server/type",
+    "/um-ntp-cfg:ntp/peer-server/ipv6/ipv6-peer-server/ipv6-address",
+    "/um-domain-cfg:domain/name-servers/name-server/order",
+    "/um-domain-cfg:domain/name-servers/name-server/address",
+    "/um-domain-cfg:domain/lookup/source-interface",
 ]
 
 # Keep only the cRPD configuration nodes that sorespo's RFS transforms
@@ -285,6 +304,38 @@ crpd_paths = [
     "/jc:configuration/system/services/netconf/rfc-compliant",
     "/jc:configuration/system/services/netconf/yang-compliant",
     "/jc:configuration/version",
+    "/jc:configuration/policy-options/route-filter-list/name",
+    "/jc:configuration/policy-options/route-filter-list/rf_list/address",
+    "/jc:configuration/policy-options/route-filter-list/rf_list/choice-ident",
+    "/jc:configuration/policy-options/route-filter-list/rf_list/choice-value",
+    "/jc:configuration/policy-options/as-path-group/name",
+    "/jc:configuration/policy-options/as-path-group/as-path/name",
+    "/jc:configuration/policy-options/as-path-group/as-path/path",
+    "/jc:configuration/policy-options/community/name",
+    "/jc:configuration/policy-options/community/members",
+    "/jc:configuration/policy-options/community/invert-match",
+    "/jc:configuration/policy-options/policy-statement/name",
+    "/jc:configuration/policy-options/policy-statement/term/name",
+    "/jc:configuration/policy-options/policy-statement/term/from/policy",
+    "/jc:configuration/policy-options/policy-statement/term/from/protocol",
+    "/jc:configuration/policy-options/policy-statement/term/from/interface",
+    "/jc:configuration/policy-options/policy-statement/term/from/route-filter-list/name",
+    "/jc:configuration/policy-options/policy-statement/term/from/tag",
+    "/jc:configuration/policy-options/policy-statement/term/from/community",
+    "/jc:configuration/policy-options/policy-statement/term/from/as-path-group",
+    "/jc:configuration/policy-options/policy-statement/term/then/origin",
+    "/jc:configuration/policy-options/policy-statement/term/then/local-preference/local-preference",
+    "/jc:configuration/policy-options/policy-statement/term/then/next-hop/self",
+    "/jc:configuration/policy-options/policy-statement/term/then/next-hop/address",
+    "/jc:configuration/policy-options/policy-statement/term/then/metric/metric",
+    "/jc:configuration/policy-options/policy-statement/term/then/metric/add",
+    "/jc:configuration/policy-options/policy-statement/term/then/metric/subtract",
+    "/jc:configuration/policy-options/policy-statement/term/then/metric/igp",
+    "/jc:configuration/policy-options/policy-statement/term/then/community/choice-ident",
+    "/jc:configuration/policy-options/policy-statement/term/then/community/choice-value",
+    "/jc:configuration/policy-options/policy-statement/term/then/community/community-name",
+    "/jc:configuration/policy-options/policy-statement/term/then/accept",
+    "/jc:configuration/policy-options/policy-statement/term/then/reject",
 ]
 
 # Keep only the SRL configuration nodes that sorespo's RFS transforms
@@ -630,4 +681,17 @@ def derive_modules(inputs: dict[str, derive.InputFile]) -> dict[str, str]:
                 swds.filter_schema(arcos_paths),
             ]),
     ])
-    return spec.compile(broken_leafrefs).modules()
+    # The IETF model is a neutral translation input, not a deployed device.
+    ietf_dm = swbuild.Layer(swbuild.yang_files(inputs, "spec/yang/IETFDevice"))
+    # RFC 8960's active-route RPC has a misplaced destination-address leafref.
+    # The unused RPC is removed after compiling the published YANG unchanged.
+    ietf_dm_compiled = yang.compile_with_sources(ietf_dm.models, allow_failure=[
+        "/routing/ribs/rib/active-route/input/destination-address"
+    ])
+    swds.filter_schema(ietf_device_paths.paths()).apply(ietf_dm_compiled.root)
+    ietf_dm_compiled.root.rpcs = []
+    ietf_dm_layer = swbuild.CompiledLayer(ietf_dm_compiled.root, ietf_dm_compiled.sources)
+
+    modules = spec.compile(broken_leafrefs).modules()
+    modules["sorespo.devices.ietf_dm"] = ietf_dm_layer.print(loose=True, gen_json=False)
+    return modules

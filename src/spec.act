@@ -660,10 +660,12 @@ def derive_modules(inputs: dict[str, derive.InputFile]) -> dict[str, str]:
         rfs_layer,
     ], [
         swbuild.DeviceType("CiscoIosXr_25_3_1", swbuild.yang_files(inputs, "spec/yang/CiscoIosXr_25_3_1"),
+            model_translations=["sorespo.translations.model_translations.xr_system", "sorespo.translations.model_translations.xr_routing_policy", "sorespo.translations.model_translations.xr_network"],
             transforms=[
                 swds.filter_schema(xr_paths),
             ]),
         swbuild.DeviceType("JuniperCRPD_24_4R1_9", swbuild.yang_files(inputs, "spec/yang/JuniperCRPD_24_4R1_9"),
+            model_translations=["sorespo.translations.model_translations.junos_system", "sorespo.translations.model_translations.junos_routing_policy", "sorespo.translations.model_translations.junos_network"],
             transforms=[
                 swds.filter_schema(crpd_paths),
                 swds.remove_list_user_order(crpd_order_paths),
@@ -677,6 +679,7 @@ def derive_modules(inputs: dict[str, derive.InputFile]) -> dict[str, str]:
                 swds.filter_schema(huawei_paths),
             ]),
         swbuild.DeviceType("ArcOS_8_2_1", swbuild.yang_files(inputs, "spec/yang/ArcOS_8_2_1"),
+            model_translations=["sorespo.translations.model_translations.arcos_system", "sorespo.translations.model_translations.arcos_routing_policy", "sorespo.translations.model_translations.arcos_network"],
             transforms=[
                 swds.filter_schema(arcos_paths),
             ]),

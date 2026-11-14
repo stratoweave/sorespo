@@ -42,6 +42,9 @@ def _is_ios_xr(di) -> bool:
 def _is_srl(di) -> bool:
     return "srl_nokia-system" in di.modules
 
+def _is_arcos(di) -> bool:
+    return "arcos-system" in di.modules
+
 def split_interface_name(interface):
     """Split interface name into main interface and unit number.
     Example: 'ge-0/0/0.100' returns ('ge-0/0/0', '100')
@@ -185,10 +188,11 @@ class BaseConfig(base.BaseConfig):
         is_cisco_xr = _is_ios_xr(di)
         is_junos = _is_junos(di)
         is_srl = _is_srl(di)
+        is_arcos = _is_arcos(di)
 
         net_clns_address = net_from_ip_address(i.ipv4_address)
 
-        if is_cisco_xr or is_junos:
+        if is_cisco_xr or is_junos or is_arcos:
             print("RFS /rfs{{{di.name}}}/base-config transform running {i.role} for IETF Device Model", err=True)
             ietf = ietf_dm.root()
             ietf.system.hostname = di.name
@@ -217,7 +221,7 @@ class BaseConfig(base.BaseConfig):
                 if not is_junos:
                     bgp.create_global().afi_safis.afi_safi.create(family, enabled=True)
 
-            if is_cisco_xr:
+            if is_cisco_xr or is_arcos:
                 bgp.create_global().identifier = i.ipv4_address
                 ietf.routing_policy.policy_definitions.policy_definition.create("ACCEPT").statements.statement.create("accept").actions.policy_result = "accept-route"
 
@@ -486,9 +490,10 @@ class BBInterface(base.BBInterface):
         is_cisco = _is_ios_xr(di)
         is_junos = _is_junos(di)
         is_srl = _is_srl(di)
+        is_arcos = _is_arcos(di)
         if_description = _bb_interface_description(i.remote.device, i.remote.interface)
 
-        if is_cisco or is_junos:
+        if is_cisco or is_junos or is_arcos:
             print("RFS /rfs{{{di.name}}}/backbone-interface transform running [{i.name}] <-> {i.remote.device} [{i.remote.interface}] for IETF Device Model", err=True)
             ietf = ietf_dm.root()
 
@@ -701,7 +706,7 @@ class IbgpNeighbor(base.IbgpNeighbor):
     def transform(self, i, di):
         print("RFS /rfs{{{di.name}}}/ibgp-neighbor transform running {i.address}", err=True)
 
-        if _is_ios_xr(di) or _is_junos(di):
+        if _is_ios_xr(di) or _is_junos(di) or _is_arcos(di):
             print("RFS /rfs{{{di.name}}}/ibgp-neighbor transform running {i.address} for IETF Device Model", err=True)
             ietf = ietf_dm.root()
             bgp = ietf.routing.control_plane_protocols.control_plane_protocol.create((ietf_dm.ietf_bgp_bgp, "default")).bgp
@@ -753,9 +758,10 @@ class Vrf(base.Vrf):
         print("RFS /rfs{{{di.name}}}/vrf transform running {i.name}", err=True)
         is_ios_xr = _is_ios_xr(di)
         is_junos = _is_junos(di)
+        is_arcos = _is_arcos(di)
 
         route_distinguisher_id = "{i.id}{i.router_id}"
-        if is_ios_xr or is_junos:
+        if is_ios_xr or is_junos or is_arcos:
             print("RFS /rfs{{{di.name}}}/vrf transform running {i.name} for IETF Device Model", err=True)
 
             ietf = ietf_dm.root()
@@ -766,7 +772,7 @@ class Vrf(base.Vrf):
             af = vpn.address_family.create("ipv4-unicast")
             af.import_route_target.append("0:{i.asn}:{i.id}")
             af.export_route_target.append("0:{i.asn}:{i.id}")
-            if is_junos:
+            if is_junos or is_arcos:
                 vpn.label_allocation = "per-vrf"
 
             # Configure BGP for the VRF
@@ -859,7 +865,7 @@ class VrfInterface(base.VrfInterface):
         # Split interface name into main interface and unit
         main_intf, vlan_id = split_interface_name(i.name)
 
-        if _is_ios_xr(di) or _is_junos(di):
+        if _is_ios_xr(di) or _is_junos(di) or _is_arcos(di):
             print("RFS /rfs{{{di.name}}}/vrf-interface transform running {i.name} for IETF Device Model", err=True)
             ietf = ietf_dm.root()
 
@@ -959,8 +965,9 @@ class EbgpCustomer(base.EbgpCustomer):
         print("RFS /rfs{{{di.name}}}/ebgp-customer transform running {i.address}", err=True)
         is_ios_xr = _is_ios_xr(di)
         is_junos = _is_junos(di)
+        is_arcos = _is_arcos(di)
 
-        if is_ios_xr or is_junos:
+        if is_ios_xr or is_junos or is_arcos:
             ietf = ietf_dm.root()
 
             # Create the ACCEPT policy for BGP peers
@@ -975,11 +982,13 @@ class EbgpCustomer(base.EbgpCustomer):
             peer = bgp.neighbors.neighbor.create(i.address, remote_address=i.address,
                 peer_as=i.peer_asn, description=i.description, peer_group="customer")
             peer.as_path_options.replace_peer_as = True
-            peer.timers.hold_time = 3
+            if not is_arcos:
+                peer.timers.hold_time = 3
             af = peer.afi_safis.afi_safi.create(ietf_dm.iana_bgp_afi_safi_types_ipv4_unicast, enabled=True)
             af.apply_policy.import_policy.append("ACCEPT")
-            if is_ios_xr:
+            if is_ios_xr or is_arcos:
                 af.apply_policy.export_policy.append("ACCEPT")
+            if is_ios_xr:
                 peer.timers.keepalive = 1
 
             # BGP neighbor authentication configuration

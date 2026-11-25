@@ -17,6 +17,9 @@ dependencies = {
         url="https://github.com/stratoweave/timeseries/archive/61e0da9753285e2677173a316cf28cb243292b38.zip",
         hash="N-V-__8AAAUlAACtZkFcqozk8OGOfg8WsuqymxfDJtVwIjEA"
     ),
+    "tmf": (
+        follows="stratoweave.actmf"
+    ),
     "yang": (
         follows="stratoweave.yang"
     )

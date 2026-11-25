@@ -34,14 +34,6 @@ test:
 test-ldep:
 	$(MAKE) test DEP_OVERRIDES="--dep netconf=../netconf --dep stratoweave=../stratoweave --dep yang=../acton-yang --dep actmf=../actmf --dep http_router=../http-router"
 
-.PHONY: gen
-gen:
-	cd spec && acton build $(RELEASE) $(DEP_OVERRIDES) && out/bin/sorespo_gen
-
-.PHONY: gen-ldep
-gen-ldep:
-	$(MAKE) gen DEP_OVERRIDES="--dep netconf=../../netconf --dep stratoweave=../../stratoweave --dep yang=../../acton-yang --dep tmf=../../actmf --dep http_router=../../http-router"
-
 # Rebuild the web UI and regenerate the embedded-assets module
 # (src/sorespo/webui_assets.act, committed). Requires bun.
 .PHONY: gen-webui

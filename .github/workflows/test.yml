@@ -36,10 +36,6 @@ jobs:
           key: acton-${{ github.run_id }}
           restore-keys: |
             acton
-      - name: "Ensure generated code is up to date"
-        run: |
-          make gen
-          git diff --exit-code
       - run: acton test
       - run: make build
       - uses: actions/upload-artifact@v7

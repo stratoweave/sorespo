@@ -25,3 +25,13 @@ dependencies = {
     )
 }
 zig_dependencies = {}
+derived_modules = {
+    {
+        sorespo.devices.*,
+        sorespo.layers.*,
+        sorespo.sysspec
+    }: (
+        function=sorespo_spec.derive_modules,
+        inputs=["spec/yang/"]
+    )
+}

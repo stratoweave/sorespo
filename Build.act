@@ -6,11 +6,10 @@ dependencies = {
         url="https://github.com/stratoweave/rtrsecrets/archive/bf73dd3c7e72b0fdba1f8ab1fb34f3ab4065a8eb.zip",
         hash="N-V-__8AAK9wAADxB6AbC8U3o-ZfIBijw05ghhE_vJNAtt9_"
     ),
-    "spec": (
-        path="spec"
-    ),
     "stratoweave": (
-        follows="spec.stratoweave"
+        repo_url="https://github.com/stratoweave/stratoweave",
+        url="https://github.com/stratoweave/stratoweave/archive/02786b437e14ea94f3ac590d200779411e24fe49.zip",
+        hash="N-V-__8AAOC9gQDbQ4Y-TAeOFs30XrIxHF97tfRz0daRjn4C"
     ),
     "timeseries": (
         repo_url="https://github.com/stratoweave/timeseries",
@@ -31,7 +30,7 @@ derived_modules = {
         sorespo.layers.*,
         sorespo.sysspec
     }: (
-        function=sorespo_spec.derive_modules,
+        function=spec.derive_modules,
         inputs=["spec/yang/"]
     )
 }

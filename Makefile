@@ -44,7 +44,6 @@ gen-webui:
 .PHONY: pkg-upgrade
 pkg-upgrade:
 	acton pkg upgrade
-	cd spec && acton pkg upgrade
 
 .PHONY: check-dep-consistency
 check-dep-consistency:

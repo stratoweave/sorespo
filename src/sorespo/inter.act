@@ -44,6 +44,9 @@ class Router(base.Router):
         rfs.base_config.ipv6_address = i.base_config.ipv6_address
         rfs.base_config.asn = i.base_config.asn
 
+        # TODO: just for test
+        # rfs.test_interface.name = "testTransform"
+
         # Inject router id, asn into rfs.Vrf, rfs.EbgpCustomer transform
         for vrf in i.l3vpn_vrf:
             rfs.vrf.create(vrf.vpn_id, router_id=sid, asn=i.base_config.asn)

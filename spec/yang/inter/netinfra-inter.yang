@@ -83,6 +83,14 @@ module netinfra-inter {
           type inet:ip-address;
         }
       }
+      container state {
+        config false;
+        description
+          "Operational state of the router, polled from the device.";
+        leaf total-packets {
+          type uint64;
+        }
+      }
     }
 
     list backbone-link {

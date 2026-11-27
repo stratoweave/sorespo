@@ -16,6 +16,7 @@ from sorespo.layers.y_0 import netinfra__netinfra__router_entry
 from sorespo.layers.y_0 import netinfra__netinfra__backbone_link_entry
 from sorespo.layers.y_0 import netinfra__netinfra__global_settings
 from sorespo.layers.y_0_oper import ietf_l3vpn_svc__l3vpn_svc__sites__site_entry as ietf_l3vpn_svc__l3vpn_svc__sites__site_entry__oper
+from sorespo.layers.y_0_oper import netinfra__netinfra__router_entry as netinfra__netinfra__router_entry__oper
 from sorespo.layers.y_0_oper import netinfra__netinfra__backbone_link_entry as netinfra__netinfra__backbone_link_entry__oper
 from sorespo.layers.y_0 import SRC_DNODE
 from sorespo.layers.y_1_loose import root as output_root
@@ -116,6 +117,16 @@ class Router(ttt.TransformFunction):
     def input_type():
         """Return the modeled input type for this transform"""
         return netinfra__netinfra__router_entry
+
+    @staticmethod
+    def state_type():
+        """Return the modeled operational state type for this transform"""
+        return netinfra__netinfra__router_entry__oper
+
+    @staticmethod
+    pure def new_state(path: ttt.Path):
+        """Create modeled operational state for this transform path"""
+        return netinfra__netinfra__router_entry__oper.from_gdata(ttt.path_key_data(path))
 
     mut def transform_wrapper(self, i: ygdata.Node, linked: ygdata.Node, memory: ?ygdata.Node=None, dynstate: ?ygdata.Node=None, prev_output: ?ygdata.Node=None) -> (ygdata.Node, ?ygdata.Node):
         """Wrap the user provided transform method to convert from gdata to

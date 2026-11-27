@@ -1060,46 +1060,51 @@ SRC_DNODE_CHILD_52: DContainer = DContainer(module='ietf-l3vpn-svc', namespace='
 
 SRC_DNODE_CHILD_38: DContainer = DContainer(module='ietf-l3vpn-svc', namespace='urn:ietf:params:xml:ns:yang:ietf-l3vpn-svc', prefix='l3vpn-svc', name='l3vpn-svc', config=True, description='Main container for L3VPN service configuration.', presence=False, adata_name='l3vpn_svc', children=[SRC_DNODE_CHILD_39, SRC_DNODE_CHILD_40, SRC_DNODE_CHILD_52])
 
-SRC_DNODE_CHILD_125: DContainer = DContainer(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='netinfra', config=True, description='Network infrastructure', presence=False, adata_name='netinfra', children=[
-    DList(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='router', key=['name'], config=True, description='Network Infrastructure Router', min_elements=0, ordered_by='system', exts=[
-            DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='transform', arg='sorespo.cfs.Router', exts=[]),
-            DExt(module='ietf-yang-tmf-map', namespace='urn:ietf:params:xml:ns:yang:ietf-yang-tmf-map', prefix='tmf', name='cfs-service', arg='Router', exts=[]),
-            DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='link', arg='global', exts=[DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='path', arg='/netinfra:netinfra/netinfra:global-settings', exts=[])])
-        ], adata_name='router', children=[
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='name', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='name'),
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='id', config=True, description='router id', is_key=False, mandatory=True, type=DTypeIntegerUnsigned(name='uint32', description=None, reference=None, units=None, exts=[], builtin_type='uint32', default=None, ranges=Ranges([(0, 4294967295)])), adata_name='id'),
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='type', config=True, is_key=False, mandatory=True, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='type'),
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='role', config=True, is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='role'),
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='asn', config=True, is_key=False, mandatory=True, type=DTypeIntegerUnsigned(name='inet:as-number', description='The as-number type represents autonomous system numbers\nwhich identify an Autonomous System (AS).  An AS is a set\nof routers under a single technical administration, using\nan interior gateway protocol and common metrics to route\npackets within the AS, and using an exterior gateway\nprotocol to route packets to other ASes.  IANA maintains\nthe AS number space and has delegated large parts to the\nregional registries.\n\nAutonomous system numbers were originally limited to 16\nbits.  BGP extensions have enlarged the autonomous system\nnumber space to 32 bits.  This type therefore uses an uint32\nbase type without a range restriction in order to support\na larger autonomous system number space.\n\nIn the value set and its semantics, this type is equivalent\nto the InetAutonomousSystemNumber textual convention of\nthe SMIv2.', reference='RFC 1930: Guidelines for creation, selection, and registration\n          of an Autonomous System (AS)\nRFC 4271: A Border Gateway Protocol 4 (BGP-4)\nRFC 4001: Textual Conventions for Internet Network Addresses\nRFC 6793: BGP Support for Four-Octet Autonomous System (AS)\n          Number Space', units=None, exts=[], builtin_type='uint32', default=None, ranges=Ranges([(0, 4294967295)])), adata_name='asn'),
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='mock', config=True, default='false', is_key=False, mandatory=False, type=DTypeBoolean(name='boolean', description=None, reference=None, units=None, exts=[], builtin_type='boolean', default=None), adata_name='mock'),
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='approval-required', config=True, default='false', is_key=False, mandatory=False, type=DTypeBoolean(name='boolean', description=None, reference=None, units=None, exts=[], builtin_type='boolean', default=None), adata_name='approval_required'),
-        DContainer(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='feature-flags', config=True, presence=False, adata_name='feature_flags', children=[
-            DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='runtime-schema-fetch', config=True, default='false', is_key=False, mandatory=False, type=DTypeBoolean(name='boolean', description=None, reference=None, units=None, exts=[], builtin_type='boolean', default=None), adata_name='runtime_schema_fetch')
-        ])
+SRC_DNODE_CHILD_126: DList = DList(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='router', key=['name'], config=True, description='Network Infrastructure Router', min_elements=0, ordered_by='system', exts=[
+        DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='transform', arg='sorespo.cfs.Router', exts=[]),
+        DExt(module='ietf-yang-tmf-map', namespace='urn:ietf:params:xml:ns:yang:ietf-yang-tmf-map', prefix='tmf', name='cfs-service', arg='Router', exts=[]),
+        DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='link', arg='global', exts=[DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='path', arg='/netinfra:netinfra/netinfra:global-settings', exts=[])])
+    ], adata_name='router', children=[
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='name', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='name'),
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='id', config=True, description='router id', is_key=False, mandatory=True, type=DTypeIntegerUnsigned(name='uint32', description=None, reference=None, units=None, exts=[], builtin_type='uint32', default=None, ranges=Ranges([(0, 4294967295)])), adata_name='id'),
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='type', config=True, is_key=False, mandatory=True, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='type'),
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='role', config=True, is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='role'),
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='asn', config=True, is_key=False, mandatory=True, type=DTypeIntegerUnsigned(name='inet:as-number', description='The as-number type represents autonomous system numbers\nwhich identify an Autonomous System (AS).  An AS is a set\nof routers under a single technical administration, using\nan interior gateway protocol and common metrics to route\npackets within the AS, and using an exterior gateway\nprotocol to route packets to other ASes.  IANA maintains\nthe AS number space and has delegated large parts to the\nregional registries.\n\nAutonomous system numbers were originally limited to 16\nbits.  BGP extensions have enlarged the autonomous system\nnumber space to 32 bits.  This type therefore uses an uint32\nbase type without a range restriction in order to support\na larger autonomous system number space.\n\nIn the value set and its semantics, this type is equivalent\nto the InetAutonomousSystemNumber textual convention of\nthe SMIv2.', reference='RFC 1930: Guidelines for creation, selection, and registration\n          of an Autonomous System (AS)\nRFC 4271: A Border Gateway Protocol 4 (BGP-4)\nRFC 4001: Textual Conventions for Internet Network Addresses\nRFC 6793: BGP Support for Four-Octet Autonomous System (AS)\n          Number Space', units=None, exts=[], builtin_type='uint32', default=None, ranges=Ranges([(0, 4294967295)])), adata_name='asn'),
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='mock', config=True, default='false', is_key=False, mandatory=False, type=DTypeBoolean(name='boolean', description=None, reference=None, units=None, exts=[], builtin_type='boolean', default=None), adata_name='mock'),
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='approval-required', config=True, default='false', is_key=False, mandatory=False, type=DTypeBoolean(name='boolean', description=None, reference=None, units=None, exts=[], builtin_type='boolean', default=None), adata_name='approval_required'),
+    DContainer(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='feature-flags', config=True, presence=False, adata_name='feature_flags', children=[
+        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='runtime-schema-fetch', config=True, default='false', is_key=False, mandatory=False, type=DTypeBoolean(name='boolean', description=None, reference=None, units=None, exts=[], builtin_type='boolean', default=None), adata_name='runtime_schema_fetch')
     ]),
-    DList(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='backbone-link', key=[
+    DContainer(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='state', config=False, description='Operational state of the router, polled from the device.', presence=False, adata_name='state', children=[
+        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='total-packets', config=False, is_key=False, mandatory=False, type=DTypeIntegerUnsigned(name='uint64', description=None, reference=None, units=None, exts=[], builtin_type='uint64', default=None, ranges=Ranges([(0, 18446744073709551615)])), adata_name='total_packets')
+    ])
+])
+
+SRC_DNODE_CHILD_127: DList = DList(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='backbone-link', key=[
 'left-router',
 'left-interface',
 'right-router',
 'right-interface'
-        ], config=True, min_elements=0, ordered_by='system', exts=[
-            DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='transform', arg='sorespo.cfs.BBLink', exts=[]),
-            DExt(module='ietf-yang-tmf-map', namespace='urn:ietf:params:xml:ns:yang:ietf-yang-tmf-map', prefix='tmf', name='cfs-service', arg='Backbone Link', exts=[])
-        ], adata_name='backbone_link', children=[
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='left-router', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='left_router'),
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='left-interface', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='left_interface'),
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='right-router', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='right_router'),
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='right-interface', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='right_interface'),
-        DContainer(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='state', config=False, description='Combined oper-state of the link, lifted from the underlying RFS\nbackbone-interface entries: up only when both endpoints are up,\ndown if either is down, unknown when either is unavailable.', presence=False, adata_name='state', children=[
-            DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='link-status', config=False, is_key=False, mandatory=False, type=DTypeEnum(name='enumeration', description=None, reference=None, units=None, exts=[], builtin_type='enumeration', default=None, name_to_val={'up':0, 'down':1, 'unknown':2}), adata_name='link_status')
-        ])
-    ]),
-    DContainer(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='global-settings', config=True, description='Network-wide settings shared across all routers.', presence=False, exts=[
-            DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='transform', arg='sorespo.cfs.GlobalSettings', exts=[])
-        ], adata_name='global_settings', children=[
-        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='ibgp-authentication-key', config=True, description="Shared iBGP authentication key applied to every router's\niBGP full-mesh neighbors.", is_key=False, mandatory=True, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='ibgp_authentication_key')
+    ], config=True, min_elements=0, ordered_by='system', exts=[
+        DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='transform', arg='sorespo.cfs.BBLink', exts=[]),
+        DExt(module='ietf-yang-tmf-map', namespace='urn:ietf:params:xml:ns:yang:ietf-yang-tmf-map', prefix='tmf', name='cfs-service', arg='Backbone Link', exts=[])
+    ], adata_name='backbone_link', children=[
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='left-router', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='left_router'),
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='left-interface', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='left_interface'),
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='right-router', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='right_router'),
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='right-interface', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='right_interface'),
+    DContainer(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='state', config=False, description='Combined oper-state of the link, lifted from the underlying RFS\nbackbone-interface entries: up only when both endpoints are up,\ndown if either is down, unknown when either is unavailable.', presence=False, adata_name='state', children=[
+        DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='link-status', config=False, is_key=False, mandatory=False, type=DTypeEnum(name='enumeration', description=None, reference=None, units=None, exts=[], builtin_type='enumeration', default=None, name_to_val={'up':0, 'down':1, 'unknown':2}), adata_name='link_status')
     ])
 ])
+
+SRC_DNODE_CHILD_128: DContainer = DContainer(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='global-settings', config=True, description='Network-wide settings shared across all routers.', presence=False, exts=[
+        DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='transform', arg='sorespo.cfs.GlobalSettings', exts=[])
+    ], adata_name='global_settings', children=[
+    DLeaf(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='ibgp-authentication-key', config=True, description="Shared iBGP authentication key applied to every router's\niBGP full-mesh neighbors.", is_key=False, mandatory=True, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='ibgp_authentication_key')
+])
+
+SRC_DNODE_CHILD_125: DContainer = DContainer(module='netinfra', namespace='http://example.com/netinfra', prefix='netinfra', name='netinfra', config=True, description='Network infrastructure', presence=False, adata_name='netinfra', children=[SRC_DNODE_CHILD_126, SRC_DNODE_CHILD_127, SRC_DNODE_CHILD_128])
 
 SRC_DNODE_IDENTITY_0: DIdentity = DIdentity(module='ietf-l3vpn-svc', namespace='urn:ietf:params:xml:ns:yang:ietf-l3vpn-svc', prefix='l3vpn-svc', name='site-network-access-type')
 
@@ -4265,6 +4270,14 @@ SRC_YANG_1: str = r"""module netinfra {
         leaf runtime-schema-fetch {
           type boolean;
           default false;
+        }
+      }
+      container state {
+        config false;
+        description
+          "Operational state of the router, polled from the device.";
+        leaf total-packets {
+          type uint64;
         }
       }
     }
@@ -7465,6 +7478,7 @@ _ID_netinfra__role: ygdata.Id = ygdata.Id(NS_netinfra, 'role')
 _ID_netinfra__router: ygdata.Id = ygdata.Id(NS_netinfra, 'router')
 _ID_netinfra__runtime_schema_fetch: ygdata.Id = ygdata.Id(NS_netinfra, 'runtime-schema-fetch')
 _ID_netinfra__state: ygdata.Id = ygdata.Id(NS_netinfra, 'state')
+_ID_netinfra__total_packets: ygdata.Id = ygdata.Id(NS_netinfra, 'total-packets')
 _ID_netinfra__type: ygdata.Id = ygdata.Id(NS_netinfra, 'type')
 _ID_sorespo_ietf_l3vpn_svc__authentication_key: ygdata.Id = ygdata.Id(NS_sorespo_ietf_l3vpn_svc, 'authentication-key')
 _ID_sorespo_ietf_l3vpn_svc__bgp_session: ygdata.Id = ygdata.Id(NS_sorespo_ietf_l3vpn_svc, 'bgp-session')
@@ -13460,6 +13474,27 @@ class netinfra__netinfra__router__feature_flags(yadata.MNode):
 
 
 _breaker218: None = None
+class netinfra__netinfra__router__state(yadata.MNode):
+    total_packets: ?u64
+
+    mut def __init__(self, total_packets: ?u64=None) -> None:
+        self.total_packets = total_packets
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['netinfra:netinfra', 'router', 'state'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> netinfra__netinfra__router__state:
+        if n is not None:
+            return netinfra__netinfra__router__state(total_packets=n.get_opt_u64(_ID_netinfra__total_packets))
+        return netinfra__netinfra__router__state()
+
+    mut def copy(self) -> netinfra__netinfra__router__state:
+        """Create a deep copy of this adata object"""
+        return netinfra__netinfra__router__state.from_gdata(self.to_gdata())
+
+
+_breaker219: None = None
 class netinfra__netinfra__router_entry(yadata.MNode):
     name: str
     id: ?u64
@@ -13469,8 +13504,9 @@ class netinfra__netinfra__router_entry(yadata.MNode):
     mock: ?bool
     approval_required: ?bool
     feature_flags: netinfra__netinfra__router__feature_flags
+    state: netinfra__netinfra__router__state
 
-    mut def __init__(self, name: str, id: ?u64=None, type: ?str=None, role: ?str=None, asn: ?u64=None, mock: ?bool=None, approval_required: ?bool=None, feature_flags: ?netinfra__netinfra__router__feature_flags=None) -> None:
+    mut def __init__(self, name: str, id: ?u64=None, type: ?str=None, role: ?str=None, asn: ?u64=None, mock: ?bool=None, approval_required: ?bool=None, feature_flags: ?netinfra__netinfra__router__feature_flags=None, state: ?netinfra__netinfra__router__state=None) -> None:
         self.name = name
         self.id = id
         self.type = type
@@ -13479,19 +13515,20 @@ class netinfra__netinfra__router_entry(yadata.MNode):
         self.mock = mock
         self.approval_required = approval_required
         self.feature_flags = feature_flags if feature_flags is not None else netinfra__netinfra__router__feature_flags()
+        self.state = state if state is not None else netinfra__netinfra__router__state()
 
     mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
         return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['netinfra:netinfra', 'router'], prev=prev)
 
     @staticmethod
     mut def from_gdata(n: ygdata.Node) -> netinfra__netinfra__router_entry:
-        return netinfra__netinfra__router_entry(name=n.get_str(_ID_netinfra__name), id=n.get_opt_u64(_ID_netinfra__id), type=n.get_opt_str(_ID_netinfra__type), role=n.get_opt_str(_ID_netinfra__role), asn=n.get_opt_u64(_ID_netinfra__asn), mock=n.get_opt_bool(_ID_netinfra__mock), approval_required=n.get_opt_bool(_ID_netinfra__approval_required), feature_flags=netinfra__netinfra__router__feature_flags.from_gdata(n.get_opt_cnt(_ID_netinfra__feature_flags)))
+        return netinfra__netinfra__router_entry(name=n.get_str(_ID_netinfra__name), id=n.get_opt_u64(_ID_netinfra__id), type=n.get_opt_str(_ID_netinfra__type), role=n.get_opt_str(_ID_netinfra__role), asn=n.get_opt_u64(_ID_netinfra__asn), mock=n.get_opt_bool(_ID_netinfra__mock), approval_required=n.get_opt_bool(_ID_netinfra__approval_required), feature_flags=netinfra__netinfra__router__feature_flags.from_gdata(n.get_opt_cnt(_ID_netinfra__feature_flags)), state=netinfra__netinfra__router__state.from_gdata(n.get_opt_cnt(_ID_netinfra__state)))
 
     mut def copy(self) -> netinfra__netinfra__router_entry:
         """Create a deep copy of this adata object"""
         return netinfra__netinfra__router_entry.from_gdata(self.to_gdata())
 
-_breaker219: None = None
+_breaker220: None = None
 class netinfra__netinfra__router(yadata.MKeyedList[str, netinfra__netinfra__router_entry]):
     mut def __init__(self, elements: list[netinfra__netinfra__router_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -13534,7 +13571,7 @@ class netinfra__netinfra__router(yadata.MKeyedList[str, netinfra__netinfra__rout
         return netinfra__netinfra__router(elements=copied_elements)
 
 
-_breaker220: None = None
+_breaker221: None = None
 class netinfra__netinfra__backbone_link__state(yadata.MNode):
     link_status: ?str
 
@@ -13555,7 +13592,7 @@ class netinfra__netinfra__backbone_link__state(yadata.MNode):
         return netinfra__netinfra__backbone_link__state.from_gdata(self.to_gdata())
 
 
-_breaker221: None = None
+_breaker222: None = None
 class netinfra__netinfra__backbone_link_entry(yadata.MNode):
     left_router: str
     left_interface: str
@@ -13581,7 +13618,7 @@ class netinfra__netinfra__backbone_link_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return netinfra__netinfra__backbone_link_entry.from_gdata(self.to_gdata())
 
-_breaker222: None = None
+_breaker223: None = None
 class netinfra__netinfra__backbone_link(yadata.MKeyedList[(left_router: str, left_interface: str, right_router: str, right_interface: str), netinfra__netinfra__backbone_link_entry]):
     mut def __init__(self, elements: list[netinfra__netinfra__backbone_link_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: (left_router=e.left_router, left_interface=e.left_interface, right_router=e.right_router, right_interface=e.right_interface), elements)
@@ -13612,7 +13649,7 @@ class netinfra__netinfra__backbone_link(yadata.MKeyedList[(left_router: str, lef
         return netinfra__netinfra__backbone_link(elements=copied_elements)
 
 
-_breaker223: None = None
+_breaker224: None = None
 class netinfra__netinfra__global_settings(yadata.MNode):
     ibgp_authentication_key: ?str
 
@@ -13633,7 +13670,7 @@ class netinfra__netinfra__global_settings(yadata.MNode):
         return netinfra__netinfra__global_settings.from_gdata(self.to_gdata())
 
 
-_breaker224: None = None
+_breaker225: None = None
 class netinfra__netinfra(yadata.MNode):
     router: netinfra__netinfra__router
     backbone_link: netinfra__netinfra__backbone_link
@@ -13658,7 +13695,7 @@ class netinfra__netinfra(yadata.MNode):
         return netinfra__netinfra.from_gdata(self.to_gdata())
 
 
-_breaker225: None = None
+_breaker226: None = None
 class root(yadata.MNode):
     tmf_store: stratoweave_tmf__tmf_store
     l3vpn_svc: ietf_l3vpn_svc__l3vpn_svc
@@ -13709,7 +13746,7 @@ def _present(n: ?ygdata.Node) -> ?ygdata.Node:
             return n
     return None
 
-_breaker226: None = None
+_breaker227: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__feature__constraint_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     href: SubscriptionNode
@@ -13731,7 +13768,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature__constraint_entry_sub
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.version, self.type, self.referredType]
         return direct
 
-_breaker227: None = None
+_breaker228: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__feature__constraint_dst(cb: action(?(service_id: str, feature_id: str, constraint_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__feature__constraint_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, feature_id: str, constraint_id: str) = None
@@ -13789,7 +13826,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature__constraint_subs(Subs
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.version, self.type, self.referredType]
         return direct
 
-_breaker228: None = None
+_breaker229: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristic__characteristicRelationship_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     relationshipType: SubscriptionNode
@@ -13805,7 +13842,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristi
         direct: list[SubscriptionNode] = [self.id, self.relationshipType, self.type]
         return direct
 
-_breaker229: None = None
+_breaker230: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristic__characteristicRelationship_dst(cb: action(?(service_id: str, feature_id: str, featureCharacteristic_id: str, characteristicRelationship_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristic__characteristicRelationship_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, feature_id: str, featureCharacteristic_id: str, characteristicRelationship_id: str) = None
@@ -13858,7 +13895,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristi
         direct: list[SubscriptionNode] = [self.id, self.relationshipType, self.type]
         return direct
 
-_breaker230: None = None
+_breaker231: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristic_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     name: SubscriptionNode
@@ -13876,7 +13913,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristi
         direct: list[SubscriptionNode] = [self.id, self.name, self.characteristicRelationship, self.type]
         return direct
 
-_breaker231: None = None
+_breaker232: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristic_dst(cb: action(?(service_id: str, feature_id: str, featureCharacteristic_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristic_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, feature_id: str, featureCharacteristic_id: str) = None
@@ -13930,7 +13967,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature__featureCharacteristi
         direct: list[SubscriptionNode] = [self.id, self.name, self.characteristicRelationship, self.type]
         return direct
 
-_breaker232: None = None
+_breaker233: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__feature__featureRelationship__validFor_dst(cb: action(?(service_id: str, feature_id: str, featureRelationship_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__feature__featureRelationship__validFor, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, feature_id: str, featureRelationship_id: str) = None
@@ -13977,7 +14014,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature__featureRelationship_
         a = stratoweave_tmf__tmf_store__tmf640__service__feature__featureRelationship__validFor_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker233: None = None
+_breaker234: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__feature__featureRelationship_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     name: SubscriptionNode
@@ -13997,7 +14034,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature__featureRelationship_
         direct: list[SubscriptionNode] = [self.id, self.name, self.relationshipType, self.validFor, self.type]
         return direct
 
-_breaker234: None = None
+_breaker235: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__feature__featureRelationship_dst(cb: action(?(service_id: str, feature_id: str, featureRelationship_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__feature__featureRelationship_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, feature_id: str, featureRelationship_id: str) = None
@@ -14053,7 +14090,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature__featureRelationship_
         direct: list[SubscriptionNode] = [self.id, self.name, self.relationshipType, self.validFor, self.type]
         return direct
 
-_breaker235: None = None
+_breaker236: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__feature_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     isBundle: SubscriptionNode
@@ -14079,7 +14116,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature_entry_subs(Subscripti
         direct: list[SubscriptionNode] = [self.id, self.isBundle, self.isEnabled, self.name, self.constraint, self.featureCharacteristic, self.featureRelationship, self.type]
         return direct
 
-_breaker236: None = None
+_breaker237: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__feature_dst(cb: action(?(service_id: str, feature_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__feature_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, feature_id: str) = None
@@ -14140,7 +14177,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__feature_subs(SubscriptionNode
         direct: list[SubscriptionNode] = [self.id, self.isBundle, self.isEnabled, self.name, self.constraint, self.featureCharacteristic, self.featureRelationship, self.type]
         return direct
 
-_breaker237: None = None
+_breaker238: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__note_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     author: SubscriptionNode
@@ -14160,7 +14197,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__note_entry_subs(SubscriptionN
         direct: list[SubscriptionNode] = [self.id, self.author, self.date, self.text, self.type]
         return direct
 
-_breaker238: None = None
+_breaker239: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__note_dst(cb: action(?(service_id: str, note_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__note_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, note_id: str) = None
@@ -14215,7 +14252,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__note_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.id, self.author, self.date, self.text, self.type]
         return direct
 
-_breaker239: None = None
+_breaker240: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__place_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     href: SubscriptionNode
@@ -14237,7 +14274,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__place_entry_subs(Subscription
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.role, self.type, self.referredType]
         return direct
 
-_breaker240: None = None
+_breaker241: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__place_dst(cb: action(?(service_id: str, place_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__place_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, place_id: str) = None
@@ -14294,7 +14331,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__place_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.role, self.type, self.referredType]
         return direct
 
-_breaker241: None = None
+_breaker242: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__relatedEntity_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     href: SubscriptionNode
@@ -14316,7 +14353,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__relatedEntity_entry_subs(Subs
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.role, self.type, self.referredType]
         return direct
 
-_breaker242: None = None
+_breaker243: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__relatedEntity_dst(cb: action(?(service_id: str, relatedEntity_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__relatedEntity_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, relatedEntity_id: str) = None
@@ -14373,7 +14410,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__relatedEntity_subs(Subscripti
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.role, self.type, self.referredType]
         return direct
 
-_breaker243: None = None
+_breaker244: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__relatedParty_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     href: SubscriptionNode
@@ -14395,7 +14432,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__relatedParty_entry_subs(Subsc
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.role, self.type, self.referredType]
         return direct
 
-_breaker244: None = None
+_breaker245: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__relatedParty_dst(cb: action(?(service_id: str, relatedParty_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__relatedParty_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, relatedParty_id: str) = None
@@ -14452,7 +14489,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__relatedParty_subs(Subscriptio
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.role, self.type, self.referredType]
         return direct
 
-_breaker245: None = None
+_breaker246: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic__characteristicRelationship_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     relationshipType: SubscriptionNode
@@ -14468,7 +14505,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic__charac
         direct: list[SubscriptionNode] = [self.id, self.relationshipType, self.type]
         return direct
 
-_breaker246: None = None
+_breaker247: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic__characteristicRelationship_dst(cb: action(?(service_id: str, serviceCharacteristic_id: str, characteristicRelationship_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic__characteristicRelationship_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, serviceCharacteristic_id: str, characteristicRelationship_id: str) = None
@@ -14520,7 +14557,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic__charac
         direct: list[SubscriptionNode] = [self.id, self.relationshipType, self.type]
         return direct
 
-_breaker247: None = None
+_breaker248: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     name: SubscriptionNode
@@ -14538,7 +14575,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic_entry_s
         direct: list[SubscriptionNode] = [self.id, self.name, self.characteristicRelationship, self.type]
         return direct
 
-_breaker248: None = None
+_breaker249: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic_dst(cb: action(?(service_id: str, serviceCharacteristic_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, serviceCharacteristic_id: str) = None
@@ -14591,7 +14628,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceCharacteristic_subs(Su
         direct: list[SubscriptionNode] = [self.id, self.name, self.characteristicRelationship, self.type]
         return direct
 
-_breaker249: None = None
+_breaker250: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__serviceOrderItem_entry_subs(SubscriptionNode):
     itemId: SubscriptionNode
     role: SubscriptionNode
@@ -14615,7 +14652,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceOrderItem_entry_subs(S
         direct: list[SubscriptionNode] = [self.itemId, self.role, self.serviceOrderHref, self.serviceOrderId, self.itemAction, self.type, self.referredType]
         return direct
 
-_breaker250: None = None
+_breaker251: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__serviceOrderItem_dst(cb: action(?(service_id: str, serviceOrderItem_itemId: str), ?stratoweave_tmf__tmf_store__tmf640__service__serviceOrderItem_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, serviceOrderItem_itemId: str) = None
@@ -14674,7 +14711,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceOrderItem_subs(Subscri
         direct: list[SubscriptionNode] = [self.itemId, self.role, self.serviceOrderHref, self.serviceOrderId, self.itemAction, self.type, self.referredType]
         return direct
 
-_breaker251: None = None
+_breaker252: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceRelationshipCharacteristic__characteristicRelationship_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     relationshipType: SubscriptionNode
@@ -14690,7 +14727,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceR
         direct: list[SubscriptionNode] = [self.id, self.relationshipType, self.type]
         return direct
 
-_breaker252: None = None
+_breaker253: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceRelationshipCharacteristic__characteristicRelationship_dst(cb: action(?(service_id: str, serviceRelationship_service: str, ServiceRelationshipCharacteristic_id: str, characteristicRelationship_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceRelationshipCharacteristic__characteristicRelationship_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, serviceRelationship_service: str, ServiceRelationshipCharacteristic_id: str, characteristicRelationship_id: str) = None
@@ -14743,7 +14780,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceR
         direct: list[SubscriptionNode] = [self.id, self.relationshipType, self.type]
         return direct
 
-_breaker253: None = None
+_breaker254: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceRelationshipCharacteristic_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     name: SubscriptionNode
@@ -14761,7 +14798,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceR
         direct: list[SubscriptionNode] = [self.id, self.name, self.characteristicRelationship, self.type]
         return direct
 
-_breaker254: None = None
+_breaker255: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceRelationshipCharacteristic_dst(cb: action(?(service_id: str, serviceRelationship_service: str, ServiceRelationshipCharacteristic_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceRelationshipCharacteristic_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, serviceRelationship_service: str, ServiceRelationshipCharacteristic_id: str) = None
@@ -14815,7 +14852,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship__ServiceR
         direct: list[SubscriptionNode] = [self.id, self.name, self.characteristicRelationship, self.type]
         return direct
 
-_breaker255: None = None
+_breaker256: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship_entry_subs(SubscriptionNode):
     service: SubscriptionNode
     relationshipType: SubscriptionNode
@@ -14833,7 +14870,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship_entry_sub
         direct: list[SubscriptionNode] = [self.service, self.relationshipType, self.ServiceRelationshipCharacteristic, self.type]
         return direct
 
-_breaker256: None = None
+_breaker257: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship_dst(cb: action(?(service_id: str, serviceRelationship_service: str), ?stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, serviceRelationship_service: str) = None
@@ -14886,7 +14923,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceRelationship_subs(Subs
         direct: list[SubscriptionNode] = [self.service, self.relationshipType, self.ServiceRelationshipCharacteristic, self.type]
         return direct
 
-_breaker257: None = None
+_breaker258: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__serviceSpecification_dst(cb: action(?(service_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__serviceSpecification, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str) = None
@@ -14937,7 +14974,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__serviceSpecification_subs(Sub
         a = stratoweave_tmf__tmf_store__tmf640__service__serviceSpecification_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker258: None = None
+_breaker259: None = None
 class stratoweave_tmf__tmf_store__tmf640__service__supportingResource_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     href: SubscriptionNode
@@ -14957,7 +14994,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__supportingResource_entry_subs
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.type, self.referredType]
         return direct
 
-_breaker259: None = None
+_breaker260: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service__supportingResource_dst(cb: action(?(service_id: str, supportingResource_id: str), ?stratoweave_tmf__tmf_store__tmf640__service__supportingResource_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str, supportingResource_id: str) = None
@@ -15012,7 +15049,7 @@ class stratoweave_tmf__tmf_store__tmf640__service__supportingResource_subs(Subsc
         direct: list[SubscriptionNode] = [self.id, self.href, self.name, self.type, self.referredType]
         return direct
 
-_breaker260: None = None
+_breaker261: None = None
 class stratoweave_tmf__tmf_store__tmf640__service_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     href: SubscriptionNode
@@ -15076,7 +15113,7 @@ class stratoweave_tmf__tmf_store__tmf640__service_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.id, self.href, self.category, self.description, self.endDate, self.hasStarted, self.isBundle, self.isServiceEnabled, self.isStateful, self.name, self.serviceDate, self.serviceType, self.startDate, self.startMode, self.feature, self.note, self.place, self.relatedEntity, self.relatedParty, self.serviceCharacteristic, self.serviceOrderItem, self.serviceRelationship, self.serviceSpecification, self.state, self.supportingResource, self.supportingService, self.type]
         return direct
 
-_breaker261: None = None
+_breaker262: None = None
 actor stratoweave_tmf__tmf_store__tmf640__service_dst(cb: action(?(service_id: str), ?stratoweave_tmf__tmf_store__tmf640__service_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(service_id: str) = None
@@ -15174,7 +15211,7 @@ class stratoweave_tmf__tmf_store__tmf640__service_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.id, self.href, self.category, self.description, self.endDate, self.hasStarted, self.isBundle, self.isServiceEnabled, self.isStateful, self.name, self.serviceDate, self.serviceType, self.startDate, self.startMode, self.feature, self.note, self.place, self.relatedEntity, self.relatedParty, self.serviceCharacteristic, self.serviceOrderItem, self.serviceRelationship, self.serviceSpecification, self.state, self.supportingResource, self.supportingService, self.type]
         return direct
 
-_breaker262: None = None
+_breaker263: None = None
 actor stratoweave_tmf__tmf_store__tmf640_dst(cb: action(?stratoweave_tmf__tmf_store__tmf640, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?stratoweave_tmf__tmf_store__tmf640 = None
@@ -15211,7 +15248,7 @@ class stratoweave_tmf__tmf_store__tmf640_subs(SubscriptionNode):
         a = stratoweave_tmf__tmf_store__tmf640_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker263: None = None
+_breaker264: None = None
 actor stratoweave_tmf__tmf_store_dst(cb: action(?stratoweave_tmf__tmf_store, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?stratoweave_tmf__tmf_store = None
@@ -15247,7 +15284,7 @@ class stratoweave_tmf__tmf_store_subs(SubscriptionNode):
         a = stratoweave_tmf__tmf_store_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker264: None = None
+_breaker265: None = None
 class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__cloud_identifier_entry_subs(SubscriptionNode):
     id: SubscriptionNode
 
@@ -15259,7 +15296,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__cloud
         direct: list[SubscriptionNode] = [self.id]
         return direct
 
-_breaker265: None = None
+_breaker266: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__cloud_identifier_dst(cb: action(?(cloud_identifier_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__cloud_identifier_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(cloud_identifier_id: str) = None
@@ -15306,7 +15343,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__cloud
         direct: list[SubscriptionNode] = [self.id]
         return direct
 
-_breaker266: None = None
+_breaker267: None = None
 class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__encryption_profile_identifier_entry_subs(SubscriptionNode):
     id: SubscriptionNode
 
@@ -15318,7 +15355,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__encry
         direct: list[SubscriptionNode] = [self.id]
         return direct
 
-_breaker267: None = None
+_breaker268: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__encryption_profile_identifier_dst(cb: action(?(encryption_profile_identifier_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__encryption_profile_identifier_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(encryption_profile_identifier_id: str) = None
@@ -15365,7 +15402,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__encry
         direct: list[SubscriptionNode] = [self.id]
         return direct
 
-_breaker268: None = None
+_breaker269: None = None
 class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__qos_profile_identifier_entry_subs(SubscriptionNode):
     id: SubscriptionNode
 
@@ -15377,7 +15414,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__qos_p
         direct: list[SubscriptionNode] = [self.id]
         return direct
 
-_breaker269: None = None
+_breaker270: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__qos_profile_identifier_dst(cb: action(?(qos_profile_identifier_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__qos_profile_identifier_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(qos_profile_identifier_id: str) = None
@@ -15424,7 +15461,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__qos_p
         direct: list[SubscriptionNode] = [self.id]
         return direct
 
-_breaker270: None = None
+_breaker271: None = None
 class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__bfd_profile_identifier_entry_subs(SubscriptionNode):
     id: SubscriptionNode
 
@@ -15436,7 +15473,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__bfd_p
         direct: list[SubscriptionNode] = [self.id]
         return direct
 
-_breaker271: None = None
+_breaker272: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__bfd_profile_identifier_dst(cb: action(?(bfd_profile_identifier_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__bfd_profile_identifier_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(bfd_profile_identifier_id: str) = None
@@ -15483,7 +15520,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers__bfd_p
         direct: list[SubscriptionNode] = [self.id]
         return direct
 
-_breaker272: None = None
+_breaker273: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers_dst(cb: action(?ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers = None
@@ -15527,7 +15564,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers_subs(S
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_profiles__valid_provider_identifiers_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker273: None = None
+_breaker274: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_profiles_dst(cb: action(?ietf_l3vpn_svc__l3vpn_svc__vpn_profiles, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?ietf_l3vpn_svc__l3vpn_svc__vpn_profiles = None
@@ -15564,7 +15601,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_profiles_subs(SubscriptionNode):
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_profiles_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker274: None = None
+_breaker275: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__cloud_access__address_translation__nat44_dst(cb: action(?(vpn_service_vpn_id: str, cloud_access_cloud_identifier: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__cloud_access__address_translation__nat44, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str, cloud_access_cloud_identifier: str) = None
@@ -15610,7 +15647,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__clou
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__cloud_access__address_translation__nat44_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker275: None = None
+_breaker276: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__cloud_access__address_translation_dst(cb: action(?(vpn_service_vpn_id: str, cloud_access_cloud_identifier: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__cloud_access__address_translation, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str, cloud_access_cloud_identifier: str) = None
@@ -15653,7 +15690,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__clou
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__cloud_access__address_translation_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker276: None = None
+_breaker277: None = None
 class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__cloud_access_entry_subs(SubscriptionNode):
     cloud_identifier: SubscriptionNode
     permit_any: SubscriptionNode
@@ -15673,7 +15710,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__clou
         direct: list[SubscriptionNode] = [self.cloud_identifier, self.permit_any, self.permit_site, self.deny_site, self.address_translation]
         return direct
 
-_breaker277: None = None
+_breaker278: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__cloud_access_dst(cb: action(?(vpn_service_vpn_id: str, cloud_access_cloud_identifier: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__cloud_access_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str, cloud_access_cloud_identifier: str) = None
@@ -15729,7 +15766,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses__clou
         direct: list[SubscriptionNode] = [self.cloud_identifier, self.permit_any, self.permit_site, self.deny_site, self.address_translation]
         return direct
 
-_breaker278: None = None
+_breaker279: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses_dst(cb: action(?(vpn_service_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str) = None
@@ -15770,7 +15807,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses_subs(
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__cloud_accesses_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker279: None = None
+_breaker280: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__customer_tree_flavors_dst(cb: action(?(vpn_service_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__customer_tree_flavors, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str) = None
@@ -15812,7 +15849,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__customer_
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__customer_tree_flavors_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker280: None = None
+_breaker281: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__provider_managed_dst(cb: action(?(vpn_service_vpn_id: str, rp_group_mapping_id: u64), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__provider_managed, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str, rp_group_mapping_id: u64) = None
@@ -15861,7 +15898,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_gr
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__provider_managed_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker281: None = None
+_breaker282: None = None
 class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__groups__group_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     group_address: SubscriptionNode
@@ -15879,7 +15916,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_gr
         direct: list[SubscriptionNode] = [self.id, self.group_address, self.group_start, self.group_end]
         return direct
 
-_breaker282: None = None
+_breaker283: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__groups__group_dst(cb: action(?(vpn_service_vpn_id: str, rp_group_mapping_id: u64, group_id: u64), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__groups__group_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str, rp_group_mapping_id: u64, group_id: u64) = None
@@ -15937,7 +15974,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_gr
         direct: list[SubscriptionNode] = [self.id, self.group_address, self.group_start, self.group_end]
         return direct
 
-_breaker283: None = None
+_breaker284: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__groups_dst(cb: action(?(vpn_service_vpn_id: str, rp_group_mapping_id: u64), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__groups, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str, rp_group_mapping_id: u64) = None
@@ -15982,7 +16019,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_gr
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__groups_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker284: None = None
+_breaker285: None = None
 class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     provider_managed: ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping__provider_managed_subs
@@ -16000,7 +16037,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_gr
         direct: list[SubscriptionNode] = [self.id, self.provider_managed, self.rp_address, self.groups]
         return direct
 
-_breaker285: None = None
+_breaker286: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping_dst(cb: action(?(vpn_service_vpn_id: str, rp_group_mapping_id: u64), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings__rp_group_mapping_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str, rp_group_mapping_id: u64) = None
@@ -16056,7 +16093,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_gr
         direct: list[SubscriptionNode] = [self.id, self.provider_managed, self.rp_address, self.groups]
         return direct
 
-_breaker286: None = None
+_breaker287: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings_dst(cb: action(?(vpn_service_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str) = None
@@ -16099,7 +16136,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_gr
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_group_mappings_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker287: None = None
+_breaker288: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_discovery__bsr_candidates_dst(cb: action(?(vpn_service_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_discovery__bsr_candidates, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str) = None
@@ -16143,7 +16180,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_di
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_discovery__bsr_candidates_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker288: None = None
+_breaker289: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_discovery_dst(cb: action(?(vpn_service_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_discovery, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str) = None
@@ -16188,7 +16225,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_di
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp__rp_discovery_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker289: None = None
+_breaker290: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp_dst(cb: action(?(vpn_service_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str) = None
@@ -16232,7 +16269,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp_subs(S
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast__rp_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker290: None = None
+_breaker291: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast_dst(cb: action(?(vpn_service_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str) = None
@@ -16277,7 +16314,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast_subs(Subsc
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__multicast_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker291: None = None
+_breaker292: None = None
 class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__extranet_vpns__extranet_vpn_entry_subs(SubscriptionNode):
     vpn_id: SubscriptionNode
     local_sites_role: SubscriptionNode
@@ -16291,7 +16328,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__extranet_vpns__extra
         direct: list[SubscriptionNode] = [self.vpn_id, self.local_sites_role]
         return direct
 
-_breaker292: None = None
+_breaker293: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__extranet_vpns__extranet_vpn_dst(cb: action(?(vpn_service_vpn_id: str, extranet_vpn_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__extranet_vpns__extranet_vpn_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str, extranet_vpn_vpn_id: str) = None
@@ -16341,7 +16378,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__extranet_vpns__extra
         direct: list[SubscriptionNode] = [self.vpn_id, self.local_sites_role]
         return direct
 
-_breaker293: None = None
+_breaker294: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__extranet_vpns_dst(cb: action(?(vpn_service_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__extranet_vpns, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str) = None
@@ -16382,7 +16419,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__extranet_vpns_subs(S
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service__extranet_vpns_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker294: None = None
+_breaker295: None = None
 class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service_entry_subs(SubscriptionNode):
     vpn_id: SubscriptionNode
     customer_name: SubscriptionNode
@@ -16406,7 +16443,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service_entry_subs(Subscripti
         direct: list[SubscriptionNode] = [self.vpn_id, self.customer_name, self.vpn_service_topology, self.cloud_accesses, self.multicast, self.carrierscarrier, self.extranet_vpns]
         return direct
 
-_breaker295: None = None
+_breaker296: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service_dst(cb: action(?(vpn_service_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(vpn_service_vpn_id: str) = None
@@ -16464,7 +16501,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services__vpn_service_subs(SubscriptionNode
         direct: list[SubscriptionNode] = [self.vpn_id, self.customer_name, self.vpn_service_topology, self.cloud_accesses, self.multicast, self.carrierscarrier, self.extranet_vpns]
         return direct
 
-_breaker296: None = None
+_breaker297: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__vpn_services_dst(cb: action(?ietf_l3vpn_svc__l3vpn_svc__vpn_services, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?ietf_l3vpn_svc__l3vpn_svc__vpn_services = None
@@ -16501,7 +16538,7 @@ class ietf_l3vpn_svc__l3vpn_svc__vpn_services_subs(SubscriptionNode):
         a = ietf_l3vpn_svc__l3vpn_svc__vpn_services_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker297: None = None
+_breaker298: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__locations__location_entry_subs(SubscriptionNode):
     location_id: SubscriptionNode
     address: SubscriptionNode
@@ -16523,7 +16560,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__locations__location_entry_subs(Sub
         direct: list[SubscriptionNode] = [self.location_id, self.address, self.postal_code, self.state, self.city, self.country_code]
         return direct
 
-_breaker298: None = None
+_breaker299: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__locations__location_dst(cb: action(?(site_site_id: str, location_location_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__locations__location_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, location_location_id: str) = None
@@ -16581,7 +16618,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__locations__location_subs(Subscript
         direct: list[SubscriptionNode] = [self.location_id, self.address, self.postal_code, self.state, self.city, self.country_code]
         return direct
 
-_breaker299: None = None
+_breaker300: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__locations_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__locations, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -16622,7 +16659,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__locations_subs(SubscriptionNode):
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__locations_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker300: None = None
+_breaker301: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__devices__device__management_dst(cb: action(?(site_site_id: str, device_device_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__devices__device__management, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, device_device_id: str) = None
@@ -16667,7 +16704,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__devices__device__management_subs(S
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__devices__device__management_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker301: None = None
+_breaker302: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__devices__device_entry_subs(SubscriptionNode):
     device_id: SubscriptionNode
     location: SubscriptionNode
@@ -16683,7 +16720,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__devices__device_entry_subs(Subscri
         direct: list[SubscriptionNode] = [self.device_id, self.location, self.management]
         return direct
 
-_breaker302: None = None
+_breaker303: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__devices__device_dst(cb: action(?(site_site_id: str, device_device_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__devices__device_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, device_device_id: str) = None
@@ -16735,7 +16772,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__devices__device_subs(SubscriptionN
         direct: list[SubscriptionNode] = [self.device_id, self.location, self.management]
         return direct
 
-_breaker303: None = None
+_breaker304: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__devices_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__devices, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -16776,7 +16813,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__devices_subs(SubscriptionNode):
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__devices_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker304: None = None
+_breaker305: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity__groups__group_entry_subs(SubscriptionNode):
     group_id: SubscriptionNode
 
@@ -16788,7 +16825,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity__groups__group_entr
         direct: list[SubscriptionNode] = [self.group_id]
         return direct
 
-_breaker305: None = None
+_breaker306: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity__groups__group_dst(cb: action(?(site_site_id: str, group_group_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity__groups__group_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, group_group_id: str) = None
@@ -16837,7 +16874,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity__groups__group_subs
         direct: list[SubscriptionNode] = [self.group_id]
         return direct
 
-_breaker306: None = None
+_breaker307: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity__groups_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity__groups, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -16879,7 +16916,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity__groups_subs(Subscr
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity__groups_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker307: None = None
+_breaker308: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -16920,7 +16957,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity_subs(SubscriptionNo
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_diversity_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker308: None = None
+_breaker309: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__management_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__management, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -16961,7 +16998,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__management_subs(SubscriptionNode):
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__management_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker309: None = None
+_breaker310: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__filters__filter_entry_subs(SubscriptionNode):
     type: SubscriptionNode
     lan_tag: SubscriptionNode
@@ -16979,7 +17016,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_
         direct: list[SubscriptionNode] = [self.type, self.lan_tag, self.ipv4_lan_prefix, self.ipv6_lan_prefix]
         return direct
 
-_breaker310: None = None
+_breaker311: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__filters__filter_dst(cb: action(?(site_site_id: str, vpn_policy_vpn_policy_id: str, entries_id: str, filter_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__filters__filter_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, vpn_policy_vpn_policy_id: str, entries_id: str, filter_type: Identityref) = None
@@ -17036,7 +17073,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_
         direct: list[SubscriptionNode] = [self.type, self.lan_tag, self.ipv4_lan_prefix, self.ipv6_lan_prefix]
         return direct
 
-_breaker311: None = None
+_breaker312: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__filters_dst(cb: action(?(site_site_id: str, vpn_policy_vpn_policy_id: str, entries_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__filters, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, vpn_policy_vpn_policy_id: str, entries_id: str) = None
@@ -17080,7 +17117,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__filters_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker312: None = None
+_breaker313: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__vpn_entry_subs(SubscriptionNode):
     vpn_id: SubscriptionNode
     site_role: SubscriptionNode
@@ -17094,7 +17131,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_
         direct: list[SubscriptionNode] = [self.vpn_id, self.site_role]
         return direct
 
-_breaker313: None = None
+_breaker314: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__vpn_dst(cb: action(?(site_site_id: str, vpn_policy_vpn_policy_id: str, entries_id: str, vpn_vpn_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__vpn_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, vpn_policy_vpn_policy_id: str, entries_id: str, vpn_vpn_id: str) = None
@@ -17146,7 +17183,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_
         direct: list[SubscriptionNode] = [self.vpn_id, self.site_role]
         return direct
 
-_breaker314: None = None
+_breaker315: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     filters: ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries__filters_subs
@@ -17162,7 +17199,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_
         direct: list[SubscriptionNode] = [self.id, self.filters, self.vpn]
         return direct
 
-_breaker315: None = None
+_breaker316: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_dst(cb: action(?(site_site_id: str, vpn_policy_vpn_policy_id: str, entries_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, vpn_policy_vpn_policy_id: str, entries_id: str) = None
@@ -17215,7 +17252,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_
         direct: list[SubscriptionNode] = [self.id, self.filters, self.vpn]
         return direct
 
-_breaker316: None = None
+_breaker317: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy_entry_subs(SubscriptionNode):
     vpn_policy_id: SubscriptionNode
     entries: ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy__entries_subs
@@ -17229,7 +17266,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy_entry_sub
         direct: list[SubscriptionNode] = [self.vpn_policy_id, self.entries]
         return direct
 
-_breaker317: None = None
+_breaker318: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy_dst(cb: action(?(site_site_id: str, vpn_policy_vpn_policy_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, vpn_policy_vpn_policy_id: str) = None
@@ -17279,7 +17316,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies__vpn_policy_subs(Subs
         direct: list[SubscriptionNode] = [self.vpn_policy_id, self.entries]
         return direct
 
-_breaker318: None = None
+_breaker319: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -17320,7 +17357,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies_subs(SubscriptionNode
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__vpn_policies_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker319: None = None
+_breaker320: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__maximum_routes__address_family_entry_subs(SubscriptionNode):
     af: SubscriptionNode
     maximum_routes: SubscriptionNode
@@ -17334,7 +17371,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__maximum_routes__address_family_ent
         direct: list[SubscriptionNode] = [self.af, self.maximum_routes]
         return direct
 
-_breaker320: None = None
+_breaker321: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__maximum_routes__address_family_dst(cb: action(?(site_site_id: str, address_family_af: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__maximum_routes__address_family_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, address_family_af: str) = None
@@ -17384,7 +17421,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__maximum_routes__address_family_sub
         direct: list[SubscriptionNode] = [self.af, self.maximum_routes]
         return direct
 
-_breaker321: None = None
+_breaker322: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__maximum_routes_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__maximum_routes, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -17425,7 +17462,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__maximum_routes_subs(SubscriptionNo
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__maximum_routes_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker322: None = None
+_breaker323: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__security__authentication_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__security__authentication, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -17465,7 +17502,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__security__authentication_subs(Subs
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__security__authentication_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker323: None = None
+_breaker324: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__security__encryption__encryption_profile_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__security__encryption__encryption_profile, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -17512,7 +17549,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__security__encryption__encryption_p
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__security__encryption__encryption_profile_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker324: None = None
+_breaker325: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__security__encryption_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__security__encryption, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -17558,7 +17595,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__security__encryption_subs(Subscrip
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__security__encryption_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker325: None = None
+_breaker326: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__security_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__security, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -17601,7 +17638,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__security_subs(SubscriptionNode):
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__security_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker326: None = None
+_breaker327: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow__l4_src_port_range_dst(cb: action(?(site_site_id: str, rule_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow__l4_src_port_range, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, rule_id: str) = None
@@ -17649,7 +17686,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_p
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow__l4_src_port_range_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker327: None = None
+_breaker328: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow__l4_dst_port_range_dst(cb: action(?(site_site_id: str, rule_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow__l4_dst_port_range, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, rule_id: str) = None
@@ -17697,7 +17734,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_p
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow__l4_dst_port_range_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker328: None = None
+_breaker329: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow_dst(cb: action(?(site_site_id: str, rule_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, rule_id: str) = None
@@ -17764,7 +17801,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_p
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker329: None = None
+_breaker330: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     match_flow: ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule__match_flow_subs
@@ -17782,7 +17819,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_p
         direct: list[SubscriptionNode] = [self.id, self.match_flow, self.match_application, self.target_class_id]
         return direct
 
-_breaker330: None = None
+_breaker331: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule_dst(cb: action(?(site_site_id: str, rule_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy__rule_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, rule_id: str) = None
@@ -17838,7 +17875,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_p
         direct: list[SubscriptionNode] = [self.id, self.match_flow, self.match_application, self.target_class_id]
         return direct
 
-_breaker331: None = None
+_breaker332: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -17881,7 +17918,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_p
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_classification_policy_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker332: None = None
+_breaker333: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class__latency_dst(cb: action(?(site_site_id: str, class_class_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class__latency, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, class_class_id: str) = None
@@ -17929,7 +17966,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class__latency_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker333: None = None
+_breaker334: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class__jitter_dst(cb: action(?(site_site_id: str, class_class_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class__jitter, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, class_class_id: str) = None
@@ -17977,7 +18014,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class__jitter_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker334: None = None
+_breaker335: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class__bandwidth_dst(cb: action(?(site_site_id: str, class_class_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class__bandwidth, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, class_class_id: str) = None
@@ -18025,7 +18062,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class__bandwidth_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker335: None = None
+_breaker336: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class_entry_subs(SubscriptionNode):
     class_id: SubscriptionNode
     direction: SubscriptionNode
@@ -18047,7 +18084,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes
         direct: list[SubscriptionNode] = [self.class_id, self.direction, self.rate_limit, self.latency, self.jitter, self.bandwidth]
         return direct
 
-_breaker336: None = None
+_breaker337: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class_dst(cb: action(?(site_site_id: str, class_class_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes__class_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, class_class_id: str) = None
@@ -18108,7 +18145,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes
         direct: list[SubscriptionNode] = [self.class_id, self.direction, self.rate_limit, self.latency, self.jitter, self.bandwidth]
         return direct
 
-_breaker337: None = None
+_breaker338: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -18152,7 +18189,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile__classes_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker338: None = None
+_breaker339: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -18197,7 +18234,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile_subs(Sub
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos__qos_profile_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker339: None = None
+_breaker340: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -18241,7 +18278,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos_subs(SubscriptionNode
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__qos_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker340: None = None
+_breaker341: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__carrierscarrier_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__carrierscarrier, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -18283,7 +18320,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__carrierscarrier_subs(Subs
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__carrierscarrier_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker341: None = None
+_breaker342: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__multicast__multicast_address_family_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__multicast__multicast_address_family, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -18328,7 +18365,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__multicast__multicast_addr
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__multicast__multicast_address_family_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker342: None = None
+_breaker343: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service__multicast_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service__multicast, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -18374,7 +18411,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service__multicast_subs(Subscripti
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service__multicast_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker343: None = None
+_breaker344: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__service_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__service, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -18419,7 +18456,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__service_subs(SubscriptionNode):
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__service_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker344: None = None
+_breaker345: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__traffic_protection_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__traffic_protection, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -18460,7 +18497,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__traffic_protection_subs(Subscripti
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__traffic_protection_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker345: None = None
+_breaker346: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf__sham_links__sham_link_entry_subs(SubscriptionNode):
     target_site: SubscriptionNode
     metric: SubscriptionNode
@@ -18474,7 +18511,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         direct: list[SubscriptionNode] = [self.target_site, self.metric]
         return direct
 
-_breaker346: None = None
+_breaker347: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf__sham_links__sham_link_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref, sham_link_target_site: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf__sham_links__sham_link_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref, sham_link_target_site: str) = None
@@ -18527,7 +18564,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         direct: list[SubscriptionNode] = [self.target_site, self.metric]
         return direct
 
-_breaker347: None = None
+_breaker348: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf__sham_links_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf__sham_links, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref) = None
@@ -18571,7 +18608,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf__sham_links_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker348: None = None
+_breaker349: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref) = None
@@ -18620,7 +18657,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker349: None = None
+_breaker350: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__bgp_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__bgp, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref) = None
@@ -18665,7 +18702,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__bgp_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker350: None = None
+_breaker351: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv4_lan_prefixes_entry_subs(SubscriptionNode):
     lan: SubscriptionNode
     next_hop: SubscriptionNode
@@ -18681,7 +18718,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         direct: list[SubscriptionNode] = [self.lan, self.next_hop, self.lan_tag]
         return direct
 
-_breaker351: None = None
+_breaker352: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv4_lan_prefixes_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref, ipv4_lan_prefixes_lan: str, ipv4_lan_prefixes_next_hop: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv4_lan_prefixes_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref, ipv4_lan_prefixes_lan: str, ipv4_lan_prefixes_next_hop: str) = None
@@ -18737,7 +18774,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         direct: list[SubscriptionNode] = [self.lan, self.next_hop, self.lan_tag]
         return direct
 
-_breaker352: None = None
+_breaker353: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv6_lan_prefixes_entry_subs(SubscriptionNode):
     lan: SubscriptionNode
     next_hop: SubscriptionNode
@@ -18753,7 +18790,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         direct: list[SubscriptionNode] = [self.lan, self.next_hop, self.lan_tag]
         return direct
 
-_breaker353: None = None
+_breaker354: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv6_lan_prefixes_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref, ipv6_lan_prefixes_lan: str, ipv6_lan_prefixes_next_hop: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv6_lan_prefixes_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref, ipv6_lan_prefixes_lan: str, ipv6_lan_prefixes_next_hop: str) = None
@@ -18809,7 +18846,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         direct: list[SubscriptionNode] = [self.lan, self.next_hop, self.lan_tag]
         return direct
 
-_breaker354: None = None
+_breaker355: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static__cascaded_lan_prefixes_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static__cascaded_lan_prefixes, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref) = None
@@ -18855,7 +18892,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static__cascaded_lan_prefixes_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker355: None = None
+_breaker356: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref) = None
@@ -18898,7 +18935,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__static_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker356: None = None
+_breaker357: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__rip_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__rip, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref) = None
@@ -18941,7 +18978,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__rip_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker357: None = None
+_breaker358: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__vrrp_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__vrrp, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref) = None
@@ -18984,7 +19021,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__vrrp_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker358: None = None
+_breaker359: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol_entry_subs(SubscriptionNode):
     type: SubscriptionNode
     ospf: ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol__ospf_subs
@@ -19006,7 +19043,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         direct: list[SubscriptionNode] = [self.type, self.ospf, self.bgp, self.static, self.rip, self.vrrp]
         return direct
 
-_breaker359: None = None
+_breaker360: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol_dst(cb: action(?(site_site_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protocol_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, routing_protocol_type: Identityref) = None
@@ -19064,7 +19101,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols__routing_protoco
         direct: list[SubscriptionNode] = [self.type, self.ospf, self.bgp, self.static, self.rip, self.vrrp]
         return direct
 
-_breaker360: None = None
+_breaker361: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -19105,7 +19142,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols_subs(Subscriptio
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__routing_protocols_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker361: None = None
+_breaker362: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__groups__group_entry_subs(SubscriptionNode):
     group_id: SubscriptionNode
 
@@ -19117,7 +19154,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.group_id]
         return direct
 
-_breaker362: None = None
+_breaker363: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__groups__group_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, group_group_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__groups__group_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, group_group_id: str) = None
@@ -19168,7 +19205,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.group_id]
         return direct
 
-_breaker363: None = None
+_breaker364: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__groups_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__groups, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19212,7 +19249,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__groups_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker364: None = None
+_breaker365: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint__target__group_entry_subs(SubscriptionNode):
     group_id: SubscriptionNode
 
@@ -19224,7 +19261,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.group_id]
         return direct
 
-_breaker365: None = None
+_breaker366: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint__target__group_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, constraint_constraint_type: Identityref, group_group_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint__target__group_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, constraint_constraint_type: Identityref, group_group_id: str) = None
@@ -19277,7 +19314,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.group_id]
         return direct
 
-_breaker366: None = None
+_breaker367: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint__target_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, constraint_constraint_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint__target, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, constraint_constraint_type: Identityref) = None
@@ -19327,7 +19364,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint__target_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker367: None = None
+_breaker368: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint_entry_subs(SubscriptionNode):
     constraint_type: SubscriptionNode
     target: ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint__target_subs
@@ -19341,7 +19378,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.constraint_type, self.target]
         return direct
 
-_breaker368: None = None
+_breaker369: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, constraint_constraint_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints__constraint_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, constraint_constraint_type: Identityref) = None
@@ -19394,7 +19431,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.constraint_type, self.target]
         return direct
 
-_breaker369: None = None
+_breaker370: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19438,7 +19475,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity__constraints_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker370: None = None
+_breaker371: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19483,7 +19520,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__access_diversity_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker371: None = None
+_breaker372: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__bearer__requested_type_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__bearer__requested_type, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19529,7 +19566,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__bearer__requested_type_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker372: None = None
+_breaker373: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__bearer_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__bearer, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19576,7 +19613,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__bearer_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker373: None = None
+_breaker374: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__provider_dhcp__customer_addresses__address_group_entry_subs(SubscriptionNode):
     group_id: SubscriptionNode
     start_address: SubscriptionNode
@@ -19592,7 +19629,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.group_id, self.start_address, self.end_address]
         return direct
 
-_breaker374: None = None
+_breaker375: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__provider_dhcp__customer_addresses__address_group_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, address_group_group_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__provider_dhcp__customer_addresses__address_group_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, address_group_group_id: str) = None
@@ -19649,7 +19686,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.group_id, self.start_address, self.end_address]
         return direct
 
-_breaker375: None = None
+_breaker376: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__provider_dhcp__customer_addresses_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__provider_dhcp__customer_addresses, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19695,7 +19732,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__provider_dhcp__customer_addresses_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker376: None = None
+_breaker377: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__provider_dhcp_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__provider_dhcp, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19746,7 +19783,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__provider_dhcp_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker377: None = None
+_breaker378: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__dhcp_relay__customer_dhcp_servers_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__dhcp_relay__customer_dhcp_servers, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19792,7 +19829,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__dhcp_relay__customer_dhcp_servers_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker378: None = None
+_breaker379: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__dhcp_relay_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__dhcp_relay, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19841,7 +19878,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__dhcp_relay_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker379: None = None
+_breaker380: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__addresses_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__addresses, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19890,7 +19927,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4__addresses_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker380: None = None
+_breaker381: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -19940,7 +19977,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv4_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker381: None = None
+_breaker382: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__provider_dhcp__customer_addresses__address_group_entry_subs(SubscriptionNode):
     group_id: SubscriptionNode
     start_address: SubscriptionNode
@@ -19956,7 +19993,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.group_id, self.start_address, self.end_address]
         return direct
 
-_breaker382: None = None
+_breaker383: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__provider_dhcp__customer_addresses__address_group_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, address_group_group_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__provider_dhcp__customer_addresses__address_group_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, address_group_group_id: str) = None
@@ -20013,7 +20050,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.group_id, self.start_address, self.end_address]
         return direct
 
-_breaker383: None = None
+_breaker384: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__provider_dhcp__customer_addresses_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__provider_dhcp__customer_addresses, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20059,7 +20096,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__provider_dhcp__customer_addresses_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker384: None = None
+_breaker385: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__provider_dhcp_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__provider_dhcp, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20110,7 +20147,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__provider_dhcp_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker385: None = None
+_breaker386: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__dhcp_relay__customer_dhcp_servers_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__dhcp_relay__customer_dhcp_servers, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20156,7 +20193,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__dhcp_relay__customer_dhcp_servers_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker386: None = None
+_breaker387: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__dhcp_relay_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__dhcp_relay, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20205,7 +20242,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__dhcp_relay_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker387: None = None
+_breaker388: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__addresses_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__addresses, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20254,7 +20291,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6__addresses_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker388: None = None
+_breaker389: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20304,7 +20341,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__ipv6_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker389: None = None
+_breaker390: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__oam__bfd_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__oam__bfd, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20353,7 +20390,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__oam__bfd_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker390: None = None
+_breaker391: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__oam_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__oam, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20397,7 +20434,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection__oam_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker391: None = None
+_breaker392: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20444,7 +20481,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__ip_connection_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker392: None = None
+_breaker393: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security__authentication_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security__authentication, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20486,7 +20523,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security__authentication_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker393: None = None
+_breaker394: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security__encryption__encryption_profile_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security__encryption__encryption_profile, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20535,7 +20572,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security__encryption__encryption_profile_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker394: None = None
+_breaker395: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security__encryption_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security__encryption, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20583,7 +20620,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security__encryption_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker395: None = None
+_breaker396: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20628,7 +20665,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__security_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker396: None = None
+_breaker397: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow__l4_src_port_range_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, rule_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow__l4_src_port_range, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, rule_id: str) = None
@@ -20678,7 +20715,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow__l4_src_port_range_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker397: None = None
+_breaker398: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow__l4_dst_port_range_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, rule_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow__l4_dst_port_range, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, rule_id: str) = None
@@ -20728,7 +20765,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow__l4_dst_port_range_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker398: None = None
+_breaker399: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, rule_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, rule_id: str) = None
@@ -20797,7 +20834,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker399: None = None
+_breaker400: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     match_flow: ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule__match_flow_subs
@@ -20815,7 +20852,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.id, self.match_flow, self.match_application, self.target_class_id]
         return direct
 
-_breaker400: None = None
+_breaker401: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, rule_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy__rule_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, rule_id: str) = None
@@ -20873,7 +20910,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.id, self.match_flow, self.match_application, self.target_class_id]
         return direct
 
-_breaker401: None = None
+_breaker402: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -20918,7 +20955,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_classification_policy_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker402: None = None
+_breaker403: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class__latency_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, class_class_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class__latency, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, class_class_id: str) = None
@@ -20968,7 +21005,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class__latency_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker403: None = None
+_breaker404: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class__jitter_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, class_class_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class__jitter, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, class_class_id: str) = None
@@ -21018,7 +21055,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class__jitter_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker404: None = None
+_breaker405: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class__bandwidth_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, class_class_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class__bandwidth, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, class_class_id: str) = None
@@ -21068,7 +21105,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class__bandwidth_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker405: None = None
+_breaker406: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class_entry_subs(SubscriptionNode):
     class_id: SubscriptionNode
     direction: SubscriptionNode
@@ -21090,7 +21127,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.class_id, self.direction, self.rate_limit, self.latency, self.jitter, self.bandwidth]
         return direct
 
-_breaker406: None = None
+_breaker407: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, class_class_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes__class_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, class_class_id: str) = None
@@ -21153,7 +21190,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.class_id, self.direction, self.rate_limit, self.latency, self.jitter, self.bandwidth]
         return direct
 
-_breaker407: None = None
+_breaker408: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -21199,7 +21236,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile__classes_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker408: None = None
+_breaker409: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -21246,7 +21283,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos__qos_profile_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker409: None = None
+_breaker410: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -21292,7 +21329,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__qos_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker410: None = None
+_breaker411: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__carrierscarrier_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__carrierscarrier, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -21336,7 +21373,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__carrierscarrier_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker411: None = None
+_breaker412: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__multicast__multicast_address_family_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__multicast__multicast_address_family, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -21383,7 +21420,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__multicast__multicast_address_family_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker412: None = None
+_breaker413: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__multicast_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__multicast, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -21431,7 +21468,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service__multicast_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker413: None = None
+_breaker414: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -21484,7 +21521,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__service_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker414: None = None
+_breaker415: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf__sham_links__sham_link_entry_subs(SubscriptionNode):
     target_site: SubscriptionNode
     metric: SubscriptionNode
@@ -21498,7 +21535,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.target_site, self.metric]
         return direct
 
-_breaker415: None = None
+_breaker416: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf__sham_links__sham_link_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref, sham_link_target_site: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf__sham_links__sham_link_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref, sham_link_target_site: str) = None
@@ -21553,7 +21590,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.target_site, self.metric]
         return direct
 
-_breaker416: None = None
+_breaker417: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf__sham_links_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf__sham_links, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref) = None
@@ -21599,7 +21636,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf__sham_links_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker417: None = None
+_breaker418: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref) = None
@@ -21650,7 +21687,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker418: None = None
+_breaker419: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__bgp_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__bgp, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref) = None
@@ -21699,7 +21736,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__bgp_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker419: None = None
+_breaker420: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv4_lan_prefixes_entry_subs(SubscriptionNode):
     lan: SubscriptionNode
     next_hop: SubscriptionNode
@@ -21715,7 +21752,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.lan, self.next_hop, self.lan_tag]
         return direct
 
-_breaker420: None = None
+_breaker421: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv4_lan_prefixes_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref, ipv4_lan_prefixes_lan: str, ipv4_lan_prefixes_next_hop: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv4_lan_prefixes_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref, ipv4_lan_prefixes_lan: str, ipv4_lan_prefixes_next_hop: str) = None
@@ -21773,7 +21810,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.lan, self.next_hop, self.lan_tag]
         return direct
 
-_breaker421: None = None
+_breaker422: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv6_lan_prefixes_entry_subs(SubscriptionNode):
     lan: SubscriptionNode
     next_hop: SubscriptionNode
@@ -21789,7 +21826,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.lan, self.next_hop, self.lan_tag]
         return direct
 
-_breaker422: None = None
+_breaker423: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv6_lan_prefixes_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref, ipv6_lan_prefixes_lan: str, ipv6_lan_prefixes_next_hop: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static__cascaded_lan_prefixes__ipv6_lan_prefixes_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref, ipv6_lan_prefixes_lan: str, ipv6_lan_prefixes_next_hop: str) = None
@@ -21847,7 +21884,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.lan, self.next_hop, self.lan_tag]
         return direct
 
-_breaker423: None = None
+_breaker424: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static__cascaded_lan_prefixes_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static__cascaded_lan_prefixes, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref) = None
@@ -21895,7 +21932,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static__cascaded_lan_prefixes_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker424: None = None
+_breaker425: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref) = None
@@ -21940,7 +21977,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__static_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker425: None = None
+_breaker426: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__rip_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__rip, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref) = None
@@ -21985,7 +22022,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__rip_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker426: None = None
+_breaker427: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__vrrp_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__vrrp, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref) = None
@@ -22030,7 +22067,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__vrrp_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker427: None = None
+_breaker428: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol_entry_subs(SubscriptionNode):
     type: SubscriptionNode
     ospf: ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol__ospf_subs
@@ -22052,7 +22089,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.type, self.ospf, self.bgp, self.static, self.rip, self.vrrp]
         return direct
 
-_breaker428: None = None
+_breaker429: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols__routing_protocol_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str, routing_protocol_type: Identityref) = None
@@ -22112,7 +22149,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.type, self.ospf, self.bgp, self.static, self.rip, self.vrrp]
         return direct
 
-_breaker429: None = None
+_breaker430: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -22155,7 +22192,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__routing_protocols_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker430: None = None
+_breaker431: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__availability_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__availability, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -22198,7 +22235,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__availability_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker431: None = None
+_breaker432: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__vpn_attachment_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__vpn_attachment, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -22245,7 +22282,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access__vpn_attachment_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker432: None = None
+_breaker433: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access_entry_subs(SubscriptionNode):
     site_network_access_id: SubscriptionNode
     site_network_access_type: SubscriptionNode
@@ -22279,7 +22316,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.site_network_access_id, self.site_network_access_type, self.location_reference, self.device_reference, self.access_diversity, self.bearer, self.ip_connection, self.security, self.service, self.routing_protocols, self.availability, self.vpn_attachment]
         return direct
 
-_breaker433: None = None
+_breaker434: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access_dst(cb: action(?(site_site_id: str, site_network_access_site_network_access_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_network_access_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, site_network_access_site_network_access_id: str) = None
@@ -22349,7 +22386,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses__site_networ
         direct: list[SubscriptionNode] = [self.site_network_access_id, self.site_network_access_type, self.location_reference, self.device_reference, self.access_diversity, self.bearer, self.ip_connection, self.security, self.service, self.routing_protocols, self.availability, self.vpn_attachment]
         return direct
 
-_breaker434: None = None
+_breaker435: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -22390,7 +22427,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses_subs(Subscri
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__site_network_accesses_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker435: None = None
+_breaker436: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site__bgp_sessions__bgp_session_entry_subs(SubscriptionNode):
     site_network_access: SubscriptionNode
     session_state: SubscriptionNode
@@ -22414,7 +22451,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__bgp_sessions__bgp_session_entry_su
         direct: list[SubscriptionNode] = [self.site_network_access, self.session_state, self.last_event, self.established_transitions, self.debug_active, self.negotiated_hold_time, self.last_notification]
         return direct
 
-_breaker436: None = None
+_breaker437: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__bgp_sessions__bgp_session_dst(cb: action(?(site_site_id: str, bgp_session_site_network_access: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__bgp_sessions__bgp_session_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str, bgp_session_site_network_access: str) = None
@@ -22474,7 +22511,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__bgp_sessions__bgp_session_subs(Sub
         direct: list[SubscriptionNode] = [self.site_network_access, self.session_state, self.last_event, self.established_transitions, self.debug_active, self.negotiated_hold_time, self.last_notification]
         return direct
 
-_breaker437: None = None
+_breaker438: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site__bgp_sessions_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site__bgp_sessions, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -22515,7 +22552,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site__bgp_sessions_subs(SubscriptionNode
         a = ietf_l3vpn_svc__l3vpn_svc__sites__site__bgp_sessions_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker438: None = None
+_breaker439: None = None
 class ietf_l3vpn_svc__l3vpn_svc__sites__site_entry_subs(SubscriptionNode):
     site_id: SubscriptionNode
     requested_site_start: SubscriptionNode
@@ -22561,7 +22598,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.site_id, self.requested_site_start, self.requested_site_stop, self.locations, self.devices, self.site_diversity, self.management, self.vpn_policies, self.site_vpn_flavor, self.maximum_routes, self.security, self.service, self.traffic_protection, self.routing_protocols, self.actual_site_start, self.actual_site_stop, self.site_network_accesses, self.bgp_sessions]
         return direct
 
-_breaker439: None = None
+_breaker440: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites__site_dst(cb: action(?(site_site_id: str), ?ietf_l3vpn_svc__l3vpn_svc__sites__site_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(site_site_id: str) = None
@@ -22641,7 +22678,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites__site_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.site_id, self.requested_site_start, self.requested_site_stop, self.locations, self.devices, self.site_diversity, self.management, self.vpn_policies, self.site_vpn_flavor, self.maximum_routes, self.security, self.service, self.traffic_protection, self.routing_protocols, self.actual_site_start, self.actual_site_stop, self.site_network_accesses, self.bgp_sessions]
         return direct
 
-_breaker440: None = None
+_breaker441: None = None
 actor ietf_l3vpn_svc__l3vpn_svc__sites_dst(cb: action(?ietf_l3vpn_svc__l3vpn_svc__sites, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?ietf_l3vpn_svc__l3vpn_svc__sites = None
@@ -22678,7 +22715,7 @@ class ietf_l3vpn_svc__l3vpn_svc__sites_subs(SubscriptionNode):
         a = ietf_l3vpn_svc__l3vpn_svc__sites_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker441: None = None
+_breaker442: None = None
 actor ietf_l3vpn_svc__l3vpn_svc_dst(cb: action(?ietf_l3vpn_svc__l3vpn_svc, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?ietf_l3vpn_svc__l3vpn_svc = None
@@ -22718,7 +22755,7 @@ class ietf_l3vpn_svc__l3vpn_svc_subs(SubscriptionNode):
         a = ietf_l3vpn_svc__l3vpn_svc_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker442: None = None
+_breaker443: None = None
 actor netinfra__netinfra__router__feature_flags_dst(cb: action(?(router_name: str), ?netinfra__netinfra__router__feature_flags, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(router_name: str) = None
@@ -22758,7 +22795,47 @@ class netinfra__netinfra__router__feature_flags_subs(SubscriptionNode):
         a = netinfra__netinfra__router__feature_flags_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker443: None = None
+_breaker444: None = None
+actor netinfra__netinfra__router__state_dst(cb: action(?(router_name: str), ?netinfra__netinfra__router__state, ?Exception) -> None):
+    def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
+        keys: ?(router_name: str) = None
+        inst: ?netinfra__netinfra__router__state = None
+        if n is not None:
+            try:
+                c1 = _at(n, _ID_netinfra__netinfra)
+                e2 = _one(_at(c1, _ID_netinfra__router), 'router')
+                c3 = _at(e2, _ID_netinfra__state)
+                keys = (router_name=e2.get_str(_ID_netinfra__name))
+                here = _present(c3)
+                if here is not None:
+                    inst = netinfra__netinfra__router__state.from_gdata(here)
+            except Exception as e:
+                cb(None, None, e)
+                return
+        cb(keys, inst, err)
+
+    def synced(done: action(str) -> None, owner_id: str) -> None:
+        done(owner_id)
+
+class netinfra__netinfra__router__state_subs(SubscriptionNode):
+    total_packets: SubscriptionNode
+
+    pure def __init__(self, path: ?SubscriptionPath=None) -> None:
+        SubscriptionNode.__init__(self, path)
+        self.total_packets = SubscriptionNode(SubscriptionPath(_ID_netinfra__total_packets, parent=path))
+
+    pure def _direct_children(self) -> list[SubscriptionNode]:
+        direct: list[SubscriptionNode] = [self.total_packets]
+        return direct
+
+    proc def dst(self, cb: action(?(router_name: str), ?netinfra__netinfra__router__state, ?Exception) -> None) -> ygdata.Dst:
+        """A destination rooted here: cb gets, one instance at a time,
+        the keys of the lists on the way down, this container as it is
+        after a change or None when it is gone, and an error."""
+        a = netinfra__netinfra__router__state_dst(cb)
+        return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
+
+_breaker445: None = None
 class netinfra__netinfra__router_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     id: SubscriptionNode
@@ -22768,6 +22845,7 @@ class netinfra__netinfra__router_entry_subs(SubscriptionNode):
     mock: SubscriptionNode
     approval_required: SubscriptionNode
     feature_flags: netinfra__netinfra__router__feature_flags_subs
+    state: netinfra__netinfra__router__state_subs
 
     pure def __init__(self, path: ?SubscriptionPath=None) -> None:
         SubscriptionNode.__init__(self, path)
@@ -22779,12 +22857,13 @@ class netinfra__netinfra__router_entry_subs(SubscriptionNode):
         self.mock = SubscriptionNode(SubscriptionPath(_ID_netinfra__mock, parent=path))
         self.approval_required = SubscriptionNode(SubscriptionPath(_ID_netinfra__approval_required, parent=path))
         self.feature_flags = netinfra__netinfra__router__feature_flags_subs(SubscriptionPath(_ID_netinfra__feature_flags, parent=path))
+        self.state = netinfra__netinfra__router__state_subs(SubscriptionPath(_ID_netinfra__state, parent=path))
 
     pure def _direct_children(self) -> list[SubscriptionNode]:
-        direct: list[SubscriptionNode] = [self.name, self.id, self.type, self.role, self.asn, self.mock, self.approval_required, self.feature_flags]
+        direct: list[SubscriptionNode] = [self.name, self.id, self.type, self.role, self.asn, self.mock, self.approval_required, self.feature_flags, self.state]
         return direct
 
-_breaker444: None = None
+_breaker446: None = None
 actor netinfra__netinfra__router_dst(cb: action(?(router_name: str), ?netinfra__netinfra__router_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(router_name: str) = None
@@ -22814,6 +22893,7 @@ class netinfra__netinfra__router_subs(SubscriptionNode):
     mock: SubscriptionNode
     approval_required: SubscriptionNode
     feature_flags: netinfra__netinfra__router__feature_flags_subs
+    state: netinfra__netinfra__router__state_subs
     pure def __init__(self, path: ?SubscriptionPath=None) -> None:
         SubscriptionNode.__init__(self, path)
         self.name = SubscriptionNode(SubscriptionPath(_ID_netinfra__name, parent=path))
@@ -22824,6 +22904,7 @@ class netinfra__netinfra__router_subs(SubscriptionNode):
         self.mock = SubscriptionNode(SubscriptionPath(_ID_netinfra__mock, parent=path))
         self.approval_required = SubscriptionNode(SubscriptionPath(_ID_netinfra__approval_required, parent=path))
         self.feature_flags = netinfra__netinfra__router__feature_flags_subs(SubscriptionPath(_ID_netinfra__feature_flags, parent=path))
+        self.state = netinfra__netinfra__router__state_subs(SubscriptionPath(_ID_netinfra__state, parent=path))
 
     pure def entry(self, name: str) -> netinfra__netinfra__router_entry_subs:
         predicates = [
@@ -22840,10 +22921,10 @@ class netinfra__netinfra__router_subs(SubscriptionNode):
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
     pure def _direct_children(self) -> list[SubscriptionNode]:
-        direct: list[SubscriptionNode] = [self.name, self.id, self.type, self.role, self.asn, self.mock, self.approval_required, self.feature_flags]
+        direct: list[SubscriptionNode] = [self.name, self.id, self.type, self.role, self.asn, self.mock, self.approval_required, self.feature_flags, self.state]
         return direct
 
-_breaker445: None = None
+_breaker447: None = None
 actor netinfra__netinfra__backbone_link__state_dst(cb: action(?(backbone_link_left_router: str, backbone_link_left_interface: str, backbone_link_right_router: str, backbone_link_right_interface: str), ?netinfra__netinfra__backbone_link__state, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(backbone_link_left_router: str, backbone_link_left_interface: str, backbone_link_right_router: str, backbone_link_right_interface: str) = None
@@ -22883,7 +22964,7 @@ class netinfra__netinfra__backbone_link__state_subs(SubscriptionNode):
         a = netinfra__netinfra__backbone_link__state_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker446: None = None
+_breaker448: None = None
 class netinfra__netinfra__backbone_link_entry_subs(SubscriptionNode):
     left_router: SubscriptionNode
     left_interface: SubscriptionNode
@@ -22903,7 +22984,7 @@ class netinfra__netinfra__backbone_link_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.left_router, self.left_interface, self.right_router, self.right_interface, self.state]
         return direct
 
-_breaker447: None = None
+_breaker449: None = None
 actor netinfra__netinfra__backbone_link_dst(cb: action(?(backbone_link_left_router: str, backbone_link_left_interface: str, backbone_link_right_router: str, backbone_link_right_interface: str), ?netinfra__netinfra__backbone_link_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(backbone_link_left_router: str, backbone_link_left_interface: str, backbone_link_right_router: str, backbone_link_right_interface: str) = None
@@ -22959,7 +23040,7 @@ class netinfra__netinfra__backbone_link_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.left_router, self.left_interface, self.right_router, self.right_interface, self.state]
         return direct
 
-_breaker448: None = None
+_breaker450: None = None
 actor netinfra__netinfra__global_settings_dst(cb: action(?netinfra__netinfra__global_settings, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?netinfra__netinfra__global_settings = None
@@ -22996,7 +23077,7 @@ class netinfra__netinfra__global_settings_subs(SubscriptionNode):
         a = netinfra__netinfra__global_settings_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker449: None = None
+_breaker451: None = None
 actor netinfra__netinfra_dst(cb: action(?netinfra__netinfra, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?netinfra__netinfra = None
@@ -23036,7 +23117,7 @@ class netinfra__netinfra_subs(SubscriptionNode):
         a = netinfra__netinfra_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker450: None = None
+_breaker452: None = None
 class root_subs(SubscriptionNode):
     tmf_store: stratoweave_tmf__tmf_store_subs
     l3vpn_svc: ietf_l3vpn_svc__l3vpn_svc_subs

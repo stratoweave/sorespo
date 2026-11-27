@@ -39,6 +39,9 @@ SRC_DNODE_CHILD_1: DList = DList(module='netinfra-inter', namespace='http://exam
     DList(module='netinfra-inter', namespace='http://example.com/netinfra-inter', prefix='netinfra-inter', name='l3vpn-vrf', key=['vpn-id'], config=True, min_elements=0, ordered_by='system', adata_name='l3vpn_vrf', children=[
         DLeaf(module='netinfra-inter', namespace='http://example.com/netinfra-inter', prefix='netinfra-inter', name='vpn-id', config=True, is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='vpn_id'),
         DLeafList(module='netinfra-inter', namespace='http://example.com/netinfra-inter', prefix='netinfra-inter', name='ebgp-customer-address', config=True, min_elements=0, ordered_by='system', type=DTypeUnion(name='inet:ip-address', description='The ip-address type represents an IP address and is IP\nversion neutral.  The format of the textual representation\nimplies the IP version.  This type supports scoped addresses\nby allowing zone identifiers in the address format.', reference='RFC 4007: IPv6 Scoped Address Architecture', units=None, exts=[], builtin_type='union', default=None, types=[DTypeString(name='inet:ipv4-address', description='The ipv4-address type represents an IPv4 address in\ndotted-quad notation.  The IPv4 address may include a zone\nindex, separated by a % sign.\n\nThe zone index is used to disambiguate identical address\nvalues.  For link-local addresses, the zone index will\ntypically be the interface index number or the name of an\ninterface.  If the zone index is not present, the default\nzone of the device will be used.\n\nThe canonical format for the zone index is the numerical\nformat', reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[YangPattern(yang_regex='(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\\.){{3}}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(%[\\p{{N}}\\p{{L}}]+)?', pcre='^((([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\\.){{3}}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(%[\\p{{N}}\\p{{L}}]+)?)$', invert=False)]), DTypeString(name='inet:ipv6-address', description='The ipv6-address type represents an IPv6 address in full,\nmixed, shortened, and shortened-mixed notation.  The IPv6\naddress may include a zone index, separated by a % sign.\n\nThe zone index is used to disambiguate identical address\nvalues.  For link-local addresses, the zone index will\ntypically be the interface index number or the name of an\ninterface.  If the zone index is not present, the default\nzone of the device will be used.\n\nThe canonical format of IPv6 addresses uses the textual\nrepresentation defined in Section 4 of RFC 5952.  The\ncanonical format for the zone index is the numerical\nformat as described in Section 11.2 of RFC 4007.', reference='RFC 4291: IP Version 6 Addressing Architecture\nRFC 4007: IPv6 Scoped Address Architecture\nRFC 5952: A Recommendation for IPv6 Address Text\n          Representation', units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[YangPattern(yang_regex='((:|[0-9a-fA-F]{{0,4}}):)([0-9a-fA-F]{{0,4}}:){{0,5}}((([0-9a-fA-F]{{0,4}}:)?(:|[0-9a-fA-F]{{0,4}}))|(((25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])\\.){{3}}(25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])))(%[\\p{{N}}\\p{{L}}]+)?', pcre='^(((:|[0-9a-fA-F]{{0,4}}):)([0-9a-fA-F]{{0,4}}:){{0,5}}((([0-9a-fA-F]{{0,4}}:)?(:|[0-9a-fA-F]{{0,4}}))|(((25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])\\.){{3}}(25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])))(%[\\p{{N}}\\p{{L}}]+)?)$', invert=False), YangPattern(yang_regex='(([^:]+:){{6}}(([^:]+:[^:]+)|(.*\\..*)))|((([^:]+:)*[^:]+)?::(([^:]+:)*[^:]+)?)(%.+)?', pcre='^((([^\\:]+:){{6}}(([^\\:]+:[^\\:]+)|(.*\\..*)))|((([^\\:]+:)*[^\\:]+)?::(([^\\:]+:)*[^\\:]+)?)(%.+)?)$', invert=False)])]), adata_name='ebgp_customer_address')
+    ]),
+    DContainer(module='netinfra-inter', namespace='http://example.com/netinfra-inter', prefix='netinfra-inter', name='state', config=False, description='Operational state of the router, polled from the device.', presence=False, adata_name='state', children=[
+        DLeaf(module='netinfra-inter', namespace='http://example.com/netinfra-inter', prefix='netinfra-inter', name='total-packets', config=False, is_key=False, mandatory=False, type=DTypeIntegerUnsigned(name='uint64', description=None, reference=None, units=None, exts=[], builtin_type='uint64', default=None, ranges=Ranges([(0, 18446744073709551615)])), adata_name='total_packets')
     ])
 ])
 
@@ -290,6 +293,14 @@ SRC_YANG_1: str = r"""module netinfra-inter {
         }
         leaf-list ebgp-customer-address {
           type inet:ip-address;
+        }
+      }
+      container state {
+        config false;
+        description
+          "Operational state of the router, polled from the device.";
+        leaf total-packets {
+          type uint64;
         }
       }
     }
@@ -943,6 +954,7 @@ _ID_netinfra_inter__role: ygdata.Id = ygdata.Id(NS_netinfra_inter, 'role')
 _ID_netinfra_inter__router: ygdata.Id = ygdata.Id(NS_netinfra_inter, 'router')
 _ID_netinfra_inter__runtime_schema_fetch: ygdata.Id = ygdata.Id(NS_netinfra_inter, 'runtime-schema-fetch')
 _ID_netinfra_inter__state: ygdata.Id = ygdata.Id(NS_netinfra_inter, 'state')
+_ID_netinfra_inter__total_packets: ygdata.Id = ygdata.Id(NS_netinfra_inter, 'total-packets')
 _ID_netinfra_inter__type: ygdata.Id = ygdata.Id(NS_netinfra_inter, 'type')
 _ID_netinfra_inter__vpn_id: ygdata.Id = ygdata.Id(NS_netinfra_inter, 'vpn-id')
 
@@ -1045,6 +1057,27 @@ class netinfra_inter__netinfra__router__l3vpn_vrf(yadata.MKeyedList[str, netinfr
 
 
 _breaker5: None = None
+class netinfra_inter__netinfra__router__state(yadata.MNode):
+    total_packets: ?u64
+
+    mut def __init__(self, total_packets: ?u64=None) -> None:
+        self.total_packets = total_packets
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['netinfra-inter:netinfra', 'router', 'state'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> netinfra_inter__netinfra__router__state:
+        if n is not None:
+            return netinfra_inter__netinfra__router__state(total_packets=n.get_opt_u64(_ID_netinfra_inter__total_packets))
+        return netinfra_inter__netinfra__router__state()
+
+    mut def copy(self) -> netinfra_inter__netinfra__router__state:
+        """Create a deep copy of this adata object"""
+        return netinfra_inter__netinfra__router__state.from_gdata(self.to_gdata())
+
+
+_breaker6: None = None
 class netinfra_inter__netinfra__router_entry(yadata.MNode):
     name: str
     id: ?u64
@@ -1055,8 +1088,9 @@ class netinfra_inter__netinfra__router_entry(yadata.MNode):
     feature_flags: netinfra_inter__netinfra__router__feature_flags
     base_config: netinfra_inter__netinfra__router__base_config
     l3vpn_vrf: netinfra_inter__netinfra__router__l3vpn_vrf
+    state: netinfra_inter__netinfra__router__state
 
-    mut def __init__(self, name: str, id: ?u64=None, type: ?str=None, role: ?str=None, mock: ?bool=None, approval_required: ?bool=None, feature_flags: ?netinfra_inter__netinfra__router__feature_flags=None, base_config: ?netinfra_inter__netinfra__router__base_config=None, l3vpn_vrf: list[netinfra_inter__netinfra__router__l3vpn_vrf_entry]=[]) -> None:
+    mut def __init__(self, name: str, id: ?u64=None, type: ?str=None, role: ?str=None, mock: ?bool=None, approval_required: ?bool=None, feature_flags: ?netinfra_inter__netinfra__router__feature_flags=None, base_config: ?netinfra_inter__netinfra__router__base_config=None, l3vpn_vrf: list[netinfra_inter__netinfra__router__l3vpn_vrf_entry]=[], state: ?netinfra_inter__netinfra__router__state=None) -> None:
         self.name = name
         self.id = id
         self.type = type
@@ -1066,19 +1100,20 @@ class netinfra_inter__netinfra__router_entry(yadata.MNode):
         self.feature_flags = feature_flags if feature_flags is not None else netinfra_inter__netinfra__router__feature_flags()
         self.base_config = base_config if base_config is not None else netinfra_inter__netinfra__router__base_config()
         self.l3vpn_vrf = netinfra_inter__netinfra__router__l3vpn_vrf(elements=l3vpn_vrf)
+        self.state = state if state is not None else netinfra_inter__netinfra__router__state()
 
     mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
         return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['netinfra-inter:netinfra', 'router'], prev=prev)
 
     @staticmethod
     mut def from_gdata(n: ygdata.Node) -> netinfra_inter__netinfra__router_entry:
-        return netinfra_inter__netinfra__router_entry(name=n.get_str(_ID_netinfra_inter__name), id=n.get_opt_u64(_ID_netinfra_inter__id), type=n.get_opt_str(_ID_netinfra_inter__type), role=n.get_opt_str(_ID_netinfra_inter__role), mock=n.get_opt_bool(_ID_netinfra_inter__mock), approval_required=n.get_opt_bool(_ID_netinfra_inter__approval_required), feature_flags=netinfra_inter__netinfra__router__feature_flags.from_gdata(n.get_opt_cnt(_ID_netinfra_inter__feature_flags)), base_config=netinfra_inter__netinfra__router__base_config.from_gdata(n.get_opt_cnt(_ID_netinfra_inter__base_config)), l3vpn_vrf=netinfra_inter__netinfra__router__l3vpn_vrf.from_gdata(n.get_opt_list(_ID_netinfra_inter__l3vpn_vrf)))
+        return netinfra_inter__netinfra__router_entry(name=n.get_str(_ID_netinfra_inter__name), id=n.get_opt_u64(_ID_netinfra_inter__id), type=n.get_opt_str(_ID_netinfra_inter__type), role=n.get_opt_str(_ID_netinfra_inter__role), mock=n.get_opt_bool(_ID_netinfra_inter__mock), approval_required=n.get_opt_bool(_ID_netinfra_inter__approval_required), feature_flags=netinfra_inter__netinfra__router__feature_flags.from_gdata(n.get_opt_cnt(_ID_netinfra_inter__feature_flags)), base_config=netinfra_inter__netinfra__router__base_config.from_gdata(n.get_opt_cnt(_ID_netinfra_inter__base_config)), l3vpn_vrf=netinfra_inter__netinfra__router__l3vpn_vrf.from_gdata(n.get_opt_list(_ID_netinfra_inter__l3vpn_vrf)), state=netinfra_inter__netinfra__router__state.from_gdata(n.get_opt_cnt(_ID_netinfra_inter__state)))
 
     mut def copy(self) -> netinfra_inter__netinfra__router_entry:
         """Create a deep copy of this adata object"""
         return netinfra_inter__netinfra__router_entry.from_gdata(self.to_gdata())
 
-_breaker6: None = None
+_breaker7: None = None
 class netinfra_inter__netinfra__router(yadata.MKeyedList[str, netinfra_inter__netinfra__router_entry]):
     mut def __init__(self, elements: list[netinfra_inter__netinfra__router_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -1119,7 +1154,7 @@ class netinfra_inter__netinfra__router(yadata.MKeyedList[str, netinfra_inter__ne
         return netinfra_inter__netinfra__router(elements=copied_elements)
 
 
-_breaker7: None = None
+_breaker8: None = None
 class netinfra_inter__netinfra__backbone_link__state(yadata.MNode):
     link_status: ?str
 
@@ -1140,7 +1175,7 @@ class netinfra_inter__netinfra__backbone_link__state(yadata.MNode):
         return netinfra_inter__netinfra__backbone_link__state.from_gdata(self.to_gdata())
 
 
-_breaker8: None = None
+_breaker9: None = None
 class netinfra_inter__netinfra__backbone_link_entry(yadata.MNode):
     left_router: str
     left_interface: str
@@ -1166,7 +1201,7 @@ class netinfra_inter__netinfra__backbone_link_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return netinfra_inter__netinfra__backbone_link_entry.from_gdata(self.to_gdata())
 
-_breaker9: None = None
+_breaker10: None = None
 class netinfra_inter__netinfra__backbone_link(yadata.MKeyedList[(left_router: str, left_interface: str, right_router: str, right_interface: str), netinfra_inter__netinfra__backbone_link_entry]):
     mut def __init__(self, elements: list[netinfra_inter__netinfra__backbone_link_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: (left_router=e.left_router, left_interface=e.left_interface, right_router=e.right_router, right_interface=e.right_interface), elements)
@@ -1197,7 +1232,7 @@ class netinfra_inter__netinfra__backbone_link(yadata.MKeyedList[(left_router: st
         return netinfra_inter__netinfra__backbone_link(elements=copied_elements)
 
 
-_breaker10: None = None
+_breaker11: None = None
 class netinfra_inter__netinfra__ibgp_fullmesh__router_entry(yadata.MNode):
     name: str
     ipv4_address: ?str
@@ -1217,7 +1252,7 @@ class netinfra_inter__netinfra__ibgp_fullmesh__router_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return netinfra_inter__netinfra__ibgp_fullmesh__router_entry.from_gdata(self.to_gdata())
 
-_breaker11: None = None
+_breaker12: None = None
 class netinfra_inter__netinfra__ibgp_fullmesh__router(yadata.MKeyedList[str, netinfra_inter__netinfra__ibgp_fullmesh__router_entry]):
     mut def __init__(self, elements: list[netinfra_inter__netinfra__ibgp_fullmesh__router_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -1250,7 +1285,7 @@ class netinfra_inter__netinfra__ibgp_fullmesh__router(yadata.MKeyedList[str, net
         return netinfra_inter__netinfra__ibgp_fullmesh__router(elements=copied_elements)
 
 
-_breaker12: None = None
+_breaker13: None = None
 class netinfra_inter__netinfra__ibgp_fullmesh_entry(yadata.MNode):
     asn: u64
     authentication_key: ?str
@@ -1272,7 +1307,7 @@ class netinfra_inter__netinfra__ibgp_fullmesh_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return netinfra_inter__netinfra__ibgp_fullmesh_entry.from_gdata(self.to_gdata())
 
-_breaker13: None = None
+_breaker14: None = None
 class netinfra_inter__netinfra__ibgp_fullmesh(yadata.MKeyedList[u64, netinfra_inter__netinfra__ibgp_fullmesh_entry]):
     mut def __init__(self, elements: list[netinfra_inter__netinfra__ibgp_fullmesh_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.asn, elements)
@@ -1305,7 +1340,7 @@ class netinfra_inter__netinfra__ibgp_fullmesh(yadata.MKeyedList[u64, netinfra_in
         return netinfra_inter__netinfra__ibgp_fullmesh(elements=copied_elements)
 
 
-_breaker14: None = None
+_breaker15: None = None
 class netinfra_inter__netinfra(yadata.MNode):
     router: netinfra_inter__netinfra__router
     backbone_link: netinfra_inter__netinfra__backbone_link
@@ -1330,7 +1365,7 @@ class netinfra_inter__netinfra(yadata.MNode):
         return netinfra_inter__netinfra.from_gdata(self.to_gdata())
 
 
-_breaker15: None = None
+_breaker16: None = None
 class l3vpn_inter__l3vpns__l3vpn__endpoint__bgp(yadata.MNode):
     as_number: ?u64
     authentication_key: ?str
@@ -1356,7 +1391,7 @@ class l3vpn_inter__l3vpns__l3vpn__endpoint__bgp(yadata.MNode):
         raise Exception('Unreachable in l3vpn_inter__l3vpns__l3vpn__endpoint__bgp.copy()')
 
 
-_breaker16: None = None
+_breaker17: None = None
 class l3vpn_inter__l3vpns__l3vpn__endpoint__state(yadata.MNode):
     session_state: ?str
     last_event: ?str
@@ -1387,7 +1422,7 @@ class l3vpn_inter__l3vpns__l3vpn__endpoint__state(yadata.MNode):
         return l3vpn_inter__l3vpns__l3vpn__endpoint__state.from_gdata(self.to_gdata())
 
 
-_breaker17: None = None
+_breaker18: None = None
 class l3vpn_inter__l3vpns__l3vpn__endpoint_entry(yadata.MNode):
     device: str
     interface: str
@@ -1433,7 +1468,7 @@ class l3vpn_inter__l3vpns__l3vpn__endpoint_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return l3vpn_inter__l3vpns__l3vpn__endpoint_entry.from_gdata(self.to_gdata())
 
-_breaker18: None = None
+_breaker19: None = None
 class l3vpn_inter__l3vpns__l3vpn__endpoint(yadata.MKeyedList[(device: str, interface: str), l3vpn_inter__l3vpns__l3vpn__endpoint_entry]):
     mut def __init__(self, elements: list[l3vpn_inter__l3vpns__l3vpn__endpoint_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: (device=e.device, interface=e.interface), elements)
@@ -1474,7 +1509,7 @@ class l3vpn_inter__l3vpns__l3vpn__endpoint(yadata.MKeyedList[(device: str, inter
         return l3vpn_inter__l3vpns__l3vpn__endpoint(elements=copied_elements)
 
 
-_breaker19: None = None
+_breaker20: None = None
 class l3vpn_inter__l3vpns__l3vpn_entry(yadata.MNode):
     name: str
     description: ?str
@@ -1496,7 +1531,7 @@ class l3vpn_inter__l3vpns__l3vpn_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return l3vpn_inter__l3vpns__l3vpn_entry.from_gdata(self.to_gdata())
 
-_breaker20: None = None
+_breaker21: None = None
 class l3vpn_inter__l3vpns__l3vpn(yadata.MKeyedList[str, l3vpn_inter__l3vpns__l3vpn_entry]):
     mut def __init__(self, elements: list[l3vpn_inter__l3vpns__l3vpn_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -1529,7 +1564,7 @@ class l3vpn_inter__l3vpns__l3vpn(yadata.MKeyedList[str, l3vpn_inter__l3vpns__l3v
         return l3vpn_inter__l3vpns__l3vpn(elements=copied_elements)
 
 
-_breaker21: None = None
+_breaker22: None = None
 class l3vpn_inter__l3vpns(yadata.MNode):
     l3vpn: l3vpn_inter__l3vpns__l3vpn
 
@@ -1550,7 +1585,7 @@ class l3vpn_inter__l3vpns(yadata.MNode):
         return l3vpn_inter__l3vpns.from_gdata(self.to_gdata())
 
 
-_breaker22: None = None
+_breaker23: None = None
 class root(yadata.MNode):
     netinfra: netinfra_inter__netinfra
     l3vpns: l3vpn_inter__l3vpns
@@ -1599,7 +1634,7 @@ def _present(n: ?ygdata.Node) -> ?ygdata.Node:
             return n
     return None
 
-_breaker23: None = None
+_breaker24: None = None
 actor netinfra_inter__netinfra__router__feature_flags_dst(cb: action(?(router_name: str), ?netinfra_inter__netinfra__router__feature_flags, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(router_name: str) = None
@@ -1639,7 +1674,7 @@ class netinfra_inter__netinfra__router__feature_flags_subs(SubscriptionNode):
         a = netinfra_inter__netinfra__router__feature_flags_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker24: None = None
+_breaker25: None = None
 actor netinfra_inter__netinfra__router__base_config_dst(cb: action(?(router_name: str), ?netinfra_inter__netinfra__router__base_config, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(router_name: str) = None
@@ -1683,7 +1718,7 @@ class netinfra_inter__netinfra__router__base_config_subs(SubscriptionNode):
         a = netinfra_inter__netinfra__router__base_config_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker25: None = None
+_breaker26: None = None
 class netinfra_inter__netinfra__router__l3vpn_vrf_entry_subs(SubscriptionNode):
     vpn_id: SubscriptionNode
     ebgp_customer_address: SubscriptionNode
@@ -1697,7 +1732,7 @@ class netinfra_inter__netinfra__router__l3vpn_vrf_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.vpn_id, self.ebgp_customer_address]
         return direct
 
-_breaker26: None = None
+_breaker27: None = None
 actor netinfra_inter__netinfra__router__l3vpn_vrf_dst(cb: action(?(router_name: str, l3vpn_vrf_vpn_id: str), ?netinfra_inter__netinfra__router__l3vpn_vrf_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(router_name: str, l3vpn_vrf_vpn_id: str) = None
@@ -1745,7 +1780,47 @@ class netinfra_inter__netinfra__router__l3vpn_vrf_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.vpn_id, self.ebgp_customer_address]
         return direct
 
-_breaker27: None = None
+_breaker28: None = None
+actor netinfra_inter__netinfra__router__state_dst(cb: action(?(router_name: str), ?netinfra_inter__netinfra__router__state, ?Exception) -> None):
+    def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
+        keys: ?(router_name: str) = None
+        inst: ?netinfra_inter__netinfra__router__state = None
+        if n is not None:
+            try:
+                c1 = _at(n, _ID_netinfra_inter__netinfra)
+                e2 = _one(_at(c1, _ID_netinfra_inter__router), 'router')
+                c3 = _at(e2, _ID_netinfra_inter__state)
+                keys = (router_name=e2.get_str(_ID_netinfra_inter__name))
+                here = _present(c3)
+                if here is not None:
+                    inst = netinfra_inter__netinfra__router__state.from_gdata(here)
+            except Exception as e:
+                cb(None, None, e)
+                return
+        cb(keys, inst, err)
+
+    def synced(done: action(str) -> None, owner_id: str) -> None:
+        done(owner_id)
+
+class netinfra_inter__netinfra__router__state_subs(SubscriptionNode):
+    total_packets: SubscriptionNode
+
+    pure def __init__(self, path: ?SubscriptionPath=None) -> None:
+        SubscriptionNode.__init__(self, path)
+        self.total_packets = SubscriptionNode(SubscriptionPath(_ID_netinfra_inter__total_packets, parent=path))
+
+    pure def _direct_children(self) -> list[SubscriptionNode]:
+        direct: list[SubscriptionNode] = [self.total_packets]
+        return direct
+
+    proc def dst(self, cb: action(?(router_name: str), ?netinfra_inter__netinfra__router__state, ?Exception) -> None) -> ygdata.Dst:
+        """A destination rooted here: cb gets, one instance at a time,
+        the keys of the lists on the way down, this container as it is
+        after a change or None when it is gone, and an error."""
+        a = netinfra_inter__netinfra__router__state_dst(cb)
+        return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
+
+_breaker29: None = None
 class netinfra_inter__netinfra__router_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     id: SubscriptionNode
@@ -1756,6 +1831,7 @@ class netinfra_inter__netinfra__router_entry_subs(SubscriptionNode):
     feature_flags: netinfra_inter__netinfra__router__feature_flags_subs
     base_config: netinfra_inter__netinfra__router__base_config_subs
     l3vpn_vrf: netinfra_inter__netinfra__router__l3vpn_vrf_subs
+    state: netinfra_inter__netinfra__router__state_subs
 
     pure def __init__(self, path: ?SubscriptionPath=None) -> None:
         SubscriptionNode.__init__(self, path)
@@ -1768,12 +1844,13 @@ class netinfra_inter__netinfra__router_entry_subs(SubscriptionNode):
         self.feature_flags = netinfra_inter__netinfra__router__feature_flags_subs(SubscriptionPath(_ID_netinfra_inter__feature_flags, parent=path))
         self.base_config = netinfra_inter__netinfra__router__base_config_subs(SubscriptionPath(_ID_netinfra_inter__base_config, parent=path))
         self.l3vpn_vrf = netinfra_inter__netinfra__router__l3vpn_vrf_subs(SubscriptionPath(_ID_netinfra_inter__l3vpn_vrf, parent=path))
+        self.state = netinfra_inter__netinfra__router__state_subs(SubscriptionPath(_ID_netinfra_inter__state, parent=path))
 
     pure def _direct_children(self) -> list[SubscriptionNode]:
-        direct: list[SubscriptionNode] = [self.name, self.id, self.type, self.role, self.mock, self.approval_required, self.feature_flags, self.base_config, self.l3vpn_vrf]
+        direct: list[SubscriptionNode] = [self.name, self.id, self.type, self.role, self.mock, self.approval_required, self.feature_flags, self.base_config, self.l3vpn_vrf, self.state]
         return direct
 
-_breaker28: None = None
+_breaker30: None = None
 actor netinfra_inter__netinfra__router_dst(cb: action(?(router_name: str), ?netinfra_inter__netinfra__router_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(router_name: str) = None
@@ -1804,6 +1881,7 @@ class netinfra_inter__netinfra__router_subs(SubscriptionNode):
     feature_flags: netinfra_inter__netinfra__router__feature_flags_subs
     base_config: netinfra_inter__netinfra__router__base_config_subs
     l3vpn_vrf: netinfra_inter__netinfra__router__l3vpn_vrf_subs
+    state: netinfra_inter__netinfra__router__state_subs
     pure def __init__(self, path: ?SubscriptionPath=None) -> None:
         SubscriptionNode.__init__(self, path)
         self.name = SubscriptionNode(SubscriptionPath(_ID_netinfra_inter__name, parent=path))
@@ -1815,6 +1893,7 @@ class netinfra_inter__netinfra__router_subs(SubscriptionNode):
         self.feature_flags = netinfra_inter__netinfra__router__feature_flags_subs(SubscriptionPath(_ID_netinfra_inter__feature_flags, parent=path))
         self.base_config = netinfra_inter__netinfra__router__base_config_subs(SubscriptionPath(_ID_netinfra_inter__base_config, parent=path))
         self.l3vpn_vrf = netinfra_inter__netinfra__router__l3vpn_vrf_subs(SubscriptionPath(_ID_netinfra_inter__l3vpn_vrf, parent=path))
+        self.state = netinfra_inter__netinfra__router__state_subs(SubscriptionPath(_ID_netinfra_inter__state, parent=path))
 
     pure def entry(self, name: str) -> netinfra_inter__netinfra__router_entry_subs:
         predicates = [
@@ -1831,10 +1910,10 @@ class netinfra_inter__netinfra__router_subs(SubscriptionNode):
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
     pure def _direct_children(self) -> list[SubscriptionNode]:
-        direct: list[SubscriptionNode] = [self.name, self.id, self.type, self.role, self.mock, self.approval_required, self.feature_flags, self.base_config, self.l3vpn_vrf]
+        direct: list[SubscriptionNode] = [self.name, self.id, self.type, self.role, self.mock, self.approval_required, self.feature_flags, self.base_config, self.l3vpn_vrf, self.state]
         return direct
 
-_breaker29: None = None
+_breaker31: None = None
 actor netinfra_inter__netinfra__backbone_link__state_dst(cb: action(?(backbone_link_left_router: str, backbone_link_left_interface: str, backbone_link_right_router: str, backbone_link_right_interface: str), ?netinfra_inter__netinfra__backbone_link__state, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(backbone_link_left_router: str, backbone_link_left_interface: str, backbone_link_right_router: str, backbone_link_right_interface: str) = None
@@ -1874,7 +1953,7 @@ class netinfra_inter__netinfra__backbone_link__state_subs(SubscriptionNode):
         a = netinfra_inter__netinfra__backbone_link__state_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker30: None = None
+_breaker32: None = None
 class netinfra_inter__netinfra__backbone_link_entry_subs(SubscriptionNode):
     left_router: SubscriptionNode
     left_interface: SubscriptionNode
@@ -1894,7 +1973,7 @@ class netinfra_inter__netinfra__backbone_link_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.left_router, self.left_interface, self.right_router, self.right_interface, self.state]
         return direct
 
-_breaker31: None = None
+_breaker33: None = None
 actor netinfra_inter__netinfra__backbone_link_dst(cb: action(?(backbone_link_left_router: str, backbone_link_left_interface: str, backbone_link_right_router: str, backbone_link_right_interface: str), ?netinfra_inter__netinfra__backbone_link_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(backbone_link_left_router: str, backbone_link_left_interface: str, backbone_link_right_router: str, backbone_link_right_interface: str) = None
@@ -1950,7 +2029,7 @@ class netinfra_inter__netinfra__backbone_link_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.left_router, self.left_interface, self.right_router, self.right_interface, self.state]
         return direct
 
-_breaker32: None = None
+_breaker34: None = None
 class netinfra_inter__netinfra__ibgp_fullmesh__router_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     ipv4_address: SubscriptionNode
@@ -1964,7 +2043,7 @@ class netinfra_inter__netinfra__ibgp_fullmesh__router_entry_subs(SubscriptionNod
         direct: list[SubscriptionNode] = [self.name, self.ipv4_address]
         return direct
 
-_breaker33: None = None
+_breaker35: None = None
 actor netinfra_inter__netinfra__ibgp_fullmesh__router_dst(cb: action(?(ibgp_fullmesh_asn: u64, router_name: str), ?netinfra_inter__netinfra__ibgp_fullmesh__router_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(ibgp_fullmesh_asn: u64, router_name: str) = None
@@ -2012,7 +2091,7 @@ class netinfra_inter__netinfra__ibgp_fullmesh__router_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.ipv4_address]
         return direct
 
-_breaker34: None = None
+_breaker36: None = None
 class netinfra_inter__netinfra__ibgp_fullmesh_entry_subs(SubscriptionNode):
     asn: SubscriptionNode
     authentication_key: SubscriptionNode
@@ -2028,7 +2107,7 @@ class netinfra_inter__netinfra__ibgp_fullmesh_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.asn, self.authentication_key, self.router]
         return direct
 
-_breaker35: None = None
+_breaker37: None = None
 actor netinfra_inter__netinfra__ibgp_fullmesh_dst(cb: action(?(ibgp_fullmesh_asn: u64), ?netinfra_inter__netinfra__ibgp_fullmesh_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(ibgp_fullmesh_asn: u64) = None
@@ -2077,7 +2156,7 @@ class netinfra_inter__netinfra__ibgp_fullmesh_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.asn, self.authentication_key, self.router]
         return direct
 
-_breaker36: None = None
+_breaker38: None = None
 actor netinfra_inter__netinfra_dst(cb: action(?netinfra_inter__netinfra, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?netinfra_inter__netinfra = None
@@ -2117,7 +2196,7 @@ class netinfra_inter__netinfra_subs(SubscriptionNode):
         a = netinfra_inter__netinfra_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker37: None = None
+_breaker39: None = None
 actor l3vpn_inter__l3vpns__l3vpn__endpoint__bgp_dst(cb: action(?(l3vpn_name: str, endpoint_device: str, endpoint_interface: str), ?l3vpn_inter__l3vpns__l3vpn__endpoint__bgp, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(l3vpn_name: str, endpoint_device: str, endpoint_interface: str) = None
@@ -2160,7 +2239,7 @@ class l3vpn_inter__l3vpns__l3vpn__endpoint__bgp_subs(SubscriptionNode):
         a = l3vpn_inter__l3vpns__l3vpn__endpoint__bgp_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker38: None = None
+_breaker40: None = None
 actor l3vpn_inter__l3vpns__l3vpn__endpoint__state_dst(cb: action(?(l3vpn_name: str, endpoint_device: str, endpoint_interface: str), ?l3vpn_inter__l3vpns__l3vpn__endpoint__state, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(l3vpn_name: str, endpoint_device: str, endpoint_interface: str) = None
@@ -2211,7 +2290,7 @@ class l3vpn_inter__l3vpns__l3vpn__endpoint__state_subs(SubscriptionNode):
         a = l3vpn_inter__l3vpns__l3vpn__endpoint__state_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker39: None = None
+_breaker41: None = None
 class l3vpn_inter__l3vpns__l3vpn__endpoint_entry_subs(SubscriptionNode):
     device: SubscriptionNode
     interface: SubscriptionNode
@@ -2239,7 +2318,7 @@ class l3vpn_inter__l3vpns__l3vpn__endpoint_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.device, self.interface, self.site, self.site_network_access, self.provider_ipv4_address, self.customer_ipv4_address, self.ipv4_prefix_length, self.bgp, self.state]
         return direct
 
-_breaker40: None = None
+_breaker42: None = None
 actor l3vpn_inter__l3vpns__l3vpn__endpoint_dst(cb: action(?(l3vpn_name: str, endpoint_device: str, endpoint_interface: str), ?l3vpn_inter__l3vpns__l3vpn__endpoint_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(l3vpn_name: str, endpoint_device: str, endpoint_interface: str) = None
@@ -2302,7 +2381,7 @@ class l3vpn_inter__l3vpns__l3vpn__endpoint_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.device, self.interface, self.site, self.site_network_access, self.provider_ipv4_address, self.customer_ipv4_address, self.ipv4_prefix_length, self.bgp, self.state]
         return direct
 
-_breaker41: None = None
+_breaker43: None = None
 class l3vpn_inter__l3vpns__l3vpn_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     description: SubscriptionNode
@@ -2318,7 +2397,7 @@ class l3vpn_inter__l3vpns__l3vpn_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.endpoint]
         return direct
 
-_breaker42: None = None
+_breaker44: None = None
 actor l3vpn_inter__l3vpns__l3vpn_dst(cb: action(?(l3vpn_name: str), ?l3vpn_inter__l3vpns__l3vpn_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(l3vpn_name: str) = None
@@ -2367,7 +2446,7 @@ class l3vpn_inter__l3vpns__l3vpn_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.endpoint]
         return direct
 
-_breaker43: None = None
+_breaker45: None = None
 actor l3vpn_inter__l3vpns_dst(cb: action(?l3vpn_inter__l3vpns, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         inst: ?l3vpn_inter__l3vpns = None
@@ -2403,7 +2482,7 @@ class l3vpn_inter__l3vpns_subs(SubscriptionNode):
         a = l3vpn_inter__l3vpns_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker44: None = None
+_breaker46: None = None
 class root_subs(SubscriptionNode):
     netinfra: netinfra_inter__netinfra_subs
     l3vpns: l3vpn_inter__l3vpns_subs

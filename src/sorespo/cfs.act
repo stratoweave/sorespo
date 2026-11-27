@@ -40,6 +40,36 @@ class Router(base.Router):
 
         return o
 
+actor RouterTransform(path: ttt.Path, update_oper: action(?y_0_oper.netinfra__netinfra__router_entry)->None, lower_tree_provider: ?gdata.TreeProvider):
+    _oper = base.Router.new_state(path)
+    _subs = gdata.SubscriptionManager(lower_tree_provider!, str(path))
+
+    def on_inter_state(root: ?y_1_oper.root, err: ?Exception, router_name: ?str):
+        if err is not None:
+            print("cfs.RouterTransform RFS subscription error: {err}", err=True)
+            return
+
+        if root is not None:
+            for r in root.netinfra.router:
+                if r.name == router_name:
+                    state = r.state
+                    if state is not None:
+                        # print("CFS->[{r.name}]: {state.total_packets}")
+                        _oper.state.total_packets = state.total_packets
+                        update_oper(_oper)
+    
+    def on_conf(conf: y_0.netinfra__netinfra__router_entry, linked: gdata.Node):
+        router_name = conf.name
+        dst = y_1_oper.dst(lambda r, e: on_inter_state(r, e, router_name))
+        want: set[gdata.Delivery] = set()
+        want.add(dst.deliver({
+            y_1_oper.subs.netinfra.router.entry(router_name).state.subscribe(),
+        }))
+        _subs.declare(want)
+
+    def shutdown():
+        pass
+
 
 class BBLink(base.BBLink):
     def transform(self, i):

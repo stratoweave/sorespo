@@ -108,7 +108,7 @@ module sorespo-rfs {
             config false;
             description
                 "test interface counter value";
-            leaf counter {
+            leaf packets {
               type uint64;
             }
           }

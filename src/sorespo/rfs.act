@@ -876,39 +876,39 @@ class TestInterface(base.TestInterface):
 
 actor TestInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs__rfs__test_interface)->None, dev: swdev.DeviceMgr):
     _subs = gdata.SubscriptionManager(swdev.DeviceTreeProvider(dev), str(path))
-    _oper = base.BBInterface.new_state(path)
+    _oper = base.TestInterface.new_state(path)
 
-    # def publish(oper_status: ?str):
-    #     _oper.state.oper_status = oper_status
-    #     update_oper(_oper)
+    def publish(packets: ?u64):
+        _oper.state.packets = packets
+        update_oper(_oper)
 
     def on_srl_state(root: ?srl25_oper_root, err: ?Exception):
-        status: ?str = None
-        print("Executing on_srl_state")
         if err is not None:
             print("TestInterfaceTransform subscription error: {err}", err=True)
         elif root is not None:
+            packets: u64 = 0
             for interface in root.interface:
+                if interface.name == "system0" or interface.name == "mgmt0":
+                    continue
                 raw = interface.oper_state
-                print("State of interface {{interface.name}} - {{raw}}")
-                # if raw == "up":
-                #     status = "up"
-                # elif raw == "down":
-                #     status = "down"
-                # elif raw is not None:
-                #     status = "unknown"
-        # publish(status)
-        # publish("up")
+                if raw == "down":
+                    continue
+                out_packets = interface.statistics.out_packets
+                # print("packets out: {out_packets}")
+                if out_packets is not None:
+                    packets += out_packets
+                # for subif in interface.subinterface:
+                #     print("iface[{interface.name}]/subif[{subif.index}]: {subif.statistics.out_packets}")
+            # print("publish {packets}")
+            publish(packets)
 
     def on_conf(conf: y_2.stratoweave_rfs__rfs__test_interface):
-        print("TestInterfaceTransform on_conf")
-        print(str(path))
         want: set[gdata.Delivery] = set()
         modset = dev.get_modules().0
         if "srl_nokia-system" in modset:
             srl_dst = srl25_oper.dst(on_srl_state)
             want.add(srl_dst.deliver({
-                srl25_oper.subs.interface.oper_state.subscribe(period=1.0)
+                srl25_oper.subs.interface.subscribe(period=3.0)
             }))
         _subs.declare(want)
 

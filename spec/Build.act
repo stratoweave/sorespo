@@ -3,8 +3,8 @@ fingerprint = 0xcb43a968b1316986
 dependencies = {
     "stratoweave": (
         repo_url="https://github.com/stratoweave/stratoweave",
-        url="https://github.com/stratoweave/stratoweave/archive/391ce78047eb973c5f33d553d3854a8f64ef5906.zip",
-        hash="N-V-__8AACg9EgFGJEYYXBjyItS9iOEKTQnR-dFbmgtPP7yu"
+        url="https://github.com/stratoweave/stratoweave/archive/02786b437e14ea94f3ac590d200779411e24fe49.zip",
+        hash="N-V-__8AAOC9gQDbQ4Y-TAeOFs30XrIxHF97tfRz0daRjn4C"
     ),
     "tmf": (
         follows="stratoweave.actmf"

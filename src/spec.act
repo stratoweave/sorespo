@@ -1,22 +1,28 @@
-import file
+"""The system specification of sorespo, compiled in the build
 
-import stratoweave.build
+derive_modules generates the Acton source of the modules of the system
+specification from the YANG files below spec/yang/ and YANG text of the
+stratoweave library and of the tmf package. acton build calls it to derive
+those modules: the entry of derived_modules in Build.act names it.
+"""
+
+import std.build.derive as derive
+
+import stratoweave.build as swbuild
 import stratoweave.device_schema as swds
 import stratoweave.swyang as swyang
 import tmf.tmf_yang as tmf_yang
 
-actor main(env):
-    fc = file.FileCap(env.cap)
 
-    # JUNOS marks lists "ordered-by user" in many places where the order has no
-    # effect on the applied configuration.
-    crpd_order_paths = [
-            "/jc:configuration/protocols/bgp/group/neighbor",
-            "/jc:configuration/protocols/mpls/interface",
-    ]
+# JUNOS marks lists "ordered-by user" in many places where the order has no
+# effect on the applied configuration.
+crpd_order_paths = [
+    "/jc:configuration/protocols/bgp/group/neighbor",
+    "/jc:configuration/protocols/mpls/interface",
+]
 
-    # Keep only the XR nodes that sorespo actively uses.
-    xr_paths = [
+# Keep only the XR nodes that sorespo actively uses.
+xr_paths = [
     "/um-hostname-cfg:hostname",
     "/um-hostname-cfg:hostname/system-network-name",
     "/um-interface-cfg:interfaces",
@@ -173,9 +179,9 @@ actor main(env):
     "/ipv4-bgp-oper:bgp/instances/instance/instance-active/vrfs/vrf/neighbors/neighbor/last-notify-error-subcode",
 ]
 
-    # Keep only the cRPD configuration nodes that sorespo's RFS transforms
-    # actively write to.
-    crpd_paths = [
+# Keep only the cRPD configuration nodes that sorespo's RFS transforms
+# actively write to.
+crpd_paths = [
     "/jc:configuration/interfaces/interface/description",
     "/jc:configuration/interfaces/interface/mac",
     "/jc:configuration/interfaces/interface/mtu",
@@ -281,9 +287,9 @@ actor main(env):
     "/jc:configuration/version",
 ]
 
-    # Keep only the SRL configuration nodes that sorespo's RFS transforms
-    # actively write to.
-    srl_paths = [
+# Keep only the SRL configuration nodes that sorespo's RFS transforms
+# actively write to.
+srl_paths = [
     "/srl_nokia-system:system/name/host-name",
     "/srl_nokia-if:interface/name",
     "/srl_nokia-if:interface/description",
@@ -352,8 +358,8 @@ actor main(env):
     "/srl_nokia-tunnel-if:tunnel-interface/vxlan-interface/ingress/vni",
 ]
 
-    # Keep only the Huawei VRP (NE40E 8.22.0) nodes that sorespo actively uses.
-    huawei_paths = [
+# Keep only the Huawei VRP (NE40E 8.22.0) nodes that sorespo actively uses.
+huawei_paths = [
     "/system:system/system-info/sys-name",
     "/ifm:ifm/interfaces/interface/name",
     "/ifm:ifm/interfaces/interface/class",
@@ -414,66 +420,74 @@ actor main(env):
     "/ni:network-instance/instances/instance/bgp:bgp/base-process/peers/peer/afs/af/type",
 ]
 
-    # The paths referenced by these leafrefs are invalid - missing module
-    # imports. We explicitly allow resolving the target leaf type to fallback to
-    # a string so that we can avoid adding more models here ...
-    broken_leafrefs = [
-        "/network-instance/protocols/isis/instance/export-policy",
-        "/network-instance/protocols/isis/instance/authentication/keychain",
-        "/network-instance/protocols/isis/instance/interface/level/authentication/keychain",
-        "/network-instance/protocols/isis/instance/interface/authentication/keychain",
-        "/network-instance/protocols/isis/instance/level/authentication/keychain",
-        "/network-instance/protocols/bgp/authentication/keychain",
-        "/network-instance/protocols/bgp/rib-management/table/route-table-import",
-        "/network-instance/protocols/bgp/group/authentication/keychain",
-        "/network-instance/protocols/bgp/group/send-default-route/export-policy",
-        "/network-instance/protocols/bgp/neighbor/authentication/keychain",
-        "/network-instance/protocols/bgp/neighbor/send-default-route/export-policy",
-    ]
+# The paths referenced by these leafrefs are invalid - missing module
+# imports. We explicitly allow resolving the target leaf type to fallback to
+# a string so that we can avoid adding more models here ...
+broken_leafrefs = [
+    "/network-instance/protocols/isis/instance/export-policy",
+    "/network-instance/protocols/isis/instance/authentication/keychain",
+    "/network-instance/protocols/isis/instance/interface/level/authentication/keychain",
+    "/network-instance/protocols/isis/instance/interface/authentication/keychain",
+    "/network-instance/protocols/isis/instance/level/authentication/keychain",
+    "/network-instance/protocols/bgp/authentication/keychain",
+    "/network-instance/protocols/bgp/rib-management/table/route-table-import",
+    "/network-instance/protocols/bgp/group/authentication/keychain",
+    "/network-instance/protocols/bgp/group/send-default-route/export-policy",
+    "/network-instance/protocols/bgp/neighbor/authentication/keychain",
+    "/network-instance/protocols/bgp/neighbor/send-default-route/export-policy",
+]
 
-    def __startup__():
-        try:
-            cfs_layer = stratoweave.build.Layer.from_dir(fc, "yang/cfs")
-            cfs_layer.models.extend([
-                swyang.stratoweave,
-                swyang.ietf_inet_types,
-                swyang.ietf_yang_types,
-                tmf_yang.ietf_yang_tmf_map,
-                tmf_yang.swtmf.replace("TMF640_STORE_TRANSFORM", "sorespo.tmf.Tmf640Store"),
-                tmf_yang.swtmf640
-            ])
-            inter_layer = stratoweave.build.Layer.from_dir(fc, "yang/inter")
-            inter_layer.models.extend([swyang.stratoweave, swyang.ietf_inet_types])
-            rfs_layer = stratoweave.build.Layer.from_dir(fc, "yang/rfs")
-            rfs_layer.models.extend([swyang.stratoweave, swyang.rfs, swyang.ssh, swyang.ietf_inet_types, swyang.ietf_yang_types])
 
-            spec = stratoweave.build.SysSpec("sorespo", [
-                cfs_layer,
-                inter_layer,
-                rfs_layer,
-            ], [
-                stratoweave.build.DeviceType.from_dir(fc, "CiscoIosXr_25_3_1", "yang/CiscoIosXr_25_3_1",
-                    transforms=[
-                        swds.filter_schema(xr_paths),
-                    ]),
-                stratoweave.build.DeviceType.from_dir(fc, "JuniperCRPD_24_4R1_9", "yang/JuniperCRPD_24_4R1_9",
-                    transforms=[
-                        swds.filter_schema(crpd_paths),
-                        swds.remove_list_user_order(crpd_order_paths),
-                    ]),
-                stratoweave.build.DeviceType.from_dir(fc, "NokiaSRLinux_25_3_2", "yang/NokiaSRLinux_25_3_2",
-                    transforms=[
-                        swds.filter_schema(srl_paths),
-                    ]),
-                stratoweave.build.DeviceType.from_dir(fc, "HuaweiNE40E_8_22_0", "yang/HuaweiNE40E_8_22_0",
-                    transforms=[
-                        swds.filter_schema(huawei_paths),
-                    ]),
-            ])
-            compiled_spec = spec.compile(broken_leafrefs)
-            compiled_spec.gen_app(fc, "../src/")
-        except Exception as exc:
-            print(exc, err=True)
-            env.exit(1)
-        else:
-            env.exit(0)
+def derive_modules(inputs: dict[str, derive.InputFile]) -> dict[str, str]:
+    """Generate the source of the derived modules of sorespo
+
+    Compiles the system specification of sorespo from the YANG files below
+    spec/yang/, and returns the Acton source of each module by module name:
+    sorespo.sysspec and every module below sorespo.layers and
+    sorespo.devices. The layers also get YANG text of the stratoweave
+    library and of the tmf package, from constants of stratoweave.swyang
+    and of tmf.tmf_yang. The schema of each device type is filtered with
+    the list of YANG paths that this module has for it.
+
+    acton build calls this function to derive those modules. The entry of
+    derived_modules in Build.act names the function and its input files.
+    inputs holds each input file by its path from the project root.
+    """
+    cfs_layer = swbuild.Layer(swbuild.yang_files(inputs, "spec/yang/cfs"))
+    cfs_layer.models.extend([
+        swyang.stratoweave,
+        swyang.ietf_inet_types,
+        swyang.ietf_yang_types,
+        tmf_yang.ietf_yang_tmf_map,
+        tmf_yang.swtmf.replace("TMF640_STORE_TRANSFORM", "sorespo.tmf.Tmf640Store"),
+        tmf_yang.swtmf640
+    ])
+    inter_layer = swbuild.Layer(swbuild.yang_files(inputs, "spec/yang/inter"))
+    inter_layer.models.extend([swyang.stratoweave, swyang.ietf_inet_types])
+    rfs_layer = swbuild.Layer(swbuild.yang_files(inputs, "spec/yang/rfs"))
+    rfs_layer.models.extend([swyang.stratoweave, swyang.rfs, swyang.ssh, swyang.ietf_inet_types, swyang.ietf_yang_types])
+
+    spec = swbuild.SysSpec("sorespo", [
+        cfs_layer,
+        inter_layer,
+        rfs_layer,
+    ], [
+        swbuild.DeviceType("CiscoIosXr_25_3_1", swbuild.yang_files(inputs, "spec/yang/CiscoIosXr_25_3_1"),
+            transforms=[
+                swds.filter_schema(xr_paths),
+            ]),
+        swbuild.DeviceType("JuniperCRPD_24_4R1_9", swbuild.yang_files(inputs, "spec/yang/JuniperCRPD_24_4R1_9"),
+            transforms=[
+                swds.filter_schema(crpd_paths),
+                swds.remove_list_user_order(crpd_order_paths),
+            ]),
+        swbuild.DeviceType("NokiaSRLinux_25_3_2", swbuild.yang_files(inputs, "spec/yang/NokiaSRLinux_25_3_2"),
+            transforms=[
+                swds.filter_schema(srl_paths),
+            ]),
+        swbuild.DeviceType("HuaweiNE40E_8_22_0", swbuild.yang_files(inputs, "spec/yang/HuaweiNE40E_8_22_0"),
+            transforms=[
+                swds.filter_schema(huawei_paths),
+            ]),
+    ])
+    return spec.compile(broken_leafrefs).modules()

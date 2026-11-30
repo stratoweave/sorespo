@@ -6,19 +6,31 @@ dependencies = {
         url="https://github.com/stratoweave/rtrsecrets/archive/bf73dd3c7e72b0fdba1f8ab1fb34f3ab4065a8eb.zip",
         hash="N-V-__8AAK9wAADxB6AbC8U3o-ZfIBijw05ghhE_vJNAtt9_"
     ),
-    "spec": (
-        path="spec"
-    ),
     "stratoweave": (
-        follows="spec.stratoweave"
+        repo_url="https://github.com/stratoweave/stratoweave",
+        url="https://github.com/stratoweave/stratoweave/archive/3f63e277f36cbd84e3d661e941a95c8e561130c9.zip",
+        hash="N-V-__8AAJF6fgCp4XFmldZGcwMibKrSSJ4PfOwhlly2Tmlo"
     ),
     "timeseries": (
         repo_url="https://github.com/stratoweave/timeseries",
         url="https://github.com/stratoweave/timeseries/archive/61e0da9753285e2677173a316cf28cb243292b38.zip",
         hash="N-V-__8AAAUlAACtZkFcqozk8OGOfg8WsuqymxfDJtVwIjEA"
     ),
+    "tmf": (
+        follows="stratoweave.actmf"
+    ),
     "yang": (
         follows="stratoweave.yang"
     )
 }
 zig_dependencies = {}
+derived_modules = {
+    {
+        sorespo.devices.*,
+        sorespo.layers.*,
+        sorespo.sysspec
+    }: (
+        function=spec.derive_modules,
+        inputs=["spec/yang/"]
+    )
+}

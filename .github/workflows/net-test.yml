@@ -53,7 +53,7 @@ jobs:
       # If we're using IMAGE_PATH=ghcr.io/... login to ghcr.io using GITHUB_TOKEN
       # TODO: what about other (external) registries that require login?
       - name: Login to ghcr.io
-        if: ${{ startsWith(env.IMAGE_PATH, 'ghcr.io') && (inputs.testenv == 'quicklab' || inputs.testenv == 'quicklab-crpd' || inputs.testenv == 'quicklab-xrd') }}
+        if: ${{ startsWith(env.IMAGE_PATH, 'ghcr.io') && (inputs.testenv == 'quicklab' || inputs.testenv == 'quicklab-crpd' || inputs.testenv == 'quicklab-xrd' || inputs.testenv == 'quicklab-arcos') }}
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
       - name: "Start quicklab"

@@ -435,6 +435,7 @@ generated_device_types: dict[str, swdev.DeviceType] = {
                     '/srl_nokia-tunnel-if:tunnel-interface/vxlan-interface/index',
                     '/srl_nokia-tunnel-if:tunnel-interface/vxlan-interface/type',
                     '/srl_nokia-tunnel-if:tunnel-interface/vxlan-interface/ingress/vni',
+                    '/srl_nokia-tools-system:system/srl_nokia-tools-app-mgmt:app-management/application',
                 ]),
             ],
         ),

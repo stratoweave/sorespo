@@ -1,5 +1,6 @@
 import yang.adata
 import yang.gdata as gdata
+import std.xml as xml
 import stratoweave.device as swdev
 import stratoweave.ttt
 from stratoweave.exception import UnsupportedDevice
@@ -26,6 +27,10 @@ import sorespo.devices.HuaweiNE40E_8_22_0 as hw822
 from sorespo.devices.NokiaSRLinux_25_3_2_oper import root as srl25_oper_root
 
 CRPD = True
+
+NS_NETCONF_BASE = "urn:ietf:params:xml:ns:netconf:base:1.0"
+NS_SRL_SYSTEM = "urn:nokia.com:srlinux:general:system"
+NS_SRL_SYSTEM_INFO = "urn:nokia.com:srlinux:linux:system-info"
 
 _SRL_AES1_SALT = b"\x01\x00sorespo!\x6f"
 
@@ -240,7 +245,7 @@ end-policy
             print("RFS /rfs{{{di.name}}}/base-config transform for Nokia SRLinux", err=True)
             dev = srl25.root()
             device_name = di.name
-            dev.system.name.host_name = device_name
+            dev.srl_nokia_system_system.name.host_name = device_name
             index = dev.interface.create("system0").subinterface.create(0)
             index.ipv4.admin_state = "enable"
             index.ipv4.address.create("{i.ipv4_address}/32")
@@ -878,9 +883,42 @@ actor TestInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs
     _subs = gdata.SubscriptionManager(swdev.DeviceTreeProvider(dev), str(path))
     _oper = base.TestInterface.new_state(path)
 
+    # Reactive prototype: when this interface goes oper-down, push a change to
+    # the device with raw NETCONF RPCs (not through the declarative config).
+    _watched = "ethernet-1/2"
+    # Edge detection: act once per down transition. oper data is redelivered on
+    # every subscription period, and an RPC is not idempotent like config.
+    var _reacted = False
+
     def publish(packets: ?u64):
         _oper.state.packets = packets
         update_oper(_oper)
+
+    def _on_commit(reply: ?xml.Node, err: ?Exception):
+        if err is not None:
+            print("TestInterfaceTransform commit failed: {err}", err=True)
+            _reacted = False
+        else:
+            print("TestInterfaceTransform reaction committed on {path}", err=True)
+
+    def _on_edit(reply: ?xml.Node, err: ?Exception):
+        if err is not None:
+            print("TestInterfaceTransform edit-config failed: {err}", err=True)
+            _reacted = False
+            return
+        dev.rpc_xml(_on_commit, xml.Node("commit", [(None, NS_NETCONF_BASE)]))
+
+    def react(why: str):
+        # SR Linux takes edits in the candidate datastore, then a commit. The
+        # system information location is not managed by sorespo's schema.
+        location = xml.Node("location", text=why)
+        info = xml.Node("information", [(None, NS_SRL_SYSTEM_INFO)], children=[location])
+        system = xml.Node("system", [(None, NS_SRL_SYSTEM)], children=[info])
+        edit = xml.Node("edit-config", [(None, NS_NETCONF_BASE)], children=[
+            xml.Node("target", children=[xml.Node("candidate")]),
+            xml.Node("config", children=[system])
+        ])
+        dev.rpc_xml(_on_edit, edit)
 
     def on_srl_state(root: ?srl25_oper_root, err: ?Exception):
         if err is not None:
@@ -892,13 +930,19 @@ actor TestInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs
                     continue
                 raw = interface.oper_state
                 if raw == "down":
+                    if interface.name == _watched and not _reacted:
+                        _reacted = True
+                        react("{_watched} down, set by sorespo reactive transform")
                     continue
+                if interface.name == _watched:
+                    _reacted = False
                 out_packets = interface.statistics.out_packets
                 # print("packets out: {out_packets}")
                 if out_packets is not None:
                     packets += out_packets
-                # for subif in interface.subinterface:
-                #     print("iface[{interface.name}]/subif[{subif.index}]: {subif.statistics.out_packets}")
+                if interface.name == "ethernet-1/2":
+                    for subif in interface.subinterface:
+                        print("iface[{interface.name}]/subif[{subif.index}]: {subif.statistics.out_packets}")
             # print("publish {packets}")
             publish(packets)
 
@@ -908,7 +952,7 @@ actor TestInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs
         if "srl_nokia-system" in modset:
             srl_dst = srl25_oper.dst(on_srl_state)
             want.add(srl_dst.deliver({
-                srl25_oper.subs.interface.subscribe(period=3.0)
+                srl25_oper.subs.interface.subscribe(period=25.0)
             }))
         _subs.declare(want)
 

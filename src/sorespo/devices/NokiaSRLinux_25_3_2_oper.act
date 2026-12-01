@@ -872,7 +872,7 @@ srl_nokia_interfaces_vlans_TPID_0X9200: Identityref = Identityref('TPID_0X9200',
 srl_nokia_interfaces_vlans_TPID_ANY: Identityref = Identityref('TPID_ANY', ns='urn:nokia.com:srlinux:chassis:interfaces-vlans', mod='srl_nokia-interfaces-vlans', pfx='srl_nokia-if-vlan')
 
 
-SRC_DNODE_CHILD_0: DContainer = DContainer(module='srl_nokia-system', namespace='urn:nokia.com:srlinux:general:system', prefix='srl_nokia-system', name='system', config=True, description='Enclosing container for system management', presence=False, adata_name='system', children=[
+SRC_DNODE_CHILD_0: DContainer = DContainer(module='srl_nokia-system', namespace='urn:nokia.com:srlinux:general:system', prefix='srl_nokia-system', name='system', config=True, description='Enclosing container for system management', presence=False, adata_name='srl_nokia_system_system', children=[
     DContainer(module='srl_nokia-system-name', namespace='urn:nokia.com:srlinux:chassis:system-name', prefix='srl_nokia-system-name', name='name', config=True, description='Contains configuration and state related to system naming', presence=False, adata_name='name', children=[
         DLeaf(module='srl_nokia-system-name', namespace='urn:nokia.com:srlinux:chassis:system-name', prefix='srl_nokia-system-name', name='host-name', config=True, description='The system host name', is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=Ranges([(1, 63)]), patterns=[YangPattern(yang_regex='(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\\-]*[a-zA-Z0-9])\\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\\-]*[A-Za-z0-9])', pcre='^((([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\\-]*[a-zA-Z0-9])\\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\\-]*[A-Za-z0-9]))$', invert=False)]), adata_name='host_name')
     ])
@@ -1190,6 +1190,26 @@ DMust(condition=".='srl_nokia-if:bridged' or .='srl_nokia-if:routed'", descripti
             ], type=DTypeIdentityref(name='identityref', description=None, reference=None, units=None, exts=[], builtin_type='identityref', default=None, identity_bases=[_base_srl_nokia_interfaces_si_type], identities=_identities), adata_name='type'),
         DContainer(module='srl_nokia-tunnel-interfaces', namespace='urn:nokia.com:srlinux:vxlan:tunnel-interfaces', prefix='srl_nokia-tunnel-if', name='ingress', config=True, presence=False, adata_name='ingress', children=[
             DLeaf(module='srl_nokia-tunnel-interfaces', namespace='urn:nokia.com:srlinux:vxlan:tunnel-interfaces', prefix='srl_nokia-tunnel-if', name='vni', config=True, description='Ingress VXLAN Network Identifier of the VXLAN subinterface.\n\nThe egress VNI is determined by the static egress-vni configured in the associated destination\nor by the dynamic egress-vni learned from the control plane.', is_key=False, mandatory=True, type=DTypeIntegerUnsigned(name='uint32', description=None, reference=None, units=None, exts=[], builtin_type='uint32', default=None, ranges=Ranges([(1, 16777215)])), adata_name='vni')
+        ])
+    ])
+])
+
+SRC_DNODE_CHILD_35: DContainer = DContainer(module='srl_nokia-tools-system', namespace='urn:nokia.com:srlinux:general:tools-system', prefix='srl_nokia-tools-system', name='system', config=True, description='Enclosing container for system management.', presence=True, adata_name='srl_nokia_tools_system_system', children=[
+    DContainer(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='app-management', config=True, description='Operational commands related to app-management', presence=True, adata_name='app_management', children=[
+        DList(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='application', key=['name'], config=True, description='List of all applications managed by the application manager', min_elements=0, ordered_by='system', adata_name='application', children=[
+            DLeaf(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='name', config=True, description='Unique name of this application instance', is_key=True, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='name'),
+            DLeaf(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='stop', config=True, description='Terminate the application instance gracefully', is_key=False, mandatory=False, type=DTypeEmpty(name='empty', description=None, reference=None, units=None, exts=[], builtin_type='empty', default=None), adata_name='stop'),
+            DLeaf(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='start', config=True, description='Start the application instance', is_key=False, mandatory=False, type=DTypeEmpty(name='empty', description=None, reference=None, units=None, exts=[], builtin_type='empty', default=None), adata_name='start'),
+            DContainer(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='restart', config=True, description="Restart the application instance\n\nThe best restart that is supported by the application is used if neither 'warm' or 'cold' is specified. If 'warm' restart is supported that will be used, or 'cold' if 'warm' is unavailable.\n\nA 'warm' restart will result in the application leaving its state in IDB during the restart, and recovering it post restart. This restart type results in less disruption to surrounding applications that would depend on the restarting applications state.\n\nA 'cold' restart will result in a normal stop/start of the application, including the purging of its state in IDB.", presence=True, adata_name='restart', children=[
+                DLeaf(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='warm', config=True, description='Perform a warm restart of the application instance', is_key=False, mandatory=False, type=DTypeEmpty(name='empty', description=None, reference=None, units=None, exts=[], builtin_type='empty', default=None), adata_name='warm'),
+                DLeaf(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='cold', config=True, description='Perform a cold restart of the application instance', is_key=False, mandatory=False, type=DTypeEmpty(name='empty', description=None, reference=None, units=None, exts=[], builtin_type='empty', default=None), adata_name='cold')
+            ]),
+            DLeaf(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='reload', config=True, description='Reload the configuration of the application instance', is_key=False, mandatory=False, type=DTypeEmpty(name='empty', description=None, reference=None, units=None, exts=[], builtin_type='empty', default=None), adata_name='reload'),
+            DLeaf(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='quit', config=True, description='Terminate the application instance, requesting it to core dump', is_key=False, mandatory=False, type=DTypeEmpty(name='empty', description=None, reference=None, units=None, exts=[], builtin_type='empty', default=None), adata_name='quit'),
+            DLeaf(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='kill', config=True, description='Terminate the application instance ungracefully', is_key=False, mandatory=False, type=DTypeEmpty(name='empty', description=None, reference=None, units=None, exts=[], builtin_type='empty', default=None), adata_name='kill'),
+            DContainer(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='statistics', config=True, description='Top-level grouping of operational commands related to application statistics', presence=False, adata_name='statistics', children=[
+                DLeaf(module='srl_nokia-tools-app-mgmt', namespace='urn:nokia.com:srlinux:app:tools-app-mgmt', prefix='srl_nokia-tools-app-mgmt', name='clear', config=True, description='Clear statistics for this application instance', is_key=False, mandatory=False, type=DTypeEmpty(name='empty', description=None, reference=None, units=None, exts=[], builtin_type='empty', default=None), adata_name='clear')
+            ])
         ])
     ])
 ])
@@ -2378,10 +2398,10 @@ SRC_DNODE_IDENTITY_282: DIdentity = DIdentity(module='srl_nokia-interfaces-vlans
     ])
 
 SRC_DNODE: DRoot = DRoot(
-    children=[SRC_DNODE_CHILD_0, SRC_DNODE_CHILD_1, SRC_DNODE_CHILD_16, SRC_DNODE_CHILD_34],
+    children=[SRC_DNODE_CHILD_0, SRC_DNODE_CHILD_1, SRC_DNODE_CHILD_16, SRC_DNODE_CHILD_34, SRC_DNODE_CHILD_35],
     identities=[SRC_DNODE_IDENTITY_0, SRC_DNODE_IDENTITY_1, SRC_DNODE_IDENTITY_2, SRC_DNODE_IDENTITY_3, SRC_DNODE_IDENTITY_4, SRC_DNODE_IDENTITY_5, SRC_DNODE_IDENTITY_6, SRC_DNODE_IDENTITY_7, SRC_DNODE_IDENTITY_8, SRC_DNODE_IDENTITY_9, SRC_DNODE_IDENTITY_10, SRC_DNODE_IDENTITY_11, SRC_DNODE_IDENTITY_12, SRC_DNODE_IDENTITY_13, SRC_DNODE_IDENTITY_14, SRC_DNODE_IDENTITY_15, SRC_DNODE_IDENTITY_16, SRC_DNODE_IDENTITY_17, SRC_DNODE_IDENTITY_18, SRC_DNODE_IDENTITY_19, SRC_DNODE_IDENTITY_20, SRC_DNODE_IDENTITY_21, SRC_DNODE_IDENTITY_22, SRC_DNODE_IDENTITY_23, SRC_DNODE_IDENTITY_24, SRC_DNODE_IDENTITY_25, SRC_DNODE_IDENTITY_26, SRC_DNODE_IDENTITY_27, SRC_DNODE_IDENTITY_28, SRC_DNODE_IDENTITY_29, SRC_DNODE_IDENTITY_30, SRC_DNODE_IDENTITY_31, SRC_DNODE_IDENTITY_32, SRC_DNODE_IDENTITY_33, SRC_DNODE_IDENTITY_34, SRC_DNODE_IDENTITY_35, SRC_DNODE_IDENTITY_36, SRC_DNODE_IDENTITY_37, SRC_DNODE_IDENTITY_38, SRC_DNODE_IDENTITY_39, SRC_DNODE_IDENTITY_40, SRC_DNODE_IDENTITY_41, SRC_DNODE_IDENTITY_42, SRC_DNODE_IDENTITY_43, SRC_DNODE_IDENTITY_44, SRC_DNODE_IDENTITY_45, SRC_DNODE_IDENTITY_46, SRC_DNODE_IDENTITY_47, SRC_DNODE_IDENTITY_48, SRC_DNODE_IDENTITY_49, SRC_DNODE_IDENTITY_50, SRC_DNODE_IDENTITY_51, SRC_DNODE_IDENTITY_52, SRC_DNODE_IDENTITY_53, SRC_DNODE_IDENTITY_54, SRC_DNODE_IDENTITY_55, SRC_DNODE_IDENTITY_56, SRC_DNODE_IDENTITY_57, SRC_DNODE_IDENTITY_58, SRC_DNODE_IDENTITY_59, SRC_DNODE_IDENTITY_60, SRC_DNODE_IDENTITY_61, SRC_DNODE_IDENTITY_62, SRC_DNODE_IDENTITY_63, SRC_DNODE_IDENTITY_64, SRC_DNODE_IDENTITY_65, SRC_DNODE_IDENTITY_66, SRC_DNODE_IDENTITY_67, SRC_DNODE_IDENTITY_68, SRC_DNODE_IDENTITY_69, SRC_DNODE_IDENTITY_70, SRC_DNODE_IDENTITY_71, SRC_DNODE_IDENTITY_72, SRC_DNODE_IDENTITY_73, SRC_DNODE_IDENTITY_74, SRC_DNODE_IDENTITY_75, SRC_DNODE_IDENTITY_76, SRC_DNODE_IDENTITY_77, SRC_DNODE_IDENTITY_78, SRC_DNODE_IDENTITY_79, SRC_DNODE_IDENTITY_80, SRC_DNODE_IDENTITY_81, SRC_DNODE_IDENTITY_82, SRC_DNODE_IDENTITY_83, SRC_DNODE_IDENTITY_84, SRC_DNODE_IDENTITY_85, SRC_DNODE_IDENTITY_86, SRC_DNODE_IDENTITY_87, SRC_DNODE_IDENTITY_88, SRC_DNODE_IDENTITY_89, SRC_DNODE_IDENTITY_90, SRC_DNODE_IDENTITY_91, SRC_DNODE_IDENTITY_92, SRC_DNODE_IDENTITY_93, SRC_DNODE_IDENTITY_94, SRC_DNODE_IDENTITY_95, SRC_DNODE_IDENTITY_96, SRC_DNODE_IDENTITY_97, SRC_DNODE_IDENTITY_98, SRC_DNODE_IDENTITY_99, SRC_DNODE_IDENTITY_100, SRC_DNODE_IDENTITY_101, SRC_DNODE_IDENTITY_102, SRC_DNODE_IDENTITY_103, SRC_DNODE_IDENTITY_104, SRC_DNODE_IDENTITY_105, SRC_DNODE_IDENTITY_106, SRC_DNODE_IDENTITY_107, SRC_DNODE_IDENTITY_108, SRC_DNODE_IDENTITY_109, SRC_DNODE_IDENTITY_110, SRC_DNODE_IDENTITY_111, SRC_DNODE_IDENTITY_112, SRC_DNODE_IDENTITY_113, SRC_DNODE_IDENTITY_114, SRC_DNODE_IDENTITY_115, SRC_DNODE_IDENTITY_116, SRC_DNODE_IDENTITY_117, SRC_DNODE_IDENTITY_118, SRC_DNODE_IDENTITY_119, SRC_DNODE_IDENTITY_120, SRC_DNODE_IDENTITY_121, SRC_DNODE_IDENTITY_122, SRC_DNODE_IDENTITY_123, SRC_DNODE_IDENTITY_124, SRC_DNODE_IDENTITY_125, SRC_DNODE_IDENTITY_126, SRC_DNODE_IDENTITY_127, SRC_DNODE_IDENTITY_128, SRC_DNODE_IDENTITY_129, SRC_DNODE_IDENTITY_130, SRC_DNODE_IDENTITY_131, SRC_DNODE_IDENTITY_132, SRC_DNODE_IDENTITY_133, SRC_DNODE_IDENTITY_134, SRC_DNODE_IDENTITY_135, SRC_DNODE_IDENTITY_136, SRC_DNODE_IDENTITY_137, SRC_DNODE_IDENTITY_138, SRC_DNODE_IDENTITY_139, SRC_DNODE_IDENTITY_140, SRC_DNODE_IDENTITY_141, SRC_DNODE_IDENTITY_142, SRC_DNODE_IDENTITY_143, SRC_DNODE_IDENTITY_144, SRC_DNODE_IDENTITY_145, SRC_DNODE_IDENTITY_146, SRC_DNODE_IDENTITY_147, SRC_DNODE_IDENTITY_148, SRC_DNODE_IDENTITY_149, SRC_DNODE_IDENTITY_150, SRC_DNODE_IDENTITY_151, SRC_DNODE_IDENTITY_152, SRC_DNODE_IDENTITY_153, SRC_DNODE_IDENTITY_154, SRC_DNODE_IDENTITY_155, SRC_DNODE_IDENTITY_156, SRC_DNODE_IDENTITY_157, SRC_DNODE_IDENTITY_158, SRC_DNODE_IDENTITY_159, SRC_DNODE_IDENTITY_160, SRC_DNODE_IDENTITY_161, SRC_DNODE_IDENTITY_162, SRC_DNODE_IDENTITY_163, SRC_DNODE_IDENTITY_164, SRC_DNODE_IDENTITY_165, SRC_DNODE_IDENTITY_166, SRC_DNODE_IDENTITY_167, SRC_DNODE_IDENTITY_168, SRC_DNODE_IDENTITY_169, SRC_DNODE_IDENTITY_170, SRC_DNODE_IDENTITY_171, SRC_DNODE_IDENTITY_172, SRC_DNODE_IDENTITY_173, SRC_DNODE_IDENTITY_174, SRC_DNODE_IDENTITY_175, SRC_DNODE_IDENTITY_176, SRC_DNODE_IDENTITY_177, SRC_DNODE_IDENTITY_178, SRC_DNODE_IDENTITY_179, SRC_DNODE_IDENTITY_180, SRC_DNODE_IDENTITY_181, SRC_DNODE_IDENTITY_182, SRC_DNODE_IDENTITY_183, SRC_DNODE_IDENTITY_184, SRC_DNODE_IDENTITY_185, SRC_DNODE_IDENTITY_186, SRC_DNODE_IDENTITY_187, SRC_DNODE_IDENTITY_188, SRC_DNODE_IDENTITY_189, SRC_DNODE_IDENTITY_190, SRC_DNODE_IDENTITY_191, SRC_DNODE_IDENTITY_192, SRC_DNODE_IDENTITY_193, SRC_DNODE_IDENTITY_194, SRC_DNODE_IDENTITY_195, SRC_DNODE_IDENTITY_196, SRC_DNODE_IDENTITY_197, SRC_DNODE_IDENTITY_198, SRC_DNODE_IDENTITY_199, SRC_DNODE_IDENTITY_200, SRC_DNODE_IDENTITY_201, SRC_DNODE_IDENTITY_202, SRC_DNODE_IDENTITY_203, SRC_DNODE_IDENTITY_204, SRC_DNODE_IDENTITY_205, SRC_DNODE_IDENTITY_206, SRC_DNODE_IDENTITY_207, SRC_DNODE_IDENTITY_208, SRC_DNODE_IDENTITY_209, SRC_DNODE_IDENTITY_210, SRC_DNODE_IDENTITY_211, SRC_DNODE_IDENTITY_212, SRC_DNODE_IDENTITY_213, SRC_DNODE_IDENTITY_214, SRC_DNODE_IDENTITY_215, SRC_DNODE_IDENTITY_216, SRC_DNODE_IDENTITY_217, SRC_DNODE_IDENTITY_218, SRC_DNODE_IDENTITY_219, SRC_DNODE_IDENTITY_220, SRC_DNODE_IDENTITY_221, SRC_DNODE_IDENTITY_222, SRC_DNODE_IDENTITY_223, SRC_DNODE_IDENTITY_224, SRC_DNODE_IDENTITY_225, SRC_DNODE_IDENTITY_226, SRC_DNODE_IDENTITY_227, SRC_DNODE_IDENTITY_228, SRC_DNODE_IDENTITY_229, SRC_DNODE_IDENTITY_230, SRC_DNODE_IDENTITY_231, SRC_DNODE_IDENTITY_232, SRC_DNODE_IDENTITY_233, SRC_DNODE_IDENTITY_234, SRC_DNODE_IDENTITY_235, SRC_DNODE_IDENTITY_236, SRC_DNODE_IDENTITY_237, SRC_DNODE_IDENTITY_238, SRC_DNODE_IDENTITY_239, SRC_DNODE_IDENTITY_240, SRC_DNODE_IDENTITY_241, SRC_DNODE_IDENTITY_242, SRC_DNODE_IDENTITY_243, SRC_DNODE_IDENTITY_244, SRC_DNODE_IDENTITY_245, SRC_DNODE_IDENTITY_246, SRC_DNODE_IDENTITY_247, SRC_DNODE_IDENTITY_248, SRC_DNODE_IDENTITY_249, SRC_DNODE_IDENTITY_250, SRC_DNODE_IDENTITY_251, SRC_DNODE_IDENTITY_252, SRC_DNODE_IDENTITY_253, SRC_DNODE_IDENTITY_254, SRC_DNODE_IDENTITY_255, SRC_DNODE_IDENTITY_256, SRC_DNODE_IDENTITY_257, SRC_DNODE_IDENTITY_258, SRC_DNODE_IDENTITY_259, SRC_DNODE_IDENTITY_260, SRC_DNODE_IDENTITY_261, SRC_DNODE_IDENTITY_262, SRC_DNODE_IDENTITY_263, SRC_DNODE_IDENTITY_264, SRC_DNODE_IDENTITY_265, SRC_DNODE_IDENTITY_266, SRC_DNODE_IDENTITY_267, SRC_DNODE_IDENTITY_268, SRC_DNODE_IDENTITY_269, SRC_DNODE_IDENTITY_270, SRC_DNODE_IDENTITY_271, SRC_DNODE_IDENTITY_272, SRC_DNODE_IDENTITY_273, SRC_DNODE_IDENTITY_274, SRC_DNODE_IDENTITY_275, SRC_DNODE_IDENTITY_276, SRC_DNODE_IDENTITY_277, SRC_DNODE_IDENTITY_278, SRC_DNODE_IDENTITY_279, SRC_DNODE_IDENTITY_280, SRC_DNODE_IDENTITY_281, SRC_DNODE_IDENTITY_282],
     rpcs=[],
-    module_metadata={'urn:nokia.com:srlinux:general:extensions':('srl_nokia-extensions', '2024-10-31', [], False), 'urn:nokia.com:srlinux:general:features':('srl_nokia-features', '2025-03-31', [], False), 'urn:nokia.com:srlinux:general:common':('srl_nokia-common', '2025-03-31', [], False), 'urn:nokia.com:srlinux:vxlan:tunnel':('srl_nokia-tunnel', '2024-07-31', [], True), 'urn:nokia.com:srlinux:pw:pw-tunnel':('srl_nokia-pw-tunnel', '2024-07-31', [], True), 'urn:nokia.com:srlinux:net-inst:connection-point-pseudowires':('srl_nokia-connection-point-pseudowires', '2025-03-31', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table-shg':('srl_nokia-bridge-table-shg', '2024-10-31', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table-mac-limit':('srl_nokia-bridge-table-mac-limit', '2024-03-31', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table-mac-duplication':('srl_nokia-bridge-table-mac-duplication', '2021-03-31', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table-mac-learning':('srl_nokia-bridge-table-mac-learning', '2020-06-30', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table':('srl_nokia-bridge-table', '2024-07-31', [], False), 'urn:nokia.com:srlinux:general:system':('srl_nokia-system', '2025-03-31', [], True), 'urn:nokia.com:srlinux:linux:load-balancing':('srl_nokia-load-balancing', '2025-03-31', [], True), 'urn:nokia.com:srlinux:chassis:platform':('srl_nokia-platform', '2024-03-31', [], True), 'urn:nokia.com:srlinux:chassis:platform-pipeline-counters':('srl_nokia-platform-pipeline-counters', '2024-10-31', [], False), 'urn:nokia.com:srlinux:chassis:platform-lc':('srl_nokia-platform-lc', '2025-03-31', [], True), 'urn:nokia.com:srlinux:chassis:interfaces-bridge-table':('srl_nokia-interfaces-bridge-table', '2021-06-30', [], False), 'urn:nokia.com:srlinux:chassis:if-ip':('srl_nokia-if-ip', '2025-03-31', [], False), 'urn:nokia.com:srlinux:chassis:interfaces':('srl_nokia-interfaces', '2025-03-31', [], True), 'urn:nokia.com:srlinux:net-inst:icmp':('srl_nokia-icmp', '2021-11-30', [], False), 'urn:nokia.com:srlinux:net-inst:network-instance':('srl_nokia-network-instance', '2025-03-31', [], True), 'urn:nokia.com:srlinux:vxlan:tunnel-interfaces':('srl_nokia-tunnel-interfaces', '2023-10-31', [], True), 'urn:nokia.com:srlinux:te:traffic-engineering':('srl_nokia-traffic-engineering', '2025-03-31', [], True), 'urn:nokia.com:srlinux:general:system-protocols':('srl_nokia-system-protocols', '2025-03-31', [], True), 'urn:nokia.com:srlinux:chassis:system-name':('srl_nokia-system-name', '2019-11-30', [], True), 'urn:nokia.com:srlinux:label:mpls-label-management':('srl_nokia-mpls-label-management', '2024-03-31', [], True), 'urn:nokia.com:srlinux:segrt:segment-routing':('srl_nokia-segment-routing', '2024-10-31', [], True), 'urn:nokia.com:srlinux:flexible-algorithms-types':('srl_nokia-flexible-algorithms-types', '2025-03-31', [], False), 'urn:nokia.com:srlinux:general:isis-types':('srl_nokia-isis-types', '2024-10-31', [], False), 'urn:ietf:params:xml:ns:yang:ietf-yang-types':('ietf-yang-types', '2013-07-15', [], False), 'urn:nokia.com:srlinux:general:ospf-types':('srl_nokia-ospf-types', '2023-03-31', [], False), 'urn:nokia.com:srlinux:general:policy-types':('srl_nokia-policy-types', '2025-03-31', [], False), 'urn:nokia.com:srlinux:plcy:routing-policy':('srl_nokia-routing-policy', '2025-03-31', [], True), 'urn:nokia.com:srlinux:ldp:ldp':('srl_nokia-ldp', '2025-03-31', [], True), 'urn:nokia.com:srlinux:linux:keychains':('srl_nokia-keychains', '2024-10-31', [], True), 'urn:nokia.com:srlinux:isis:isis-lsdb-types':('srl_nokia-isis-lsdb-types', '2025-03-31', [], False), 'urn:nokia.com:srlinux:isis:isis-lsdb':('srl_nokia-isis-lsdb', '2025-03-31', [], False), 'urn:nokia.com:srlinux:isis:isis':('srl_nokia-isis', '2025-03-31', [], True), 'urn:nokia.com:srlinux:chassis:interfaces-vlans':('srl_nokia-interfaces-vlans', '2025-03-31', [], True), 'urn:nokia.com:srlinux:bgp:bgp':('srl_nokia-bgp', '2025-03-31', [], True), 'urn:nokia.com:srlinux:bgp:bgp-vpn':('srl_nokia-bgp-vpn', '2025-03-31', [], True), 'urn:nokia.com:srlinux:net-inst:bgp-evpn':('srl_nokia-bgp-evpn', '2024-10-31', [], True)},
+    module_metadata={'urn:nokia.com:srlinux:general:extensions':('srl_nokia-extensions', '2024-10-31', [], False), 'urn:nokia.com:srlinux:general:features':('srl_nokia-features', '2025-03-31', [], False), 'urn:nokia.com:srlinux:general:common':('srl_nokia-common', '2025-03-31', [], False), 'urn:nokia.com:srlinux:vxlan:tunnel':('srl_nokia-tunnel', '2024-07-31', [], True), 'urn:nokia.com:srlinux:pw:pw-tunnel':('srl_nokia-pw-tunnel', '2024-07-31', [], True), 'urn:nokia.com:srlinux:net-inst:connection-point-pseudowires':('srl_nokia-connection-point-pseudowires', '2025-03-31', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table-shg':('srl_nokia-bridge-table-shg', '2024-10-31', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table-mac-limit':('srl_nokia-bridge-table-mac-limit', '2024-03-31', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table-mac-duplication':('srl_nokia-bridge-table-mac-duplication', '2021-03-31', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table-mac-learning':('srl_nokia-bridge-table-mac-learning', '2020-06-30', [], False), 'urn:nokia.com:srlinux:net-inst:bridge-table':('srl_nokia-bridge-table', '2024-07-31', [], False), 'urn:nokia.com:srlinux:general:system':('srl_nokia-system', '2025-03-31', [], True), 'urn:nokia.com:srlinux:linux:load-balancing':('srl_nokia-load-balancing', '2025-03-31', [], True), 'urn:nokia.com:srlinux:chassis:platform':('srl_nokia-platform', '2024-03-31', [], True), 'urn:nokia.com:srlinux:chassis:platform-pipeline-counters':('srl_nokia-platform-pipeline-counters', '2024-10-31', [], False), 'urn:nokia.com:srlinux:chassis:platform-lc':('srl_nokia-platform-lc', '2025-03-31', [], True), 'urn:nokia.com:srlinux:chassis:interfaces-bridge-table':('srl_nokia-interfaces-bridge-table', '2021-06-30', [], False), 'urn:nokia.com:srlinux:chassis:if-ip':('srl_nokia-if-ip', '2025-03-31', [], False), 'urn:nokia.com:srlinux:chassis:interfaces':('srl_nokia-interfaces', '2025-03-31', [], True), 'urn:nokia.com:srlinux:net-inst:icmp':('srl_nokia-icmp', '2021-11-30', [], False), 'urn:nokia.com:srlinux:net-inst:network-instance':('srl_nokia-network-instance', '2025-03-31', [], True), 'urn:nokia.com:srlinux:vxlan:tunnel-interfaces':('srl_nokia-tunnel-interfaces', '2023-10-31', [], True), 'urn:nokia.com:srlinux:te:traffic-engineering':('srl_nokia-traffic-engineering', '2025-03-31', [], True), 'urn:nokia.com:srlinux:general:tools-system':('srl_nokia-tools-system', '2019-11-30', [], True), 'urn:nokia.com:srlinux:app:tools-app-mgmt':('srl_nokia-tools-app-mgmt', '2022-03-31', [], True), 'urn:nokia.com:srlinux:general:system-protocols':('srl_nokia-system-protocols', '2025-03-31', [], True), 'urn:nokia.com:srlinux:chassis:system-name':('srl_nokia-system-name', '2019-11-30', [], True), 'urn:nokia.com:srlinux:label:mpls-label-management':('srl_nokia-mpls-label-management', '2024-03-31', [], True), 'urn:nokia.com:srlinux:segrt:segment-routing':('srl_nokia-segment-routing', '2024-10-31', [], True), 'urn:nokia.com:srlinux:flexible-algorithms-types':('srl_nokia-flexible-algorithms-types', '2025-03-31', [], False), 'urn:nokia.com:srlinux:general:isis-types':('srl_nokia-isis-types', '2024-10-31', [], False), 'urn:ietf:params:xml:ns:yang:ietf-yang-types':('ietf-yang-types', '2013-07-15', [], False), 'urn:nokia.com:srlinux:general:ospf-types':('srl_nokia-ospf-types', '2023-03-31', [], False), 'urn:nokia.com:srlinux:general:policy-types':('srl_nokia-policy-types', '2025-03-31', [], False), 'urn:nokia.com:srlinux:plcy:routing-policy':('srl_nokia-routing-policy', '2025-03-31', [], True), 'urn:nokia.com:srlinux:ldp:ldp':('srl_nokia-ldp', '2025-03-31', [], True), 'urn:nokia.com:srlinux:linux:keychains':('srl_nokia-keychains', '2024-10-31', [], True), 'urn:nokia.com:srlinux:isis:isis-lsdb-types':('srl_nokia-isis-lsdb-types', '2025-03-31', [], False), 'urn:nokia.com:srlinux:isis:isis-lsdb':('srl_nokia-isis-lsdb', '2025-03-31', [], False), 'urn:nokia.com:srlinux:isis:isis':('srl_nokia-isis', '2025-03-31', [], True), 'urn:nokia.com:srlinux:chassis:interfaces-vlans':('srl_nokia-interfaces-vlans', '2025-03-31', [], True), 'urn:nokia.com:srlinux:bgp:bgp':('srl_nokia-bgp', '2025-03-31', [], True), 'urn:nokia.com:srlinux:bgp:bgp-vpn':('srl_nokia-bgp-vpn', '2025-03-31', [], True), 'urn:nokia.com:srlinux:net-inst:bgp-evpn':('srl_nokia-bgp-evpn', '2024-10-31', [], True)},
 )
 
 SRC_YANG_0: str = r"""module ietf-yang-types {
@@ -33336,7 +33356,140 @@ SRC_YANG_38: str = r"""module srl_nokia-system {
 }
 """
 
-SRC_YANG_39: str = r"""module srl_nokia-traffic-engineering {
+SRC_YANG_39: str = r"""module srl_nokia-tools-app-mgmt {
+  yang-version 1.1;
+  namespace "urn:nokia.com:srlinux:app:tools-app-mgmt";
+  prefix srl_nokia-tools-app-mgmt;
+
+  import srl_nokia-tools-system {
+    prefix srl-tools-system;
+  }
+
+  organization
+    "Nokia";
+  contact
+    "Nokia SR Linux Support
+     Web: <http://www.nokia.com>";
+  description
+    "Model for operational commands for app-management.";
+
+  revision 2022-03-31 {
+    description
+      "SRLinux 22.3.1";
+  }
+  revision 2019-11-30 {
+    description
+      "SRLinux 19.11.1";
+  }
+
+  grouping tools-app-mgmt-stats-top {
+    container statistics {
+      description
+        "Top-level grouping of operational commands related to application statistics";
+      leaf clear {
+        type empty;
+        description
+          "Clear statistics for this application instance";
+      }
+    }
+  }
+
+  grouping tools-app-mgmt-top {
+    container app-management {
+      presence "Configure tools system app-management";
+      description
+        "Operational commands related to app-management";
+      list application {
+        description
+          "List of all applications managed by the application manager";
+        key "name";
+        leaf name {
+          type string;
+          description
+            "Unique name of this application instance";
+        }
+        leaf stop {
+          type empty;
+          description
+            "Terminate the application instance gracefully";
+        }
+        leaf start {
+          type empty;
+          description
+            "Start the application instance";
+        }
+        container restart {
+          presence "Restart the application instance";
+          leaf warm {
+            type empty;
+            description
+              "Perform a warm restart of the application instance";
+          }
+          leaf cold {
+            type empty;
+            description
+              "Perform a cold restart of the application instance";
+          }
+          description
+            "Restart the application instance
+
+             The best restart that is supported by the application is used if neither 'warm' or 'cold' is specified. If 'warm' restart is supported that will be used, or 'cold' if 'warm' is unavailable.
+
+             A 'warm' restart will result in the application leaving its state in IDB during the restart, and recovering it post restart. This restart type results in less disruption to surrounding applications that would depend on the restarting applications state.
+
+             A 'cold' restart will result in a normal stop/start of the application, including the purging of its state in IDB.";
+        }
+        leaf reload {
+          type empty;
+          description
+            "Reload the configuration of the application instance";
+        }
+        leaf quit {
+          type empty;
+          description
+            "Terminate the application instance, requesting it to core dump";
+        }
+        leaf kill {
+          type empty;
+          description
+            "Terminate the application instance ungracefully";
+        }
+        uses tools-app-mgmt-stats-top;
+      }
+    }
+  }
+
+  augment "/srl-tools-system:system" {
+    uses tools-app-mgmt-top;
+  }
+}"""
+
+SRC_YANG_40: str = r"""module srl_nokia-tools-system {
+  yang-version 1.1;
+  namespace "urn:nokia.com:srlinux:general:tools-system";
+  prefix srl_nokia-tools-system;
+
+  organization
+    "Nokia";
+  contact
+    "Nokia SR Linux Support
+     Web: <http://www.nokia.com>";
+  description
+    "Model for operational commands on system.";
+
+  revision 2019-11-30 {
+    description
+      "SRLinux 19.11.1";
+  }
+
+  container system {
+    presence "Configure tools system";
+    description
+      "Enclosing container for system management.";
+  }
+}"""
+
+SRC_YANG_41: str = r"""module srl_nokia-traffic-engineering {
   yang-version 1.1;
   namespace "urn:nokia.com:srlinux:te:traffic-engineering";
   prefix srl_nokia-te;
@@ -33623,7 +33776,7 @@ SRC_YANG_39: str = r"""module srl_nokia-traffic-engineering {
 }
 """
 
-SRC_YANG_40: str = r"""module srl_nokia-tunnel-interfaces {
+SRC_YANG_42: str = r"""module srl_nokia-tunnel-interfaces {
   yang-version 1.1;
   namespace "urn:nokia.com:srlinux:vxlan:tunnel-interfaces";
   prefix srl_nokia-tunnel-if;
@@ -33909,7 +34062,7 @@ SRC_YANG_40: str = r"""module srl_nokia-tunnel-interfaces {
 }
 """
 
-SRC_YANG_41: str = r"""module srl_nokia-tunnel {
+SRC_YANG_43: str = r"""module srl_nokia-tunnel {
   yang-version 1.1;
   namespace "urn:nokia.com:srlinux:vxlan:tunnel";
   prefix srl_nokia-tunnel;
@@ -34002,13 +34155,16 @@ pure def src_yang() -> list[YangSource]:
         (name='srl_nokia-system-name', revision='2019-11-30', src=SRC_YANG_36),
         (name='srl_nokia-system-protocols', revision='2025-03-31', src=SRC_YANG_37),
         (name='srl_nokia-system', revision='2025-03-31', src=SRC_YANG_38),
-        (name='srl_nokia-traffic-engineering', revision='2025-03-31', src=SRC_YANG_39),
-        (name='srl_nokia-tunnel-interfaces', revision='2023-10-31', src=SRC_YANG_40),
-        (name='srl_nokia-tunnel', revision='2024-07-31', src=SRC_YANG_41),
+        (name='srl_nokia-tools-app-mgmt', revision='2022-03-31', src=SRC_YANG_39),
+        (name='srl_nokia-tools-system', revision='2019-11-30', src=SRC_YANG_40),
+        (name='srl_nokia-traffic-engineering', revision='2025-03-31', src=SRC_YANG_41),
+        (name='srl_nokia-tunnel-interfaces', revision='2023-10-31', src=SRC_YANG_42),
+        (name='srl_nokia-tunnel', revision='2024-07-31', src=SRC_YANG_43),
     ]
 
 
 NS_ietf_yang_types: str = 'urn:ietf:params:xml:ns:yang:ietf-yang-types'
+NS_srl_nokia_tools_app_mgmt: str = 'urn:nokia.com:srlinux:app:tools-app-mgmt'
 NS_srl_nokia_bgp: str = 'urn:nokia.com:srlinux:bgp:bgp'
 NS_srl_nokia_bgp_vpn: str = 'urn:nokia.com:srlinux:bgp:bgp-vpn'
 NS_srl_nokia_if_ip: str = 'urn:nokia.com:srlinux:chassis:if-ip'
@@ -34028,6 +34184,7 @@ NS_srl_nokia_ospf_types: str = 'urn:nokia.com:srlinux:general:ospf-types'
 NS_srl_nokia_policy_types: str = 'urn:nokia.com:srlinux:general:policy-types'
 NS_srl_nokia_system: str = 'urn:nokia.com:srlinux:general:system'
 NS_srl_nokia_system_protocols: str = 'urn:nokia.com:srlinux:general:system-protocols'
+NS_srl_nokia_tools_system: str = 'urn:nokia.com:srlinux:general:tools-system'
 NS_srl_nokia_isis: str = 'urn:nokia.com:srlinux:isis:isis'
 NS_srl_nokia_isis_lsdb: str = 'urn:nokia.com:srlinux:isis:isis-lsdb'
 NS_srl_nokia_isis_lsdb_types: str = 'urn:nokia.com:srlinux:isis:isis-lsdb-types'
@@ -34164,6 +34321,20 @@ _ID_srl_nokia_network_instance__vxlan_interface: ygdata.Id = ygdata.Id(NS_srl_no
 _ID_srl_nokia_system__system: ygdata.Id = ygdata.Id(NS_srl_nokia_system, 'system')
 _ID_srl_nokia_system_name__host_name: ygdata.Id = ygdata.Id(NS_srl_nokia_system_name, 'host-name')
 _ID_srl_nokia_system_name__name: ygdata.Id = ygdata.Id(NS_srl_nokia_system_name, 'name')
+_ID_srl_nokia_tools_app_mgmt__app_management: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'app-management')
+_ID_srl_nokia_tools_app_mgmt__application: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'application')
+_ID_srl_nokia_tools_app_mgmt__clear: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'clear')
+_ID_srl_nokia_tools_app_mgmt__cold: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'cold')
+_ID_srl_nokia_tools_app_mgmt__kill: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'kill')
+_ID_srl_nokia_tools_app_mgmt__name: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'name')
+_ID_srl_nokia_tools_app_mgmt__quit: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'quit')
+_ID_srl_nokia_tools_app_mgmt__reload: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'reload')
+_ID_srl_nokia_tools_app_mgmt__restart: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'restart')
+_ID_srl_nokia_tools_app_mgmt__start: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'start')
+_ID_srl_nokia_tools_app_mgmt__statistics: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'statistics')
+_ID_srl_nokia_tools_app_mgmt__stop: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'stop')
+_ID_srl_nokia_tools_app_mgmt__warm: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'warm')
+_ID_srl_nokia_tools_system__system: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_system, 'system')
 _ID_srl_nokia_tunnel_interfaces__index: ygdata.Id = ygdata.Id(NS_srl_nokia_tunnel_interfaces, 'index')
 _ID_srl_nokia_tunnel_interfaces__ingress: ygdata.Id = ygdata.Id(NS_srl_nokia_tunnel_interfaces, 'ingress')
 _ID_srl_nokia_tunnel_interfaces__name: ygdata.Id = ygdata.Id(NS_srl_nokia_tunnel_interfaces, 'name')
@@ -34174,7 +34345,7 @@ _ID_srl_nokia_tunnel_interfaces__vxlan_interface: ygdata.Id = ygdata.Id(NS_srl_n
 
 
 _breaker1: None = None
-class srl_nokia_system__system__name(yadata.MNode):
+class srl_nokia_system__srl_nokia_system_system__name(yadata.MNode):
     host_name: ?str
 
     mut def __init__(self, host_name: ?str=None) -> None:
@@ -34184,35 +34355,35 @@ class srl_nokia_system__system__name(yadata.MNode):
         return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-system:system', 'srl_nokia-system-name:name'], prev=prev)
 
     @staticmethod
-    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_system__system__name:
+    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_system__srl_nokia_system_system__name:
         if n is not None:
-            return srl_nokia_system__system__name(host_name=n.get_opt_str(_ID_srl_nokia_system_name__host_name))
-        return srl_nokia_system__system__name()
+            return srl_nokia_system__srl_nokia_system_system__name(host_name=n.get_opt_str(_ID_srl_nokia_system_name__host_name))
+        return srl_nokia_system__srl_nokia_system_system__name()
 
-    mut def copy(self) -> srl_nokia_system__system__name:
+    mut def copy(self) -> srl_nokia_system__srl_nokia_system_system__name:
         """Create a deep copy of this adata object"""
-        return srl_nokia_system__system__name.from_gdata(self.to_gdata())
+        return srl_nokia_system__srl_nokia_system_system__name.from_gdata(self.to_gdata())
 
 
 _breaker2: None = None
-class srl_nokia_system__system(yadata.MNode):
-    name: srl_nokia_system__system__name
+class srl_nokia_system__srl_nokia_system_system(yadata.MNode):
+    name: srl_nokia_system__srl_nokia_system_system__name
 
-    mut def __init__(self, name: ?srl_nokia_system__system__name=None) -> None:
-        self.name = name if name is not None else srl_nokia_system__system__name()
+    mut def __init__(self, name: ?srl_nokia_system__srl_nokia_system_system__name=None) -> None:
+        self.name = name if name is not None else srl_nokia_system__srl_nokia_system_system__name()
 
     mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
         return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-system:system'], prev=prev)
 
     @staticmethod
-    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_system__system:
+    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_system__srl_nokia_system_system:
         if n is not None:
-            return srl_nokia_system__system(name=srl_nokia_system__system__name.from_gdata(n.get_opt_cnt(_ID_srl_nokia_system_name__name)))
-        return srl_nokia_system__system()
+            return srl_nokia_system__srl_nokia_system_system(name=srl_nokia_system__srl_nokia_system_system__name.from_gdata(n.get_opt_cnt(_ID_srl_nokia_system_name__name)))
+        return srl_nokia_system__srl_nokia_system_system()
 
-    mut def copy(self) -> srl_nokia_system__system:
+    mut def copy(self) -> srl_nokia_system__srl_nokia_system_system:
         """Create a deep copy of this adata object"""
-        return srl_nokia_system__system.from_gdata(self.to_gdata())
+        return srl_nokia_system__srl_nokia_system_system.from_gdata(self.to_gdata())
 
 
 _breaker3: None = None
@@ -35754,17 +35925,215 @@ class srl_nokia_tunnel_interfaces__tunnel_interface(yadata.MKeyedList[str, srl_n
 
 
 _breaker56: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart(yadata.MNode):
+    warm: ?bool
+    cold: ?bool
+
+    mut def __init__(self, warm: ?bool=None, cold: ?bool=None) -> None:
+        self.warm = warm
+        self.cold = cold
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system', 'srl_nokia-tools-app-mgmt:app-management', 'application', 'restart'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart:
+        if n is not None:
+            return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart(warm=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__warm), cold=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__cold))
+        return None
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart:
+        """Create a deep copy of this adata object"""
+        ad = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart.from_gdata(self.to_gdata())
+        if ad is not None:
+            return ad
+        raise Exception('Unreachable in srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart.copy()')
+
+
+_breaker57: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics(yadata.MNode):
+    clear: ?bool
+
+    mut def __init__(self, clear: ?bool=None) -> None:
+        self.clear = clear
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system', 'srl_nokia-tools-app-mgmt:app-management', 'application', 'statistics'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics:
+        if n is not None:
+            return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics(clear=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__clear))
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics()
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics:
+        """Create a deep copy of this adata object"""
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics.from_gdata(self.to_gdata())
+
+
+_breaker58: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry(yadata.MNode):
+    name: str
+    stop: ?bool
+    start: ?bool
+    restart: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart
+    reload: ?bool
+    quit: ?bool
+    kill: ?bool
+    statistics: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics
+
+    mut def __init__(self, name: str, stop: ?bool=None, start: ?bool=None, restart: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart=None, reload: ?bool=None, quit: ?bool=None, kill: ?bool=None, statistics: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics=None) -> None:
+        self.name = name
+        self.stop = stop
+        self.start = start
+        self.restart = restart
+        self.reload = reload
+        self.quit = quit
+        self.kill = kill
+        self.statistics = statistics if statistics is not None else srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics()
+
+    mut def create_restart(self, warm: ?bool=None, cold: ?bool=None) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart:
+        existing = self.restart
+        if existing is not None:
+            if warm is not None:
+                existing.warm = warm
+            if cold is not None:
+                existing.cold = cold
+            return existing
+        res = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart(warm=warm, cold=cold)
+        self.restart = res
+        return res
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system', 'srl_nokia-tools-app-mgmt:app-management', 'application'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ygdata.Node) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry:
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry(name=n.get_str(_ID_srl_nokia_tools_app_mgmt__name), stop=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__stop), start=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__start), restart=srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart.from_gdata(n.get_opt_cnt(_ID_srl_nokia_tools_app_mgmt__restart)), reload=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__reload), quit=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__quit), kill=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__kill), statistics=srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics.from_gdata(n.get_opt_cnt(_ID_srl_nokia_tools_app_mgmt__statistics)))
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry:
+        """Create a deep copy of this adata object"""
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry.from_gdata(self.to_gdata())
+
+_breaker59: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application(yadata.MKeyedList[str, srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry]):
+    mut def __init__(self, elements: list[srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry]=[]) -> None:
+        yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
+
+    mut def create(self, key: str, stop: ?bool=None, start: ?bool=None, reload: ?bool=None, quit: ?bool=None, kill: ?bool=None) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry:
+        e = self.get(key)
+        if e is not None:
+            if stop is not None:
+                e.stop = stop
+            if start is not None:
+                e.start = start
+            if reload is not None:
+                e.reload = reload
+            if quit is not None:
+                e.quit = quit
+            if kill is not None:
+                e.kill = kill
+            return e
+        name = key
+        res = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry(name=name, stop=stop, start=start, reload=reload, quit=quit, kill=kill)
+        self._append(res)
+        return res
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.List) -> list[srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry]:
+        if n is not None:
+            return [srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry.from_gdata(e) for e in n.entries()]
+        return []
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application:
+        """Create a deep copy of this list object"""
+        # Copy each element in the list
+        copied_elements = []
+        for e in self:
+            ce = e.copy()
+            if ce is not None:
+                copied_elements.append(ce)
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application(elements=copied_elements)
+
+
+_breaker60: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management(yadata.MNode):
+    application: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application
+
+    mut def __init__(self, application: list[srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry]=[]) -> None:
+        self.application = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application(elements=application)
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system', 'srl_nokia-tools-app-mgmt:app-management'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management:
+        if n is not None:
+            return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management(application=srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application.from_gdata(n.get_opt_list(_ID_srl_nokia_tools_app_mgmt__application)))
+        return None
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management:
+        """Create a deep copy of this adata object"""
+        ad = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management.from_gdata(self.to_gdata())
+        if ad is not None:
+            return ad
+        raise Exception('Unreachable in srl_nokia_tools_system__srl_nokia_tools_system_system__app_management.copy()')
+
+
+_breaker61: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system(yadata.MNode):
+    app_management: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management
+
+    mut def __init__(self, app_management: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management=None) -> None:
+        self.app_management = app_management
+
+    mut def create_app_management(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management:
+        existing = self.app_management
+        if existing is not None:
+            return existing
+        res = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management()
+        self.app_management = res
+        return res
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> ?srl_nokia_tools_system__srl_nokia_tools_system_system:
+        if n is not None:
+            return srl_nokia_tools_system__srl_nokia_tools_system_system(app_management=srl_nokia_tools_system__srl_nokia_tools_system_system__app_management.from_gdata(n.get_opt_cnt(_ID_srl_nokia_tools_app_mgmt__app_management)))
+        return None
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system:
+        """Create a deep copy of this adata object"""
+        ad = srl_nokia_tools_system__srl_nokia_tools_system_system.from_gdata(self.to_gdata())
+        if ad is not None:
+            return ad
+        raise Exception('Unreachable in srl_nokia_tools_system__srl_nokia_tools_system_system.copy()')
+
+
+_breaker62: None = None
 class root(yadata.MNode):
-    system: srl_nokia_system__system
+    srl_nokia_system_system: srl_nokia_system__srl_nokia_system_system
     interface: srl_nokia_interfaces__interface
     network_instance: srl_nokia_network_instance__network_instance
     tunnel_interface: srl_nokia_tunnel_interfaces__tunnel_interface
+    srl_nokia_tools_system_system: ?srl_nokia_tools_system__srl_nokia_tools_system_system
 
-    mut def __init__(self, system: ?srl_nokia_system__system=None, interface: list[srl_nokia_interfaces__interface_entry]=[], network_instance: list[srl_nokia_network_instance__network_instance_entry]=[], tunnel_interface: list[srl_nokia_tunnel_interfaces__tunnel_interface_entry]=[]) -> None:
-        self.system = system if system is not None else srl_nokia_system__system()
+    mut def __init__(self, srl_nokia_system_system: ?srl_nokia_system__srl_nokia_system_system=None, interface: list[srl_nokia_interfaces__interface_entry]=[], network_instance: list[srl_nokia_network_instance__network_instance_entry]=[], tunnel_interface: list[srl_nokia_tunnel_interfaces__tunnel_interface_entry]=[], srl_nokia_tools_system_system: ?srl_nokia_tools_system__srl_nokia_tools_system_system=None) -> None:
+        self.srl_nokia_system_system = srl_nokia_system_system if srl_nokia_system_system is not None else srl_nokia_system__srl_nokia_system_system()
         self.interface = srl_nokia_interfaces__interface(elements=interface)
         self.network_instance = srl_nokia_network_instance__network_instance(elements=network_instance)
         self.tunnel_interface = srl_nokia_tunnel_interfaces__tunnel_interface(elements=tunnel_interface)
+        self.srl_nokia_tools_system_system = srl_nokia_tools_system_system
+
+    mut def create_srl_nokia_tools_system_system(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system:
+        existing = self.srl_nokia_tools_system_system
+        if existing is not None:
+            return existing
+        res = srl_nokia_tools_system__srl_nokia_tools_system_system()
+        self.srl_nokia_tools_system_system = res
+        return res
 
     mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
         return yadata.from_adata(SRC_DNODE, self, loose=True, prev=prev)
@@ -35772,7 +36141,7 @@ class root(yadata.MNode):
     @staticmethod
     mut def from_gdata(n: ?ygdata.Node) -> root:
         if n is not None:
-            return root(system=srl_nokia_system__system.from_gdata(n.get_opt_cnt(_ID_srl_nokia_system__system)), interface=srl_nokia_interfaces__interface.from_gdata(n.get_opt_list(_ID_srl_nokia_interfaces__interface)), network_instance=srl_nokia_network_instance__network_instance.from_gdata(n.get_opt_list(_ID_srl_nokia_network_instance__network_instance)), tunnel_interface=srl_nokia_tunnel_interfaces__tunnel_interface.from_gdata(n.get_opt_list(_ID_srl_nokia_tunnel_interfaces__tunnel_interface)))
+            return root(srl_nokia_system_system=srl_nokia_system__srl_nokia_system_system.from_gdata(n.get_opt_cnt(_ID_srl_nokia_system__system)), interface=srl_nokia_interfaces__interface.from_gdata(n.get_opt_list(_ID_srl_nokia_interfaces__interface)), network_instance=srl_nokia_network_instance__network_instance.from_gdata(n.get_opt_list(_ID_srl_nokia_network_instance__network_instance)), tunnel_interface=srl_nokia_tunnel_interfaces__tunnel_interface.from_gdata(n.get_opt_list(_ID_srl_nokia_tunnel_interfaces__tunnel_interface)), srl_nokia_tools_system_system=srl_nokia_tools_system__srl_nokia_tools_system_system.from_gdata(n.get_opt_cnt(_ID_srl_nokia_tools_system__system)))
         return root()
 
     mut def copy(self) -> root:
@@ -35806,17 +36175,17 @@ def _present(n: ?ygdata.Node) -> ?ygdata.Node:
             return n
     return None
 
-_breaker57: None = None
-actor srl_nokia_system__system__name_dst(cb: action(?srl_nokia_system__system__name, ?Exception) -> None):
+_breaker63: None = None
+actor srl_nokia_system__srl_nokia_system_system__name_dst(cb: action(?srl_nokia_system__srl_nokia_system_system__name, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
-        inst: ?srl_nokia_system__system__name = None
+        inst: ?srl_nokia_system__srl_nokia_system_system__name = None
         if n is not None:
             try:
                 c1 = _at(n, _ID_srl_nokia_system__system)
                 c2 = _at(c1, _ID_srl_nokia_system_name__name)
                 here = _present(c2)
                 if here is not None:
-                    inst = srl_nokia_system__system__name.from_gdata(here)
+                    inst = srl_nokia_system__srl_nokia_system_system__name.from_gdata(here)
             except Exception as e:
                 cb(None, e)
                 return
@@ -35825,7 +36194,7 @@ actor srl_nokia_system__system__name_dst(cb: action(?srl_nokia_system__system__n
     def synced(done: action(str) -> None, owner_id: str) -> None:
         done(owner_id)
 
-class srl_nokia_system__system__name_subs(SubscriptionNode):
+class srl_nokia_system__srl_nokia_system_system__name_subs(SubscriptionNode):
     host_name: SubscriptionNode
 
     pure def __init__(self, path: ?SubscriptionPath=None) -> None:
@@ -35836,23 +36205,23 @@ class srl_nokia_system__system__name_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.host_name]
         return direct
 
-    proc def dst(self, cb: action(?srl_nokia_system__system__name, ?Exception) -> None) -> ygdata.Dst:
+    proc def dst(self, cb: action(?srl_nokia_system__srl_nokia_system_system__name, ?Exception) -> None) -> ygdata.Dst:
         """A destination rooted here: cb gets, one instance at a time,
         this container as it is after a change or None when it is gone,
         and an error."""
-        a = srl_nokia_system__system__name_dst(cb)
+        a = srl_nokia_system__srl_nokia_system_system__name_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker58: None = None
-actor srl_nokia_system__system_dst(cb: action(?srl_nokia_system__system, ?Exception) -> None):
+_breaker64: None = None
+actor srl_nokia_system__srl_nokia_system_system_dst(cb: action(?srl_nokia_system__srl_nokia_system_system, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
-        inst: ?srl_nokia_system__system = None
+        inst: ?srl_nokia_system__srl_nokia_system_system = None
         if n is not None:
             try:
                 c1 = _at(n, _ID_srl_nokia_system__system)
                 here = _present(c1)
                 if here is not None:
-                    inst = srl_nokia_system__system.from_gdata(here)
+                    inst = srl_nokia_system__srl_nokia_system_system.from_gdata(here)
             except Exception as e:
                 cb(None, e)
                 return
@@ -35861,25 +36230,25 @@ actor srl_nokia_system__system_dst(cb: action(?srl_nokia_system__system, ?Except
     def synced(done: action(str) -> None, owner_id: str) -> None:
         done(owner_id)
 
-class srl_nokia_system__system_subs(SubscriptionNode):
-    name: srl_nokia_system__system__name_subs
+class srl_nokia_system__srl_nokia_system_system_subs(SubscriptionNode):
+    name: srl_nokia_system__srl_nokia_system_system__name_subs
 
     pure def __init__(self, path: ?SubscriptionPath=None) -> None:
         SubscriptionNode.__init__(self, path)
-        self.name = srl_nokia_system__system__name_subs(SubscriptionPath(_ID_srl_nokia_system_name__name, parent=path))
+        self.name = srl_nokia_system__srl_nokia_system_system__name_subs(SubscriptionPath(_ID_srl_nokia_system_name__name, parent=path))
 
     pure def _direct_children(self) -> list[SubscriptionNode]:
         direct: list[SubscriptionNode] = [self.name]
         return direct
 
-    proc def dst(self, cb: action(?srl_nokia_system__system, ?Exception) -> None) -> ygdata.Dst:
+    proc def dst(self, cb: action(?srl_nokia_system__srl_nokia_system_system, ?Exception) -> None) -> ygdata.Dst:
         """A destination rooted here: cb gets, one instance at a time,
         this container as it is after a change or None when it is gone,
         and an error."""
-        a = srl_nokia_system__system_dst(cb)
+        a = srl_nokia_system__srl_nokia_system_system_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker59: None = None
+_breaker65: None = None
 actor srl_nokia_interfaces__interface__statistics_dst(cb: action(?(interface_name: str), ?srl_nokia_interfaces__interface__statistics, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str) = None
@@ -35954,7 +36323,7 @@ class srl_nokia_interfaces__interface__statistics_subs(SubscriptionNode):
         a = srl_nokia_interfaces__interface__statistics_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker60: None = None
+_breaker66: None = None
 class srl_nokia_interfaces__interface__subinterface__ipv4__address_entry_subs(SubscriptionNode):
     ip_prefix: SubscriptionNode
 
@@ -35966,7 +36335,7 @@ class srl_nokia_interfaces__interface__subinterface__ipv4__address_entry_subs(Su
         direct: list[SubscriptionNode] = [self.ip_prefix]
         return direct
 
-_breaker61: None = None
+_breaker67: None = None
 actor srl_nokia_interfaces__interface__subinterface__ipv4__address_dst(cb: action(?(interface_name: str, subinterface_index: u64, address_ip_prefix: str), ?srl_nokia_interfaces__interface__subinterface__ipv4__address_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str, subinterface_index: u64, address_ip_prefix: str) = None
@@ -36013,7 +36382,7 @@ class srl_nokia_interfaces__interface__subinterface__ipv4__address_subs(Subscrip
         direct: list[SubscriptionNode] = [self.ip_prefix]
         return direct
 
-_breaker62: None = None
+_breaker68: None = None
 actor srl_nokia_interfaces__interface__subinterface__ipv4_dst(cb: action(?(interface_name: str, subinterface_index: u64), ?srl_nokia_interfaces__interface__subinterface__ipv4, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str, subinterface_index: u64) = None
@@ -36055,7 +36424,7 @@ class srl_nokia_interfaces__interface__subinterface__ipv4_subs(SubscriptionNode)
         a = srl_nokia_interfaces__interface__subinterface__ipv4_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker63: None = None
+_breaker69: None = None
 actor srl_nokia_interfaces__interface__subinterface__ipv6_dst(cb: action(?(interface_name: str, subinterface_index: u64), ?srl_nokia_interfaces__interface__subinterface__ipv6, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str, subinterface_index: u64) = None
@@ -36095,7 +36464,7 @@ class srl_nokia_interfaces__interface__subinterface__ipv6_subs(SubscriptionNode)
         a = srl_nokia_interfaces__interface__subinterface__ipv6_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker64: None = None
+_breaker70: None = None
 actor srl_nokia_interfaces__interface__subinterface__statistics_dst(cb: action(?(interface_name: str, subinterface_index: u64), ?srl_nokia_interfaces__interface__subinterface__statistics, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str, subinterface_index: u64) = None
@@ -36169,7 +36538,7 @@ class srl_nokia_interfaces__interface__subinterface__statistics_subs(Subscriptio
         a = srl_nokia_interfaces__interface__subinterface__statistics_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker65: None = None
+_breaker71: None = None
 actor srl_nokia_interfaces__interface__subinterface__vlan__encap__single_tagged_dst(cb: action(?(interface_name: str, subinterface_index: u64), ?srl_nokia_interfaces__interface__subinterface__vlan__encap__single_tagged, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str, subinterface_index: u64) = None
@@ -36211,7 +36580,7 @@ class srl_nokia_interfaces__interface__subinterface__vlan__encap__single_tagged_
         a = srl_nokia_interfaces__interface__subinterface__vlan__encap__single_tagged_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker66: None = None
+_breaker72: None = None
 actor srl_nokia_interfaces__interface__subinterface__vlan__encap_dst(cb: action(?(interface_name: str, subinterface_index: u64), ?srl_nokia_interfaces__interface__subinterface__vlan__encap, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str, subinterface_index: u64) = None
@@ -36252,7 +36621,7 @@ class srl_nokia_interfaces__interface__subinterface__vlan__encap_subs(Subscripti
         a = srl_nokia_interfaces__interface__subinterface__vlan__encap_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker67: None = None
+_breaker73: None = None
 actor srl_nokia_interfaces__interface__subinterface__vlan_dst(cb: action(?(interface_name: str, subinterface_index: u64), ?srl_nokia_interfaces__interface__subinterface__vlan, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str, subinterface_index: u64) = None
@@ -36292,7 +36661,7 @@ class srl_nokia_interfaces__interface__subinterface__vlan_subs(SubscriptionNode)
         a = srl_nokia_interfaces__interface__subinterface__vlan_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker68: None = None
+_breaker74: None = None
 class srl_nokia_interfaces__interface__subinterface_entry_subs(SubscriptionNode):
     index: SubscriptionNode
     description: SubscriptionNode
@@ -36316,7 +36685,7 @@ class srl_nokia_interfaces__interface__subinterface_entry_subs(SubscriptionNode)
         direct: list[SubscriptionNode] = [self.index, self.description, self.admin_state, self.ipv4, self.ipv6, self.statistics, self.vlan]
         return direct
 
-_breaker69: None = None
+_breaker75: None = None
 actor srl_nokia_interfaces__interface__subinterface_dst(cb: action(?(interface_name: str, subinterface_index: u64), ?srl_nokia_interfaces__interface__subinterface_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str, subinterface_index: u64) = None
@@ -36373,7 +36742,7 @@ class srl_nokia_interfaces__interface__subinterface_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.index, self.description, self.admin_state, self.ipv4, self.ipv6, self.statistics, self.vlan]
         return direct
 
-_breaker70: None = None
+_breaker76: None = None
 class srl_nokia_interfaces__interface_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     description: SubscriptionNode
@@ -36397,7 +36766,7 @@ class srl_nokia_interfaces__interface_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.admin_state, self.oper_state, self.statistics, self.subinterface, self.vlan_tagging]
         return direct
 
-_breaker71: None = None
+_breaker77: None = None
 actor srl_nokia_interfaces__interface_dst(cb: action(?(interface_name: str), ?srl_nokia_interfaces__interface_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(interface_name: str) = None
@@ -36453,7 +36822,7 @@ class srl_nokia_interfaces__interface_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.admin_state, self.oper_state, self.statistics, self.subinterface, self.vlan_tagging]
         return direct
 
-_breaker72: None = None
+_breaker78: None = None
 class srl_nokia_network_instance__network_instance__interface_entry_subs(SubscriptionNode):
     name: SubscriptionNode
 
@@ -36465,7 +36834,7 @@ class srl_nokia_network_instance__network_instance__interface_entry_subs(Subscri
         direct: list[SubscriptionNode] = [self.name]
         return direct
 
-_breaker73: None = None
+_breaker79: None = None
 actor srl_nokia_network_instance__network_instance__interface_dst(cb: action(?(network_instance_name: str, interface_name: str), ?srl_nokia_network_instance__network_instance__interface_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, interface_name: str) = None
@@ -36510,7 +36879,7 @@ class srl_nokia_network_instance__network_instance__interface_subs(SubscriptionN
         direct: list[SubscriptionNode] = [self.name]
         return direct
 
-_breaker74: None = None
+_breaker80: None = None
 class srl_nokia_network_instance__network_instance__vxlan_interface_entry_subs(SubscriptionNode):
     name: SubscriptionNode
 
@@ -36522,7 +36891,7 @@ class srl_nokia_network_instance__network_instance__vxlan_interface_entry_subs(S
         direct: list[SubscriptionNode] = [self.name]
         return direct
 
-_breaker75: None = None
+_breaker81: None = None
 actor srl_nokia_network_instance__network_instance__vxlan_interface_dst(cb: action(?(network_instance_name: str, vxlan_interface_name: str), ?srl_nokia_network_instance__network_instance__vxlan_interface_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, vxlan_interface_name: str) = None
@@ -36567,7 +36936,7 @@ class srl_nokia_network_instance__network_instance__vxlan_interface_subs(Subscri
         direct: list[SubscriptionNode] = [self.name]
         return direct
 
-_breaker76: None = None
+_breaker82: None = None
 class srl_nokia_network_instance__network_instance__protocols__bgp_evpn__bgp_instance_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     admin_state: SubscriptionNode
@@ -36585,7 +36954,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp_evpn__bgp_ins
         direct: list[SubscriptionNode] = [self.id, self.admin_state, self.vxlan_interface, self.evi]
         return direct
 
-_breaker77: None = None
+_breaker83: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp_evpn__bgp_instance_dst(cb: action(?(network_instance_name: str, bgp_instance_id: u64), ?srl_nokia_network_instance__network_instance__protocols__bgp_evpn__bgp_instance_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, bgp_instance_id: u64) = None
@@ -36638,7 +37007,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp_evpn__bgp_ins
         direct: list[SubscriptionNode] = [self.id, self.admin_state, self.vxlan_interface, self.evi]
         return direct
 
-_breaker78: None = None
+_breaker84: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp_evpn_dst(cb: action(?(network_instance_name: str), ?srl_nokia_network_instance__network_instance__protocols__bgp_evpn, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str) = None
@@ -36678,7 +37047,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp_evpn_subs(Sub
         a = srl_nokia_network_instance__network_instance__protocols__bgp_evpn_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker79: None = None
+_breaker85: None = None
 actor srl_nokia_network_instance__network_instance__protocols__isis__instance__ipv4_unicast_dst(cb: action(?(network_instance_name: str, instance_name: str), ?srl_nokia_network_instance__network_instance__protocols__isis__instance__ipv4_unicast, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, instance_name: str) = None
@@ -36720,7 +37089,7 @@ class srl_nokia_network_instance__network_instance__protocols__isis__instance__i
         a = srl_nokia_network_instance__network_instance__protocols__isis__instance__ipv4_unicast_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker80: None = None
+_breaker86: None = None
 class srl_nokia_network_instance__network_instance__protocols__isis__instance__interface__level_entry_subs(SubscriptionNode):
     level_number: SubscriptionNode
     metric: SubscriptionNode
@@ -36734,7 +37103,7 @@ class srl_nokia_network_instance__network_instance__protocols__isis__instance__i
         direct: list[SubscriptionNode] = [self.level_number, self.metric]
         return direct
 
-_breaker81: None = None
+_breaker87: None = None
 actor srl_nokia_network_instance__network_instance__protocols__isis__instance__interface__level_dst(cb: action(?(network_instance_name: str, instance_name: str, interface_interface_name: str, level_level_number: u64), ?srl_nokia_network_instance__network_instance__protocols__isis__instance__interface__level_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, instance_name: str, interface_interface_name: str, level_level_number: u64) = None
@@ -36785,7 +37154,7 @@ class srl_nokia_network_instance__network_instance__protocols__isis__instance__i
         direct: list[SubscriptionNode] = [self.level_number, self.metric]
         return direct
 
-_breaker82: None = None
+_breaker88: None = None
 class srl_nokia_network_instance__network_instance__protocols__isis__instance__interface_entry_subs(SubscriptionNode):
     interface_name: SubscriptionNode
     admin_state: SubscriptionNode
@@ -36805,7 +37174,7 @@ class srl_nokia_network_instance__network_instance__protocols__isis__instance__i
         direct: list[SubscriptionNode] = [self.interface_name, self.admin_state, self.circuit_type, self.passive, self.level]
         return direct
 
-_breaker83: None = None
+_breaker89: None = None
 actor srl_nokia_network_instance__network_instance__protocols__isis__instance__interface_dst(cb: action(?(network_instance_name: str, instance_name: str, interface_interface_name: str), ?srl_nokia_network_instance__network_instance__protocols__isis__instance__interface_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, instance_name: str, interface_interface_name: str) = None
@@ -36861,7 +37230,7 @@ class srl_nokia_network_instance__network_instance__protocols__isis__instance__i
         direct: list[SubscriptionNode] = [self.interface_name, self.admin_state, self.circuit_type, self.passive, self.level]
         return direct
 
-_breaker84: None = None
+_breaker90: None = None
 class srl_nokia_network_instance__network_instance__protocols__isis__instance_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     admin_state: SubscriptionNode
@@ -36883,7 +37252,7 @@ class srl_nokia_network_instance__network_instance__protocols__isis__instance_en
         direct: list[SubscriptionNode] = [self.name, self.admin_state, self.net, self.level_capability, self.ipv4_unicast, self.interface]
         return direct
 
-_breaker85: None = None
+_breaker91: None = None
 actor srl_nokia_network_instance__network_instance__protocols__isis__instance_dst(cb: action(?(network_instance_name: str, instance_name: str), ?srl_nokia_network_instance__network_instance__protocols__isis__instance_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, instance_name: str) = None
@@ -36940,7 +37309,7 @@ class srl_nokia_network_instance__network_instance__protocols__isis__instance_su
         direct: list[SubscriptionNode] = [self.name, self.admin_state, self.net, self.level_capability, self.ipv4_unicast, self.interface]
         return direct
 
-_breaker86: None = None
+_breaker92: None = None
 actor srl_nokia_network_instance__network_instance__protocols__isis_dst(cb: action(?(network_instance_name: str), ?srl_nokia_network_instance__network_instance__protocols__isis, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str) = None
@@ -36980,7 +37349,7 @@ class srl_nokia_network_instance__network_instance__protocols__isis_subs(Subscri
         a = srl_nokia_network_instance__network_instance__protocols__isis_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker87: None = None
+_breaker93: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp__ebgp_default_policy_dst(cb: action(?(network_instance_name: str), ?srl_nokia_network_instance__network_instance__protocols__bgp__ebgp_default_policy, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str) = None
@@ -37023,7 +37392,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__ebgp_default
         a = srl_nokia_network_instance__network_instance__protocols__bgp__ebgp_default_policy_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker88: None = None
+_breaker94: None = None
 class srl_nokia_network_instance__network_instance__protocols__bgp__afi_safi_entry_subs(SubscriptionNode):
     afi_safi_name: SubscriptionNode
     admin_state: SubscriptionNode
@@ -37037,7 +37406,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__afi_safi_ent
         direct: list[SubscriptionNode] = [self.afi_safi_name, self.admin_state]
         return direct
 
-_breaker89: None = None
+_breaker95: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp__afi_safi_dst(cb: action(?(network_instance_name: str, afi_safi_afi_safi_name: Identityref), ?srl_nokia_network_instance__network_instance__protocols__bgp__afi_safi_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, afi_safi_afi_safi_name: Identityref) = None
@@ -37086,7 +37455,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__afi_safi_sub
         direct: list[SubscriptionNode] = [self.afi_safi_name, self.admin_state]
         return direct
 
-_breaker90: None = None
+_breaker96: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp__group__send_default_route_dst(cb: action(?(network_instance_name: str, group_group_name: str), ?srl_nokia_network_instance__network_instance__protocols__bgp__group__send_default_route, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, group_group_name: str) = None
@@ -37128,7 +37497,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__group__send_
         a = srl_nokia_network_instance__network_instance__protocols__bgp__group__send_default_route_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker91: None = None
+_breaker97: None = None
 class srl_nokia_network_instance__network_instance__protocols__bgp__group_entry_subs(SubscriptionNode):
     group_name: SubscriptionNode
     peer_as: SubscriptionNode
@@ -37144,7 +37513,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__group_entry_
         direct: list[SubscriptionNode] = [self.group_name, self.peer_as, self.send_default_route]
         return direct
 
-_breaker92: None = None
+_breaker98: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp__group_dst(cb: action(?(network_instance_name: str, group_group_name: str), ?srl_nokia_network_instance__network_instance__protocols__bgp__group_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, group_group_name: str) = None
@@ -37195,7 +37564,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__group_subs(S
         direct: list[SubscriptionNode] = [self.group_name, self.peer_as, self.send_default_route]
         return direct
 
-_breaker93: None = None
+_breaker99: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__authentication_dst(cb: action(?(network_instance_name: str, neighbor_peer_address: str), ?srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__authentication, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, neighbor_peer_address: str) = None
@@ -37237,7 +37606,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__au
         a = srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__authentication_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker94: None = None
+_breaker100: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__timers_dst(cb: action(?(network_instance_name: str, neighbor_peer_address: str), ?srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__timers, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, neighbor_peer_address: str) = None
@@ -37285,7 +37654,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__ti
         a = srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__timers_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker95: None = None
+_breaker101: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__sent_messages_dst(cb: action(?(network_instance_name: str, neighbor_peer_address: str), ?srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__sent_messages, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, neighbor_peer_address: str) = None
@@ -37327,7 +37696,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__se
         a = srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__sent_messages_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker96: None = None
+_breaker102: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__received_messages_dst(cb: action(?(network_instance_name: str, neighbor_peer_address: str), ?srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__received_messages, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, neighbor_peer_address: str) = None
@@ -37369,7 +37738,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__re
         a = srl_nokia_network_instance__network_instance__protocols__bgp__neighbor__received_messages_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker97: None = None
+_breaker103: None = None
 class srl_nokia_network_instance__network_instance__protocols__bgp__neighbor_entry_subs(SubscriptionNode):
     peer_address: SubscriptionNode
     admin_state: SubscriptionNode
@@ -37403,7 +37772,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__neighbor_ent
         direct: list[SubscriptionNode] = [self.peer_address, self.admin_state, self.description, self.peer_as, self.peer_group, self.authentication, self.timers, self.session_state, self.last_event, self.established_transitions, self.sent_messages, self.received_messages]
         return direct
 
-_breaker98: None = None
+_breaker104: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp__neighbor_dst(cb: action(?(network_instance_name: str, neighbor_peer_address: str), ?srl_nokia_network_instance__network_instance__protocols__bgp__neighbor_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, neighbor_peer_address: str) = None
@@ -37472,7 +37841,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp__neighbor_sub
         direct: list[SubscriptionNode] = [self.peer_address, self.admin_state, self.description, self.peer_as, self.peer_group, self.authentication, self.timers, self.session_state, self.last_event, self.established_transitions, self.sent_messages, self.received_messages]
         return direct
 
-_breaker99: None = None
+_breaker105: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp_dst(cb: action(?(network_instance_name: str), ?srl_nokia_network_instance__network_instance__protocols__bgp, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str) = None
@@ -37522,7 +37891,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp_subs(Subscrip
         a = srl_nokia_network_instance__network_instance__protocols__bgp_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker100: None = None
+_breaker106: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_instance__route_target_dst(cb: action(?(network_instance_name: str, bgp_instance_id: u64), ?srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_instance__route_target, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, bgp_instance_id: u64) = None
@@ -37566,7 +37935,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_inst
         a = srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_instance__route_target_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker101: None = None
+_breaker107: None = None
 class srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_instance_entry_subs(SubscriptionNode):
     id: SubscriptionNode
     route_target: srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_instance__route_target_subs
@@ -37580,7 +37949,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_inst
         direct: list[SubscriptionNode] = [self.id, self.route_target]
         return direct
 
-_breaker102: None = None
+_breaker108: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_instance_dst(cb: action(?(network_instance_name: str, bgp_instance_id: u64), ?srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_instance_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str, bgp_instance_id: u64) = None
@@ -37629,7 +37998,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp_vpn__bgp_inst
         direct: list[SubscriptionNode] = [self.id, self.route_target]
         return direct
 
-_breaker103: None = None
+_breaker109: None = None
 actor srl_nokia_network_instance__network_instance__protocols__bgp_vpn_dst(cb: action(?(network_instance_name: str), ?srl_nokia_network_instance__network_instance__protocols__bgp_vpn, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str) = None
@@ -37669,7 +38038,7 @@ class srl_nokia_network_instance__network_instance__protocols__bgp_vpn_subs(Subs
         a = srl_nokia_network_instance__network_instance__protocols__bgp_vpn_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker104: None = None
+_breaker110: None = None
 actor srl_nokia_network_instance__network_instance__protocols_dst(cb: action(?(network_instance_name: str), ?srl_nokia_network_instance__network_instance__protocols, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str) = None
@@ -37714,7 +38083,7 @@ class srl_nokia_network_instance__network_instance__protocols_subs(SubscriptionN
         a = srl_nokia_network_instance__network_instance__protocols_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker105: None = None
+_breaker111: None = None
 class srl_nokia_network_instance__network_instance_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     type: SubscriptionNode
@@ -37738,7 +38107,7 @@ class srl_nokia_network_instance__network_instance_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.type, self.admin_state, self.description, self.interface, self.vxlan_interface, self.protocols]
         return direct
 
-_breaker106: None = None
+_breaker112: None = None
 actor srl_nokia_network_instance__network_instance_dst(cb: action(?(network_instance_name: str), ?srl_nokia_network_instance__network_instance_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(network_instance_name: str) = None
@@ -37794,7 +38163,7 @@ class srl_nokia_network_instance__network_instance_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.type, self.admin_state, self.description, self.interface, self.vxlan_interface, self.protocols]
         return direct
 
-_breaker107: None = None
+_breaker113: None = None
 actor srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface__ingress_dst(cb: action(?(tunnel_interface_name: str, vxlan_interface_index: u64), ?srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface__ingress, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(tunnel_interface_name: str, vxlan_interface_index: u64) = None
@@ -37834,7 +38203,7 @@ class srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface__ingress_su
         a = srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface__ingress_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker108: None = None
+_breaker114: None = None
 class srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface_entry_subs(SubscriptionNode):
     index: SubscriptionNode
     type: SubscriptionNode
@@ -37850,7 +38219,7 @@ class srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface_entry_subs(
         direct: list[SubscriptionNode] = [self.index, self.type, self.ingress]
         return direct
 
-_breaker109: None = None
+_breaker115: None = None
 actor srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface_dst(cb: action(?(tunnel_interface_name: str, vxlan_interface_index: u64), ?srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(tunnel_interface_name: str, vxlan_interface_index: u64) = None
@@ -37899,7 +38268,7 @@ class srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface_subs(Subscr
         direct: list[SubscriptionNode] = [self.index, self.type, self.ingress]
         return direct
 
-_breaker110: None = None
+_breaker116: None = None
 class srl_nokia_tunnel_interfaces__tunnel_interface_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     vxlan_interface: srl_nokia_tunnel_interfaces__tunnel_interface__vxlan_interface_subs
@@ -37913,7 +38282,7 @@ class srl_nokia_tunnel_interfaces__tunnel_interface_entry_subs(SubscriptionNode)
         direct: list[SubscriptionNode] = [self.name, self.vxlan_interface]
         return direct
 
-_breaker111: None = None
+_breaker117: None = None
 actor srl_nokia_tunnel_interfaces__tunnel_interface_dst(cb: action(?(tunnel_interface_name: str), ?srl_nokia_tunnel_interfaces__tunnel_interface_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(tunnel_interface_name: str) = None
@@ -37959,22 +38328,267 @@ class srl_nokia_tunnel_interfaces__tunnel_interface_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.vxlan_interface]
         return direct
 
-_breaker112: None = None
-class root_subs(SubscriptionNode):
-    system: srl_nokia_system__system_subs
-    interface: srl_nokia_interfaces__interface_subs
-    network_instance: srl_nokia_network_instance__network_instance_subs
-    tunnel_interface: srl_nokia_tunnel_interfaces__tunnel_interface_subs
+_breaker118: None = None
+actor srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart_dst(cb: action(?(application_name: str), ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart, ?Exception) -> None):
+    def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
+        keys: ?(application_name: str) = None
+        inst: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart = None
+        if n is not None:
+            try:
+                c1 = _at(n, _ID_srl_nokia_tools_system__system)
+                c2 = _at(c1, _ID_srl_nokia_tools_app_mgmt__app_management)
+                e3 = _one(_at(c2, _ID_srl_nokia_tools_app_mgmt__application), 'application')
+                c4 = _at(e3, _ID_srl_nokia_tools_app_mgmt__restart)
+                keys = (application_name=e3.get_str(_ID_srl_nokia_tools_app_mgmt__name))
+                here = _present(c4)
+                if here is not None:
+                    inst = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart.from_gdata(here)
+            except Exception as e:
+                cb(None, None, e)
+                return
+        cb(keys, inst, err)
+
+    def synced(done: action(str) -> None, owner_id: str) -> None:
+        done(owner_id)
+
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart_subs(SubscriptionNode):
+    warm: SubscriptionNode
+    cold: SubscriptionNode
 
     pure def __init__(self, path: ?SubscriptionPath=None) -> None:
         SubscriptionNode.__init__(self, path)
-        self.system = srl_nokia_system__system_subs(SubscriptionPath(_ID_srl_nokia_system__system, parent=path))
+        self.warm = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__warm, parent=path))
+        self.cold = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__cold, parent=path))
+
+    pure def _direct_children(self) -> list[SubscriptionNode]:
+        direct: list[SubscriptionNode] = [self.warm, self.cold]
+        return direct
+
+    proc def dst(self, cb: action(?(application_name: str), ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart, ?Exception) -> None) -> ygdata.Dst:
+        """A destination rooted here: cb gets, one instance at a time,
+        the keys of the lists on the way down, this container as it is
+        after a change or None when it is gone, and an error."""
+        a = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart_dst(cb)
+        return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
+
+_breaker119: None = None
+actor srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics_dst(cb: action(?(application_name: str), ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics, ?Exception) -> None):
+    def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
+        keys: ?(application_name: str) = None
+        inst: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics = None
+        if n is not None:
+            try:
+                c1 = _at(n, _ID_srl_nokia_tools_system__system)
+                c2 = _at(c1, _ID_srl_nokia_tools_app_mgmt__app_management)
+                e3 = _one(_at(c2, _ID_srl_nokia_tools_app_mgmt__application), 'application')
+                c4 = _at(e3, _ID_srl_nokia_tools_app_mgmt__statistics)
+                keys = (application_name=e3.get_str(_ID_srl_nokia_tools_app_mgmt__name))
+                here = _present(c4)
+                if here is not None:
+                    inst = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics.from_gdata(here)
+            except Exception as e:
+                cb(None, None, e)
+                return
+        cb(keys, inst, err)
+
+    def synced(done: action(str) -> None, owner_id: str) -> None:
+        done(owner_id)
+
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics_subs(SubscriptionNode):
+    clear: SubscriptionNode
+
+    pure def __init__(self, path: ?SubscriptionPath=None) -> None:
+        SubscriptionNode.__init__(self, path)
+        self.clear = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__clear, parent=path))
+
+    pure def _direct_children(self) -> list[SubscriptionNode]:
+        direct: list[SubscriptionNode] = [self.clear]
+        return direct
+
+    proc def dst(self, cb: action(?(application_name: str), ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics, ?Exception) -> None) -> ygdata.Dst:
+        """A destination rooted here: cb gets, one instance at a time,
+        the keys of the lists on the way down, this container as it is
+        after a change or None when it is gone, and an error."""
+        a = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics_dst(cb)
+        return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
+
+_breaker120: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry_subs(SubscriptionNode):
+    name: SubscriptionNode
+    stop: SubscriptionNode
+    start: SubscriptionNode
+    restart: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart_subs
+    reload: SubscriptionNode
+    quit: SubscriptionNode
+    kill: SubscriptionNode
+    statistics: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics_subs
+
+    pure def __init__(self, path: ?SubscriptionPath=None) -> None:
+        SubscriptionNode.__init__(self, path)
+        self.name = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__name, parent=path))
+        self.stop = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__stop, parent=path))
+        self.start = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__start, parent=path))
+        self.restart = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart_subs(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__restart, parent=path))
+        self.reload = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__reload, parent=path))
+        self.quit = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__quit, parent=path))
+        self.kill = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__kill, parent=path))
+        self.statistics = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics_subs(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__statistics, parent=path))
+
+    pure def _direct_children(self) -> list[SubscriptionNode]:
+        direct: list[SubscriptionNode] = [self.name, self.stop, self.start, self.restart, self.reload, self.quit, self.kill, self.statistics]
+        return direct
+
+_breaker121: None = None
+actor srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_dst(cb: action(?(application_name: str), ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry, ?Exception) -> None):
+    def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
+        keys: ?(application_name: str) = None
+        inst: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry = None
+        if n is not None:
+            try:
+                c1 = _at(n, _ID_srl_nokia_tools_system__system)
+                c2 = _at(c1, _ID_srl_nokia_tools_app_mgmt__app_management)
+                e3 = _one(_at(c2, _ID_srl_nokia_tools_app_mgmt__application), 'application')
+                keys = (application_name=e3.get_str(_ID_srl_nokia_tools_app_mgmt__name))
+                here = _present(e3)
+                if here is not None:
+                    inst = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry.from_gdata(here)
+            except Exception as e:
+                cb(None, None, e)
+                return
+        cb(keys, inst, err)
+
+    def synced(done: action(str) -> None, owner_id: str) -> None:
+        done(owner_id)
+
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_subs(SubscriptionNode):
+    name: SubscriptionNode
+    stop: SubscriptionNode
+    start: SubscriptionNode
+    restart: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart_subs
+    reload: SubscriptionNode
+    quit: SubscriptionNode
+    kill: SubscriptionNode
+    statistics: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics_subs
+    pure def __init__(self, path: ?SubscriptionPath=None) -> None:
+        SubscriptionNode.__init__(self, path)
+        self.name = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__name, parent=path))
+        self.stop = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__stop, parent=path))
+        self.start = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__start, parent=path))
+        self.restart = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart_subs(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__restart, parent=path))
+        self.reload = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__reload, parent=path))
+        self.quit = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__quit, parent=path))
+        self.kill = SubscriptionNode(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__kill, parent=path))
+        self.statistics = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics_subs(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__statistics, parent=path))
+
+    pure def entry(self, name: str) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry_subs:
+        predicates = [
+            ygdata.FNode(_ID_srl_nokia_tools_app_mgmt__name, value_match=name),
+        ]
+        base_path = self._path!.parent
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry_subs(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__application, predicates=predicates, parent=base_path))
+
+    proc def dst(self, cb: action(?(application_name: str), ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry, ?Exception) -> None) -> ygdata.Dst:
+        """A destination rooted here: cb gets, one instance at a time,
+        the keys of the lists on the way down, this entry as it is
+        after a change or None when it is gone, and an error."""
+        a = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_dst(cb)
+        return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
+
+    pure def _direct_children(self) -> list[SubscriptionNode]:
+        direct: list[SubscriptionNode] = [self.name, self.stop, self.start, self.restart, self.reload, self.quit, self.kill, self.statistics]
+        return direct
+
+_breaker122: None = None
+actor srl_nokia_tools_system__srl_nokia_tools_system_system__app_management_dst(cb: action(?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management, ?Exception) -> None):
+    def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
+        inst: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management = None
+        if n is not None:
+            try:
+                c1 = _at(n, _ID_srl_nokia_tools_system__system)
+                c2 = _at(c1, _ID_srl_nokia_tools_app_mgmt__app_management)
+                here = _present(c2)
+                if here is not None:
+                    inst = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management.from_gdata(here)
+            except Exception as e:
+                cb(None, e)
+                return
+        cb(inst, err)
+
+    def synced(done: action(str) -> None, owner_id: str) -> None:
+        done(owner_id)
+
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management_subs(SubscriptionNode):
+    application: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_subs
+
+    pure def __init__(self, path: ?SubscriptionPath=None) -> None:
+        SubscriptionNode.__init__(self, path)
+        self.application = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_subs(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__application, parent=path))
+
+    pure def _direct_children(self) -> list[SubscriptionNode]:
+        direct: list[SubscriptionNode] = [self.application]
+        return direct
+
+    proc def dst(self, cb: action(?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management, ?Exception) -> None) -> ygdata.Dst:
+        """A destination rooted here: cb gets, one instance at a time,
+        this container as it is after a change or None when it is gone,
+        and an error."""
+        a = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management_dst(cb)
+        return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
+
+_breaker123: None = None
+actor srl_nokia_tools_system__srl_nokia_tools_system_system_dst(cb: action(?srl_nokia_tools_system__srl_nokia_tools_system_system, ?Exception) -> None):
+    def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
+        inst: ?srl_nokia_tools_system__srl_nokia_tools_system_system = None
+        if n is not None:
+            try:
+                c1 = _at(n, _ID_srl_nokia_tools_system__system)
+                here = _present(c1)
+                if here is not None:
+                    inst = srl_nokia_tools_system__srl_nokia_tools_system_system.from_gdata(here)
+            except Exception as e:
+                cb(None, e)
+                return
+        cb(inst, err)
+
+    def synced(done: action(str) -> None, owner_id: str) -> None:
+        done(owner_id)
+
+class srl_nokia_tools_system__srl_nokia_tools_system_system_subs(SubscriptionNode):
+    app_management: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management_subs
+
+    pure def __init__(self, path: ?SubscriptionPath=None) -> None:
+        SubscriptionNode.__init__(self, path)
+        self.app_management = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management_subs(SubscriptionPath(_ID_srl_nokia_tools_app_mgmt__app_management, parent=path))
+
+    pure def _direct_children(self) -> list[SubscriptionNode]:
+        direct: list[SubscriptionNode] = [self.app_management]
+        return direct
+
+    proc def dst(self, cb: action(?srl_nokia_tools_system__srl_nokia_tools_system_system, ?Exception) -> None) -> ygdata.Dst:
+        """A destination rooted here: cb gets, one instance at a time,
+        this container as it is after a change or None when it is gone,
+        and an error."""
+        a = srl_nokia_tools_system__srl_nokia_tools_system_system_dst(cb)
+        return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
+
+_breaker124: None = None
+class root_subs(SubscriptionNode):
+    srl_nokia_system_system: srl_nokia_system__srl_nokia_system_system_subs
+    interface: srl_nokia_interfaces__interface_subs
+    network_instance: srl_nokia_network_instance__network_instance_subs
+    tunnel_interface: srl_nokia_tunnel_interfaces__tunnel_interface_subs
+    srl_nokia_tools_system_system: srl_nokia_tools_system__srl_nokia_tools_system_system_subs
+
+    pure def __init__(self, path: ?SubscriptionPath=None) -> None:
+        SubscriptionNode.__init__(self, path)
+        self.srl_nokia_system_system = srl_nokia_system__srl_nokia_system_system_subs(SubscriptionPath(_ID_srl_nokia_system__system, parent=path))
         self.interface = srl_nokia_interfaces__interface_subs(SubscriptionPath(_ID_srl_nokia_interfaces__interface, parent=path))
         self.network_instance = srl_nokia_network_instance__network_instance_subs(SubscriptionPath(_ID_srl_nokia_network_instance__network_instance, parent=path))
         self.tunnel_interface = srl_nokia_tunnel_interfaces__tunnel_interface_subs(SubscriptionPath(_ID_srl_nokia_tunnel_interfaces__tunnel_interface, parent=path))
+        self.srl_nokia_tools_system_system = srl_nokia_tools_system__srl_nokia_tools_system_system_subs(SubscriptionPath(_ID_srl_nokia_tools_system__system, parent=path))
 
     pure def _direct_children(self) -> list[SubscriptionNode]:
-        direct: list[SubscriptionNode] = [self.system, self.interface, self.network_instance, self.tunnel_interface]
+        direct: list[SubscriptionNode] = [self.srl_nokia_system_system, self.interface, self.network_instance, self.tunnel_interface, self.srl_nokia_tools_system_system]
         return direct
 
 subs: root_subs = root_subs()

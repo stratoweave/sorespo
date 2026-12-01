@@ -309,6 +309,7 @@ pure def src_yang() -> list[YangSource]:
 
 
 NS_ietf_yang_types: str = 'urn:ietf:params:xml:ns:yang:ietf-yang-types'
+NS_srl_nokia_tools_app_mgmt: str = 'urn:nokia.com:srlinux:app:tools-app-mgmt'
 NS_srl_nokia_bgp: str = 'urn:nokia.com:srlinux:bgp:bgp'
 NS_srl_nokia_bgp_vpn: str = 'urn:nokia.com:srlinux:bgp:bgp-vpn'
 NS_srl_nokia_if_ip: str = 'urn:nokia.com:srlinux:chassis:if-ip'
@@ -328,6 +329,7 @@ NS_srl_nokia_ospf_types: str = 'urn:nokia.com:srlinux:general:ospf-types'
 NS_srl_nokia_policy_types: str = 'urn:nokia.com:srlinux:general:policy-types'
 NS_srl_nokia_system: str = 'urn:nokia.com:srlinux:general:system'
 NS_srl_nokia_system_protocols: str = 'urn:nokia.com:srlinux:general:system-protocols'
+NS_srl_nokia_tools_system: str = 'urn:nokia.com:srlinux:general:tools-system'
 NS_srl_nokia_isis: str = 'urn:nokia.com:srlinux:isis:isis'
 NS_srl_nokia_isis_lsdb: str = 'urn:nokia.com:srlinux:isis:isis-lsdb'
 NS_srl_nokia_isis_lsdb_types: str = 'urn:nokia.com:srlinux:isis:isis-lsdb-types'
@@ -427,6 +429,20 @@ _ID_srl_nokia_network_instance__vxlan_interface: ygdata.Id = ygdata.Id(NS_srl_no
 _ID_srl_nokia_system__system: ygdata.Id = ygdata.Id(NS_srl_nokia_system, 'system')
 _ID_srl_nokia_system_name__host_name: ygdata.Id = ygdata.Id(NS_srl_nokia_system_name, 'host-name')
 _ID_srl_nokia_system_name__name: ygdata.Id = ygdata.Id(NS_srl_nokia_system_name, 'name')
+_ID_srl_nokia_tools_app_mgmt__app_management: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'app-management')
+_ID_srl_nokia_tools_app_mgmt__application: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'application')
+_ID_srl_nokia_tools_app_mgmt__clear: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'clear')
+_ID_srl_nokia_tools_app_mgmt__cold: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'cold')
+_ID_srl_nokia_tools_app_mgmt__kill: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'kill')
+_ID_srl_nokia_tools_app_mgmt__name: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'name')
+_ID_srl_nokia_tools_app_mgmt__quit: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'quit')
+_ID_srl_nokia_tools_app_mgmt__reload: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'reload')
+_ID_srl_nokia_tools_app_mgmt__restart: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'restart')
+_ID_srl_nokia_tools_app_mgmt__start: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'start')
+_ID_srl_nokia_tools_app_mgmt__statistics: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'statistics')
+_ID_srl_nokia_tools_app_mgmt__stop: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'stop')
+_ID_srl_nokia_tools_app_mgmt__warm: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_app_mgmt, 'warm')
+_ID_srl_nokia_tools_system__system: ygdata.Id = ygdata.Id(NS_srl_nokia_tools_system, 'system')
 _ID_srl_nokia_tunnel_interfaces__index: ygdata.Id = ygdata.Id(NS_srl_nokia_tunnel_interfaces, 'index')
 _ID_srl_nokia_tunnel_interfaces__ingress: ygdata.Id = ygdata.Id(NS_srl_nokia_tunnel_interfaces, 'ingress')
 _ID_srl_nokia_tunnel_interfaces__name: ygdata.Id = ygdata.Id(NS_srl_nokia_tunnel_interfaces, 'name')
@@ -437,7 +453,7 @@ _ID_srl_nokia_tunnel_interfaces__vxlan_interface: ygdata.Id = ygdata.Id(NS_srl_n
 
 
 _breaker1: None = None
-class srl_nokia_system__system__name(yadata.MNode):
+class srl_nokia_system__srl_nokia_system_system__name(yadata.MNode):
     host_name: ?str
 
     mut def __init__(self, host_name: ?str=None) -> None:
@@ -447,35 +463,35 @@ class srl_nokia_system__system__name(yadata.MNode):
         return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-system:system', 'srl_nokia-system-name:name'], prev=prev)
 
     @staticmethod
-    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_system__system__name:
+    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_system__srl_nokia_system_system__name:
         if n is not None:
-            return srl_nokia_system__system__name(host_name=n.get_opt_str(_ID_srl_nokia_system_name__host_name))
-        return srl_nokia_system__system__name()
+            return srl_nokia_system__srl_nokia_system_system__name(host_name=n.get_opt_str(_ID_srl_nokia_system_name__host_name))
+        return srl_nokia_system__srl_nokia_system_system__name()
 
-    mut def copy(self) -> srl_nokia_system__system__name:
+    mut def copy(self) -> srl_nokia_system__srl_nokia_system_system__name:
         """Create a deep copy of this adata object"""
-        return srl_nokia_system__system__name.from_gdata(self.to_gdata())
+        return srl_nokia_system__srl_nokia_system_system__name.from_gdata(self.to_gdata())
 
 
 _breaker2: None = None
-class srl_nokia_system__system(yadata.MNode):
-    name: srl_nokia_system__system__name
+class srl_nokia_system__srl_nokia_system_system(yadata.MNode):
+    name: srl_nokia_system__srl_nokia_system_system__name
 
-    mut def __init__(self, name: ?srl_nokia_system__system__name=None) -> None:
-        self.name = name if name is not None else srl_nokia_system__system__name()
+    mut def __init__(self, name: ?srl_nokia_system__srl_nokia_system_system__name=None) -> None:
+        self.name = name if name is not None else srl_nokia_system__srl_nokia_system_system__name()
 
     mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
         return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-system:system'], prev=prev)
 
     @staticmethod
-    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_system__system:
+    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_system__srl_nokia_system_system:
         if n is not None:
-            return srl_nokia_system__system(name=srl_nokia_system__system__name.from_gdata(n.get_opt_cnt(_ID_srl_nokia_system_name__name)))
-        return srl_nokia_system__system()
+            return srl_nokia_system__srl_nokia_system_system(name=srl_nokia_system__srl_nokia_system_system__name.from_gdata(n.get_opt_cnt(_ID_srl_nokia_system_name__name)))
+        return srl_nokia_system__srl_nokia_system_system()
 
-    mut def copy(self) -> srl_nokia_system__system:
+    mut def copy(self) -> srl_nokia_system__srl_nokia_system_system:
         """Create a deep copy of this adata object"""
-        return srl_nokia_system__system.from_gdata(self.to_gdata())
+        return srl_nokia_system__srl_nokia_system_system.from_gdata(self.to_gdata())
 
 
 _breaker3: None = None
@@ -1837,17 +1853,215 @@ class srl_nokia_tunnel_interfaces__tunnel_interface(yadata.MKeyedList[str, srl_n
 
 
 _breaker52: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart(yadata.MNode):
+    warm: ?bool
+    cold: ?bool
+
+    mut def __init__(self, warm: ?bool=None, cold: ?bool=None) -> None:
+        self.warm = warm
+        self.cold = cold
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system', 'srl_nokia-tools-app-mgmt:app-management', 'application', 'restart'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart:
+        if n is not None:
+            return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart(warm=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__warm), cold=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__cold))
+        return None
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart:
+        """Create a deep copy of this adata object"""
+        ad = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart.from_gdata(self.to_gdata())
+        if ad is not None:
+            return ad
+        raise Exception('Unreachable in srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart.copy()')
+
+
+_breaker53: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics(yadata.MNode):
+    clear: ?bool
+
+    mut def __init__(self, clear: ?bool=None) -> None:
+        self.clear = clear
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system', 'srl_nokia-tools-app-mgmt:app-management', 'application', 'statistics'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics:
+        if n is not None:
+            return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics(clear=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__clear))
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics()
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics:
+        """Create a deep copy of this adata object"""
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics.from_gdata(self.to_gdata())
+
+
+_breaker54: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry(yadata.MNode):
+    name: str
+    stop: ?bool
+    start: ?bool
+    restart: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart
+    reload: ?bool
+    quit: ?bool
+    kill: ?bool
+    statistics: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics
+
+    mut def __init__(self, name: str, stop: ?bool=None, start: ?bool=None, restart: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart=None, reload: ?bool=None, quit: ?bool=None, kill: ?bool=None, statistics: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics=None) -> None:
+        self.name = name
+        self.stop = stop
+        self.start = start
+        self.restart = restart
+        self.reload = reload
+        self.quit = quit
+        self.kill = kill
+        self.statistics = statistics if statistics is not None else srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics()
+
+    mut def create_restart(self, warm: ?bool=None, cold: ?bool=None) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart:
+        existing = self.restart
+        if existing is not None:
+            if warm is not None:
+                existing.warm = warm
+            if cold is not None:
+                existing.cold = cold
+            return existing
+        res = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart(warm=warm, cold=cold)
+        self.restart = res
+        return res
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system', 'srl_nokia-tools-app-mgmt:app-management', 'application'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ygdata.Node) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry:
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry(name=n.get_str(_ID_srl_nokia_tools_app_mgmt__name), stop=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__stop), start=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__start), restart=srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__restart.from_gdata(n.get_opt_cnt(_ID_srl_nokia_tools_app_mgmt__restart)), reload=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__reload), quit=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__quit), kill=n.get_opt_empty(_ID_srl_nokia_tools_app_mgmt__kill), statistics=srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application__statistics.from_gdata(n.get_opt_cnt(_ID_srl_nokia_tools_app_mgmt__statistics)))
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry:
+        """Create a deep copy of this adata object"""
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry.from_gdata(self.to_gdata())
+
+_breaker55: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application(yadata.MKeyedList[str, srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry]):
+    mut def __init__(self, elements: list[srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry]=[]) -> None:
+        yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
+
+    mut def create(self, key: str, stop: ?bool=None, start: ?bool=None, reload: ?bool=None, quit: ?bool=None, kill: ?bool=None) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry:
+        e = self.get(key)
+        if e is not None:
+            if stop is not None:
+                e.stop = stop
+            if start is not None:
+                e.start = start
+            if reload is not None:
+                e.reload = reload
+            if quit is not None:
+                e.quit = quit
+            if kill is not None:
+                e.kill = kill
+            return e
+        name = key
+        res = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry(name=name, stop=stop, start=start, reload=reload, quit=quit, kill=kill)
+        self._append(res)
+        return res
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.List) -> list[srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry]:
+        if n is not None:
+            return [srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry.from_gdata(e) for e in n.entries()]
+        return []
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application:
+        """Create a deep copy of this list object"""
+        # Copy each element in the list
+        copied_elements = []
+        for e in self:
+            ce = e.copy()
+            if ce is not None:
+                copied_elements.append(ce)
+        return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application(elements=copied_elements)
+
+
+_breaker56: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system__app_management(yadata.MNode):
+    application: srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application
+
+    mut def __init__(self, application: list[srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application_entry]=[]) -> None:
+        self.application = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application(elements=application)
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system', 'srl_nokia-tools-app-mgmt:app-management'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management:
+        if n is not None:
+            return srl_nokia_tools_system__srl_nokia_tools_system_system__app_management(application=srl_nokia_tools_system__srl_nokia_tools_system_system__app_management__application.from_gdata(n.get_opt_list(_ID_srl_nokia_tools_app_mgmt__application)))
+        return None
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management:
+        """Create a deep copy of this adata object"""
+        ad = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management.from_gdata(self.to_gdata())
+        if ad is not None:
+            return ad
+        raise Exception('Unreachable in srl_nokia_tools_system__srl_nokia_tools_system_system__app_management.copy()')
+
+
+_breaker57: None = None
+class srl_nokia_tools_system__srl_nokia_tools_system_system(yadata.MNode):
+    app_management: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management
+
+    mut def __init__(self, app_management: ?srl_nokia_tools_system__srl_nokia_tools_system_system__app_management=None) -> None:
+        self.app_management = app_management
+
+    mut def create_app_management(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system__app_management:
+        existing = self.app_management
+        if existing is not None:
+            return existing
+        res = srl_nokia_tools_system__srl_nokia_tools_system_system__app_management()
+        self.app_management = res
+        return res
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['srl_nokia-tools-system:system'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> ?srl_nokia_tools_system__srl_nokia_tools_system_system:
+        if n is not None:
+            return srl_nokia_tools_system__srl_nokia_tools_system_system(app_management=srl_nokia_tools_system__srl_nokia_tools_system_system__app_management.from_gdata(n.get_opt_cnt(_ID_srl_nokia_tools_app_mgmt__app_management)))
+        return None
+
+    mut def copy(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system:
+        """Create a deep copy of this adata object"""
+        ad = srl_nokia_tools_system__srl_nokia_tools_system_system.from_gdata(self.to_gdata())
+        if ad is not None:
+            return ad
+        raise Exception('Unreachable in srl_nokia_tools_system__srl_nokia_tools_system_system.copy()')
+
+
+_breaker58: None = None
 class root(yadata.MNode):
-    system: srl_nokia_system__system
+    srl_nokia_system_system: srl_nokia_system__srl_nokia_system_system
     interface: srl_nokia_interfaces__interface
     network_instance: srl_nokia_network_instance__network_instance
     tunnel_interface: srl_nokia_tunnel_interfaces__tunnel_interface
+    srl_nokia_tools_system_system: ?srl_nokia_tools_system__srl_nokia_tools_system_system
 
-    mut def __init__(self, system: ?srl_nokia_system__system=None, interface: list[srl_nokia_interfaces__interface_entry]=[], network_instance: list[srl_nokia_network_instance__network_instance_entry]=[], tunnel_interface: list[srl_nokia_tunnel_interfaces__tunnel_interface_entry]=[]) -> None:
-        self.system = system if system is not None else srl_nokia_system__system()
+    mut def __init__(self, srl_nokia_system_system: ?srl_nokia_system__srl_nokia_system_system=None, interface: list[srl_nokia_interfaces__interface_entry]=[], network_instance: list[srl_nokia_network_instance__network_instance_entry]=[], tunnel_interface: list[srl_nokia_tunnel_interfaces__tunnel_interface_entry]=[], srl_nokia_tools_system_system: ?srl_nokia_tools_system__srl_nokia_tools_system_system=None) -> None:
+        self.srl_nokia_system_system = srl_nokia_system_system if srl_nokia_system_system is not None else srl_nokia_system__srl_nokia_system_system()
         self.interface = srl_nokia_interfaces__interface(elements=interface)
         self.network_instance = srl_nokia_network_instance__network_instance(elements=network_instance)
         self.tunnel_interface = srl_nokia_tunnel_interfaces__tunnel_interface(elements=tunnel_interface)
+        self.srl_nokia_tools_system_system = srl_nokia_tools_system_system
+
+    mut def create_srl_nokia_tools_system_system(self) -> srl_nokia_tools_system__srl_nokia_tools_system_system:
+        existing = self.srl_nokia_tools_system_system
+        if existing is not None:
+            return existing
+        res = srl_nokia_tools_system__srl_nokia_tools_system_system()
+        self.srl_nokia_tools_system_system = res
+        return res
 
     mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
         return yadata.from_adata(SRC_DNODE, self, loose=True, prev=prev)
@@ -1855,7 +2069,7 @@ class root(yadata.MNode):
     @staticmethod
     mut def from_gdata(n: ?ygdata.Node) -> root:
         if n is not None:
-            return root(system=srl_nokia_system__system.from_gdata(n.get_opt_cnt(_ID_srl_nokia_system__system)), interface=srl_nokia_interfaces__interface.from_gdata(n.get_opt_list(_ID_srl_nokia_interfaces__interface)), network_instance=srl_nokia_network_instance__network_instance.from_gdata(n.get_opt_list(_ID_srl_nokia_network_instance__network_instance)), tunnel_interface=srl_nokia_tunnel_interfaces__tunnel_interface.from_gdata(n.get_opt_list(_ID_srl_nokia_tunnel_interfaces__tunnel_interface)))
+            return root(srl_nokia_system_system=srl_nokia_system__srl_nokia_system_system.from_gdata(n.get_opt_cnt(_ID_srl_nokia_system__system)), interface=srl_nokia_interfaces__interface.from_gdata(n.get_opt_list(_ID_srl_nokia_interfaces__interface)), network_instance=srl_nokia_network_instance__network_instance.from_gdata(n.get_opt_list(_ID_srl_nokia_network_instance__network_instance)), tunnel_interface=srl_nokia_tunnel_interfaces__tunnel_interface.from_gdata(n.get_opt_list(_ID_srl_nokia_tunnel_interfaces__tunnel_interface)), srl_nokia_tools_system_system=srl_nokia_tools_system__srl_nokia_tools_system_system.from_gdata(n.get_opt_cnt(_ID_srl_nokia_tools_system__system)))
         return root()
 
     mut def copy(self) -> root:

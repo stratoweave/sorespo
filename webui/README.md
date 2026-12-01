@@ -20,6 +20,12 @@ The `sweave` container publishes the SORESPO HTTP port on
 running inside `sweave` (`make -C "$TESTENV" tutorial` does all of it). Set
 `WEBUI_PORT` to change the host port.
 
+The browser asks for a login: `admin`/`admin`, the bootstrap user that
+`make run` and `make run-and-configure` start SORESPO with. Set `BOOTSTRAP`
+to start it with another user, and `AUTH` to the same `user:password` for the
+targets that call the API. See
+[Users and logins](https://stratoweave.guide/operations/users/).
+
 ```bash
 make -C "$TESTENV" stop
 ```

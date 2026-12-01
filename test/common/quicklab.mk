@@ -6,6 +6,9 @@ build-sweave-image:
 # *.clab.yml). Discover the actual host port at parse time so port overrides
 # keep working.
 STRATOWEAVE_API_ORIGIN := $(shell port=$$(docker port $(TESTENV)-sweave 80/tcp 2>/dev/null | sed -n 's/.*:\([0-9][0-9]*\)$$/\1/p' | head -n 1); if [ -n "$$port" ]; then echo "http://localhost:$$port"; fi)
+# The bootstrap user that sorespo starts with, and the login of the API calls
+BOOTSTRAP?=--auth.bootstrap-user admin --auth.bootstrap-password admin
+AUTH?=admin:admin
 
 licenses/%:
 # Ensure the symlink to the licenses private repo exists in the project root
@@ -142,7 +145,7 @@ copy:
 
 .PHONY: run
 run:
-	docker exec $(INTERACTIVE) $(TESTENV)-sweave /sorespo --rts-bt-dbg
+	docker exec $(INTERACTIVE) $(TESTENV)-sweave /sorespo $(BOOTSTRAP) --rts-bt-dbg
 
 ifndef CI
 INTERACTIVE=-it
@@ -152,7 +155,7 @@ endif
 
 .PHONY: run-and-configure
 run-and-configure:
-	docker exec $(INTERACTIVE) $(TESTENV)-sweave /sorespo $(EXIT_ON_DONE) netinfra.xml l3vpn-svc.xml --rts-bt-dbg
+	docker exec $(INTERACTIVE) $(TESTENV)-sweave /sorespo $(BOOTSTRAP) $(EXIT_ON_DONE) netinfra.xml l3vpn-svc.xml --rts-bt-dbg
 
 .PHONY: configure
 configure:
@@ -162,7 +165,7 @@ configure:
 .PHONY: configure-tmf640
 configure-tmf640:
 	settings=$$(jq -c '{"netinfra:global-settings": .["netinfra:netinfra"]["global-settings"]}' netinfra.json); \
-	curl -f -k -sS -X PUT -H "Content-Type: application/yang-data+json" -d "$$settings" $(STRATOWEAVE_API_ORIGIN)/restconf/data/netinfra:netinfra/global-settings
+	curl -u $(AUTH) -f -k -sS -X PUT -H "Content-Type: application/yang-data+json" -d "$$settings" $(STRATOWEAVE_API_ORIGIN)/restconf/data/netinfra:netinfra/global-settings
 	$(MAKE) send-config-tmf640-stream FILE="netinfra.json" FILTER="../common/netinfra-to-tmf640.jq"
 	$(MAKE) send-config-tmf640-stream FILE="l3vpn-svc.json" FILTER="../common/l3vpn-svc-to-tmf640.jq"
 
@@ -190,72 +193,72 @@ shell:
 
 .PHONY: send-config-async
 send-config-async:
-	curl -f -X PATCH -H "Content-Type: application/yang-data+xml" -H "Async: true" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/restconf/data
+	curl -u $(AUTH) -f -X PATCH -H "Content-Type: application/yang-data+xml" -H "Async: true" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/restconf/data
 
 .PHONY: send-config-wait
 send-config-wait:
-	curl -f -X PATCH -H "Content-Type: application/yang-data+xml" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/restconf/data
+	curl -u $(AUTH) -f -X PATCH -H "Content-Type: application/yang-data+xml" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/restconf/data
 
 .PHONY: send-config-json-async
 send-config-json-async:
-	curl -f -X PATCH -H "Content-Type: application/yang-data+json" -H "Async: true" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/restconf/data
+	curl -u $(AUTH) -f -X PATCH -H "Content-Type: application/yang-data+json" -H "Async: true" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/restconf/data
 
 .PHONY: send-config-json-wait
 send-config-json-wait:
-	curl -f -X PATCH -H "Content-Type: application/yang-data+json" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/restconf/data
+	curl -u $(AUTH) -f -X PATCH -H "Content-Type: application/yang-data+json" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/restconf/data
 
 .PHONY: send-config-tmf640
 send-config-tmf640:
-	curl  -k -sS -X POST -H "Content-Type: application/json" -H "Accept: application/json" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/tmf-api/ServiceActivationAndConfiguration/v4/service | jq '.'
+	curl -u $(AUTH) -k -sS -X POST -H "Content-Type: application/json" -H "Accept: application/json" -d @$(FILE) $(STRATOWEAVE_API_ORIGIN)/tmf-api/ServiceActivationAndConfiguration/v4/service | jq '.'
 
 .PHONY: send-config-tmf640-stream
 send-config-tmf640-stream:
 	set -e; \
 	json_services=$$(jq -c -f "$(FILTER)" "$(FILE)"); \
 	printf '%s\n' "$$json_services" | while IFS= read -r service; do \
-		response=$$(curl -f -k -sS -X POST -H "Content-Type: application/json" -H "Accept: application/json" -d "$$service" $(STRATOWEAVE_API_ORIGIN)/tmf-api/ServiceActivationAndConfiguration/v4/service); \
+		response=$$(curl -u $(AUTH) -f -k -sS -X POST -H "Content-Type: application/json" -H "Accept: application/json" -d "$$service" $(STRATOWEAVE_API_ORIGIN)/tmf-api/ServiceActivationAndConfiguration/v4/service); \
 		printf '%s\n' "$$response" | jq '.'; \
 	done
 
 .PHONY: get-config-tmf640
 get-config-tmf640:
-	curl -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/ServiceActivationAndConfiguration/v4/service$(if $(ID),/$(ID),) | jq '.'
+	curl -u $(AUTH) -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/ServiceActivationAndConfiguration/v4/service$(if $(ID),/$(ID),) | jq '.'
 
 .PHONY: get-tmf633-service-catalog
 get-tmf633-service-catalog:
-	curl -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/serviceCatalogManagement/v4/serviceCatalog$(if $(ID),/$(ID),) | jq '.'
+	curl -u $(AUTH) -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/serviceCatalogManagement/v4/serviceCatalog$(if $(ID),/$(ID),) | jq '.'
 
 .PHONY: get-tmf633-service-category
 get-tmf633-service-category:
-	curl -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/serviceCatalogManagement/v4/serviceCategory$(if $(ID),/$(ID),) | jq '.'
+	curl -u $(AUTH) -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/serviceCatalogManagement/v4/serviceCategory$(if $(ID),/$(ID),) | jq '.'
 
 .PHONY: get-tmf633-service-candidate
 get-tmf633-service-candidate:
-	curl -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/serviceCatalogManagement/v4/serviceCandidate$(if $(ID),/$(ID),) | jq '.'
+	curl -u $(AUTH) -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/serviceCatalogManagement/v4/serviceCandidate$(if $(ID),/$(ID),) | jq '.'
 
 .PHONY: get-tmf633-service-specification
 get-tmf633-service-specification:
-	curl -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/serviceCatalogManagement/v4/serviceSpecification$(if $(ID),/$(ID),) | jq '.'
+	curl -u $(AUTH) -k -sS -H "Accept: application/json" $(STRATOWEAVE_API_ORIGIN)/tmf-api/serviceCatalogManagement/v4/serviceSpecification$(if $(ID),/$(ID),) | jq '.'
 
 .PHONY: get-config-restconf
 get-config-restconf:
-	curl -f -sS -H "Accept: application/yang-data+xml" $(STRATOWEAVE_API_ORIGIN)/restconf/data
+	curl -u $(AUTH) -f -sS -H "Accept: application/yang-data+xml" $(STRATOWEAVE_API_ORIGIN)/restconf/data
 
 .PHONY: get-config-restconf-json
 get-config-restconf-json:
-	curl -f -sS -H "Accept: application/yang-data+json" $(STRATOWEAVE_API_ORIGIN)/restconf/data | jq '.'
+	curl -u $(AUTH) -f -sS -H "Accept: application/yang-data+json" $(STRATOWEAVE_API_ORIGIN)/restconf/data | jq '.'
 
 .PHONY: get-config0 get-config1 get-config2 get-config3
 get-config0 get-config1 get-config2 get-config3:
-	curl -H "Accept: application/yang-data+xml" $(STRATOWEAVE_API_ORIGIN)/layer/$(subst get-config,,$@)
+	curl -u $(AUTH) -H "Accept: application/yang-data+xml" $(STRATOWEAVE_API_ORIGIN)/layer/$(subst get-config,,$@)
 
 .PHONY: get-config-json0 get-config-json1 get-config-json2 get-config-json3
 get-config-json0 get-config-json1 get-config-json2 get-config-json3:
-	@curl -H "Accept: application/yang-data+json" $(STRATOWEAVE_API_ORIGIN)/layer/$(subst get-config-json,,$@)
+	@curl -u $(AUTH) -H "Accept: application/yang-data+json" $(STRATOWEAVE_API_ORIGIN)/layer/$(subst get-config-json,,$@)
 
 .PHONY: get-config-adata0 get-config-adata1 get-config-adata2 get-config-adata3
 get-config-adata0 get-config-adata1 get-config-adata2 get-config-adata3:
-	@curl -H "Accept: application/yang-data+acton-adata" $(STRATOWEAVE_API_ORIGIN)/layer/$(subst get-config-adata,,$@)?loose=$(LAYER_CONFIG_LOOSE)
+	@curl -u $(AUTH) -H "Accept: application/yang-data+acton-adata" $(STRATOWEAVE_API_ORIGIN)/layer/$(subst get-config-adata,,$@)?loose=$(LAYER_CONFIG_LOOSE)
 
 # Default for /layer/<idx> adata output (query param).
 LAYER_CONFIG_LOOSE?=true
@@ -275,7 +278,7 @@ upper = $(shell printf '%s' "$(1)" | tr '[:lower:]' '[:upper:]')
 # configuration" of the device itself.
 .PHONY: $(addprefix get-target-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS))
 $(addprefix get-target-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS)):
-	@curl $(STRATOWEAVE_API_ORIGIN)/device/$(call upper,$(subst get-target-,,$@))/target?format=$(DEVICE_CONFIG_FORMAT)
+	@curl -u $(AUTH) $(STRATOWEAVE_API_ORIGIN)/device/$(call upper,$(subst get-target-,,$@))/target?format=$(DEVICE_CONFIG_FORMAT)
 
 .PHONY: $(addprefix get-target-adata-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS))
 $(addprefix get-target-adata-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS)):
@@ -285,7 +288,7 @@ $(addprefix get-target-adata-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROU
 # NMDA-speak is the "intended configuration".
 .PHONY: $(addprefix get-running-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS))
 $(addprefix get-running-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS)):
-	@curl $(STRATOWEAVE_API_ORIGIN)/device/$(call upper,$(subst get-running-,,$@))/running?format=$(DEVICE_CONFIG_FORMAT)
+	@curl -u $(AUTH) $(STRATOWEAVE_API_ORIGIN)/device/$(call upper,$(subst get-running-,,$@))/running?format=$(DEVICE_CONFIG_FORMAT)
 
 .PHONY: $(addprefix get-running-adata-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS))
 $(addprefix get-running-adata-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS)):
@@ -293,7 +296,7 @@ $(addprefix get-running-adata-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(RO
 
 .PHONY: $(addprefix get-diff-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS))
 $(addprefix get-diff-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS)):
-	@curl $(STRATOWEAVE_API_ORIGIN)/device/$(call upper,$(subst get-diff-,,$@))/diff?format=$(DEVICE_CONFIG_FORMAT)
+	@curl -u $(AUTH) $(STRATOWEAVE_API_ORIGIN)/device/$(call upper,$(subst get-diff-,,$@))/diff?format=$(DEVICE_CONFIG_FORMAT)
 
 .PHONY: $(addprefix get-diff-adata-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS))
 $(addprefix get-diff-adata-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS)):
@@ -301,11 +304,11 @@ $(addprefix get-diff-adata-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTE
 
 .PHONY: $(addprefix resync-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS))
 $(addprefix resync-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS)):
-	@curl $(STRATOWEAVE_API_ORIGIN)/device/$(call upper,$(subst resync-,,$@))/resync
+	@curl -u $(AUTH) -X POST $(STRATOWEAVE_API_ORIGIN)/device/$(call upper,$(subst resync-,,$@))/resync
 
 .PHONY: delete-config
 delete-config:
-	curl -f -X DELETE $(STRATOWEAVE_API_ORIGIN)/restconf/data/netinfra:netinfra/router=STO-CORE-1
+	curl -u $(AUTH) -f -X DELETE $(STRATOWEAVE_API_ORIGIN)/restconf/data/netinfra:netinfra/router=STO-CORE-1
 
 .PHONY: $(addprefix cli-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS) $(ROUTERS_FRR))
 $(addprefix cli-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTERS_ARCOS) $(ROUTERS_FRR)): cli-%: platform-cli-%
@@ -316,7 +319,7 @@ $(addprefix get-dev-config-,$(ROUTERS_XR) $(ROUTERS_CRPD) $(ROUTERS_SRL) $(ROUTE
 
 .PHONY: test-restconf-get
 test-restconf-get:
-	curl -sS -f -H "Accept: application/yang-data+json" $(STRATOWEAVE_API_ORIGIN)/restconf/data/netinfra:netinfra/router=AMS-CORE-1 | jq '.["netinfra:router"][0].name' | grep -q "AMS-CORE-1"
+	curl -u $(AUTH) -sS -f -H "Accept: application/yang-data+json" $(STRATOWEAVE_API_ORIGIN)/restconf/data/netinfra:netinfra/router=AMS-CORE-1 | jq '.["netinfra:router"][0].name' | grep -q "AMS-CORE-1"
 
 .PHONY: test
 test:

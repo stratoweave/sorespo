@@ -10,6 +10,9 @@ if [ -z "$STRATOWEAVE_API_ORIGIN" ]; then
     STRATOWEAVE_API_ORIGIN="http://localhost:$port"
 fi
 
+# The bootstrap user that the lab starts sorespo with
+AUTH="${AUTH:-admin:admin}"
+
 echo "Using StratoWeave at: $STRATOWEAVE_API_ORIGIN"
 
 # Function to send config
@@ -30,7 +33,7 @@ send_config() {
 EOF
     
     echo "Sending config to set FRA-CORE-1 role to: $role"
-    curl -f -X PATCH \
+    curl -f -u "$AUTH" -X PATCH \
         -H "Content-Type: application/yang-data+xml" \
         -H "Async: true" \
         -d @/tmp/temp-config.xml \

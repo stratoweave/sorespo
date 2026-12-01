@@ -4,7 +4,8 @@ export IMAGE_PATH?=ghcr.io/stratoweave/
 # Host port for the sorespo HTTP port 80 (APIs + embedded Web UI) on sweave.
 export WEBUI_PORT?=3000
 # Docker publish spec (host address and port) for that port. Loopback by
-# default: the HTTP API has no authentication. To listen on all interfaces set
+# default: the login of the lab is admin/admin (BOOTSTRAP in quicklab.mk). To
+# listen on all interfaces set
 # WEBUI_PUBLISH=$(WEBUI_PORT) (no address), or e.g. WEBUI_PUBLISH=10.0.0.5:3000
 # for one address. (containerlab drops empty variables, so the address cannot
 # be a separate variable.)

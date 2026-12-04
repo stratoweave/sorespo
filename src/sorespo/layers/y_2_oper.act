@@ -260,7 +260,13 @@ SRC_DNODE_CHILD_47: DContainer = DContainer(module='sorespo-rfs', namespace='htt
     ], adata_name='test_interface', children=[
     DLeaf(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='name', config=True, is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='name'),
     DContainer(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='state', config=False, description='test interface counter value', presence=False, adata_name='state', children=[
-        DLeaf(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='packets', config=False, is_key=False, mandatory=False, type=DTypeIntegerUnsigned(name='uint64', description=None, reference=None, units=None, exts=[], builtin_type='uint64', default=None, ranges=Ranges([(0, 18446744073709551615)])), adata_name='packets')
+        DLeaf(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='packets', config=False, is_key=False, mandatory=False, type=DTypeIntegerUnsigned(name='uint64', description=None, reference=None, units=None, exts=[], builtin_type='uint64', default=None, ranges=Ranges([(0, 18446744073709551615)])), adata_name='packets'),
+        DLeaf(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='watched-oper-state', config=False, description='oper-state of the watched interface', is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='watched_oper_state')
+    ]),
+    DContainer(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='dynstate', config=True, presence=False, exts=[
+            DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='dynstate', arg=None, exts=[])
+        ], adata_name='dynstate', children=[
+        DLeaf(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='health-state', config=True, is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='health_state')
     ])
 ])
 
@@ -437,6 +443,15 @@ SRC_YANG_0: str = r"""module sorespo-rfs {
             leaf packets {
               type uint64;
             }
+            leaf watched-oper-state {
+              type string;
+              description
+                "oper-state of the watched interface";
+            }
+          }
+          container dynstate {
+            sw:dynstate;
+            leaf health-state { type string; }
           }
         }
 
@@ -2811,8 +2826,10 @@ _ID_sorespo_rfs__base_config: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'base-config
 _ID_sorespo_rfs__debug_active: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'debug-active')
 _ID_sorespo_rfs__description: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'description')
 _ID_sorespo_rfs__device: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'device')
+_ID_sorespo_rfs__dynstate: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'dynstate')
 _ID_sorespo_rfs__ebgp_customer: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'ebgp-customer')
 _ID_sorespo_rfs__established_transitions: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'established-transitions')
+_ID_sorespo_rfs__health_state: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'health-state')
 _ID_sorespo_rfs__ibgp_authentication_key: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'ibgp-authentication-key')
 _ID_sorespo_rfs__ibgp_neighbor: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'ibgp-neighbor')
 _ID_sorespo_rfs__id: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'id')
@@ -2837,6 +2854,7 @@ _ID_sorespo_rfs__state: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'state')
 _ID_sorespo_rfs__test_interface: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'test-interface')
 _ID_sorespo_rfs__vrf: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'vrf')
 _ID_sorespo_rfs__vrf_interface: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'vrf-interface')
+_ID_sorespo_rfs__watched_oper_state: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'watched-oper-state')
 _ID_stratoweave_rfs__adapter: ygdata.Id = ygdata.Id(NS_stratoweave_rfs, 'adapter')
 _ID_stratoweave_rfs__address: ygdata.Id = ygdata.Id(NS_stratoweave_rfs, 'address')
 _ID_stratoweave_rfs__algorithm: ygdata.Id = ygdata.Id(NS_stratoweave_rfs, 'algorithm')
@@ -4353,9 +4371,11 @@ class stratoweave_rfs__rfs__backbone_interface(yadata.MKeyedList[str, stratoweav
 _breaker49: None = None
 class stratoweave_rfs__rfs__test_interface__state(yadata.MNode):
     packets: ?u64
+    watched_oper_state: ?str
 
-    mut def __init__(self, packets: ?u64=None) -> None:
+    mut def __init__(self, packets: ?u64=None, watched_oper_state: ?str=None) -> None:
         self.packets = packets
+        self.watched_oper_state = watched_oper_state
 
     mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
         return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['stratoweave-rfs:rfs', 'sorespo-rfs:test-interface', 'state'], prev=prev)
@@ -4363,7 +4383,7 @@ class stratoweave_rfs__rfs__test_interface__state(yadata.MNode):
     @staticmethod
     mut def from_gdata(n: ?ygdata.Node) -> stratoweave_rfs__rfs__test_interface__state:
         if n is not None:
-            return stratoweave_rfs__rfs__test_interface__state(packets=n.get_opt_u64(_ID_sorespo_rfs__packets))
+            return stratoweave_rfs__rfs__test_interface__state(packets=n.get_opt_u64(_ID_sorespo_rfs__packets), watched_oper_state=n.get_opt_str(_ID_sorespo_rfs__watched_oper_state))
         return stratoweave_rfs__rfs__test_interface__state()
 
     mut def copy(self) -> stratoweave_rfs__rfs__test_interface__state:
@@ -4372,6 +4392,27 @@ class stratoweave_rfs__rfs__test_interface__state(yadata.MNode):
 
 
 _breaker50: None = None
+class stratoweave_rfs__rfs__test_interface__dynstate(yadata.MNode):
+    health_state: ?str
+
+    mut def __init__(self, health_state: ?str=None) -> None:
+        self.health_state = health_state
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=True, root_path=['stratoweave-rfs:rfs', 'sorespo-rfs:test-interface', 'dynstate'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> stratoweave_rfs__rfs__test_interface__dynstate:
+        if n is not None:
+            return stratoweave_rfs__rfs__test_interface__dynstate(health_state=n.get_opt_str(_ID_sorespo_rfs__health_state))
+        return stratoweave_rfs__rfs__test_interface__dynstate()
+
+    mut def copy(self) -> stratoweave_rfs__rfs__test_interface__dynstate:
+        """Create a deep copy of this adata object"""
+        return stratoweave_rfs__rfs__test_interface__dynstate.from_gdata(self.to_gdata())
+
+
+_breaker51: None = None
 class stratoweave_rfs__rfs__test_interface(yadata.MNode):
     name: ?str
     state: stratoweave_rfs__rfs__test_interface__state
@@ -4394,7 +4435,7 @@ class stratoweave_rfs__rfs__test_interface(yadata.MNode):
         return stratoweave_rfs__rfs__test_interface.from_gdata(self.to_gdata())
 
 
-_breaker51: None = None
+_breaker52: None = None
 class stratoweave_rfs__rfs__ibgp_neighbor_entry(yadata.MNode):
     address: str
     asn: ?u64
@@ -4418,7 +4459,7 @@ class stratoweave_rfs__rfs__ibgp_neighbor_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs__ibgp_neighbor_entry.from_gdata(self.to_gdata())
 
-_breaker52: None = None
+_breaker53: None = None
 class stratoweave_rfs__rfs__ibgp_neighbor(yadata.MKeyedList[str, stratoweave_rfs__rfs__ibgp_neighbor_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs__ibgp_neighbor_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.address, elements)
@@ -4455,7 +4496,7 @@ class stratoweave_rfs__rfs__ibgp_neighbor(yadata.MKeyedList[str, stratoweave_rfs
         return stratoweave_rfs__rfs__ibgp_neighbor(elements=copied_elements)
 
 
-_breaker53: None = None
+_breaker54: None = None
 class stratoweave_rfs__rfs__vrf_entry(yadata.MNode):
     name: str
     description: ?str
@@ -4481,7 +4522,7 @@ class stratoweave_rfs__rfs__vrf_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs__vrf_entry.from_gdata(self.to_gdata())
 
-_breaker54: None = None
+_breaker55: None = None
 class stratoweave_rfs__rfs__vrf(yadata.MKeyedList[str, stratoweave_rfs__rfs__vrf_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs__vrf_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -4520,7 +4561,7 @@ class stratoweave_rfs__rfs__vrf(yadata.MKeyedList[str, stratoweave_rfs__rfs__vrf
         return stratoweave_rfs__rfs__vrf(elements=copied_elements)
 
 
-_breaker55: None = None
+_breaker56: None = None
 class stratoweave_rfs__rfs__vrf_interface_entry(yadata.MNode):
     name: str
     description: ?str
@@ -4546,7 +4587,7 @@ class stratoweave_rfs__rfs__vrf_interface_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs__vrf_interface_entry.from_gdata(self.to_gdata())
 
-_breaker56: None = None
+_breaker57: None = None
 class stratoweave_rfs__rfs__vrf_interface(yadata.MKeyedList[str, stratoweave_rfs__rfs__vrf_interface_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs__vrf_interface_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -4585,7 +4626,7 @@ class stratoweave_rfs__rfs__vrf_interface(yadata.MKeyedList[str, stratoweave_rfs
         return stratoweave_rfs__rfs__vrf_interface(elements=copied_elements)
 
 
-_breaker57: None = None
+_breaker58: None = None
 class stratoweave_rfs__rfs__ebgp_customer__state(yadata.MNode):
     session_state: ?str
     last_event: ?str
@@ -4616,7 +4657,7 @@ class stratoweave_rfs__rfs__ebgp_customer__state(yadata.MNode):
         return stratoweave_rfs__rfs__ebgp_customer__state.from_gdata(self.to_gdata())
 
 
-_breaker58: None = None
+_breaker59: None = None
 class stratoweave_rfs__rfs__ebgp_customer_entry(yadata.MNode):
     vrf: str
     address: str
@@ -4646,7 +4687,7 @@ class stratoweave_rfs__rfs__ebgp_customer_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs__ebgp_customer_entry.from_gdata(self.to_gdata())
 
-_breaker59: None = None
+_breaker60: None = None
 class stratoweave_rfs__rfs__ebgp_customer(yadata.MKeyedList[(vrf: str, address: str), stratoweave_rfs__rfs__ebgp_customer_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs__ebgp_customer_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: (vrf=e.vrf, address=e.address), elements)
@@ -4685,7 +4726,7 @@ class stratoweave_rfs__rfs__ebgp_customer(yadata.MKeyedList[(vrf: str, address: 
         return stratoweave_rfs__rfs__ebgp_customer(elements=copied_elements)
 
 
-_breaker60: None = None
+_breaker61: None = None
 class stratoweave_rfs__rfs_entry(yadata.MNode):
     name: str
     base_config: stratoweave_rfs__rfs__base_config
@@ -4717,7 +4758,7 @@ class stratoweave_rfs__rfs_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs_entry.from_gdata(self.to_gdata())
 
-_breaker61: None = None
+_breaker62: None = None
 class stratoweave_rfs__rfs(yadata.MKeyedList[str, stratoweave_rfs__rfs_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -4748,7 +4789,7 @@ class stratoweave_rfs__rfs(yadata.MKeyedList[str, stratoweave_rfs__rfs_entry]):
         return stratoweave_rfs__rfs(elements=copied_elements)
 
 
-_breaker62: None = None
+_breaker63: None = None
 class root(yadata.MNode):
     device: stratoweave_rfs__device
     rfs: stratoweave_rfs__rfs
@@ -4797,7 +4838,7 @@ def _present(n: ?ygdata.Node) -> ?ygdata.Node:
             return n
     return None
 
-_breaker63: None = None
+_breaker64: None = None
 class stratoweave_rfs__device__address__initial_credentials_entry_subs(SubscriptionNode):
     username: SubscriptionNode
     password: SubscriptionNode
@@ -4813,7 +4854,7 @@ class stratoweave_rfs__device__address__initial_credentials_entry_subs(Subscript
         direct: list[SubscriptionNode] = [self.username, self.password, self.key]
         return direct
 
-_breaker64: None = None
+_breaker65: None = None
 actor stratoweave_rfs__device__address__initial_credentials_dst(cb: action(?(device_name: str, address_name: str, initial_credentials_username: str, initial_credentials_password: str, initial_credentials_key: str), ?stratoweave_rfs__device__address__initial_credentials_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, address_name: str, initial_credentials_username: str, initial_credentials_password: str, initial_credentials_key: str) = None
@@ -4865,7 +4906,7 @@ class stratoweave_rfs__device__address__initial_credentials_subs(SubscriptionNod
         direct: list[SubscriptionNode] = [self.username, self.password, self.key]
         return direct
 
-_breaker65: None = None
+_breaker66: None = None
 class stratoweave_rfs__device__address_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     address: SubscriptionNode
@@ -4883,7 +4924,7 @@ class stratoweave_rfs__device__address_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.address, self.port, self.initial_credentials]
         return direct
 
-_breaker66: None = None
+_breaker67: None = None
 actor stratoweave_rfs__device__address_dst(cb: action(?(device_name: str, address_name: str), ?stratoweave_rfs__device__address_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, address_name: str) = None
@@ -4934,7 +4975,7 @@ class stratoweave_rfs__device__address_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.address, self.port, self.initial_credentials]
         return direct
 
-_breaker67: None = None
+_breaker68: None = None
 class stratoweave_rfs__device__credentials__key_entry_subs(SubscriptionNode):
     key: SubscriptionNode
     private_key: SubscriptionNode
@@ -4948,7 +4989,7 @@ class stratoweave_rfs__device__credentials__key_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.key, self.private_key]
         return direct
 
-_breaker68: None = None
+_breaker69: None = None
 actor stratoweave_rfs__device__credentials__key_dst(cb: action(?(device_name: str, key_key: str), ?stratoweave_rfs__device__credentials__key_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, key_key: str) = None
@@ -4996,7 +5037,7 @@ class stratoweave_rfs__device__credentials__key_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.key, self.private_key]
         return direct
 
-_breaker69: None = None
+_breaker70: None = None
 actor stratoweave_rfs__device__credentials_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__credentials, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -5039,7 +5080,7 @@ class stratoweave_rfs__device__credentials_subs(SubscriptionNode):
         a = stratoweave_rfs__device__credentials_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker70: None = None
+_breaker71: None = None
 class stratoweave_rfs__device__initial_credentials_entry_subs(SubscriptionNode):
     username: SubscriptionNode
     password: SubscriptionNode
@@ -5055,7 +5096,7 @@ class stratoweave_rfs__device__initial_credentials_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.username, self.password, self.key]
         return direct
 
-_breaker71: None = None
+_breaker72: None = None
 actor stratoweave_rfs__device__initial_credentials_dst(cb: action(?(device_name: str, initial_credentials_username: str, initial_credentials_password: str, initial_credentials_key: str), ?stratoweave_rfs__device__initial_credentials_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, initial_credentials_username: str, initial_credentials_password: str, initial_credentials_key: str) = None
@@ -5106,7 +5147,7 @@ class stratoweave_rfs__device__initial_credentials_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.username, self.password, self.key]
         return direct
 
-_breaker72: None = None
+_breaker73: None = None
 class stratoweave_rfs__device__extra_adapter__credentials__key_entry_subs(SubscriptionNode):
     key: SubscriptionNode
     private_key: SubscriptionNode
@@ -5120,7 +5161,7 @@ class stratoweave_rfs__device__extra_adapter__credentials__key_entry_subs(Subscr
         direct: list[SubscriptionNode] = [self.key, self.private_key]
         return direct
 
-_breaker73: None = None
+_breaker74: None = None
 actor stratoweave_rfs__device__extra_adapter__credentials__key_dst(cb: action(?(device_name: str, extra_adapter_type: str, key_key: str), ?stratoweave_rfs__device__extra_adapter__credentials__key_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, extra_adapter_type: str, key_key: str) = None
@@ -5169,7 +5210,7 @@ class stratoweave_rfs__device__extra_adapter__credentials__key_subs(Subscription
         direct: list[SubscriptionNode] = [self.key, self.private_key]
         return direct
 
-_breaker74: None = None
+_breaker75: None = None
 actor stratoweave_rfs__device__extra_adapter__credentials_dst(cb: action(?(device_name: str, extra_adapter_type: str), ?stratoweave_rfs__device__extra_adapter__credentials, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, extra_adapter_type: str) = None
@@ -5213,7 +5254,7 @@ class stratoweave_rfs__device__extra_adapter__credentials_subs(SubscriptionNode)
         a = stratoweave_rfs__device__extra_adapter__credentials_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker75: None = None
+_breaker76: None = None
 actor stratoweave_rfs__device__extra_adapter__ssh_dst(cb: action(?(device_name: str, extra_adapter_type: str), ?stratoweave_rfs__device__extra_adapter__ssh, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, extra_adapter_type: str) = None
@@ -5271,7 +5312,7 @@ class stratoweave_rfs__device__extra_adapter__ssh_subs(SubscriptionNode):
         a = stratoweave_rfs__device__extra_adapter__ssh_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker76: None = None
+_breaker77: None = None
 class stratoweave_rfs__device__extra_adapter_entry_subs(SubscriptionNode):
     type: SubscriptionNode
     address: SubscriptionNode
@@ -5291,7 +5332,7 @@ class stratoweave_rfs__device__extra_adapter_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.type, self.address, self.port, self.credentials, self.ssh]
         return direct
 
-_breaker77: None = None
+_breaker78: None = None
 actor stratoweave_rfs__device__extra_adapter_dst(cb: action(?(device_name: str, extra_adapter_type: str), ?stratoweave_rfs__device__extra_adapter_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, extra_adapter_type: str) = None
@@ -5344,7 +5385,7 @@ class stratoweave_rfs__device__extra_adapter_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.type, self.address, self.port, self.credentials, self.ssh]
         return direct
 
-_breaker78: None = None
+_breaker79: None = None
 actor stratoweave_rfs__device__ssh_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__ssh, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -5401,7 +5442,7 @@ class stratoweave_rfs__device__ssh_subs(SubscriptionNode):
         a = stratoweave_rfs__device__ssh_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker79: None = None
+_breaker80: None = None
 actor stratoweave_rfs__device__mock__software_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__mock__software, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -5445,7 +5486,7 @@ class stratoweave_rfs__device__mock__software_subs(SubscriptionNode):
         a = stratoweave_rfs__device__mock__software_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker80: None = None
+_breaker81: None = None
 actor stratoweave_rfs__device__mock__platform_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__mock__platform, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -5489,7 +5530,7 @@ class stratoweave_rfs__device__mock__platform_subs(SubscriptionNode):
         a = stratoweave_rfs__device__mock__platform_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker81: None = None
+_breaker82: None = None
 class stratoweave_rfs__device__mock__module_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     namespace: SubscriptionNode
@@ -5507,7 +5548,7 @@ class stratoweave_rfs__device__mock__module_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.namespace, self.revision, self.feature]
         return direct
 
-_breaker82: None = None
+_breaker83: None = None
 actor stratoweave_rfs__device__mock__module_dst(cb: action(?(device_name: str, module_name: str), ?stratoweave_rfs__device__mock__module_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, module_name: str) = None
@@ -5559,7 +5600,7 @@ class stratoweave_rfs__device__mock__module_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.namespace, self.revision, self.feature]
         return direct
 
-_breaker83: None = None
+_breaker84: None = None
 actor stratoweave_rfs__device__mock_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__mock, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -5604,7 +5645,7 @@ class stratoweave_rfs__device__mock_subs(SubscriptionNode):
         a = stratoweave_rfs__device__mock_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker84: None = None
+_breaker85: None = None
 actor stratoweave_rfs__device__debug_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__debug, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -5645,7 +5686,7 @@ class stratoweave_rfs__device__debug_subs(SubscriptionNode):
         a = stratoweave_rfs__device__debug_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker85: None = None
+_breaker86: None = None
 actor stratoweave_rfs__device__feature_flags_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__feature_flags, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -5684,7 +5725,7 @@ class stratoweave_rfs__device__feature_flags_subs(SubscriptionNode):
         a = stratoweave_rfs__device__feature_flags_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker86: None = None
+_breaker87: None = None
 class stratoweave_rfs__device__software__image_checksum_entry_subs(SubscriptionNode):
     algorithm: SubscriptionNode
     digest: SubscriptionNode
@@ -5698,7 +5739,7 @@ class stratoweave_rfs__device__software__image_checksum_entry_subs(SubscriptionN
         direct: list[SubscriptionNode] = [self.algorithm, self.digest]
         return direct
 
-_breaker87: None = None
+_breaker88: None = None
 actor stratoweave_rfs__device__software__image_checksum_dst(cb: action(?(device_name: str, image_checksum_algorithm: str), ?stratoweave_rfs__device__software__image_checksum_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, image_checksum_algorithm: str) = None
@@ -5746,7 +5787,7 @@ class stratoweave_rfs__device__software__image_checksum_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.algorithm, self.digest]
         return direct
 
-_breaker88: None = None
+_breaker89: None = None
 class stratoweave_rfs__device__software__veto_entry_subs(SubscriptionNode):
     holder: SubscriptionNode
     reason: SubscriptionNode
@@ -5760,7 +5801,7 @@ class stratoweave_rfs__device__software__veto_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.holder, self.reason]
         return direct
 
-_breaker89: None = None
+_breaker90: None = None
 actor stratoweave_rfs__device__software__veto_dst(cb: action(?(device_name: str, veto_holder: str), ?stratoweave_rfs__device__software__veto_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, veto_holder: str) = None
@@ -5808,7 +5849,7 @@ class stratoweave_rfs__device__software__veto_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.holder, self.reason]
         return direct
 
-_breaker90: None = None
+_breaker91: None = None
 class stratoweave_rfs__device__software__state__attempt__job_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     state: SubscriptionNode
@@ -5834,7 +5875,7 @@ class stratoweave_rfs__device__software__state__attempt__job_entry_subs(Subscrip
         direct: list[SubscriptionNode] = [self.name, self.state, self.release, self.prepare_attempt, self.started, self.ended, self.progress, self.message]
         return direct
 
-_breaker91: None = None
+_breaker92: None = None
 actor stratoweave_rfs__device__software__state__attempt__job_dst(cb: action(?(device_name: str, attempt_number: u64, job_name: str), ?stratoweave_rfs__device__software__state__attempt__job_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, attempt_number: u64, job_name: str) = None
@@ -5896,7 +5937,7 @@ class stratoweave_rfs__device__software__state__attempt__job_subs(SubscriptionNo
         direct: list[SubscriptionNode] = [self.name, self.state, self.release, self.prepare_attempt, self.started, self.ended, self.progress, self.message]
         return direct
 
-_breaker92: None = None
+_breaker93: None = None
 actor stratoweave_rfs__device__software__state__attempt__precheck_dst(cb: action(?(device_name: str, attempt_number: u64), ?stratoweave_rfs__device__software__state__attempt__precheck, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, attempt_number: u64) = None
@@ -5942,7 +5983,7 @@ class stratoweave_rfs__device__software__state__attempt__precheck_subs(Subscript
         a = stratoweave_rfs__device__software__state__attempt__precheck_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker93: None = None
+_breaker94: None = None
 actor stratoweave_rfs__device__software__state__attempt__postcheck_dst(cb: action(?(device_name: str, attempt_number: u64), ?stratoweave_rfs__device__software__state__attempt__postcheck, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, attempt_number: u64) = None
@@ -5988,7 +6029,7 @@ class stratoweave_rfs__device__software__state__attempt__postcheck_subs(Subscrip
         a = stratoweave_rfs__device__software__state__attempt__postcheck_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker94: None = None
+_breaker95: None = None
 class stratoweave_rfs__device__software__state__attempt_entry_subs(SubscriptionNode):
     number: SubscriptionNode
     status: SubscriptionNode
@@ -6012,7 +6053,7 @@ class stratoweave_rfs__device__software__state__attempt_entry_subs(SubscriptionN
         direct: list[SubscriptionNode] = [self.number, self.status, self.stage, self.reason, self.job, self.precheck, self.postcheck]
         return direct
 
-_breaker95: None = None
+_breaker96: None = None
 actor stratoweave_rfs__device__software__state__attempt_dst(cb: action(?(device_name: str, attempt_number: u64), ?stratoweave_rfs__device__software__state__attempt_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, attempt_number: u64) = None
@@ -6071,7 +6112,7 @@ class stratoweave_rfs__device__software__state__attempt_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.number, self.status, self.stage, self.reason, self.job, self.precheck, self.postcheck]
         return direct
 
-_breaker96: None = None
+_breaker97: None = None
 class stratoweave_rfs__device__software__state__veto_entry_subs(SubscriptionNode):
     holder: SubscriptionNode
     reason: SubscriptionNode
@@ -6085,7 +6126,7 @@ class stratoweave_rfs__device__software__state__veto_entry_subs(SubscriptionNode
         direct: list[SubscriptionNode] = [self.holder, self.reason]
         return direct
 
-_breaker97: None = None
+_breaker98: None = None
 actor stratoweave_rfs__device__software__state__veto_dst(cb: action(?(device_name: str, veto_holder: str), ?stratoweave_rfs__device__software__state__veto_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, veto_holder: str) = None
@@ -6134,7 +6175,7 @@ class stratoweave_rfs__device__software__state__veto_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.holder, self.reason]
         return direct
 
-_breaker98: None = None
+_breaker99: None = None
 actor stratoweave_rfs__device__software__state_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__software__state, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -6180,7 +6221,7 @@ class stratoweave_rfs__device__software__state_subs(SubscriptionNode):
         a = stratoweave_rfs__device__software__state_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker99: None = None
+_breaker100: None = None
 actor stratoweave_rfs__device__software_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__software, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -6237,7 +6278,7 @@ class stratoweave_rfs__device__software_subs(SubscriptionNode):
         a = stratoweave_rfs__device__software_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker100: None = None
+_breaker101: None = None
 actor stratoweave_rfs__device__state__platform_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__state__platform, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -6287,7 +6328,7 @@ class stratoweave_rfs__device__state__platform_subs(SubscriptionNode):
         a = stratoweave_rfs__device__state__platform_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker101: None = None
+_breaker102: None = None
 class stratoweave_rfs__device__state__adapter_entry_subs(SubscriptionNode):
     type: SubscriptionNode
     connected: SubscriptionNode
@@ -6301,7 +6342,7 @@ class stratoweave_rfs__device__state__adapter_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.type, self.connected]
         return direct
 
-_breaker102: None = None
+_breaker103: None = None
 actor stratoweave_rfs__device__state__adapter_dst(cb: action(?(device_name: str, adapter_type: str), ?stratoweave_rfs__device__state__adapter_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str, adapter_type: str) = None
@@ -6349,7 +6390,7 @@ class stratoweave_rfs__device__state__adapter_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.type, self.connected]
         return direct
 
-_breaker103: None = None
+_breaker104: None = None
 actor stratoweave_rfs__device__state_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device__state, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -6390,7 +6431,7 @@ class stratoweave_rfs__device__state_subs(SubscriptionNode):
         a = stratoweave_rfs__device__state_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker104: None = None
+_breaker105: None = None
 class stratoweave_rfs__device_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     description: SubscriptionNode
@@ -6432,7 +6473,7 @@ class stratoweave_rfs__device_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.type, self.address, self.credentials, self.initial_credentials, self.extra_adapter, self.ssh, self.approval_required, self.sync_check, self.telemetry, self.mock, self.debug, self.feature_flags, self.software, self.state]
         return direct
 
-_breaker105: None = None
+_breaker106: None = None
 actor stratoweave_rfs__device_dst(cb: action(?(device_name: str), ?stratoweave_rfs__device_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(device_name: str) = None
@@ -6506,7 +6547,7 @@ class stratoweave_rfs__device_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.type, self.address, self.credentials, self.initial_credentials, self.extra_adapter, self.ssh, self.approval_required, self.sync_check, self.telemetry, self.mock, self.debug, self.feature_flags, self.software, self.state]
         return direct
 
-_breaker106: None = None
+_breaker107: None = None
 actor stratoweave_rfs__rfs__base_config_dst(cb: action(?(rfs_name: str), ?stratoweave_rfs__rfs__base_config, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str) = None
@@ -6553,7 +6594,7 @@ class stratoweave_rfs__rfs__base_config_subs(SubscriptionNode):
         a = stratoweave_rfs__rfs__base_config_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker107: None = None
+_breaker108: None = None
 actor stratoweave_rfs__rfs__backbone_interface__remote_dst(cb: action(?(rfs_name: str, backbone_interface_name: str), ?stratoweave_rfs__rfs__backbone_interface__remote, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str, backbone_interface_name: str) = None
@@ -6595,7 +6636,7 @@ class stratoweave_rfs__rfs__backbone_interface__remote_subs(SubscriptionNode):
         a = stratoweave_rfs__rfs__backbone_interface__remote_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker108: None = None
+_breaker109: None = None
 actor stratoweave_rfs__rfs__backbone_interface__state_dst(cb: action(?(rfs_name: str, backbone_interface_name: str), ?stratoweave_rfs__rfs__backbone_interface__state, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str, backbone_interface_name: str) = None
@@ -6635,7 +6676,7 @@ class stratoweave_rfs__rfs__backbone_interface__state_subs(SubscriptionNode):
         a = stratoweave_rfs__rfs__backbone_interface__state_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker109: None = None
+_breaker110: None = None
 class stratoweave_rfs__rfs__backbone_interface_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     ipv4_address: SubscriptionNode
@@ -6659,7 +6700,7 @@ class stratoweave_rfs__rfs__backbone_interface_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.ipv4_address, self.ipv4_prefix_length, self.ipv6_address, self.ipv6_prefix_length, self.remote, self.state]
         return direct
 
-_breaker110: None = None
+_breaker111: None = None
 actor stratoweave_rfs__rfs__backbone_interface_dst(cb: action(?(rfs_name: str, backbone_interface_name: str), ?stratoweave_rfs__rfs__backbone_interface_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str, backbone_interface_name: str) = None
@@ -6716,7 +6757,7 @@ class stratoweave_rfs__rfs__backbone_interface_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.ipv4_address, self.ipv4_prefix_length, self.ipv6_address, self.ipv6_prefix_length, self.remote, self.state]
         return direct
 
-_breaker111: None = None
+_breaker112: None = None
 actor stratoweave_rfs__rfs__test_interface__state_dst(cb: action(?(rfs_name: str), ?stratoweave_rfs__rfs__test_interface__state, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str) = None
@@ -6740,13 +6781,15 @@ actor stratoweave_rfs__rfs__test_interface__state_dst(cb: action(?(rfs_name: str
 
 class stratoweave_rfs__rfs__test_interface__state_subs(SubscriptionNode):
     packets: SubscriptionNode
+    watched_oper_state: SubscriptionNode
 
     pure def __init__(self, path: ?SubscriptionPath=None) -> None:
         SubscriptionNode.__init__(self, path)
         self.packets = SubscriptionNode(SubscriptionPath(_ID_sorespo_rfs__packets, parent=path))
+        self.watched_oper_state = SubscriptionNode(SubscriptionPath(_ID_sorespo_rfs__watched_oper_state, parent=path))
 
     pure def _direct_children(self) -> list[SubscriptionNode]:
-        direct: list[SubscriptionNode] = [self.packets]
+        direct: list[SubscriptionNode] = [self.packets, self.watched_oper_state]
         return direct
 
     proc def dst(self, cb: action(?(rfs_name: str), ?stratoweave_rfs__rfs__test_interface__state, ?Exception) -> None) -> ygdata.Dst:
@@ -6756,7 +6799,47 @@ class stratoweave_rfs__rfs__test_interface__state_subs(SubscriptionNode):
         a = stratoweave_rfs__rfs__test_interface__state_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker112: None = None
+_breaker113: None = None
+actor stratoweave_rfs__rfs__test_interface__dynstate_dst(cb: action(?(rfs_name: str), ?stratoweave_rfs__rfs__test_interface__dynstate, ?Exception) -> None):
+    def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
+        keys: ?(rfs_name: str) = None
+        inst: ?stratoweave_rfs__rfs__test_interface__dynstate = None
+        if n is not None:
+            try:
+                e1 = _one(_at(n, _ID_stratoweave_rfs__rfs), 'rfs')
+                c2 = _at(e1, _ID_sorespo_rfs__test_interface)
+                c3 = _at(c2, _ID_sorespo_rfs__dynstate)
+                keys = (rfs_name=e1.get_str(_ID_stratoweave_rfs__name))
+                here = _present(c3)
+                if here is not None:
+                    inst = stratoweave_rfs__rfs__test_interface__dynstate.from_gdata(here)
+            except Exception as e:
+                cb(None, None, e)
+                return
+        cb(keys, inst, err)
+
+    def synced(done: action(str) -> None, owner_id: str) -> None:
+        done(owner_id)
+
+class stratoweave_rfs__rfs__test_interface__dynstate_subs(SubscriptionNode):
+    health_state: SubscriptionNode
+
+    pure def __init__(self, path: ?SubscriptionPath=None) -> None:
+        SubscriptionNode.__init__(self, path)
+        self.health_state = SubscriptionNode(SubscriptionPath(_ID_sorespo_rfs__health_state, parent=path))
+
+    pure def _direct_children(self) -> list[SubscriptionNode]:
+        direct: list[SubscriptionNode] = [self.health_state]
+        return direct
+
+    proc def dst(self, cb: action(?(rfs_name: str), ?stratoweave_rfs__rfs__test_interface__dynstate, ?Exception) -> None) -> ygdata.Dst:
+        """A destination rooted here: cb gets, one instance at a time,
+        the keys of the lists on the way down, this container as it is
+        after a change or None when it is gone, and an error."""
+        a = stratoweave_rfs__rfs__test_interface__dynstate_dst(cb)
+        return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
+
+_breaker114: None = None
 actor stratoweave_rfs__rfs__test_interface_dst(cb: action(?(rfs_name: str), ?stratoweave_rfs__rfs__test_interface, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str) = None
@@ -6780,14 +6863,16 @@ actor stratoweave_rfs__rfs__test_interface_dst(cb: action(?(rfs_name: str), ?str
 class stratoweave_rfs__rfs__test_interface_subs(SubscriptionNode):
     name: SubscriptionNode
     state: stratoweave_rfs__rfs__test_interface__state_subs
+    dynstate: stratoweave_rfs__rfs__test_interface__dynstate_subs
 
     pure def __init__(self, path: ?SubscriptionPath=None) -> None:
         SubscriptionNode.__init__(self, path)
         self.name = SubscriptionNode(SubscriptionPath(_ID_sorespo_rfs__name, parent=path))
         self.state = stratoweave_rfs__rfs__test_interface__state_subs(SubscriptionPath(_ID_sorespo_rfs__state, parent=path))
+        self.dynstate = stratoweave_rfs__rfs__test_interface__dynstate_subs(SubscriptionPath(_ID_sorespo_rfs__dynstate, parent=path))
 
     pure def _direct_children(self) -> list[SubscriptionNode]:
-        direct: list[SubscriptionNode] = [self.name, self.state]
+        direct: list[SubscriptionNode] = [self.name, self.state, self.dynstate]
         return direct
 
     proc def dst(self, cb: action(?(rfs_name: str), ?stratoweave_rfs__rfs__test_interface, ?Exception) -> None) -> ygdata.Dst:
@@ -6797,7 +6882,7 @@ class stratoweave_rfs__rfs__test_interface_subs(SubscriptionNode):
         a = stratoweave_rfs__rfs__test_interface_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker113: None = None
+_breaker115: None = None
 class stratoweave_rfs__rfs__ibgp_neighbor_entry_subs(SubscriptionNode):
     address: SubscriptionNode
     asn: SubscriptionNode
@@ -6815,7 +6900,7 @@ class stratoweave_rfs__rfs__ibgp_neighbor_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.address, self.asn, self.description, self.ibgp_authentication_key]
         return direct
 
-_breaker114: None = None
+_breaker116: None = None
 actor stratoweave_rfs__rfs__ibgp_neighbor_dst(cb: action(?(rfs_name: str, ibgp_neighbor_address: str), ?stratoweave_rfs__rfs__ibgp_neighbor_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str, ibgp_neighbor_address: str) = None
@@ -6866,7 +6951,7 @@ class stratoweave_rfs__rfs__ibgp_neighbor_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.address, self.asn, self.description, self.ibgp_authentication_key]
         return direct
 
-_breaker115: None = None
+_breaker117: None = None
 class stratoweave_rfs__rfs__vrf_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     description: SubscriptionNode
@@ -6886,7 +6971,7 @@ class stratoweave_rfs__rfs__vrf_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.id, self.router_id, self.asn]
         return direct
 
-_breaker116: None = None
+_breaker118: None = None
 actor stratoweave_rfs__rfs__vrf_dst(cb: action(?(rfs_name: str, vrf_name: str), ?stratoweave_rfs__rfs__vrf_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str, vrf_name: str) = None
@@ -6939,7 +7024,7 @@ class stratoweave_rfs__rfs__vrf_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.id, self.router_id, self.asn]
         return direct
 
-_breaker117: None = None
+_breaker119: None = None
 class stratoweave_rfs__rfs__vrf_interface_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     description: SubscriptionNode
@@ -6959,7 +7044,7 @@ class stratoweave_rfs__rfs__vrf_interface_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.vrf, self.ipv4_address, self.ipv4_prefix_length]
         return direct
 
-_breaker118: None = None
+_breaker120: None = None
 actor stratoweave_rfs__rfs__vrf_interface_dst(cb: action(?(rfs_name: str, vrf_interface_name: str), ?stratoweave_rfs__rfs__vrf_interface_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str, vrf_interface_name: str) = None
@@ -7012,7 +7097,7 @@ class stratoweave_rfs__rfs__vrf_interface_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.description, self.vrf, self.ipv4_address, self.ipv4_prefix_length]
         return direct
 
-_breaker119: None = None
+_breaker121: None = None
 actor stratoweave_rfs__rfs__ebgp_customer__state_dst(cb: action(?(rfs_name: str, ebgp_customer_vrf: str, ebgp_customer_address: str), ?stratoweave_rfs__rfs__ebgp_customer__state, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str, ebgp_customer_vrf: str, ebgp_customer_address: str) = None
@@ -7062,7 +7147,7 @@ class stratoweave_rfs__rfs__ebgp_customer__state_subs(SubscriptionNode):
         a = stratoweave_rfs__rfs__ebgp_customer__state_dst(cb)
         return ygdata.Dst(a.on_update, root=self.filt(), synced=a.synced)
 
-_breaker120: None = None
+_breaker122: None = None
 class stratoweave_rfs__rfs__ebgp_customer_entry_subs(SubscriptionNode):
     vrf: SubscriptionNode
     address: SubscriptionNode
@@ -7086,7 +7171,7 @@ class stratoweave_rfs__rfs__ebgp_customer_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.vrf, self.address, self.local_asn, self.peer_asn, self.description, self.authentication_key, self.state]
         return direct
 
-_breaker121: None = None
+_breaker123: None = None
 actor stratoweave_rfs__rfs__ebgp_customer_dst(cb: action(?(rfs_name: str, ebgp_customer_vrf: str, ebgp_customer_address: str), ?stratoweave_rfs__rfs__ebgp_customer_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str, ebgp_customer_vrf: str, ebgp_customer_address: str) = None
@@ -7144,7 +7229,7 @@ class stratoweave_rfs__rfs__ebgp_customer_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.vrf, self.address, self.local_asn, self.peer_asn, self.description, self.authentication_key, self.state]
         return direct
 
-_breaker122: None = None
+_breaker124: None = None
 class stratoweave_rfs__rfs_entry_subs(SubscriptionNode):
     name: SubscriptionNode
     base_config: stratoweave_rfs__rfs__base_config_subs
@@ -7170,7 +7255,7 @@ class stratoweave_rfs__rfs_entry_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.base_config, self.backbone_interface, self.test_interface, self.ibgp_neighbor, self.vrf, self.vrf_interface, self.ebgp_customer]
         return direct
 
-_breaker123: None = None
+_breaker125: None = None
 actor stratoweave_rfs__rfs_dst(cb: action(?(rfs_name: str), ?stratoweave_rfs__rfs_entry, ?Exception) -> None):
     def on_update(n: ?ygdata.Node, err: ?Exception) -> None:
         keys: ?(rfs_name: str) = None
@@ -7228,7 +7313,7 @@ class stratoweave_rfs__rfs_subs(SubscriptionNode):
         direct: list[SubscriptionNode] = [self.name, self.base_config, self.backbone_interface, self.test_interface, self.ibgp_neighbor, self.vrf, self.vrf_interface, self.ebgp_customer]
         return direct
 
-_breaker124: None = None
+_breaker126: None = None
 class root_subs(SubscriptionNode):
     device: stratoweave_rfs__device_subs
     rfs: stratoweave_rfs__rfs_subs

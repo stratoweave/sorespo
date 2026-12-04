@@ -16,6 +16,7 @@ import sorespo.layers.y_2 as y_2
 import sorespo.layers.y_2_oper as y_2_oper
 
 from sorespo.layers.y_2 import stratoweave_rfs__rfs__backbone_interface_entry
+from sorespo.layers.y_2 import stratoweave_rfs__rfs__test_interface__dynstate
 
 import sorespo.devices.CiscoIosXr_25_3_1 as xr25
 import sorespo.devices.CiscoIosXr_25_3_1_oper as xr25_oper
@@ -872,67 +873,47 @@ actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs_
 
 
 class TestInterface(base.TestInterface):
-    def transform(self, i, di):
-        print("Transform TestInterface")
+    def transform(self, i, di, dynstate: ?stratoweave_rfs__rfs__test_interface__dynstate):
+        print("Transform TestInterface, dynstate: {dynstate.health_state if dynstate is not None else None}")
         if "srl_nokia-system" in di.modules:
             dev = srl25.root()
+            print("srl: {dynstate?.health_state}")
+            if dynstate?.health_state == "IFACE_DOWN":
+                dev.interface.create("system0", description="ethernet-1/2 down, set by dynstate")
+                print("pure transform set system0 description")
             return dev
         raise UnsupportedDevice()
 
-actor TestInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs__rfs__test_interface)->None, dev: swdev.DeviceMgr):
+actor TestInterfaceTransform(path, update_dynstate: action(?y_2.stratoweave_rfs__rfs__test_interface__dynstate)->None, update_oper: action(?y_2_oper.stratoweave_rfs__rfs__test_interface)->None, dev: swdev.DeviceMgr):
     _subs = gdata.SubscriptionManager(swdev.DeviceTreeProvider(dev), str(path))
     _oper = base.TestInterface.new_state(path)
 
-    # Reactive prototype: when this interface goes oper-down, push a change to
-    # the device with raw NETCONF RPCs (not through the declarative config).
     _watched = "ethernet-1/2"
-    # Edge detection: act once per down transition. oper data is redelivered on
-    # every subscription period, and an RPC is not idempotent like config.
     var _reacted = False
+    var _counter = 0
+    var _r_name = ""
 
-    def publish(packets: ?u64):
+    def publish(packets: ?u64, watched_state: ?str):
         _oper.state.packets = packets
+        _oper.state.watched_oper_state = watched_state
         update_oper(_oper)
-
-    def _on_commit(reply: ?xml.Node, err: ?Exception):
-        if err is not None:
-            print("TestInterfaceTransform commit failed: {err}", err=True)
-            _reacted = False
-        else:
-            print("TestInterfaceTransform reaction committed on {path}", err=True)
-
-    def _on_edit(reply: ?xml.Node, err: ?Exception):
-        if err is not None:
-            print("TestInterfaceTransform edit-config failed: {err}", err=True)
-            _reacted = False
-            return
-        dev.rpc_xml(_on_commit, xml.Node("commit", [(None, NS_NETCONF_BASE)]))
-
-    def react(why: str):
-        # SR Linux takes edits in the candidate datastore, then a commit. The
-        # system information location is not managed by sorespo's schema.
-        location = xml.Node("location", text=why)
-        info = xml.Node("information", [(None, NS_SRL_SYSTEM_INFO)], children=[location])
-        system = xml.Node("system", [(None, NS_SRL_SYSTEM)], children=[info])
-        edit = xml.Node("edit-config", [(None, NS_NETCONF_BASE)], children=[
-            xml.Node("target", children=[xml.Node("candidate")]),
-            xml.Node("config", children=[system])
-        ])
-        dev.rpc_xml(_on_edit, edit)
 
     def on_srl_state(root: ?srl25_oper_root, err: ?Exception):
         if err is not None:
             print("TestInterfaceTransform subscription error: {err}", err=True)
         elif root is not None:
             packets: u64 = 0
+            watched_state: ?str = None
             for interface in root.interface:
                 if interface.name == "system0" or interface.name == "mgmt0":
                     continue
                 raw = interface.oper_state
+                if interface.name == _watched:
+                    watched_state = raw
                 if raw == "down":
                     if interface.name == _watched and not _reacted:
                         _reacted = True
-                        react("{_watched} down, set by sorespo reactive transform")
+                        do_health_check("IFACE_DOWN")
                     continue
                 if interface.name == _watched:
                     _reacted = False
@@ -940,13 +921,23 @@ actor TestInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs
                 # print("packets out: {out_packets}")
                 if out_packets is not None:
                     packets += out_packets
-                if interface.name == "ethernet-1/2":
-                    for subif in interface.subinterface:
-                        print("iface[{interface.name}]/subif[{subif.index}]: {subif.statistics.out_packets}")
+                # if interface.name == "ethernet-1/2":
+                    # for subif in interface.subinterface:
+                        # print("iface[{interface.name}]/subif[{subif.index}]: {subif.statistics.out_packets}")
             # print("publish {packets}")
-            publish(packets)
+            publish(packets, watched_state)
+
+    def do_health_check(origin: ?str):
+        if origin is not None:
+            print("[{_r_name}] do_health_check({origin}): {_counter}")
+        dynstate = stratoweave_rfs__rfs__test_interface__dynstate()
+        dynstate.health_state = origin
+        update_dynstate(dynstate)
+        _counter += 1
 
     def on_conf(conf: y_2.stratoweave_rfs__rfs__test_interface):
+        print("rfs/TestInterfaceTransform on_conf executing")
+        _r_name = conf.name
         want: set[gdata.Delivery] = set()
         modset = dev.get_modules().0
         if "srl_nokia-system" in modset:
@@ -956,5 +947,8 @@ actor TestInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs
             }))
         _subs.declare(want)
 
+        do_health_check("CONF_CHANGED")
+
     def shutdown():
+        print("Shutting down triggered!")
         pass

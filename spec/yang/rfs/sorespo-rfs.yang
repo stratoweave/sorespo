@@ -111,6 +111,15 @@ module sorespo-rfs {
             leaf packets {
               type uint64;
             }
+            leaf watched-oper-state {
+              type string;
+              description
+                "oper-state of the watched interface";
+            }
+          }
+          container dynstate {
+            sw:dynstate;
+            leaf health-state { type string; }
           }
         }
 

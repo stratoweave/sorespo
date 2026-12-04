@@ -68,6 +68,8 @@ actor RouterTransform(path, update_oper: action(?y_1_oper.netinfra_inter__netinf
                     state = r.test_interface.state
                     if state is not None:
                         # print("[{r.name}]: {state.packets}")
+                        if state.watched_oper_state == "down":
+                            print("inter.RouterTransform [{r.name}] watched interface oper-state: {state.watched_oper_state}", err=True)
                         _oper.state.total_packets = state.packets
                         update_oper(_oper)
     

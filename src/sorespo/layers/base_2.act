@@ -12,6 +12,7 @@ import yang.xml as yxml
 from sorespo.layers.y_2 import stratoweave_rfs__rfs__base_config
 from sorespo.layers.y_2 import stratoweave_rfs__rfs__backbone_interface_entry
 from sorespo.layers.y_2 import stratoweave_rfs__rfs__test_interface
+from sorespo.layers.y_2 import stratoweave_rfs__rfs__test_interface__dynstate
 from sorespo.layers.y_2 import stratoweave_rfs__rfs__ibgp_neighbor_entry
 from sorespo.layers.y_2 import stratoweave_rfs__rfs__vrf_entry
 from sorespo.layers.y_2 import stratoweave_rfs__rfs__vrf_interface_entry
@@ -87,7 +88,7 @@ class BBInterface(ttt.RFSFunction):
         return self.transform(modeled_input, device_info).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
 
 class TestInterface(ttt.RFSFunction):
-    transform: mut(stratoweave_rfs__rfs__test_interface, ttt.DeviceInfo) -> yadata.MNode
+    transform: mut(stratoweave_rfs__rfs__test_interface, ttt.DeviceInfo, dynstate: ?stratoweave_rfs__rfs__test_interface__dynstate) -> yadata.MNode
 
     @staticmethod
     def input_type():
@@ -104,13 +105,19 @@ class TestInterface(ttt.RFSFunction):
         """Create modeled operational state for this transform path"""
         return stratoweave_rfs__rfs__test_interface__oper.from_gdata(ttt.path_key_data(path))
 
+    @staticmethod
+    def dynstate_type():
+        """Return the modeled dynstate type for this transform"""
+        return stratoweave_rfs__rfs__test_interface__dynstate
+
     mut def transform_wrapper(self, i: ygdata.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node=None, dynstate: ?ygdata.Node=None, prev_output: ?ygdata.Node=None) -> (ygdata.Node, ?ygdata.Node):
         """Wrap the user provided transform method to convert from gdata to
         modeled input and back to gdata
         """
         modeled_input = stratoweave_rfs__rfs__test_interface.from_gdata(i)
+        modeled_dynstate = stratoweave_rfs__rfs__test_interface__dynstate.from_gdata(dynstate) if dynstate is not None else None
 
-        return self.transform(modeled_input, device_info).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
+        return self.transform(modeled_input, device_info, modeled_dynstate).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
 
     mut def transform_xml(self, i: xml.Node, device_info: ttt.DeviceInfo, memory: ?ygdata.Node=None, dynstate: ?ygdata.Node=None, prev_output: ?ygdata.Node=None) -> (ygdata.Node, ?ygdata.Node):
         """Wrap the user provided transform method to convert from XML to
@@ -118,8 +125,9 @@ class TestInterface(ttt.RFSFunction):
         """
         gdata_input = yxml.from_xml(SRC_DNODE, i, loose=True, root_path=['stratoweave-rfs:rfs', 'sorespo-rfs:test-interface'])
         modeled_input = stratoweave_rfs__rfs__test_interface.from_gdata(gdata_input)
+        modeled_dynstate = stratoweave_rfs__rfs__test_interface__dynstate.from_gdata(dynstate) if dynstate is not None else None
 
-        return self.transform(modeled_input, device_info).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
+        return self.transform(modeled_input, device_info, modeled_dynstate).to_gdata(prev_output if isinstance(prev_output, ygdata.Container) else None), None
 
 class IbgpNeighbor(ttt.RFSFunction):
     transform: mut(stratoweave_rfs__rfs__ibgp_neighbor_entry, ttt.DeviceInfo) -> yadata.MNode

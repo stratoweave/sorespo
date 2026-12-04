@@ -257,6 +257,14 @@ get-config-json0 get-config-json1 get-config-json2 get-config-json3:
 get-config-adata0 get-config-adata1 get-config-adata2 get-config-adata3:
 	@curl -H "Accept: application/yang-data+acton-adata" $(STRATOWEAVE_API_ORIGIN)/layer/$(subst get-config-adata,,$@)?loose=$(LAYER_CONFIG_LOOSE)
 
+# Default for the content of get-oper<idx>: nonconfig (oper state only) or all
+# (config and oper state).
+LAYER_CONTENT?=nonconfig
+
+.PHONY: get-oper0 get-oper1 get-oper2 get-oper3
+get-oper0 get-oper1 get-oper2 get-oper3:
+	@curl -H "Accept: application/yang-data+json" "$(STRATOWEAVE_API_ORIGIN)/layer/$(subst get-oper,,$@)?content=$(LAYER_CONTENT)"
+
 # Default for /layer/<idx> adata output (query param).
 LAYER_CONFIG_LOOSE?=true
 

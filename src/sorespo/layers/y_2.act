@@ -187,7 +187,12 @@ SRC_DNODE_CHILD_24: DList = DList(module='sorespo-rfs', namespace='http://exampl
 SRC_DNODE_CHILD_25: DContainer = DContainer(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='test-interface', config=True, presence=False, exts=[
         DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='rfs-transform', arg='sorespo.rfs.TestInterface', exts=[])
     ], adata_name='test_interface', children=[
-    DLeaf(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='name', config=True, is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='name')
+    DLeaf(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='name', config=True, is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='name'),
+    DContainer(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='dynstate', config=True, presence=False, exts=[
+            DExt(module='stratoweave', namespace='http://stratoweave.org/yang/stratoweave', prefix='sw', name='dynstate', arg=None, exts=[])
+        ], adata_name='dynstate', children=[
+        DLeaf(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='health-state', config=True, is_key=False, mandatory=False, type=DTypeString(name='string', description=None, reference=None, units=None, exts=[], builtin_type='string', default=None, length=None, patterns=[]), adata_name='health_state')
+    ])
 ])
 
 SRC_DNODE_CHILD_26: DList = DList(module='sorespo-rfs', namespace='http://example.com/sorespo-rfs', prefix='sorespo-rfs', name='ibgp-neighbor', key=['address'], config=True, min_elements=0, ordered_by='system', exts=[
@@ -355,6 +360,15 @@ SRC_YANG_0: str = r"""module sorespo-rfs {
             leaf packets {
               type uint64;
             }
+            leaf watched-oper-state {
+              type string;
+              description
+                "oper-state of the watched interface";
+            }
+          }
+          container dynstate {
+            sw:dynstate;
+            leaf health-state { type string; }
           }
         }
 
@@ -2729,6 +2743,7 @@ _ID_sorespo_rfs__base_config: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'base-config
 _ID_sorespo_rfs__description: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'description')
 _ID_sorespo_rfs__device: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'device')
 _ID_sorespo_rfs__ebgp_customer: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'ebgp-customer')
+_ID_sorespo_rfs__health_state: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'health-state')
 _ID_sorespo_rfs__ibgp_authentication_key: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'ibgp-authentication-key')
 _ID_sorespo_rfs__ibgp_neighbor: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'ibgp-neighbor')
 _ID_sorespo_rfs__id: ygdata.Id = ygdata.Id(NS_sorespo_rfs, 'id')
@@ -3830,6 +3845,27 @@ class stratoweave_rfs__rfs__backbone_interface(yadata.MKeyedList[str, stratoweav
 
 
 _breaker35: None = None
+class stratoweave_rfs__rfs__test_interface__dynstate(yadata.MNode):
+    health_state: ?str
+
+    mut def __init__(self, health_state: ?str=None) -> None:
+        self.health_state = health_state
+
+    mut def to_gdata(self, prev: ?ygdata.Container=None) -> ygdata.Node:
+        return yadata.from_adata(SRC_DNODE, self, loose=False, root_path=['stratoweave-rfs:rfs', 'sorespo-rfs:test-interface', 'dynstate'], prev=prev)
+
+    @staticmethod
+    mut def from_gdata(n: ?ygdata.Node) -> stratoweave_rfs__rfs__test_interface__dynstate:
+        if n is not None:
+            return stratoweave_rfs__rfs__test_interface__dynstate(health_state=n.get_opt_str(_ID_sorespo_rfs__health_state))
+        return stratoweave_rfs__rfs__test_interface__dynstate()
+
+    mut def copy(self) -> stratoweave_rfs__rfs__test_interface__dynstate:
+        """Create a deep copy of this adata object"""
+        return stratoweave_rfs__rfs__test_interface__dynstate.from_gdata(self.to_gdata())
+
+
+_breaker36: None = None
 class stratoweave_rfs__rfs__test_interface(yadata.MNode):
     name: ?str
 
@@ -3850,7 +3886,7 @@ class stratoweave_rfs__rfs__test_interface(yadata.MNode):
         return stratoweave_rfs__rfs__test_interface.from_gdata(self.to_gdata())
 
 
-_breaker36: None = None
+_breaker37: None = None
 class stratoweave_rfs__rfs__ibgp_neighbor_entry(yadata.MNode):
     address: str
     asn: u64
@@ -3874,7 +3910,7 @@ class stratoweave_rfs__rfs__ibgp_neighbor_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs__ibgp_neighbor_entry.from_gdata(self.to_gdata())
 
-_breaker37: None = None
+_breaker38: None = None
 class stratoweave_rfs__rfs__ibgp_neighbor(yadata.MKeyedList[str, stratoweave_rfs__rfs__ibgp_neighbor_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs__ibgp_neighbor_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.address, elements)
@@ -3909,7 +3945,7 @@ class stratoweave_rfs__rfs__ibgp_neighbor(yadata.MKeyedList[str, stratoweave_rfs
         return stratoweave_rfs__rfs__ibgp_neighbor(elements=copied_elements)
 
 
-_breaker38: None = None
+_breaker39: None = None
 class stratoweave_rfs__rfs__vrf_entry(yadata.MNode):
     name: str
     description: ?str
@@ -3935,7 +3971,7 @@ class stratoweave_rfs__rfs__vrf_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs__vrf_entry.from_gdata(self.to_gdata())
 
-_breaker39: None = None
+_breaker40: None = None
 class stratoweave_rfs__rfs__vrf(yadata.MKeyedList[str, stratoweave_rfs__rfs__vrf_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs__vrf_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -3971,7 +4007,7 @@ class stratoweave_rfs__rfs__vrf(yadata.MKeyedList[str, stratoweave_rfs__rfs__vrf
         return stratoweave_rfs__rfs__vrf(elements=copied_elements)
 
 
-_breaker40: None = None
+_breaker41: None = None
 class stratoweave_rfs__rfs__vrf_interface_entry(yadata.MNode):
     name: str
     description: ?str
@@ -3997,7 +4033,7 @@ class stratoweave_rfs__rfs__vrf_interface_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs__vrf_interface_entry.from_gdata(self.to_gdata())
 
-_breaker41: None = None
+_breaker42: None = None
 class stratoweave_rfs__rfs__vrf_interface(yadata.MKeyedList[str, stratoweave_rfs__rfs__vrf_interface_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs__vrf_interface_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -4035,7 +4071,7 @@ class stratoweave_rfs__rfs__vrf_interface(yadata.MKeyedList[str, stratoweave_rfs
         return stratoweave_rfs__rfs__vrf_interface(elements=copied_elements)
 
 
-_breaker42: None = None
+_breaker43: None = None
 class stratoweave_rfs__rfs__ebgp_customer_entry(yadata.MNode):
     vrf: str
     address: str
@@ -4063,7 +4099,7 @@ class stratoweave_rfs__rfs__ebgp_customer_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs__ebgp_customer_entry.from_gdata(self.to_gdata())
 
-_breaker43: None = None
+_breaker44: None = None
 class stratoweave_rfs__rfs__ebgp_customer(yadata.MKeyedList[(vrf: str, address: str), stratoweave_rfs__rfs__ebgp_customer_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs__ebgp_customer_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: (vrf=e.vrf, address=e.address), elements)
@@ -4100,7 +4136,7 @@ class stratoweave_rfs__rfs__ebgp_customer(yadata.MKeyedList[(vrf: str, address: 
         return stratoweave_rfs__rfs__ebgp_customer(elements=copied_elements)
 
 
-_breaker44: None = None
+_breaker45: None = None
 class stratoweave_rfs__rfs_entry(yadata.MNode):
     name: str
     base_config: stratoweave_rfs__rfs__base_config
@@ -4132,7 +4168,7 @@ class stratoweave_rfs__rfs_entry(yadata.MNode):
         """Create a deep copy of this adata object"""
         return stratoweave_rfs__rfs_entry.from_gdata(self.to_gdata())
 
-_breaker45: None = None
+_breaker46: None = None
 class stratoweave_rfs__rfs(yadata.MKeyedList[str, stratoweave_rfs__rfs_entry]):
     mut def __init__(self, elements: list[stratoweave_rfs__rfs_entry]=[]) -> None:
         yadata.MKeyedList.__init__(self, lambda e: e.name, elements)
@@ -4164,7 +4200,7 @@ class stratoweave_rfs__rfs(yadata.MKeyedList[str, stratoweave_rfs__rfs_entry]):
         return stratoweave_rfs__rfs(elements=copied_elements)
 
 
-_breaker46: None = None
+_breaker47: None = None
 class root(yadata.MNode):
     device: stratoweave_rfs__device
     rfs: stratoweave_rfs__rfs

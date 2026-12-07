@@ -1,0 +1,90 @@
+/*
+ * The look of login.html, the login page of SORESPO. It takes the tokens
+ * and the buttons from app.css, and the fields from FieldShell.svelte, so
+ * the page follows the UI. Inter 500 and 700 are left out to keep the page
+ * small: their text falls back to 400 and 600.
+ */
+@import './app.css';
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2');
+}
+
+/* app.css keeps the body still for the app shell, which scrolls inside. */
+body {
+  overflow: auto;
+}
+
+/* On a short screen the page scrolls without losing the card's top. */
+.login-page {
+  display: flex;
+  min-height: 100%;
+  padding: 16px;
+  background: var(--sw-bg-deep);
+}
+
+.login-card {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+  padding: 32px 24px;
+}
+
+.login-logo {
+  display: block;
+  width: 180px;
+  aspect-ratio: 1732 / 397;
+  margin: 0 auto 8px;
+  background: url('./lib/assets/stratoweave-logo.svg') center / contain no-repeat;
+}
+
+.login-card h1 {
+  font-size: 20px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sw-text-label);
+}
+
+.field input {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--sw-bg-input);
+  border: 1px solid var(--sw-border-default);
+  border-radius: var(--sw-radius-md);
+  color: var(--sw-text-primary);
+  font-size: 13px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+
+.field input:focus {
+  border-color: var(--sw-accent);
+  box-shadow: 0 0 0 3px var(--sw-accent-glow);
+}
+
+.login-error {
+  font-size: 13px;
+  color: var(--sw-danger);
+}

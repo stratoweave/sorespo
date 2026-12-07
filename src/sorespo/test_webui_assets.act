@@ -16,6 +16,12 @@ def _test_webui_assets_embedded():
     else:
         raise ValueError("missing /index.html in embedded assets")
 
+    login_body = a.get("/login.html")
+    if login_body is not None:
+        testing.assertTrue(login_body.find(b"<!-- login-refused -->") >= 0, "the login page must have the comment for the refusal line")
+    else:
+        raise ValueError("missing /login.html in embedded assets")
+
     for path, body in a.items():
         testing.assertTrue(len(body) > 0, "empty embedded asset: " + path)
         testing.assertTrue(path.startswith("/"), "asset path must be absolute: " + path)

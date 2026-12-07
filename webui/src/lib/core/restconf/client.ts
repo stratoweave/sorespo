@@ -1,5 +1,6 @@
 import type { RestconfRequestOptions } from '$lib/core/restconf/types';
 
+import { withLogin } from '$lib/core/login';
 import { demoFetch } from '$lib/demo/gate';
 
 const RESTCONF_BASE = '/restconf';
@@ -59,7 +60,7 @@ async function restconfRequest<T>(
     headers.set('content-type', init.contentType);
   }
 
-  const response = await (demoFetch ?? fetchFn)(`${RESTCONF_BASE}/${normalizePath(path)}`, {
+  const response = await withLogin(demoFetch ?? fetchFn)(`${RESTCONF_BASE}/${normalizePath(path)}`, {
     ...init,
     headers
   });
@@ -75,7 +76,7 @@ export function restconfGetJson<T>(path: string, fetchFn: Fetch = fetch): Promis
 }
 
 export async function restconfExists(path: string, fetchFn: Fetch = fetch): Promise<boolean> {
-  const response = await (demoFetch ?? fetchFn)(`${RESTCONF_BASE}/${normalizePath(path)}`, {
+  const response = await withLogin(demoFetch ?? fetchFn)(`${RESTCONF_BASE}/${normalizePath(path)}`, {
     method: 'GET',
     headers: { accept: 'application/yang-data+json' }
   });

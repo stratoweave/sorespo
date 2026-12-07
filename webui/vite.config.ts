@@ -31,11 +31,11 @@ function demoStubs(): Plugin {
   };
 }
 
-// Dev-mode API proxy: `vite dev` forwards the backend API prefixes to a
-// running SORESPO (`make dev-webui` exports STRATOWEAVE_API_ORIGIN). Anchored
-// regex keys so e.g. /device cannot swallow the UI's /devices route. The raw,
-// still percent-encoded path is forwarded as-is, which RESTCONF list keys
-// (%2F, %2C, %25, ...) depend on.
+// Dev-mode API proxy: `vite dev` forwards the backend API prefixes and the
+// login routes to a running SORESPO (`make dev-webui` exports
+// STRATOWEAVE_API_ORIGIN). Anchored regex keys so e.g. /device cannot swallow
+// the UI's /devices route. The raw, still percent-encoded path is forwarded
+// as-is, which RESTCONF list keys (%2F, %2C, %25, ...) depend on.
 const API_PROXY_TARGET = process.env.STRATOWEAVE_API_ORIGIN ?? 'http://localhost:3000';
 const API_PROXY_PREFIXES = [
   '^/device(/|$)',
@@ -43,7 +43,8 @@ const API_PROXY_PREFIXES = [
   '^/layer(/|$)',
   '^/restconf(/|$)',
   '^/tmf-api(/|$)',
-  '^/\\.well-known(/|$)'
+  '^/\\.well-known(/|$)',
+  '^/(login|logout|session)([?]|$)'
 ];
 
 export default defineConfig({

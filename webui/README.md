@@ -20,7 +20,7 @@ The `sweave` container publishes the SORESPO HTTP port on
 running inside `sweave` (`make -C "$TESTENV" tutorial` does all of it). Set
 `WEBUI_PORT` to change the host port.
 
-The browser asks for a login: `admin`/`admin`, the bootstrap user that
+The login page asks for a login: `admin`/`admin`, the bootstrap user that
 `make run` and `make run-and-configure` start SORESPO with. Set `BOOTSTRAP`
 to start it with another user, and `AUTH` to the same `user:password` for the
 targets that call the API. See
@@ -75,6 +75,17 @@ content) with every file embedded as a bytes literal.
 
 CI regenerates the module and fails on any diff, so the build must stay
 deterministic (see `kit.version` in `svelte.config.js`).
+
+## Login
+
+SORESPO serves the UI only after a login, and keeps the login in a session
+cookie that the browser sends with every request (`src/lib/core/login.ts`).
+A `401` sends the tab to the login page, which comes back after the login.
+The header shows the user from `/session`, and Log out posts to `/logout`.
+The login page is `build/login.html`, which `vite.login.config.ts` builds
+from `src/login.html` and `src/login.css`. SORESPO serves it without a
+login, so it can load no other file: the build puts the CSS in the page, and
+the fonts and the logo in the CSS. The demo has no login.
 
 ## Demo
 

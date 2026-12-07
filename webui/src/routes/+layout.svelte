@@ -8,6 +8,7 @@
   import { onMount, type Component, type Snippet } from 'svelte';
 
   import CommandPalette from '$lib/core/command-palette/CommandPalette.svelte';
+  import { loggedInUser } from '$lib/core/login';
   import { isPendingQueueItem } from '$lib/core/orchestron/client';
   import { queuesPoll, refreshQueues } from '$lib/core/orchestron/poll-store';
   import { getServiceModule, listServiceModuleMeta } from '$lib/core/registry/service-modules';
@@ -27,6 +28,7 @@
   let totalPendingCount = $derived($queuesPoll.queues.filter(isPendingQueueItem).length);
   let paletteOpen = $state(false);
   let DemoShell = $state<Component | null>(null);
+  let user = $state('');
 
   onMount(() => {
     // Statically false outside demo builds, so the chunk is never emitted.
@@ -34,6 +36,8 @@
       void import('$lib/demo/DemoShell.svelte').then((mod) => {
         DemoShell = mod.default;
       });
+    } else {
+      void loggedInUser().then((name) => (user = name));
     }
   });
 
@@ -270,6 +274,18 @@
         <button class="btn btn-ghost btn-sm" type="button" onclick={handleRefresh} data-tour="refresh">
           <NavIcon name="refresh" /> Refresh
         </button>
+        <!-- The demo has no server to log in to. -->
+        {#if PUBLIC_DEMO !== '1'}
+          {#if user}
+            <span class="header-user">{user}</span>
+          {/if}
+          <!-- SORESPO ends the session and answers with its login page. -->
+          <form class="logout" method="post" action="/logout">
+            <button class="btn btn-ghost btn-sm" type="submit" aria-label="Log out">
+              <NavIcon name="logout" /><span class="action-label">Log out</span>
+            </button>
+          </form>
+        {/if}
       </div>
     </header>
 
@@ -322,6 +338,29 @@
     font-family: var(--sw-font-mono);
     font-size: 11px;
     color: var(--sw-text-muted);
+  }
+
+  .header-user {
+    max-width: 16ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-left: 8px;
+    border-left: 1px solid var(--sw-border-subtle);
+    font-size: 12px;
+    color: var(--sw-text-muted);
+  }
+
+  .logout {
+    display: contents;
+  }
+
+  /* The breadcrumb needs the room more: Log out keeps its icon. */
+  @media (max-width: 720px) {
+    .header-user,
+    .action-label {
+      display: none;
+    }
   }
 
   @media (max-width: 960px) {

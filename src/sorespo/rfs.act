@@ -676,7 +676,7 @@ actor BBInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs__
         _oper.state.oper_status = oper_status
         update_oper(_oper)
 
-    def on_xr_state(root: ?xr25_oper_root, err: ?Exception):
+    def xr_state_received(root: ?xr25_oper_root, err: ?Exception):
         status: ?str = None
         if err is not None:
             print("BBInterfaceTransform subscription error: {err}", err=True)
@@ -695,7 +695,7 @@ actor BBInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs__
                     status = "unknown"
         publish(status)
 
-    def on_srl_state(root: ?srl25_oper_root, err: ?Exception):
+    def srl_state_received(root: ?srl25_oper_root, err: ?Exception):
         status: ?str = None
         if err is not None:
             print("BBInterfaceTransform subscription error: {err}", err=True)
@@ -710,7 +710,7 @@ actor BBInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs__
                     status = "unknown"
         publish(status)
 
-    def on_arcos_state(root: ?arcos8_oper_root, err: ?Exception):
+    def arcos_state_received(root: ?arcos8_oper_root, err: ?Exception):
         status: ?str = None
         if err is not None:
             print("BBInterfaceTransform subscription error: {err}", err=True)
@@ -729,17 +729,17 @@ actor BBInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs__
         want: set[gdata.Delivery] = set()
         modset = dev.get_modules().0
         if "Cisco-IOS-XR-um-hostname-cfg" in modset:
-            xr_dst = xr25_oper.dst(on_xr_state)
+            xr_dst = xr25_oper.dst(xr_state_received)
             want.add(xr_dst.deliver({
                 xr25_oper.subs.pfi_im_cmd_oper_interfaces.interface_xr.interface.entry(conf.name).state.subscribe(period=5.0)
             }))
         elif "srl_nokia-system" in modset:
-            srl_dst = srl25_oper.dst(on_srl_state)
+            srl_dst = srl25_oper.dst(srl_state_received)
             want.add(srl_dst.deliver({
                 srl25_oper.subs.interface.entry(conf.name).oper_state.subscribe(period=5.0)
             }))
         elif "arcos-system" in modset:
-            arcos_dst = arcos8_oper.dst(on_arcos_state)
+            arcos_dst = arcos8_oper.dst(arcos_state_received)
             want.add(arcos_dst.deliver({
                 arcos8_oper.subs.interfaces.interface.entry(conf.name).state.oper_status.subscribe(period=5.0)
             }))
@@ -1140,7 +1140,7 @@ actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs_
         addr = _addr
         vrf = _vrf
         if addr is not None and vrf is not None and "srl_nokia-system" in modset:
-            dst = srl25_oper.dst(on_srl_state)
+            dst = srl25_oper.dst(srl_state_received)
             nb = srl25_oper.subs.network_instance.entry(vrf).protocols.bgp.neighbor.entry(addr)
             period = 1.0 if debug else 2.0
             specs: set[gdata.SubscriptionSpec] = { nb.session_state.subscribe(period=period) }
@@ -1152,7 +1152,7 @@ actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs_
                 specs.add(nb.sent_messages.last_notification_error_code.subscribe(period=1.0))
             want.add(dst.deliver(specs))
         elif addr is not None and vrf is not None and "Cisco-IOS-XR-um-hostname-cfg" in modset:
-            dst = xr25_oper.dst(on_xr_state)
+            dst = xr25_oper.dst(xr_state_received)
             nb = xr25_oper.subs.bgp.instances.instance.entry("default").instance_active.vrfs.vrf.entry(vrf).neighbors.neighbor.entry(addr)
             period = 1.0 if debug else 2.0
             specs: set[gdata.SubscriptionSpec] = { nb.connection_state.subscribe(period=period) }
@@ -1163,7 +1163,7 @@ actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs_
                 specs.add(nb.last_notify_error_subcode.subscribe(period=1.0))
             want.add(dst.deliver(specs))
         elif addr is not None and vrf is not None and "arcos-system" in modset:
-            dst = arcos8_oper.dst(on_arcos_state)
+            dst = arcos8_oper.dst(arcos_state_received)
             protocol = arcos8_oper.subs.network_instances.network_instance.entry(vrf).protocols.protocol.entry(
                 arcos8_oper.openconfig_policy_types_BGP, "default"
             )
@@ -1177,7 +1177,7 @@ actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs_
             want.add(dst.deliver(specs))
         _subs.declare(want)
 
-    def on_srl_state(root: ?srl25_oper_root, err: ?Exception):
+    def srl_state_received(root: ?srl25_oper_root, err: ?Exception):
         if err is not None:
             print("EbgpCustomerTransform subscription error: {err}", err=True)
             return
@@ -1188,7 +1188,7 @@ actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs_
             s = _read_srl_bgp(root, vrf, addr)
         publish(s)
 
-    def on_xr_state(root: ?xr25_oper_root, err: ?Exception):
+    def xr_state_received(root: ?xr25_oper_root, err: ?Exception):
         if err is not None:
             print("EbgpCustomerTransform subscription error: {err}", err=True)
             return
@@ -1199,7 +1199,7 @@ actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs_
             s = _read_xr_bgp(root, vrf, addr)
         publish(s)
 
-    def on_arcos_state(root: ?arcos8_oper_root, err: ?Exception):
+    def arcos_state_received(root: ?arcos8_oper_root, err: ?Exception):
         if err is not None:
             print("EbgpCustomerTransform subscription error: {err}", err=True)
             return

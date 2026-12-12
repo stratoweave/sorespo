@@ -110,7 +110,7 @@ actor BBLinkTransform(path: ttt.Path,
         _oper.state.link_status = combine_link_status(left_status, right_status)
         update_oper(_oper)
 
-    def on_conf(conf: y_1.netinfra_inter__netinfra__backbone_link_entry):
+    def configured(conf: y_1.netinfra_inter__netinfra__backbone_link_entry):
         lr = conf.left_router
         li = conf.left_interface
         rr = conf.right_router
@@ -196,7 +196,7 @@ actor L3VpnTransform(path: ttt.Path,
             st.last_notification = notification
         update_oper(_oper)
 
-    def on_conf(conf: y_1.l3vpn_inter__l3vpns__l3vpn_entry):
+    def configured(conf: y_1.l3vpn_inter__l3vpns__l3vpn_entry):
         want: set[gdata.Delivery] = set()
         vpn = conf.name
         dst = y_2_oper.dst(lambda r, e: rfs_state_received(r, e, conf))

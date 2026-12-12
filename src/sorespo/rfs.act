@@ -725,7 +725,7 @@ actor BBInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs__
                     status = "unknown"
         publish(status)
 
-    def on_conf(conf: y_2.stratoweave_rfs__rfs__backbone_interface_entry):
+    def configured(conf: y_2.stratoweave_rfs__rfs__backbone_interface_entry):
         want: set[gdata.Delivery] = set()
         modset = dev.get_modules().0
         if "Cisco-IOS-XR-um-hostname-cfg" in modset:
@@ -1229,7 +1229,7 @@ actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs_
             declare()
         update_oper(oper)
 
-    def on_conf(conf: y_2.stratoweave_rfs__rfs__ebgp_customer_entry):
+    def configured(conf: y_2.stratoweave_rfs__rfs__ebgp_customer_entry):
         _addr = conf.address
         _vrf = conf.vrf
         declare()

@@ -58,7 +58,7 @@ actor BBLinkTransform(path: ttt.Path,
     _oper = base.BBLink.new_state(path)
     _subs = gdata.SubscriptionManager(lower_tree_provider!, str(path))
 
-    def on_inter_state(root: ?y_1_oper.root, err: ?Exception, left_router: str, left_interface: str, right_router: str, right_interface: str):
+    def inter_state_received(root: ?y_1_oper.root, err: ?Exception, left_router: str, left_interface: str, right_router: str, right_interface: str):
         if err is not None:
             print("cfs.BBLinkTransform inter subscription error: {err}", err=True)
             return
@@ -75,7 +75,7 @@ actor BBLinkTransform(path: ttt.Path,
         li = conf.left_interface
         rr = conf.right_router
         ri = conf.right_interface
-        dst = y_1_oper.dst(lambda r, e: on_inter_state(r, e, lr, li, rr, ri))
+        dst = y_1_oper.dst(lambda r, e: inter_state_received(r, e, lr, li, rr, ri))
         entry = y_1_oper.subs.netinfra.backbone_link.entry(lr, li, rr, ri)
         want: set[gdata.Delivery] = set()
         want.add(dst.deliver({ entry.state.subscribe() }))
@@ -106,7 +106,7 @@ actor L3VpnSiteTransform(path: ttt.Path, update_oper: action(y_0_oper.ietf_l3vpn
                 return (parts[0], parts[1])
         return (None, None)
 
-    def on_inter_state(root: ?y_1_oper.root, err: ?Exception, conf: y_0.ietf_l3vpn_svc__l3vpn_svc__sites__site_entry):
+    def inter_state_received(root: ?y_1_oper.root, err: ?Exception, conf: y_0.ietf_l3vpn_svc__l3vpn_svc__sites__site_entry):
         if err is not None:
             print("cfs.L3VpnSiteTransform inter subscription error: {err}", err=True)
             return
@@ -153,7 +153,7 @@ actor L3VpnSiteTransform(path: ttt.Path, update_oper: action(y_0_oper.ietf_l3vpn
 
     def on_conf(conf: y_0.ietf_l3vpn_svc__l3vpn_svc__sites__site_entry):
         want: set[gdata.Delivery] = set()
-        dst = y_1_oper.dst(lambda r, e: on_inter_state(r, e, conf))
+        dst = y_1_oper.dst(lambda r, e: inter_state_received(r, e, conf))
         specs: set[gdata.SubscriptionSpec] = set()
         for sna in conf.site_network_accesses.site_network_access:
             vpn_id = sna.vpn_attachment.vpn_id

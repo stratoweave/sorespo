@@ -91,7 +91,7 @@ actor BBLinkTransform(path: ttt.Path,
     _oper = base.BBLink.new_state(path)
     _subs = gdata.SubscriptionManager(lower_tree_provider!, str(path))
 
-    def on_rfs_state(root: ?y_2_oper.root, err: ?Exception, left_router: str, left_interface: str, right_router: str, right_interface: str):
+    def rfs_state_received(root: ?y_2_oper.root, err: ?Exception, left_router: str, left_interface: str, right_router: str, right_interface: str):
         if err is not None:
             print("inter.BBLinkTransform RFS subscription error: {err}", err=True)
             return
@@ -115,7 +115,7 @@ actor BBLinkTransform(path: ttt.Path,
         li = conf.left_interface
         rr = conf.right_router
         ri = conf.right_interface
-        dst = y_2_oper.dst(lambda r, e: on_rfs_state(r, e, lr, li, rr, ri))
+        dst = y_2_oper.dst(lambda r, e: rfs_state_received(r, e, lr, li, rr, ri))
         want: set[gdata.Delivery] = set()
         want.add(dst.deliver({
             y_2_oper.subs.rfs.entry(lr).backbone_interface.entry(li).state.subscribe(),
@@ -149,12 +149,12 @@ actor L3VpnTransform(path: ttt.Path,
     var _oper = base.L3Vpn.new_state(path)
     _subs = gdata.SubscriptionManager(lower_tree_provider!, str(path))
 
-    def on_rfs_state(root: ?y_2_oper.root, err: ?Exception, conf: y_1.l3vpn_inter__l3vpns__l3vpn_entry):
+    def rfs_state_received(root: ?y_2_oper.root, err: ?Exception, conf: y_1.l3vpn_inter__l3vpns__l3vpn_entry):
         if err is not None:
             print("inter.L3VpnTransform RFS subscription error: {err}", err=True)
             return
         # Rebuild each delivery so removed/BGP-disabled endpoints clear from oper.
-        # Mirrors cfs.L3VpnSiteTransform.on_inter_state: the canonical lift shape.
+        # Mirrors cfs.L3VpnSiteTransform.inter_state_received: the canonical lift shape.
         _oper = base.L3Vpn.new_state(path)
         vpn = conf.name
         for ep in conf.endpoint:
@@ -199,7 +199,7 @@ actor L3VpnTransform(path: ttt.Path,
     def on_conf(conf: y_1.l3vpn_inter__l3vpns__l3vpn_entry):
         want: set[gdata.Delivery] = set()
         vpn = conf.name
-        dst = y_2_oper.dst(lambda r, e: on_rfs_state(r, e, conf))
+        dst = y_2_oper.dst(lambda r, e: rfs_state_received(r, e, conf))
         specs: set[gdata.SubscriptionSpec] = set()
         for ep in conf.endpoint:
             addr = ep.customer_ipv4_address

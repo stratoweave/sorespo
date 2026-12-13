@@ -3,13 +3,13 @@ fingerprint = 0x9221cfef6ab1263c
 dependencies = {
     "rtrsecrets": (
         repo_url="https://github.com/stratoweave/rtrsecrets.git",
-        url="https://github.com/stratoweave/rtrsecrets/archive/bf73dd3c7e72b0fdba1f8ab1fb34f3ab4065a8eb.zip",
-        hash="N-V-__8AAK9wAADxB6AbC8U3o-ZfIBijw05ghhE_vJNAtt9_"
+        url="https://github.com/stratoweave/rtrsecrets/archive/d8f3f8c23c33ef544494cb114b5d9c0e8dbcc239.zip",
+        hash="N-V-__8AAK9wAACuXixUxNAKEUTkrVP_UpbGo7mQ15c5sUXt"
     ),
     "stratoweave": (
         repo_url="https://github.com/stratoweave/stratoweave",
-        url="https://github.com/stratoweave/stratoweave/archive/56d474851cf98128cad9f39a45716eb9574c5381.zip",
-        hash="N-V-__8AACgNrgBndYw0GIJJTl6hknX65UXiBr6eMJDOiBrz"
+        url="https://github.com/stratoweave/stratoweave/archive/f078962c21827cb3599edd09a4206e3dd3e6900c.zip",
+        hash="N-V-__8AAOMqrgDYy9vOx7kd65ntQJij4rvcXmwt7zCRV2Wt"
     ),
     "timeseries": (
         repo_url="https://github.com/stratoweave/timeseries",

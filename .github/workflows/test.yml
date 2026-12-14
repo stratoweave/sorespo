@@ -108,6 +108,7 @@ jobs:
           prerelease: true
           name: ${{ env.TAG }}
           tag: ${{ env.TAG }}
+          commit: ${{ github.sha }}
           token: ${{ secrets.GITHUB_TOKEN }}
           replacesArtifacts: true
 

@@ -8,8 +8,8 @@ dependencies = {
     ),
     "stratoweave": (
         repo_url="https://github.com/stratoweave/stratoweave",
-        url="https://github.com/stratoweave/stratoweave/archive/f078962c21827cb3599edd09a4206e3dd3e6900c.zip",
-        hash="N-V-__8AAOMqrgDYy9vOx7kd65ntQJij4rvcXmwt7zCRV2Wt"
+        url="https://github.com/stratoweave/stratoweave/archive/a6737fcc8449eb378332340e06c513915d73cce3.zip",
+        hash="N-V-__8AACmUrgBZCFMrHIwT-X1fPABq2j8bR1z55LOS4oKe"
     ),
     "timeseries": (
         repo_url="https://github.com/stratoweave/timeseries",

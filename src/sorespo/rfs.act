@@ -1,7 +1,7 @@
 import yang.adata
 import yang.gdata as gdata
 import stratoweave.device as swdev
-import stratoweave.ttt
+import stratoweave.ttt as ttt
 from stratoweave.exception import UnsupportedDevice
 
 from rtrsecrets.junos import *
@@ -12,7 +12,6 @@ import timeseries
 
 import sorespo.layers.base_2 as base
 import sorespo.layers.y_2 as y_2
-import sorespo.layers.y_2_oper as y_2_oper
 
 from sorespo.layers.y_2 import stratoweave_rfs__rfs__backbone_interface_entry
 
@@ -668,13 +667,14 @@ class BBInterface(base.BBInterface):
 # Poll each backbone interface's oper-state from the device. The inter/CFS
 # BBLinkTransform lift combines the two endpoints into a link-status (up only
 # when both ends are up). SR Linux and IOS XR expose interface oper-state.
-actor BBInterfaceTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs__rfs__backbone_interface_entry)->None, dev: swdev.DeviceMgr):
+actor BBInterfaceTransform(path: ttt.Path, transaction: ttt.TransformTransactionBase,
+                           dev: swdev.DeviceMgr) < base.BBInterfaceTransform(transaction):
     _subs = gdata.SubscriptionManager(swdev.DeviceTreeProvider(dev), str(path))
     _oper = base.BBInterface.new_state(path)
 
     def publish(oper_status: ?str):
         _oper.state.oper_status = oper_status
-        update_oper(_oper)
+        async update_oper(_oper)
 
     def xr_state_received(root: ?xr25_oper_root, err: ?Exception):
         status: ?str = None
@@ -1127,7 +1127,8 @@ class EbgpCustomer(base.EbgpCustomer):
         raise UnsupportedDevice()
 
 
-actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs__rfs__ebgp_customer_entry)->None, dev: swdev.DeviceMgr):
+actor EbgpCustomerTransform(path: ttt.Path, transaction: ttt.TransformTransactionBase,
+                            dev: swdev.DeviceMgr) < base.EbgpCustomerTransform(transaction):
     # eBGP customer neighbor: a single-hop PE<->CE peer in the VRF network-instance.
     _subs = gdata.SubscriptionManager(swdev.DeviceTreeProvider(dev), str(path))
     var debug: bool = False
@@ -1227,7 +1228,7 @@ actor EbgpCustomerTransform(path, update_oper: action(?y_2_oper.stratoweave_rfs_
         if new_debug != debug:
             debug = new_debug
             declare()
-        update_oper(oper)
+        async update_oper(oper)
 
     def configured(conf: y_2.stratoweave_rfs__rfs__ebgp_customer_entry):
         _addr = conf.address

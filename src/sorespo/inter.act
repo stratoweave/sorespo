@@ -4,7 +4,6 @@ import stratoweave.ttt as ttt
 
 import sorespo.layers.base_1 as base
 import sorespo.layers.y_1 as y_1
-import sorespo.layers.y_1_oper as y_1_oper
 import sorespo.layers.y_2_oper as y_2_oper
 
 
@@ -85,9 +84,8 @@ class BBLink(base.BBLink):
 # Combine the two endpoints' RFS backbone-interface oper-status into the
 # backbone-link link-status (up only when both ends are up; see
 # combine_link_status).
-actor BBLinkTransform(path: ttt.Path,
-                      update_oper: action(?y_1_oper.netinfra_inter__netinfra__backbone_link_entry)->None,
-                      lower_tree_provider: ?gdata.TreeProvider):
+actor BBLinkTransform(path: ttt.Path, transaction: ttt.TransformTransactionBase,
+                      lower_tree_provider: ?gdata.TreeProvider) < base.BBLinkTransform(transaction):
     _oper = base.BBLink.new_state(path)
     _subs = gdata.SubscriptionManager(lower_tree_provider!, str(path))
 
@@ -108,7 +106,7 @@ actor BBLinkTransform(path: ttt.Path,
                         if bi.name == right_interface:
                             right_status = bi.state.oper_status
         _oper.state.link_status = combine_link_status(left_status, right_status)
-        update_oper(_oper)
+        async update_oper(_oper)
 
     def configured(conf: y_1.netinfra_inter__netinfra__backbone_link_entry):
         lr = conf.left_router
@@ -142,9 +140,8 @@ class IbgpFullmesh(base.IbgpFullmesh):
         return o
 
 
-actor L3VpnTransform(path: ttt.Path,
-                      update_oper: action(?y_1_oper.l3vpn_inter__l3vpns__l3vpn_entry)->None,
-                      lower_tree_provider: ?gdata.TreeProvider):
+actor L3VpnTransform(path: ttt.Path, transaction: ttt.TransformTransactionBase,
+                     lower_tree_provider: ?gdata.TreeProvider) < base.L3VpnTransform(transaction):
     # Lift RFS eBGP customer session telemetry to inter endpoint state.
     var _oper = base.L3Vpn.new_state(path)
     _subs = gdata.SubscriptionManager(lower_tree_provider!, str(path))
@@ -194,7 +191,7 @@ actor L3VpnTransform(path: ttt.Path,
             st.established_transitions = transitions
             st.negotiated_hold_time = hold
             st.last_notification = notification
-        update_oper(_oper)
+        async update_oper(_oper)
 
     def configured(conf: y_1.l3vpn_inter__l3vpns__l3vpn_entry):
         want: set[gdata.Delivery] = set()
@@ -211,7 +208,7 @@ actor L3VpnTransform(path: ttt.Path,
         _subs.declare(want)
         if len(specs) == 0:
             _oper = base.L3Vpn.new_state(path)
-            update_oper(_oper)
+            async update_oper(_oper)
 
     def shutdown():
         pass

@@ -5,7 +5,6 @@ import stratoweave.ttt as ttt
 import sorespo.layers.base_0 as base
 import sorespo.layers.y_1_loose as y_1_loose
 import sorespo.layers.y_0 as y_0
-import sorespo.layers.y_0_oper as y_0_oper
 import sorespo.layers.y_1_oper as y_1_oper
 # TODO: this import is required by the compiler, maybe related to
 # https://github.com/actonlang/acton/issues/2390
@@ -52,9 +51,8 @@ class BBLink(base.BBLink):
 # --- Backbone link oper-status lift -------------------------------------------
 # Lift the inter backbone-link link-status onto the CFS backbone-link so it is
 # served at data/netinfra:netinfra/backbone-link
-actor BBLinkTransform(path: ttt.Path,
-                      update_oper: action(?y_0_oper.netinfra__netinfra__backbone_link_entry)->None,
-                      lower_tree_provider: ?gdata.TreeProvider):
+actor BBLinkTransform(path: ttt.Path, transaction: ttt.TransformTransactionBase,
+                      lower_tree_provider: ?gdata.TreeProvider) < base.BBLinkTransform(transaction):
     _oper = base.BBLink.new_state(path)
     _subs = gdata.SubscriptionManager(lower_tree_provider!, str(path))
 
@@ -68,7 +66,7 @@ actor BBLinkTransform(path: ttt.Path,
                 if bl.left_router == left_router and bl.left_interface == left_interface and bl.right_router == right_router and bl.right_interface == right_interface:
                     link_status = bl.state.link_status
         _oper.state.link_status = link_status
-        update_oper(_oper)
+        async update_oper(_oper)
 
     def configured(conf: y_0.netinfra__netinfra__backbone_link_entry):
         lr = conf.left_router
@@ -94,7 +92,8 @@ class L3VpnVpnService(base.L3VpnVpnService):
         return o
 
 
-actor L3VpnSiteTransform(path: ttt.Path, update_oper: action(y_0_oper.ietf_l3vpn_svc__l3vpn_svc__sites__site_entry) -> None, lower_tree_provider: ?gdata.TreeProvider):
+actor L3VpnSiteTransform(path: ttt.Path, transaction: ttt.TransformTransactionBase,
+                         lower_tree_provider: ?gdata.TreeProvider) < base.L3VpnSiteTransform(transaction):
     # Lift inter endpoint telemetry into per-SNA site BGP session state.
     var _oper = base.L3VpnSite.new_state(path)
     _subs = gdata.SubscriptionManager(lower_tree_provider!, str(path))
@@ -149,7 +148,7 @@ actor L3VpnSiteTransform(path: ttt.Path, update_oper: action(y_0_oper.ietf_l3vpn
             bs.established_transitions = transitions
             bs.negotiated_hold_time = hold
             bs.last_notification = notification
-        update_oper(_oper)
+        async update_oper(_oper)
 
     def configured(conf: y_0.ietf_l3vpn_svc__l3vpn_svc__sites__site_entry):
         want: set[gdata.Delivery] = set()
@@ -166,7 +165,7 @@ actor L3VpnSiteTransform(path: ttt.Path, update_oper: action(y_0_oper.ietf_l3vpn
         _subs.declare(want)
         if len(specs) == 0:
             _oper = base.L3VpnSite.new_state(path)
-            update_oper(_oper)
+            async update_oper(_oper)
 
     def shutdown():
         pass

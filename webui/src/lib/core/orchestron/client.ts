@@ -198,7 +198,7 @@ export async function fetchDevice(deviceId: string, fetchFn: Fetch = fetch): Pro
 }
 
 export async function resyncDevice(deviceId: string): Promise<unknown> {
-  return apiRequest(`/device/${encodeURIComponent(deviceId)}/resync`);
+  return apiRequest(`/device/${encodeURIComponent(deviceId)}/resync`, { method: 'POST' });
 }
 
 export async function fetchDeviceConfigQueue(

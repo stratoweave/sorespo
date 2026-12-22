@@ -44,7 +44,7 @@ const API_PROXY_PREFIXES = [
   '^/restconf(/|$)',
   '^/tmf-api(/|$)',
   '^/\\.well-known(/|$)',
-  '^/(login|logout|session)([?]|$)'
+  '^/(access|login|logout)([?]|$)'
 ];
 
 export default defineConfig({

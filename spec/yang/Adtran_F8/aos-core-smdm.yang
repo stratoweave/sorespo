@@ -1,0 +1,344 @@
+module aos-core-smdm {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-smdm";
+    prefix  "acor-diag";
+    
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-smdm-types       { prefix "smdm-type"; }
+    import aos-core-managed-element  { prefix "me"; }    
+    import aos-core-equipment        { prefix "eq"; }
+    import aos-core-pm               { prefix "pm"; }
+    import aos-core-event-types      { prefix "evt-types"; }
+    import aos-core-smdm-types       { prefix "smdm-types"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "System Monitoring and Diagnostics native Yang 
+                       definition.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+
+    augment /me:managed-element {
+      container system-diagnostics {
+        presence "System diagnostic sub-system";
+        uses smdm-type:system-diagnostics-group;
+        config false;
+        /* ACTIONs */
+        action generate-diagnostics {
+          input {
+            leaf timeout {
+                type uint16 {
+                range 1..65535;
+            } 
+                default 3600;
+                units "second";
+            }
+            leaf with-pm {
+                type boolean;
+                description "Diagnostics will include PMs.";
+                //The number of cards for which diagnostics will be collected
+                //cannot exceed the value specified by max-cards-supported-pm
+            }
+            leaf with-config-file {
+                type boolean;
+                description "Diagnostics will include config file.";
+            }
+            leaf with-database {
+                type boolean;
+                description "If true, Diagnostics will include binary database
+                   file.";
+            }
+
+            choice card-options {
+            description "Options for selecting cards. Diagnostics will be generated based on the chosen case.";
+                case card {
+                    leaf-list card {
+                        type instance-identifier;
+                        description "List of cards for which diagnostics will be generated.";
+                    }
+                }
+                case card-excluded {
+                    leaf-list card-excluded {
+                        type instance-identifier;
+                        description "List of cards that will be excluded from diagnostics generation.";
+                    }
+                }
+                case card-ecm {
+                    leaf card-ecm {
+                        type empty;
+                        description "Diagnostics will be generated for all element controller cards";
+                    }
+                }
+                case card-ecm-with {
+                    leaf-list card-ecm-with {
+                        type instance-identifier;
+                        description "Diagnostics will be generated for all listed cards as well as for all element controller cards.";
+                    }
+                }
+            }
+            uses smdm-types:copy-to-group;
+          }
+          output {
+            uses aos-core-common:async-action-result-group;
+          }
+        }
+        action abort-diagnostics {
+        }
+        action copy-to-remote {
+          input {
+            leaf remote-file {
+               type string {
+	          pattern '(.+\.tgz)|(.+\.tar\.gz)';
+               }
+               mandatory true;
+            }
+            container to-file-info {
+                uses aos-core-common:file-transfer-params;
+            }
+          }
+          output {
+            uses aos-core-common:async-action-result-group;
+          }
+        }
+      }
+    }
+
+    augment /me:managed-element/eq:card {
+      container smdm {
+        presence "Card Monitoring sub-system";
+        uses smdm-type:smdm-group;
+        config false;
+        action cleanup-staging {
+          output {
+            uses aos-core-common:async-action-result-group;
+          }
+        }
+      }
+      container system-diagnostics {
+        presence "Card diagnostic sub-system";
+        uses smdm-type:system-diagnostics-group;
+        config false;
+        /* ACTIONs */
+        action generate-diagnostics {
+          input {
+            leaf timeout {
+                type uint16 {
+                range 1..65535;
+            }
+                default 3600;
+                units "second";
+            }
+            leaf with-pm {
+                type boolean;
+                description "Diagnostics will include PMs.";
+                //The number of cards for which diagnostics will be collected
+                //cannot exceed the value specified by max-cards-supported-pm
+            }
+            leaf with-config-file {
+                type boolean;
+                description "Diagnostics will include config file.";
+            }
+            leaf with-database {
+                type boolean;
+                description "If true, Diagnostics will include binary database
+                   file.";
+            }
+            uses smdm-types:copy-to-group;
+          }
+          output {
+            uses aos-core-common:async-action-result-group;
+          }
+        }
+        action abort-diagnostics {
+        }
+        action copy-to-remote {
+          input {
+            leaf remote-file {
+               type string {
+	          pattern '(.+\.tgz)|(.+\.tar\.gz)';
+               }
+               mandatory true;
+            }
+            container to-file-info {
+                uses aos-core-common:file-transfer-params;
+            }
+          }
+          output {
+            uses aos-core-common:async-action-result-group;
+          }
+        }
+      }
+    }
+
+    augment /me:managed-element/eq:card/acor-diag:smdm {
+        list process {
+            uses smdm-type:process-group;
+	    key pid;
+            config false;
+            uses pm:aos-core-pm-group;
+        }       
+        list cpu {
+            uses smdm-type:cpu-group;
+	    key index;
+            config false;
+            uses pm:aos-core-pm-group;
+        }       
+        container memory {
+            presence "Memory sub-system";
+            uses smdm-type:memory-group;
+            config false;
+            uses pm:aos-core-pm-group;
+        }       
+        list disk {
+            uses smdm-type:disk-group;
+	    key id;
+            config false;
+            uses pm:aos-core-pm-group;
+        }       
+        list network-if {
+            uses smdm-type:network-if-group;
+	    key interface;
+            uses pm:aos-core-pm-group;
+        }       
+        list abnormal-reset-log {
+            uses smdm-type:abnormal-reset-log-group;
+	    key time-stamp;
+            config false;
+        }
+    }/*** End of smdm augment block ***/
+
+    /* ACTIONs */
+    rpc generate-diagnostics {
+        status deprecated;
+     input {
+       /* XPATH to entity instance */
+       leaf target-entity {
+          type instance-identifier;
+          mandatory true;
+          description "Pointer to ME or card instance.";
+       }
+       leaf timeout {
+           type uint16 {
+           range 1..65535;
+       } 
+           default 3600;
+           units "second";
+       }
+       leaf with-pm {
+                type boolean;
+                description "Diagnostics will include PMs.";
+                //The number of cards for which diagnostics will be collected
+                //cannot exceed the value specified by max-cards-supported-pm
+       }
+       leaf with-config-file {
+                type boolean;
+                description "Diagnostics will include config file.";
+       }
+       choice card-options {
+            description "Options for selecting cards. Diagnostics will be generated based on the chosen case.";
+                case card {
+                    leaf-list card {
+                        type instance-identifier;
+                        description "List of cards for which diagnostics will be generated.";
+                    }
+                }
+                case card-excluded {
+                    leaf-list card-excluded {
+                        type instance-identifier;
+                        description "List of cards that will be excluded from diagnostics generation.";
+                    }
+                }
+                case card-ecm {
+                    leaf card-ecm {
+                        type empty;
+                        description "Diagnostics will be generated for all element controller cards.";
+                    }
+                }
+                case card-ecm-with {
+                    leaf-list card-ecm-with {
+                        type instance-identifier;
+                        description "Diagnostics will be generated for all listed cards as well as for all element controller cards.";
+                    }
+                }
+            }
+       uses smdm-types:copy-to-group;
+     }
+     output {
+       uses aos-core-common:async-action-result-group;
+     }
+    }/* end of rpc generate-diagnostics  */
+
+    rpc abort-diagnostics {
+        status deprecated;
+     input {
+       /* XPATH to entity instance */
+       leaf target-entity {
+          type instance-identifier;
+          mandatory true;
+          description "Pointer to ME or card instance.";
+       }
+     }
+    }/* end of rpc generate-diagnostics  */
+
+    rpc copy-to-remote {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer smdm object.";
+            }
+            container to-file-info {
+                uses aos-core-common:file-transfer-params;
+            }
+            leaf remote-file {
+               type string {
+	          pattern '(.+\.tgz)|(.+\.tar\.gz)';
+               }
+               mandatory true;
+            }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc copy-to-remote  */
+
+    /* action on smdm object */
+    rpc cleanup-staging {
+        status deprecated;
+     input {
+       /* XPATH to smdm object instance */
+       leaf target-entity {
+          type instance-identifier;
+          mandatory true;
+          description "XPATH to card SMDM instance.";
+       }
+     }
+     output {
+        uses aos-core-common:async-action-result-group;
+     }
+    }/* end of rpc cleanup-staging  */
+
+    /* diag generation start and complete notification */
+    notification diagnostics-generation-started {
+       leaf target-entity {
+          type instance-identifier;
+          mandatory true;
+          description "XPATH to system-diagnostics.";
+       }
+       uses evt-types:common-event-grouping;
+    }
+    notification diagnostics-generation-completed {
+       leaf target-entity {
+          type instance-identifier;
+          mandatory true;
+          description "XPATH to system-diagnostics.";
+       }
+       uses evt-types:common-event-grouping;
+    }
+
+
+}/* end of aos-core-smdm module */

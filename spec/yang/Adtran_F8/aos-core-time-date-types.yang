@@ -1,0 +1,404 @@
+module aos-core-time-date-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-time-date-types";
+    prefix  "acor-tmdtt";
+    aos-base-extn:nickname tmdtyp;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types           { prefix "yang"; }
+    import ietf-inet-types           { prefix "inet"; }
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-fm-types         { prefix "fm-type"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Time & Date Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* Extensible base time-of-day-source category */
+    identity time-of-day-source-category {
+        aos-base-extn:nickname "todsrc";
+        description 
+            "Base time-of-day source category that may be extended 
+             for different categories of sources.";
+    }
+
+    identity local-source-category {
+        aos-base-extn:nickname "local";
+        aos-base-extn:identity-num 1;
+        base "time-of-day-source-category";
+        description "Time of day as local OS clock.";
+    }
+
+    identity ntp-source-category {
+        aos-base-extn:nickname "ntp";
+        aos-base-extn:identity-num 2;
+        base "time-of-day-source-category";
+        description "Time of day source as Network Timing Protocol.";
+    }
+
+    typedef time-of-day-source-type {
+        aos-base-extn:nickname "todsrc";
+        type identityref {
+            base "time-of-day-source-category";
+        }
+        description "Time of day source type";
+    }
+
+    typedef ntp-server-setting-type {
+        aos-base-extn:nickname "srvtype";
+        type enumeration {
+            enum user-defined   {aos-base-extn:nickname userdef;value 1;}
+            enum dhcp           {aos-base-extn:nickname dhcp;value 2;}
+        }
+        description "NTP server settings derived from,
+            user-defined : Configured NTP Servers,
+            dhcp : DHCP protocol providing NTP Servers information.";
+    }
+
+    typedef dst-ctrl-type {
+        aos-base-extn:nickname "dstctl";
+        type enumeration {
+            enum enabled  {aos-base-extn:nickname enbld;value 1;}
+            enum disabled {aos-base-extn:nickname dsbld;value 2;}
+        }
+        description "Day light Saving type."; 
+    }
+
+    /* extensible enum for fm entity types */
+    identity ntp-tod-fm-identity {
+        aos-base-extn:nickname "ntptod";
+        aos-base-extn:identity-num 201;
+        base "fm-type:fm-entity-identity";
+        description "NTP Time of Day as the FM Entity Type.";
+    }
+
+    identity ntp-server-fm-identity {
+        aos-base-extn:nickname "ntpsrv";
+        aos-base-extn:identity-num 6020;
+        base "fm-type:fm-entity-identity";
+        description "NTP configured server FM Entity Type.";
+    }
+
+    identity ntp-learnt-server-fm-identity {
+        aos-base-extn:nickname "ntplnsrv";
+        aos-base-extn:identity-num 6021;
+        base "fm-type:fm-entity-identity";
+        description "NTP learnt server FM Entity Type.";
+    }
+
+    /* extensible enum for fm condition types */
+    identity ntp-server-unavailable {
+        aos-base-extn:nickname "ntpsrvun";
+        aos-base-extn:identity-num 201;
+        base "fm-type:fm-condition-identity";
+        description "NTP server unavailable - an aggregate alarm when
+        all NTP server configured or learnt reports ntp-loss-of-server alarm.";
+    }
+
+    identity ntp-loss-of-server {
+        aos-base-extn:nickname "ntploss";
+        aos-base-extn:identity-num 5124;
+        base "fm-type:fm-condition-identity";
+        description "It is raised if one or more configured and learnt 
+        server goes out of sync with ntp-server. 
+        When all NTP server configured or learnt reports ntp-loss-of-server alarm 
+        then ntp-loss-of-server alarm shall clear and aggregate 
+        ntp-server-unavaialbe alarm shall be raised.";
+    }
+
+    typedef time-display-format-type {
+        aos-base-extn:nickname "tfmt";
+        type enumeration {
+            enum utc   {aos-base-extn:nickname utc;value 1;}
+            enum local {aos-base-extn:nickname local;value 2;}
+        }
+        description "Time display in UTC or local time format"; 
+    }
+
+    typedef ntp-authentication-type {
+        aos-base-extn:nickname "auth";
+        type enumeration {
+            enum md5  {aos-base-extn:nickname md5;value 1;}
+            enum sha1 {aos-base-extn:nickname sha1;value 2;}
+        }
+        description "Authentical type used with ntp server"; 
+    }
+
+    typedef ntp-server-status-type {
+        aos-base-extn:nickname "sts";
+        type enumeration {
+            enum in-sync  {aos-base-extn:nickname insync;value 1;}
+            enum auth-mismatch {aos-base-extn:nickname authmis;value 2;}
+            enum false-tick {aos-base-extn:nickname flstick;value 3;}
+            enum unreachable {aos-base-extn:nickname unrchbl;value 4;}
+            enum excess {aos-base-extn:nickname exces;value 5;}
+            enum outlier {aos-base-extn:nickname outlyr;value 6;}
+            enum candidate {aos-base-extn:nickname candidat;value 7;}
+            enum selected {aos-base-extn:nickname selected;value 8;}
+            enum system-peer {aos-base-extn:nickname syspeer;value 9;}
+            enum pulse-per-sec-peer {aos-base-extn:nickname ppspeer;value 10;}
+            enum not-applicable {aos-base-extn:nickname na;value 11;}
+        }
+        description "ntp server status"; 
+    }
+
+
+    /*** date-time group ***/
+    grouping date-time-group {
+
+        leaf time-format {
+            aos-base-extn:nickname "tfmt";
+            type time-display-format-type;
+            default utc;
+            description "Time display format - UTC or local.";
+        }
+     }
+
+    /*** time group ***/
+    grouping time-group {
+
+        leaf time-source {
+            aos-base-extn:nickname "timsrc";
+            type time-of-day-source-type;
+            mandatory true;
+            description "Time of Day source type.";
+        }
+
+        /* time is updated by set-time rpc */
+        leaf time {
+            aos-base-extn:nickname "time";
+            type yang:date-and-time;
+            status "obsolete";
+            description "Date and time.";
+        }
+
+        leaf node-local-time {
+            aos-base-extn:nickname "local";
+            config false;
+            type yang:date-and-time;
+            description "The local time on the NE.";
+        }
+    }/* end of time group */
+
+    grouping ntp-group {
+
+        leaf server-setting {
+            aos-base-extn:nickname "srvtype";
+            type ntp-server-setting-type;
+            default user-defined; 
+            description "The NTP server setting.";
+        }
+
+        leaf-list server-list {
+            aos-base-extn:nickname "srvlist";
+            type inet:host;
+            description "The NTP server ip address or domain list.";
+        }
+
+        /*
+        minimum and maximum polling interval for reference clock messages, 
+        as a power of 2 in seconds. For most directly connected reference 
+        clocks, both minpoll and maxpoll( a.k.a server-polling-interval) 
+        default to 6 (64 sec). For modem reference clocks, minpoll defaults 
+        to 10 (17.1 min) and maxpoll (aka server-polling-interval) defaults 
+        to 10 (4.5 hours). In AOS allowable range is 4 (16 sec) to 17 (36.4 hours) 
+        inclusive for both min-poll and server-polling-interval.
+        In AOS default for min-poll is 6 and max-poll aka server-polling-interval 
+        is 10.Application shall validate minpoll is not greater than
+        maxpol (aka sereval-polling-interval).
+        */
+        leaf min-polling-interval {
+            aos-base-extn:nickname "minpol";
+            type uint32 {
+            range "4..17";
+           }
+            default 6;
+            units "(2^val s)";
+            description "NTP server polling interval in power of 2 exponent.
+                         The default value of 6 corresponds to 64 seconds.";
+}
+
+        leaf server-polling-interval {
+            aos-base-extn:nickname "pollintv";
+            type uint32 {
+            range "4..17";
+           }
+            default 10;
+            units "(2^val s)";
+            description "The maximum polling interval of the NTP server,
+                         which uses a power of 2 exponent. The default
+                         of 10 corresponds to 1024 seconds.";
+        }
+
+        leaf-list learned-server {
+            aos-base-extn:nickname "lrntsrv";
+            config false;
+            type inet:ip-address;
+            description "The NTP server learned through DHCP.";
+        }
+
+        leaf active-server {
+            aos-base-extn:nickname "actsrv";
+            type inet:host;
+            config false;
+            description "The address of an active NTP server.
+                         This value is valid only when the system uses
+                         the Network Timing Protocol as the time-source.";
+        }
+
+        leaf active-server-round-trip-delay {
+            aos-base-extn:nickname "rtripdly";
+            type uint32;
+            units "microsecond";
+            config false;
+            description "A round-trip delay to an active NTP server.";
+        }
+
+        leaf active-server-precision {
+            aos-base-extn:nickname "srvprec";
+            type uint32;
+            units "microsecond/100";
+            config false;
+            description "Describes the precision of the active NTP server.";
+        }
+
+    }/* end of ntp group */
+
+    grouping ntp-server-group {
+       leaf ip-address {
+           aos-base-extn:nickname ipaddr;
+           type inet:host;
+       }
+       leaf auth-enabled {
+           aos-base-extn:nickname aenbld;
+           type boolean;
+           default false;
+       }
+       leaf status {
+           aos-base-extn:nickname sts;
+           config false;
+           type ntp-server-status-type;
+       }
+    }
+
+    grouping ntp-learnt-server-group {
+       leaf ip-address {
+           aos-base-extn:nickname ipaddr;
+           type inet:host;
+       }
+       leaf status {
+           aos-base-extn:nickname sts;
+           config false;
+           type ntp-server-status-type;
+       }
+    }
+
+    grouping ntp-server-key-group {
+       leaf key-id {
+           aos-base-extn:nickname keyid;
+           type uint32 {
+               range "1..65535";
+           }
+       }
+       leaf auth-type {
+           aos-base-extn:nickname type;
+           type ntp-authentication-type;
+           mandatory true;
+       }
+       leaf key {
+           aos-base-extn:nickname key;
+           type string;
+       }
+    }
+
+    grouping time-zone-information-group {
+        leaf utc-offset { 
+            aos-base-extn:nickname "ofst";
+            type aos-core-common:utc-offset-type; 
+            description "UTC offset format - +/-hh:mm.";
+        }
+
+        leaf dst-enabled {
+            aos-base-extn:nickname "dstenab";
+            type dst-ctrl-type;
+            mandatory true;
+            description "Daylight control enabled.";
+        }
+
+        leaf dst-offset { 
+            aos-base-extn:nickname "dstof";
+            type aos-core-common:utc-offset-type; 
+            description "DST offset.";
+        }
+
+        leaf dst-start {
+            aos-base-extn:nickname "dstr";
+            type aos-core-common:month-time-format;
+            description "Daylight Start Day - MM:DD:hh:mm.";
+        }
+
+        leaf dst-end {
+            aos-base-extn:nickname "dend";
+            type aos-core-common:month-time-format;
+            description "Daylight End Day - MM:DD:hh:mm.";
+        }
+    }
+
+    grouping time-zone-group {
+        choice time-zone-choice {
+            case manual { 
+                // This is duplication of time-zone-information-group due to wierd behaviour of codegen (missing attributes)
+                leaf utc-offset { 
+                    aos-base-extn:nickname "ofst";
+                    type aos-core-common:utc-offset-type; 
+                    description "UTC offset format - +/-hh:mm.";
+                }
+
+                leaf dst-enabled {
+                    aos-base-extn:nickname "dstenab";
+                    type dst-ctrl-type;
+                    mandatory true;
+                    description "Daylight control enabled.";
+                }
+
+                leaf dst-offset { 
+                    aos-base-extn:nickname "dstof";
+                    type aos-core-common:utc-offset-type; 
+                    description "DST offset.";
+                }
+
+                leaf dst-start {
+                    aos-base-extn:nickname "dstr";
+                    type aos-core-common:month-time-format;
+                    description "Daylight Start Day - MM:DD:hh:mm.";
+                }
+
+                leaf dst-end {
+                    aos-base-extn:nickname "dend";
+                    type aos-core-common:month-time-format;
+                    description "Daylight End Day - MM:DD:hh:mm.";
+                }
+            }
+            case zone {
+                // reference the system time zone list,
+                // might be structurized by the regions (example "Europe/Warsaw").
+                leaf zone {
+                    aos-base-extn:nickname "tzone";
+                    type string;
+                }
+                container zone-information {
+                    aos-base-extn:nickname "zoneinfo";
+                    uses time-zone-information-group;
+                    config false;
+                }
+            }
+        }
+    }
+
+
+}/*** module aos-core-time-date-types ***/ 

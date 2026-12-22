@@ -1,0 +1,36 @@
+module aos-core-me-bulk {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-me-bulk";
+    prefix "acor-me-bulk";
+
+    import aos-core-bulk-data     { prefix "bulk"; }
+    import aos-core-log           { prefix "core-log"; }
+    import aos-core-pm-data      { prefix "pm-data"; }
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2019-05-28 {
+        description "Initial draft";
+    }
+
+    /* ME Definition in bulk-data xpath hierarchy */
+    augment /bulk:bulk-data {
+        list managed-element {
+            key entity-name;
+            leaf entity-name {
+                type string;
+            }
+
+            uses pm-data:aos-core-pm-data-group;
+
+            /* system-log */
+            container system-log {
+                presence "Bulk data node for Log records.";
+                uses core-log:system-log-state-group;
+            }
+        }
+    }
+
+} /* end of aos-core-me-bulk module */

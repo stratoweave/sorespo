@@ -1,0 +1,744 @@
+module aos-core-security {
+
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-security";
+    yang-version 1.1;
+    prefix "acor-sec";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-common-types         { prefix "aos-core-common"; }
+    import aos-core-security-types       { prefix "sec-type"; }
+    import aos-core-event-types          { prefix "evt-type"; }
+    import aos-core-event                { prefix "aos-core-evt"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "Core Security Yang model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2016-04-09 {
+        description
+          "Common types used in security model.";
+       reference
+          "Manish Sinha";
+    }
+
+
+    grouping ssl-group {
+
+	leaf x509-certificate {
+	    config false;
+	    type instance-identifier;
+            description "Reference to X509 certificate.";
+        }
+
+	    uses sec-type:ssl-cipher-group;
+    }
+
+    grouping key-pair-group {
+        leaf active {
+            type boolean;
+            config false;
+            description "Indication whether the key-pair
+            is active.";
+        }
+        uses sec-type:key-pair-public-group;
+    }
+
+    grouping security-protocol-group {
+        container telnet {
+            uses sec-type:security-protocol-control-group;
+        }
+        container ssh {
+            uses sec-type:security-protocol-control-group;
+            leaf key-pair {
+                config false;
+                type instance-identifier;
+                description "Reference to key pair.";
+            }
+
+            list host-key {
+               config false;
+               uses sec-type:key-pair-id-group;
+               uses key-pair-group;
+
+               key id;
+
+               action activate-key-pair {
+                  description "Activate the Host Key.";
+               }
+               action remove-keypair {
+                  description "Remove the Host Key.";
+               }
+            }
+
+            list client-auth-key {
+               config false;
+               uses sec-type:key-pair-id-group;
+               uses key-pair-group;
+
+               key id;
+
+               action activate-key-pair {
+                  description "Activate the Client Key.";
+               }
+               action remove-keypair {
+                  description "Remove the Client Key.";
+               }
+            }
+
+            action generate-ssh-key {
+                input {
+                    leaf id {
+                        mandatory false;
+                        type string;
+                        description "Key id. If one is not provided a new key pair
+                             is generated.";
+                    }
+                    leaf algorithm {
+                        mandatory false;
+                        type sec-type:ssh-key-algorithm-type;
+                        default ecdsa-sha2-nistp256;
+                        description "SSH key algorithm";
+                    }
+                    leaf type {
+                        mandatory true;
+                        type sec-type:ssh-key-type;
+                        description "SSH key type [host-key, client-auth]";
+                    }
+                }/* end of input */
+            }
+
+            action import-ssh-key {
+                input {
+                    leaf id {
+                       mandatory true;
+                       type string;
+                       description "key-pair unique id";
+                    }
+                    leaf type {
+                        mandatory true;
+                        type sec-type:ssh-key-type;
+                        description "SSH key type [host-key, client-auth]";
+                    }
+                    leaf public-key {
+                        type string;
+                        description "public key path";
+                    }
+                    leaf private-key {
+                        type string;
+                        description "private key path";
+                    }
+                    container keypair-transfer-params {
+                        uses aos-core-common:file-transfer-params;
+                        description "File transfer session parameters to copy key-pair.";
+                    }
+                }
+                output {
+                   uses aos-core-common:async-action-result-group;
+                }
+            }
+        }
+        container ftp {
+            uses sec-type:security-protocol-control-group;
+        }
+        container scp {
+            uses sec-type:security-protocol-control-group;
+	    
+            container scpserver {
+                uses sec-type:scp-server-port-contol-group;		    
+                uses sec-type:security-protocol-control-group;
+            }
+        }
+        container sftp {
+            uses sec-type:security-protocol-control-group;
+
+            container sftpserver {
+                uses sec-type:sftp-server-port-contol-group;
+                uses sec-type:security-protocol-control-group;
+            }
+        }
+        container tftp {
+            uses sec-type:security-protocol-control-group;
+        }
+        container http {
+            uses sec-type:security-protocol-control-group;
+            uses sec-type:http-redirect-control-group;
+        }
+        container https {
+            uses sec-type:security-protocol-control-group;
+            uses ssl-group;
+        }
+        container serial-port {
+            uses sec-type:security-protocol-control-group;
+        }
+        container icmp-connectivity-check {
+            uses sec-type:security-protocol-control-group;
+        }
+    }
+
+    grouping cli-system-setting-group {
+        description "CLI System Setting of the security system.";
+        leaf security-banner-enabled {
+            type boolean;
+            default false;
+            description "When true login banner is presented before user credentials";
+        }
+        leaf access-banner-enabled {
+            type boolean;
+            default true;
+            description "When true access banner is presented after successful login";
+        }
+        leaf history-length {
+            type uint16;
+            default 20;
+            description "History length.";
+        }
+        container cli-prompt {
+            description "CLI prompt options";
+            leaf-list first-line {
+                ordered-by user;
+                type string;
+            }
+            leaf-list second-line {
+                ordered-by user;
+                type string;
+            }
+        }
+    }
+
+    grouping gui-system-setting-group {
+        description "GUI Setting of the security system.";
+        leaf security-banner-enabled {
+            type boolean;
+            default true;
+            description "When true login banner is presented before aftering credentials";
+        }
+
+        leaf access-banner-enabled {
+            type boolean;
+            default false;
+            description "When true access banner is presented after successful login";
+        }
+
+        leaf webgui-enabled {
+            type boolean;
+            default true;
+            description "When true, web gui is enabled to access via http/https";
+        }
+    }
+
+    grouping common-cli-setting { 
+        leaf session-idle-timeout {
+            type uint32 {
+	        range "0..99";
+	    }
+	    default 15;
+	    units "minute";
+            description "Number of minutes the session can be idle before it expires. 0 - infinity";
+        } 
+        leaf history-length {
+            type uint16;
+            default 20;
+            description "History length.";
+        }
+        leaf interactive {
+            type boolean;
+            default false;
+            description "Interactive mode for CLI.";
+        }
+        container cli-prompt {
+           description "CLI prompt options";
+
+            leaf-list first-line {
+                ordered-by user;
+                type string;
+            }
+            leaf-list second-line {
+                ordered-by user;
+                type string;
+            }
+        }
+    }
+
+    rpc lock-user {
+        status deprecated;
+        description "Lock a user for the specified duration of time. This
+            action is performed by a user who has administrator privileges
+             to lock another user.";
+
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to secure entity.";
+            }
+            leaf user {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to the user instance.";
+            }
+            leaf lockout-time {
+                type uint32;
+                units "minute";
+                mandatory true;
+                description "Number of minutes that the account should be locked";
+            }
+        }
+    }
+
+    rpc unlock-user {
+        status deprecated;
+        description "Unlock a user. This action is performed by a user who
+            has administrator privileges to unlock another user.";
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "xpath of security entity.";
+            }
+            leaf user {
+                type instance-identifier;
+                mandatory true;
+                description "xpath to the user instance.";
+            }
+        }
+    }
+
+    rpc change-password {
+        status deprecated;
+        description "Change user's password. This is an action performed by a
+            user to change his or her own password.";
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "xpath to security object.";
+            }
+            leaf current-password {
+                type string;
+                mandatory true;
+                description "User's current password.";
+            }            
+            
+            leaf new-password {
+                type string;
+                mandatory true;
+                description "User's new password.";
+            }
+
+            leaf new-password-repeated {
+                type string;
+                mandatory true;
+                description "User's new password (repeated).";
+            }
+        }
+    }
+
+    rpc reset-password {
+        status deprecated;
+        description "Reset user's password. This action is performed by a user
+            who has administrator privileges to reset password of another
+            user.";
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Reference to security object.";
+            }
+            leaf user {
+                type instance-identifier;
+                mandatory true;
+                description "Reference to the user whose password is being reset.";
+            }
+            leaf new-password {
+                type string;
+                mandatory true;
+                description "User's new password.";
+            }
+            leaf new-password-repeated {
+                type string;
+                mandatory true;
+                description "User's new password (repeated).";
+            }
+        }
+    }
+
+    rpc generate-keys {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to security object.";
+            }
+            leaf id {
+                type string;
+                description "Key id. If one is not provided a new key pair 
+                    is generated.";
+            }
+        }
+        output {
+            leaf id {
+                type instance-identifier;
+                description "Pointer to the created key pair instance, if 
+                    input id was not provided.If the input id was specified 
+                    the returned value is the same as the input argument 
+                    providing that the input id was referencing a valid 
+                    key pair.";
+           }
+        }
+    }
+
+    rpc copy-from-remote-key-pair {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "xpath to security container.";
+            }
+            leaf id {
+               mandatory true;
+               type string;
+               description "key-pair unique id";
+            }
+            leaf public-key {
+                type string;
+                description "public key";
+            }
+            leaf private-key {
+                type string;
+                description "private key";
+            }
+            container keypair-transfer-params {
+                uses aos-core-common:file-transfer-params;
+                description "File transfer session parameters to copy key-pair.";
+            }
+        }
+        output {
+           uses aos-core-common:async-action-result-group;
+        }
+    }
+
+    rpc activate-key-pair {
+        status deprecated;
+        input {
+             leaf target-entity {
+                 type instance-identifier;
+                 mandatory true;
+                 description "xpath to key-pair object.";
+             }
+ 	}
+     }
+
+
+    /* remove keypair */
+    rpc remove-keypair {
+        status deprecated;
+        description "Action deletes a keypair file. There must be one keypair file in
+	    system so last keypair can't be deleted.";
+
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "xpath to keypair entity.";
+            }
+        }
+    }
+
+    rpc regenerate-certificate {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to x509 certificate entity.";
+            }
+            leaf serial-number {
+                type string;
+                mandatory true;
+                description "Certificate's serial number";
+            }
+        }
+    }
+
+    /* remove x509-certification */
+    rpc remove-certificate {
+        status deprecated;
+        description "Action deletes a certificate file. There must be one certificate file in
+	    system so last certifcate file can't be deleted.";
+
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "xpath to x509 certificate entity.";
+            }
+        }
+    }
+
+    rpc copy-from-remote-certificate {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to security object.";
+            }
+            leaf role {
+                type sec-type:cert-role-type;
+                mandatory true;
+                description "Certificate role - controls where the certificate
+                    will be used and on which servers it will be installed";
+            }
+            leaf-list file-name {
+                type string;
+                min-elements 1;
+                max-elements 2;
+                description "The name of certificate file or key-pair file.
+                    Action can copy certificate, as well as key-pair.
+                    At least one file needs to be specified in the action 
+                    (certificate or key-pair)";
+            }
+
+            container file-transfer-params {
+                uses aos-core-common:file-transfer-params;
+                description "File transfer session parameters. The same FTP
+                    session can be used to copy certificate and key-pair.";
+            }
+        }
+    }
+
+    rpc activate-certificate {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to x509 certificate moc.";
+            }
+            leaf serial-number {
+                type string;
+                mandatory true;
+                description "Serial number of the certificate to be activated.";
+            }
+        }
+    }
+
+    rpc force-off-user {
+        status deprecated;
+        description "Force off the user that is specified in the action's input.
+            All sessions of the target user are terminated.This action is 
+            performed by a user who has administrator privileges.";
+
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Reference to secure entity.";
+            }
+            leaf user {
+                type instance-identifier;
+                mandatory true;
+                description "Reference to the user that is forced off.";
+            }
+        }
+    }
+
+    rpc force-off-session {
+        status deprecated;
+        description "Force off the session that is specified in the action's
+            input. This action is performed by a user who has administrator
+            privileges.";
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Reference to secure entity.";
+            }
+            leaf session {
+                type instance-identifier;
+                mandatory true;
+                description "Reference to the session instance that is being
+                  forced-off.";
+            }
+        }
+    }
+    /* install ssl or ssh ciphers */
+    rpc install-ssl {
+        status deprecated;
+        description "Common action to install ssl ciphers.";
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "xpath to ssl-ciphers container.";
+            }
+        }
+    }
+
+    rpc install-ssh {
+        status deprecated;
+        description "Common action to install ssh ciphers.";
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "xpath to ssh-ciphers container.";
+            }
+        }
+    }
+
+    grouping failure-detail-group {
+        description "Failure details, one for each authentication type 
+                that was used.";
+
+        leaf authentication-type {
+            type sec-type:authentication-order-type;
+            //mandatory true;
+            description "Authentication type.";
+        }
+        leaf reason {
+            type sec-type:login-failure-reason-type;
+            mandatory true;
+            description "Reason for failed login.";
+        }
+        leaf message {
+            type string;
+            mandatory true;
+            description "Detailed message for failed login.";
+        }
+    }
+
+    notification login-failed-notif {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to user instance.";
+        }
+        uses evt-type:common-event-grouping;
+        uses aos-core-evt:user-info-container-grouping;
+        list failure-detail {
+            uses failure-detail-group;
+            key authentication-type;
+        }
+    }
+
+    notification login-success-notif {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to user instance.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    notification logout-notif {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to user instance.";
+        }
+        uses evt-type:common-event-grouping;
+        uses aos-core-evt:user-info-container-grouping;
+        leaf reason {
+            type sec-type:logout-reason-type;
+            mandatory true;
+            description "Reason for logout.";
+        }
+        leaf initiator-user-name {
+            type string;
+            description "Name of the user who initiated logout. The logout
+                can be initiated by the user himself or herself.
+                An administrator user can initiate a logout of a user. It is
+                also possible that the logout was automatically triggered
+                because of user's inactivity.";
+        }
+        leaf session {
+            type instance-identifier;
+            description "Session that was logged out.";
+        }
+    }
+
+    notification user-locked-out {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath to security user.";
+        }
+       uses evt-type:common-event-grouping;
+    }
+
+    notification user-unlocked {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath to security user.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    notification sftp-server-start {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath to sftp-server.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    notification sftp-server-stop {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath to sftp-server.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    notification ssh-host-key-activated {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath to ssh-host-key.";
+        }
+
+        uses evt-type:common-event-grouping;
+        uses sec-type:key-pair-id-group;
+    }
+
+    notification ssh-host-key-deactivated {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath to ssh-host-key.";
+        }
+        uses evt-type:common-event-grouping;
+        uses sec-type:key-pair-id-group;
+    }
+
+    notification ssh-client-auth-key-activated {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath to ssh-client-auth-key.";
+        }
+        uses evt-type:common-event-grouping;
+        uses sec-type:key-pair-id-group;
+    }
+
+    notification ssh-client-auth-key-deactivated {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath to ssh-client-auth-key.";
+        }
+        uses evt-type:common-event-grouping;
+        uses sec-type:key-pair-id-group;
+    }
+
+}/* end of aos-core-security module */

@@ -1,0 +1,73 @@
+module adva-f8-card-psm {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-psm";
+    prefix "f8-card-psm";
+    aos-base-extn:nickname eqpsm;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for PSM-Power Supply Cards.";
+
+    identity psm-dc-card {
+        aos-base-extn:nickname "psmdc";
+        aos-base-extn:identity-num 16; 
+        base "eq-type:card-type-identity";
+        description "PSM DC variant PSU card identity type";
+    }
+
+    identity psm-ac-card {
+        aos-base-extn:nickname "psmac";
+        aos-base-extn:identity-num 17; 
+        base "eq-type:card-type-identity";
+        description "PSM AC variant PSU card identity type";
+    }
+
+    identity psm-dc4-card {
+        aos-base-extn:nickname "psmdc4";
+        aos-base-extn:identity-num 24; 
+        base "eq-type:card-type-identity";
+        description "PSM DC4 variant PSU card identity type";
+    }
+
+    identity psm-ac4-card {
+        aos-base-extn:nickname "psmac4";
+        aos-base-extn:identity-num 25; 
+        base "eq-type:card-type-identity";
+        description "PSM AC4 variant PSU card identity type"; 
+    }
+    
+	identity psm-dc5-card {
+        aos-base-extn:nickname "psmdc5";
+        aos-base-extn:identity-num 607; 
+        base "eq-type:card-type-identity";
+        description "PSM DC5 variant PSU card identity type";
+    }
+
+    identity psm-ac5-card {
+        aos-base-extn:nickname "psmac5";
+        aos-base-extn:identity-num 27; 
+        base "eq-type:card-type-identity";
+        description "PSM AC5 variant PSU card identity type";
+    }
+
+    identity psm-ac6-card {
+        aos-base-extn:nickname "psmac6";
+        aos-base-extn:identity-num 28; 
+        base "eq-type:card-type-identity";
+        description "PSM AC6 variant PSU card identity type";
+    }
+
+    identity psm-ac3-card {
+        aos-base-extn:nickname "psmac3";
+        aos-base-extn:identity-num 34; 
+        base "eq-type:card-type-identity";
+        description "PSM AC3 variant PSU card identity type";
+    }
+
+}/*** module adva-f8-card-psm ***/ 

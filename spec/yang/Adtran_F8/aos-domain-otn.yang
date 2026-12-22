@@ -1,0 +1,1381 @@
+module aos-domain-otn {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn";
+   prefix "adom-otn";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+
+   import aos-core-facility-types   { prefix "fac-type"; }
+   import aos-core-facility         { prefix "fac";      }
+   import aos-domain-otn-types      { prefix "otn-type"; }
+   import aos-domain-otn-rtp-types  { prefix "rtp-type"; }
+   import aos-core-managed-element  { prefix "me";       }
+   import aos-core-state            { prefix "state";    }
+   import aos-core-pm               { prefix "pm";       }
+   import aos-core-fm               { prefix "fm";       }
+   import aos-core-snmp             { prefix "snmp";     }
+   import aos-core-connect-guard    { prefix "cg";       }
+   import aos-core-event-types      { prefix "evt-type"; }
+   import aos-domain-otn-ase-types  { prefix "ase-types";}
+
+
+   organization      "Adva Optical Networking";
+   description       "AOS Generic OTN model.";
+
+    revision "2022-03-31" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+   revision 2019-07-23 {
+      description "add hybrid amplifier interface";
+   }
+   revision 2019-02-05 {
+      description "add revert-to-manual rpc action resolving NGB-62688";
+   }
+   revision 2018-10-19 {
+      description "add common-amplifier-status-group to:
+                   otsn-omsa-so, otsn-omsa-sk, phy-omsa-so, phy-omsa-sk
+                   supports user control status when automatic agents
+                   are controlling the amplifier configuration.";
+   }
+   revision 2017-02-02 {
+      description
+         "draft inital native yang ";
+   }
+
+   /* augment ME with global-tti-control */
+   augment /me:managed-element {
+      container global-tti-control {
+           presence "Global TTI control";
+           uses otn-type:global-tti-control-group;
+      }
+   }
+
+   /* augment CTP with OTS trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container ots {
+         presence "OTS layer object";
+         uses otn-type:optical-transmission-section-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-transmission-section extends the
+                       connection-termination-point.";
+
+         container remote-termination-point-v2 {
+            presence "RTPv2 object discovered by LLDP on OTS trail";
+            uses rtp-type:remote-system-v2-group;
+            config false;
+         }
+      }
+   }
+
+   /* augment CTP with OMS */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container oms {
+         presence "OMS layer object";
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-multiplex-section extends the
+                       connection-termination-point.";
+
+         container remote-termination-point-v2 {
+            presence "RTPv2 object discovered by LLDP on OMS trail";
+            uses rtp-type:remote-system-v2-group;
+            config false;
+         }
+      }
+   }
+
+   /* augment FLTP with OMS */
+   augment /me:managed-element/fac:interface/fac:floating-interface {
+      container oms {
+         presence "OMS layer object";
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-multiplex-section extends the
+                       floating-termination-point.";
+
+         container remote-termination-point-v2 {
+            presence "RTPv2 object discovered by LLDP on OMS trail";
+            uses rtp-type:remote-system-v2-group;
+            config false;
+         }
+      }
+   }
+
+   /* augment CTP with OTS/OMS_A_so trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otsomsso {
+         presence "OTS_OMS source function";
+         uses otn-type:common-amplifier-configurations-group;
+         uses otn-type:common-amplifier-control-group;
+         uses otn-type:common-amplifier-status-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait otsn-omsa-so extends the ctp.";
+      }
+   }/* end of augment otsn-omsa-so */
+
+  augment /me:managed-element/fac:interface/fac:logical-interface/adom-otn:otsomsso {
+      container gain-range-select {
+         presence "Selectable gain EDFA amplifier";
+         uses otn-type:gain-range-select-group;
+         description "Trait augments so amplifier function for selectable gain.";
+      }
+  } /* end of augment gain-range-select */
+
+   augment /me:managed-element/fac:interface/fac:logical-interface/adom-otn:otsomsso {
+      container ase-test-mode {
+	 presence "ASE Test Mode";
+	 uses ase-types:ase-test-mode-group;
+         description "Augment otsomsso container under logical-interface
+	      ase-test-mode.";
+      }
+   }/* end of augment logical-interface */
+
+   /* augment CTP with OTS/OMS_A_sk trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otsomssk {
+         presence "OTS_OMS sink function";
+         uses otn-type:common-amplifier-configurations-group;
+         uses otn-type:common-amplifier-control-group;
+         uses otn-type:common-amplifier-status-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait otsn-omsa-sk extends the
+                       connection-termination-point.";
+      }
+   }/* end of augment otsn-omsa-sk */
+
+   /* augment CTP with fcm trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container fiber-connection-monitor {
+         presence "fiber-connection-monitor";
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         description "Trait fiber-connection-monitor extends the
+              connection-termination-point. The OMS layer rate is expected.";
+      }
+   }/* end of augment logical-interface */
+
+   // augment otss-omsa-sk trait
+   augment /me:managed-element/fac:interface/fac:logical-interface/adom-otn:otsomssk {
+      container ase-test-mode {
+	 presence "ASE Test Mode";
+	 uses ase-types:ase-test-mode-group;
+         description "Augment otsomssk container under logical-interface
+	      ase-test-mode.";
+      }
+   }/* end of augment logical-interface */
+
+  augment /me:managed-element/fac:interface/fac:logical-interface/adom-otn:otsomssk {
+      container raman-characterization {
+         presence "Interface for RAMAN amplifier";
+         uses otn-type:raman-characterization-group;
+         description "Trait augments sk amplifier function for RAMAN
+	    function.";
+	 action start-raman-characterization {
+	   description "Start Raman characterization.";
+	 }
+      }
+  } /* end of augment raman-characterization */
+
+   /* augment CTP with PHY/OMS_A_so trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container phy-omsa-so {
+         presence "PHY_OMS source function";
+         uses otn-type:common-amplifier-configurations-group;
+         uses otn-type:common-amplifier-control-group;
+         uses otn-type:common-amplifier-status-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+      }
+   }/* end of augment phy-omsa-so */
+
+   augment /me:managed-element/fac:interface/fac:logical-interface/adom-otn:phy-omsa-so {
+      container ase-test-mode {
+	 presence "ASE Test Mode";
+	 uses ase-types:ase-test-mode-group;
+         description "Augment phyomsso container under logical-interface
+	      ase-test-mode.";
+      }
+   } /* end of augment logical-interface */
+
+   /* augment CTP with PHY/OMS_A_sk trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container phy-omsa-sk {
+         presence "PHY_OMS sink function";
+         uses otn-type:common-amplifier-configurations-group;
+         uses otn-type:common-amplifier-control-group;
+         uses otn-type:common-amplifier-status-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface/adom-otn:phy-omsa-sk {
+      container ase-test-mode {
+	 presence "ASE Test Mode";
+	 uses ase-types:ase-test-mode-group;
+         description "Augment phyomssk container under logical-interface
+	      ase-test-mode.";
+      }
+   } /* end of augment logical-interface */
+
+   /* augment CTP with optical-channel */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+        container optical-channel {
+            presence "Optical Channel layer termination point";
+            uses otn-type:optical-channel-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            container optical-channel-configuration {
+                presence "optical channel characteristics configuration";
+                uses otn-type:optical-channel-info-group;
+                description "optical channel characteristics.";
+            }
+            container cdc-range {
+                presence "Channel Dispersion Control for OCH";
+                uses otn-type:cdc-range-group;
+                description "cdc range for OCH.";
+            }
+	    container opr-degraded-signal-defect-config {
+                 presence "OPR degraded defect signal configuration";
+                 description
+                     "Configuration of an optical power receive degraded
+                      signal defect.";
+                 uses otn-type:opr-degraded-signal-defect-config-group;
+	    }
+        }
+   }
+
+   /* augment CTP with otsia */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+        container otsia {
+            presence "OTSiA facility";
+            uses otn-type:trail-trace-common-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            container cdc-range {
+               presence "Channel Dispersion Control for OCH";
+               uses otn-type:cdc-range-group;
+               description "cdc range for OTSIG.";
+            }
+            container optical-channel-configuration {
+               presence "optical carrier characteristics configuration";
+               uses otn-type:optical-channel-info-group;
+               description "optical carrier characteristics.";
+            }
+            container submarine-channel-configuration {
+               presence "Submarine channel configuration";
+               uses otn-type:submarine-config-group;
+               description "Submarine channel configuration.";
+            }
+            list otsi {
+                uses otn-type:otsi-group;
+                uses state:operational-secondary-state-group;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+                uses snmp:snmp-facility-group;
+                key id;
+                container cdc-range {
+                   presence "Channel Dispersion Control for OCH";
+                   status deprecated;
+                   uses otn-type:cdc-range-group;
+                   description "cdc range for OTSIG.";
+                }
+                container optical-channel-configuration {
+                   presence "optical carrier characteristics configuration";
+                   status deprecated;
+                   uses otn-type:optical-channel-info-group;
+                   description "optical carrier characteristics.";
+                }
+                container submarine-channel-configuration {
+                   presence "Submarine channel configuration";
+                   uses otn-type:submarine-config-group;
+                   description "Submarine channel configuration.";
+                }
+            }
+            list acquired-tsi {
+                uses otn-type:otsi-group;
+                key id;
+                config false;
+            }
+    }
+   }
+
+   /* augment CTP with otsi */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list otsi {
+          uses otn-type:otsi-group;
+          uses state:operational-secondary-state-group;
+          uses pm:aos-core-pm-group;
+          uses fm:alarms-and-conditions-group;
+          uses snmp:snmp-facility-group;
+          key id;
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:grouped-interface {
+        container otsia {
+            presence "OTSiA facility";
+            uses otn-type:trail-trace-common-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            container cdc-range {
+               presence "Channel Dispersion Control for OCH";
+               uses otn-type:cdc-range-group;
+               description "cdc range for OTSIG.";
+            }
+            container optical-channel-configuration {
+               presence "optical carrier characteristics configuration";
+               uses otn-type:optical-channel-info-group;
+               description "optical carrier characteristics.";
+            }
+            container submarine-channel-configuration {
+               presence "Submarine channel configuration";
+               uses otn-type:submarine-config-group;
+               description "Submarine channel configuration.";
+            }
+        }
+   }
+
+   /* augment CTP with FlexO-n(e) traits */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo8 {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait flexo-8 extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo4 {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait flexo-4 extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo3 {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait flexo-3 extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo2 {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait flexo-2 extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo1 {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait flexo-1 extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo8e {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         description "Trait flexo-8e extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo4e {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         description "Trait flexo-4e extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo3e {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         description "Trait flexo-3e extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo2e {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         description "Trait flexo-2e extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      list flexo1e {
+         key interface-number;
+         uses otn-type:flexo-n-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         description "Trait flexo-1e extends the logical-interface.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container flexo-n-tributary-unit {
+         presence "Characteristics of the muxing of signals into
+                   high-order Flexo-n(e).";
+         uses otn-type:flexo-n-tributary-unit-group;
+         uses state:operational-secondary-state-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait flexo-n-tributary-unit extends the logical-interface.";
+      }
+   }
+
+   /* augment CTP with OTUCn traits */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otuc4 {
+         presence "OTUC4 termination point";
+         uses otn-type:trail-trace-common-group;
+         uses otn-type:degraded-signal-defect-configuration-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-transport-unit-c4 extends the logical-interface.";
+         container gcc0 {
+            presence "GCC0 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otuc3 {
+         presence "OTUC3 termination point";
+         uses otn-type:trail-trace-common-group;
+         uses otn-type:degraded-signal-defect-configuration-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-transport-unit-c3 extends the logical-interface.";
+         container gcc0 {
+            presence "GCC0 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otuc2 {
+         presence "OTUC2 termination point";
+         uses otn-type:trail-trace-common-group;
+         uses otn-type:degraded-signal-defect-configuration-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-transport-unit-c2 extends the logical-interface.";
+         container gcc0 {
+            presence "GCC0 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otuc1 {
+         presence "OTUC1 termination point";
+         uses otn-type:trail-trace-common-group;
+         uses otn-type:degraded-signal-defect-configuration-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-transport-unit-c1 extends the logical-interface.";
+         container gcc0 {
+            presence "GCC0 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+      }
+   }
+
+   /* augment CTP with OTUk traits */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otu4 {
+         presence "OTU4 termination point";
+         uses otn-type:och-transport-unit-4-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-unit-4 extends the logical-interface.";
+         container gcc0 {
+            presence "GCC0 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otu2e {
+         presence "OTU2e termination point";
+         uses otn-type:och-transport-unit-2e-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-unit-2e extends the logical-interface.";
+         container gcc0 {
+            presence "GCC0 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otu2 {
+         presence "OTU2 termination point";
+         uses otn-type:och-transport-unit-2-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-unit-2 extends the logical-interface.";
+         container gcc0 {
+            presence "GCC0 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+      }
+   }
+
+   /* augment CTP with ODUCn traits */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container oduc4 {
+         presence "ODUC4 termination point";
+         uses otn-type:optical-data-unit-cn-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         /* add crypto-service presence container */
+         uses cg:crypto-service-group;
+         description "Trait optical-data-unit-c4 extends the logical-interface.";
+         /* overhead communication channel list */
+         list oh-comm-channel {
+             uses otn-type:oh-comm-channel-group;
+             description "OH channel list.";
+             key "oh-bytes";
+         }
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         container gcc1 {
+            presence "GCC1 on ODUC4 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gcc2 {
+            presence "GCC2 on ODUC4 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+            uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring {
+                uses fac-type:prbs-monitoring-group;
+                key lane-id;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+            }
+         }
+         /* augment (high-order) ODUC4 traits with odu-multiplexing */
+         container odu-multiplexing {
+            presence "Multiplexing of low-order ODUs into the high-order ODU.";
+            uses otn-type:odu-multiplexing-group;
+            list multiplex-section-indication {
+                uses otn-type:multiplex-section-indication-group;
+                config false;
+                key "trib-slot";
+                description "Lists information related to the multiplex section indication
+                    for each trib-slot of the high-order ODU.";
+            }
+         }
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container oduc3 {
+         presence "ODUC3 termination point";
+         uses otn-type:optical-data-unit-cn-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         /* add crypto-service presence container */
+         uses cg:crypto-service-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-data-unit-c3 extends the logical-interface.";
+         /* overhead communication channel list */
+         list oh-comm-channel {
+             uses otn-type:oh-comm-channel-group;
+             description "OH channel list.";
+             key "oh-bytes";
+         }
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         container gcc1 {
+            presence "GCC1 on ODUC3 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gcc2 {
+            presence "GCC2 on ODUC3 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+            uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring {
+                uses fac-type:prbs-monitoring-group;
+                key lane-id;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+            }
+         }
+         /* augment (high-order) ODUC3 traits with odu-multiplexing */
+         container odu-multiplexing {
+            presence "Multiplexing of low-order ODUs into the high-order ODU.";
+            uses otn-type:odu-multiplexing-group;
+            list multiplex-section-indication {
+                uses otn-type:multiplex-section-indication-group;
+                config false;
+                key "trib-slot";
+                description "Lists information related to the multiplex section indication
+           for each trib-slot of the high-order ODU.";
+            }
+         }
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container oduc2 {
+         presence "ODUC2 termination point";
+         uses otn-type:optical-data-unit-cn-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         /* add crypto-service presence container */
+         uses cg:crypto-service-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-data-unit-c2 extends the logical-interface.";
+         /* overhead communication channel list */
+         list oh-comm-channel {
+             uses otn-type:oh-comm-channel-group;
+             description "OH channel list.";
+             key "oh-bytes";
+         }
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         container gcc1 {
+            presence "GCC1 on ODUC2 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gcc2 {
+            presence "GCC2 on ODUC2 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+            uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring {
+                uses fac-type:prbs-monitoring-group;
+                key lane-id;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+            }
+         }
+         /* augment (high-order) ODUC2 traits with odu-multiplexing */
+         container odu-multiplexing {
+            presence "Multiplexing of low-order ODUs into the high-order ODU.";
+            uses otn-type:odu-multiplexing-group;
+            list multiplex-section-indication {
+                uses otn-type:multiplex-section-indication-group;
+                config false;
+                key "trib-slot";
+                description "Lists information related to the multiplex section indication
+           for each trib-slot of the high-order ODU.";
+            }
+         }
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container oduc1 {
+         presence "ODUC1 termination point";
+         uses otn-type:optical-data-unit-cn-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         /* add crypto-service presence container */
+         uses cg:crypto-service-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait optical-data-unit-c1 extends the logical-interface.";
+         /* overhead communication channel list */
+         list oh-comm-channel {
+             uses otn-type:oh-comm-channel-group;
+             description "OH channel list.";
+             key "oh-bytes";
+         }
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         container gcc1 {
+            presence "GCC1 on ODUC1 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gcc2 {
+            presence "GCC2 on ODUC1 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+            uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring {
+                uses fac-type:prbs-monitoring-group;
+                key lane-id;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+            }
+         }
+         /* augment (high-order) ODUC1 traits with odu-multiplexing */
+         container odu-multiplexing {
+            presence "Multiplexing of low-order ODUs into the high-order ODU.";
+            uses otn-type:odu-multiplexing-group;
+            list multiplex-section-indication {
+                uses otn-type:multiplex-section-indication-group;
+                config false;
+                key "trib-slot";
+                description "Lists information related to the multiplex section indication
+                             for each trib-slot of the high-order ODU.";
+            }
+         }
+      }
+   }
+
+   /* augment CTP with ODUk traits */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container odu4 {
+         presence "ODU4 termination point";
+         uses otn-type:och-data-unit-4-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         /* add crypto-service presence container */
+         uses cg:crypto-service-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-data-unit-4 extends the logical-interface.";
+         /* overhead communication channel list */
+         list oh-comm-channel {
+             uses otn-type:oh-comm-channel-group;
+             description "OH channel list.";
+             key "oh-bytes";
+         }
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         container gcc1 {
+            presence "GCC1 on ODU4 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gcc2 {
+            presence "GCC2 on ODU4 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gfp-f-mac {
+            presence "ODU4 with GFP-F based Ethernet MAC mapping";
+            uses otn-type:generic-framing-proc-frm-mac-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+            uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring {
+                uses fac-type:prbs-monitoring-group;
+                key lane-id;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+            }
+         }
+         /* augment (high-order) ODU4 traits with odu-multiplexing */
+         container odu-multiplexing {
+            presence "Multiplexing of low-order ODUs into the high-order ODU.";
+            uses otn-type:odu-multiplexing-group;
+            list multiplex-section-indication {
+                uses otn-type:multiplex-section-indication-group;
+                config false;
+                key "trib-slot";
+                description "Lists information related to the multiplex section indication
+           for each trib-slot of the high-order ODU.";
+            }
+         }
+         /* augment (low-order) ODU traits with odtu */
+         container optical-data-tributary-unit {
+           presence "Characteristics of the muxing of low-order ODUs
+                     within the high-order OPU.";
+           uses otn-type:optical-data-tributary-unit-group;
+         }
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container odu3 {
+         presence "ODU3 termination point";
+         uses otn-type:och-data-unit-3-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-data-unit-3 extends the logical-interface.";
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         /* augment (low-order) ODU traits with odtu */
+         container optical-data-tributary-unit {
+           presence "Characteristics of the muxing of low-order ODUs
+                     within the high-order OPU.";
+           uses otn-type:optical-data-tributary-unit-group;
+         }
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container odu2e {
+         presence "ODU2e termination point";
+         uses otn-type:och-data-unit-2e-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-data-unit-2e extends the logical-interface.";
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         container gcc1 {
+            presence "GCC1 on ODU2e termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gcc2 {
+            presence "GCC2 on ODU2e termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         /* augment (low-order) ODU traits with odtu */
+         container optical-data-tributary-unit {
+            presence "Characteristics of the muxing of low-order ODUs
+                      within the high-order OPU.";
+            uses otn-type:optical-data-tributary-unit-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+            uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring {
+                uses fac-type:prbs-monitoring-group;
+                key lane-id;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+            }
+         }
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container odu2 {
+         presence "ODU2 termination point";
+         uses otn-type:och-data-unit-2-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-data-unit-2 extends the logical-interface.";
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         container gcc1 {
+            presence "GCC1 on ODU2 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gcc2 {
+            presence "GCC2 on ODU2 termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gfp-f-mac {
+            presence "ODU2 with GFP-F based Ethernet MAC mapping";
+            uses otn-type:generic-framing-proc-frm-mac-group;
+         }
+         /* augment (high-order) ODU2 traits with odu-multiplexing */
+         container odu-multiplexing {
+            presence "Multiplexing of low-order ODUs into the high-order ODU.";
+            uses otn-type:odu-multiplexing-group;
+            list multiplex-section-indication {
+                uses otn-type:multiplex-section-indication-group;
+                config false;
+                key "trib-slot";
+                description "Lists information related to the multiplex section indication
+           for each trib-slot of the high-order ODU.";
+            }
+         }
+         /* augment (low-order) ODU traits with odtu */
+         container optical-data-tributary-unit {
+            presence "Characteristics of the muxing of low-order ODUs
+                      within the high-order OPU.";
+            uses otn-type:optical-data-tributary-unit-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+            uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring {
+                uses fac-type:prbs-monitoring-group;
+                key lane-id;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+            }
+         }
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container odu1 {
+         presence "ODU1 termination point";
+         uses otn-type:och-data-unit-1-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-data-unit-1 extends the logical-interface.";
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         /* augment (low-order) ODU traits with odtu */
+         container optical-data-tributary-unit {
+            presence "Characteristics of the muxing of low-order ODUs
+                      within the high-order OPU.";
+            uses otn-type:optical-data-tributary-unit-group;
+         }
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container odu0 {
+         presence "ODU0 termination point";
+         uses otn-type:och-data-unit-0-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-data-unit-0 extends the logical-interface.";
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         /* augment (low-order) ODU traits with odtu */
+         container optical-data-tributary-unit {
+            presence "Characteristics of the muxing of low-order ODUs
+                      within the high-order OPU.";
+            uses otn-type:optical-data-tributary-unit-group;
+         }
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container oduflex {
+         presence "ODUFlex termination point";
+         uses otn-type:och-data-unit-flex-group;
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-data-unit-flex extends the logical-interface.";
+         /* augment ODU traits with TCM trait */
+         list tandem-connection-monitor {
+             key "tcm-level";
+             uses otn-type:tandem-connection-monitor-group;
+             uses otn-type:delay-measurement-group;
+             uses otn-type:degraded-signal-defect-configuration-group;
+             uses otn-type:trail-trace-common-group;
+             uses state:operational-secondary-state-group;
+             uses pm:aos-core-pm-group;
+             uses fm:alarms-and-conditions-group;
+             description "There can upto 6 TCM layer supported on ODU.";
+         }
+         container gcc1 {
+            presence "GCC1 on ODUf termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         container gcc2 {
+            presence "GCC2 on ODUf termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         /* augment (low-order) ODU traits with odtu */
+         container optical-data-tributary-unit {
+            presence "Characteristics of the muxing of low-order ODUs
+                      within the high-order OPU.";
+            uses otn-type:optical-data-tributary-unit-group;
+         }
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container odu-mapping-demapping {
+         presence "ODU mapping/demapping configuration";
+         uses otn-type:odu-mapping-demapping-group;
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container payload-structure {
+         presence "Some interfaces require additional multiplexing info";
+         uses otn-type:payload-structure-group;
+      }
+   }
+
+   /* augment CTP with optical-signal */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+        container optical-signal {
+            presence "Optical Channel layer termination point";
+            description
+                "This ctp trait represent an arbitrary optical signal on a
+                 fully optical card (e.g. coupler/splitter, optical protection)
+                 that can include only one or several multiplexed channels
+                 and be optically monitored.";
+            uses fm:alarms-and-conditions-group;
+            uses pm:aos-core-pm-group;
+            uses state:operational-secondary-state-group;
+            uses snmp:snmp-facility-group;
+            container opr-degraded-signal-defect-config {
+               presence "OPR degraded defect signal configurationt";
+               description
+                  "Configuration of an optical power receive degraded
+                          signal defect.";
+               uses otn-type:opr-degraded-signal-defect-config-group;
+            }
+        }
+   }
+
+   augment /me:managed-element/fac:interface/fac:physical-interface/fac:lr-phys-optical {
+        container laser-safety-monitor {
+            presence "Laser Safety Monitor.";
+            description
+                "Trait to add laser safety monitor and control to
+                 functions to selected interfaces";
+            uses fm:alarms-and-conditions-group;
+        }
+   }
+
+   rpc tti-update {
+       input {
+          /* XPATH of me:managed-element */
+          leaf target-entity {
+              type instance-identifier;
+	      mandatory true;
+              description "Pointer to ME instance.";
+          }
+       }
+   }/* end of rpc tti-update  */
+
+    /* Action - force-pump-laser */
+    rpc force-pump-laser {
+    description "force-pump-laser is timed action.";
+    input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "Pointer to oms/ots container.";
+            }
+
+         leaf pump-laser-control {
+            type fac-type:action-ctrl-type;
+               description "enabled = force-laser-on standing condition shall
+               be raised till timer expires.The action does not
+               survive warm, cold restart and equipment reseat.
+               disabled = force-laser action is disabled, standing
+               condition shal clear";
+         }
+
+         leaf duration {
+            type uint16 {
+               range "1..1440";
+            }
+            units "minute";
+            default 1440;
+                description "force-laser-on standing condition shall be raised
+                till timer expires.The action does not survive warm,
+            cold restart and equipment reseat.";
+         }
+      }
+    }
+
+    rpc revert-to-manual {
+      input {
+         /* XPATH of otsomsso/otsomssk/phyomsso entity */
+         leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "Pointer to raman-characterization instance.";
+         }
+      }
+      output {
+        leaf status {
+          type int32;
+        }
+      }/* end of output */
+      description "Restores the manually administered gain/tilt/voa values.
+                   Clear the state of the automatic-status attribute.
+                   Return success if the state is already manual.";
+    }/* end of rpc revert-to-manual  */
+
+   rpc start-raman-characterization {
+      input {
+         /* XPATH of amplifier entity */
+         leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "Pointer to raman-characterization instance.";
+         }
+      }
+   }/* end of rpc start-raman-charactrization  */
+
+   /* Notifications */
+   notification raman-characterization-complete {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Pointer to raman-characterization instance";
+      }
+      uses evt-type:common-event-grouping;
+      uses otn-type:raman-characterization-group;
+   }
+
+}/*** module aos-domain-otn ***/

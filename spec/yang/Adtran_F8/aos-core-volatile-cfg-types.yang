@@ -1,0 +1,67 @@
+module aos-core-volatile-cfg-types {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-volatile-cfg-types-types";
+    prefix "acor-volatile-cfgt";
+    aos-base-extn:nickname voltcfgt;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    
+    organization      "Adva Optical Networking";
+    
+    description 
+        "AOS generic volatile entity that can be attached to 
+	 to any entity that that provide triggers";
+    
+    revision 2022-08-14 {
+        description "Draft version";
+    }
+
+    /* volatile-trigger-identity */
+    identity volatile-trigger-identity {
+        aos-base-extn:nickname "vtrgt";
+        description "Base identity for volatile triggers.";
+    }
+
+    /* volatile-trigger-identity */
+    identity cold-reboot {
+        aos-base-extn:nickname "coldtrg";
+        aos-base-extn:identity-num 1;
+	base "volatile-trigger-identity";
+        description "Cold reboot volatile trigger.";
+    }
+
+    typedef volatile-trigger-type {
+        aos-base-extn:nickname "vtrgt";
+        type identityref {
+            base "volatile-trigger-identity";
+        }
+        description
+            "This enumeration data type defines possible volatile trigger types.";
+    }
+
+    /* re-usable group for source entity */
+    grouping volatile-trigger-group {
+        leaf-list trigger-type {
+            aos-base-extn:nickname "vtrgs";
+            type volatile-trigger-type;
+	    description "List of trigger type used by source entity.";
+        }
+    }
+
+    /* volatile-config-trigger-group */
+    grouping volatile-config-trigger-group {
+       leaf source {
+           aos-base-extn:nickname "src";
+           type instance-identifier;
+	   description "List of entities supporting volatile triggers.";
+       }
+
+       leaf-list trigger-type {
+           aos-base-extn:nickname "vtrgs";
+           type volatile-trigger-type;
+	   description "List of trigger type used by source entity.";
+       }
+    }
+    
+
+}/*** end of module aos-core-volatile-cfg-types ***/ 

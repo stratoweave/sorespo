@@ -1,0 +1,29 @@
+module adva-f8-card-tpsm {
+
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-tpsm";
+    prefix "f8-card-tpsm";
+    aos-base-extn:nickname eqtpsm;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn"; }
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization "Adva Optical Networking";
+    description  "AOS model for T-PSM Power Supply Cards used e.g. in Teraflex.";
+
+    identity t-psm-ac {
+        aos-base-extn:nickname "tpsmac";
+        aos-base-extn:identity-num 303;
+        base "eq-type:card-type-identity";
+        description "T-PSM AC Card identity type used e.g. in
+             TeraFlex shelf types T-SH1R/T-SH1R-2";
+    }
+    identity t-psm-dc {
+        aos-base-extn:nickname "tpsmdc";
+        aos-base-extn:identity-num 304;
+        base "eq-type:card-type-identity";
+        description
+            "T-PSM DC Card identity type used e.g. in
+             TeraFlex shelf types T-SH1R/T-SH1R-2";
+    }
+}

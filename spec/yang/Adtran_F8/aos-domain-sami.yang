@@ -1,0 +1,61 @@
+module aos-domain-sami {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-sami";
+    prefix "aos-dom-sami";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element  { prefix "me";           }
+    import aos-core-facility        { prefix "aos-fac";       }
+    import aos-core-state           { prefix "aos-state";     }
+    import aos-domain-sami-types    { prefix "sami-types";    }
+    import aos-domain-otn           { prefix "aos-otn";       }
+
+    organization  "Adva Optical Networking";
+    description   "Spectrum Allocation Management Interface aka SAMI
+                   module defines MOT & MOC objects for cim model.";
+
+    revision 2022-08-24 { description "first edition"; }
+    /* spectrum-slot-group */
+    grouping spectrum-slot-group {
+        uses sami-types:slot-resource-group;
+        uses aos-state:operational-secondary-state-group;
+        leaf contained-otsi {
+            type instance-identifier {
+                require-instance false;
+            }
+        }
+    }
+
+    grouping spectrum-slot-group-group {
+        description "Spectrum Slot group container and
+          and list (can be 1 or more) spsl.";
+        /* combined oper state is always IS  */
+        uses aos-state:operational-secondary-state-group;
+        list spsl {
+           uses aos-dom-sami:spectrum-slot-group;
+           key id;
+      }
+    }
+
+    grouping spectrum-reservation-group {
+        uses sami-types:spectrum-reservation-group;
+        uses aos-state:operational-secondary-state-group;
+    } /* end of spectrum-reservation-group */
+
+   /* augment CTP with spectrum-slot-group */
+   augment /me:managed-element/aos-fac:interface/aos-fac:logical-interface {
+       container spectrum-slot-group {
+           uses "aos-dom-sami:spectrum-slot-group-group";
+           description  "SpSlG facility Trait Usage.";
+       }
+   } /* end of augment aos-core-tp:spslg */
+
+   /* augment CTP with spectrum-reservation */
+   augment /me:managed-element/aos-fac:interface/aos-fac:logical-interface {
+       container spectrum-reservation {
+           uses aos-dom-sami:spectrum-reservation-group;
+           description  "SpRv facility Trait Usage.";
+       }
+   } /* end of augment aos-core-tp:sprv */
+} /* end module aos-domain-sami */
+

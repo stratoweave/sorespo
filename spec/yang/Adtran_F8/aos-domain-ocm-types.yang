@@ -1,0 +1,355 @@
+module aos-domain-ocm-types {
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-ocm-types";
+   prefix  "ocm-types";
+   aos-base-extn:nickname ocmtypes;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions     {prefix "aos-base-extn"; }
+   import ietf-yang-types         {prefix "yang"         ; }
+   import aos-core-sched-types    { prefix "sched-type";   }
+   import aos-core-facility-types { prefix "core-fac";     }
+
+   organization "Adva Optical Networking";
+   description
+      "AOS Domain ocm Model
+       Simplified model for operating OCM ports based on profiles for
+       fixed filters. A single ocm scan report is presented for each
+       ocm port. Configuration of ocm operation is not supported in
+       this release.";
+
+   revision 2020-03-27 {
+      description "revision 0.2, second draft based on review results";
+   }
+   revision 2019-11-22 {
+      description "revision 0.1, first draft";
+   }
+
+   /* extend base sched operation with sched ocm scan operation */
+   identity ocm-scan {
+       aos-base-extn:nickname "ocmscan";
+       aos-base-extn:identity-num 3;
+       base "sched-type:sched-operation-identity";
+       description "OCM Scan schedule-operation.";
+   }
+
+   /* extend base port-type for internal ocm port-type */
+   identity ocm-port {
+      aos-base-extn:nickname "ocm";
+      aos-base-extn:identity-num 13;
+      base "core-fac:port-identity";
+      description "OCM Port.";
+   }
+   typedef ocm-status-type {
+      aos-base-extn:nickname "ocmstats";
+      type enumeration {
+         enum ocm-not-ready {
+            aos-base-extn:nickname "notrdy";
+            value 1;
+            description
+              "The ocm equipment is not ready to start a scan action.
+               Any request to start a scan while ocm-not-ready shall be
+               rejected. Note that all ocm ports shall display ocm-not-ready
+               at once because this reflects equipment status.";
+         }
+         enum ocm-ready {
+            aos-base-extn:nickname "ocmrdy";
+            value 2;
+            description
+               "The ocm equipment and port are ready to accept a channel power scan action.";
+         }
+         enum ocm-busy {
+            aos-base-extn:nickname "ocmbusy";
+            value 3;
+            description
+               "The ocm is busy performing a channel power scan operation.
+                Scan results shall not be available while ocm busy is set.
+                This state shall persist while the scan operation is in
+                progress and change to another state when complete.";
+         }
+      }
+   }
+
+   typedef ocm-result-status-type {
+      aos-base-extn:nickname "ocmrstty";
+      type enumeration {
+         enum ocm-scan-unavailable {
+            aos-base-extn:nickname "unavail";
+            value 1;
+            description
+              "The optical channel monitor (ocm) scan result is unavailable.
+              This state reflects a default/starting condition when a scan result is
+              not available.";
+         }
+         enum ocm-scan-complete {
+            aos-base-extn:nickname "osuccess";
+            value 2;
+            description
+               "The ocm has completed the channel power scan operation with the
+                specified profile. A scan result is now ready to be examined.
+                The competion time of the scan operation is present in the system log";
+         }
+         enum ocm-scan-fail {
+            aos-base-extn:nickname "ocmfail";
+            value 3;
+            description
+               "The ocm channel power scan has completed the scan operation with the
+                specified profile. The scan operation failed. Additional information about
+                the failure is present in the system log.";
+         }
+      }
+   }
+
+   /* define ocm profile type */
+   typedef ocm-profile-type {
+      aos-base-extn:nickname "ocmprft";
+      type enumeration {
+          enum none    { aos-base-extn:nickname none; value 1;}
+          enum high-resolution { aos-base-extn:nickname hires; value 2;}
+          enum fd33u   { aos-base-extn:nickname fd33u; value 3;}
+          enum fd48e   { aos-base-extn:nickname fd48e; value 4;}
+          enum fd48e2  { aos-base-extn:nickname fd48e2;value 5;}
+          enum fd64w   { aos-base-extn:nickname fd64w; value 6;}
+          enum fd65w   { aos-base-extn:nickname fd65w; value 7;}
+          enum fd128d  { aos-base-extn:nickname fd128d;value 8;}
+          enum fd48ew  { aos-base-extn:nickname fd48ew;value 9;}
+          enum fd65wn  { aos-base-extn:nickname fd65wn;value 10;}
+          enum csm96   { aos-base-extn:nickname csm96;value 11;}
+          enum csm96hu2{ aos-base-extn:nickname csm96hu2;value 12;}
+          enum fd128d2 { aos-base-extn:nickname fd128d2;value 13;}
+          enum bsm2cb   { aos-base-extn:nickname bsm2cb;value 14;}
+          enum csm24usa { aos-base-extn:nickname csm24usa;value 15;}
+          enum csm24usb { aos-base-extn:nickname csm24usb;value 16;}
+          enum csm8ud   { aos-base-extn:nickname csm8ud;value 17;}
+          enum csm8ulsa { aos-base-extn:nickname csm8ulsa;value 18;}
+          enum csm8ulsb { aos-base-extn:nickname csm8ulsb;value 19;}
+          enum csm9ud   { aos-base-extn:nickname csm9ud;value 20;}
+          enum fd8bu    { aos-base-extn:nickname fd8bu;value 21;}
+          enum csm40e   { aos-base-extn:nickname csm40e;value 22;}
+          enum csm40o   { aos-base-extn:nickname csm40o;value 23;}
+          enum csm48    { aos-base-extn:nickname csm48;value 24;}
+          enum fd9bu    { aos-base-extn:nickname fd9bu;value 25;}
+          enum fd32le   { aos-base-extn:nickname fd32le;value 26;}
+          enum fd32lo   { aos-base-extn:nickname fd32lo;value 27;}
+          enum fd8le    { aos-base-extn:nickname fd8le;value 28;}
+          enum fd8lo    { aos-base-extn:nickname fd8lo;value 29;}
+          enum fd8lelo  { aos-base-extn:nickname fd8lelo;value 30;}
+          enum fd32uw   { aos-base-extn:nickname fd32uw;value 31;}
+      }
+
+   }
+   /** definition of optical-channel-monitor-group **/
+   grouping optical-channel-monitor-group {
+      leaf los-trigger {
+         aos-base-extn:nickname "lostrig";
+	 type boolean;
+	 default false;
+         description "Control to perform ocm scan when los clears.";
+      }
+      leaf los-trigger-profile {
+         aos-base-extn:nickname "losprof";
+         type ocm-profile-type;
+	 default none;
+         description "Profile used when los clears.";
+      }
+      leaf ocm-status {
+         aos-base-extn:nickname "ocmstat";
+         config false;
+         type ocm-types:ocm-status-type;
+         default ocm-not-ready;
+         description
+            "The current status of the Optical Channel Monitor (OCM).
+             See the description of the ocm-status-type for details
+             about each state.";
+      }
+      leaf ocm-result-status {
+         aos-base-extn:nickname "ocmrstat";
+         config false;
+         type ocm-types:ocm-result-status-type;
+         default ocm-scan-unavailable;
+         description
+            "The current result status of the Optical Channel Monitor (OCM).
+             See the description of the ocm-result-status-type attribute for
+             details of each state.";
+      }
+      leaf active-threshold {
+         aos-base-extn:nickname "actthold";
+         type int16 {
+             range "-620..-130";
+	 }
+         units "dBm/GHz/10";
+         default -393;
+         description
+            "It is per channel power threshold configured by user. It is used to
+	    compute active-channels count.
+	    1)Convert active-threshold from PSD (dBm/GHz) to PPC (dBm)
+	      for each channel based on channel bandwidth (e.g., -39.3 dBm/GHz is
+	      converted to -20.5 dBm for 75 GHz channels)
+            2)If Measured PPC > active-threshold PPC (in dBm), then channel
+	      qualifies as active , active-channel count is incremented.
+	    3)Populate “active-channels” across scan of full grid
+	      (e.g., 65 x 75 GHz channels for fd-65w-n)
+            4) Update active-bandwidth sum of channel bandwidths over all
+	       active channels.
+	    ";
+      }
+   } /* end of optical-channel-monitor-group */
+
+   /** definition ocm-measurement-profile-group **/
+   grouping ocm-measurement-profile-group {
+     leaf index {
+        aos-base-extn:nickname "index";
+        type uint16;
+        description
+           "The channel identifier. Fixed filters show the channel number,
+            such as ch-1. Service identifiers show the SLC ID and a
+            sub-channel number.
+            Note that service identifiers are not sorted by frequency.";
+     }
+     leaf center-frequency  {
+        aos-base-extn:nickname "cntrfreq";
+        type uint32;
+        units "MHz";
+        config false;
+        description  "The center frequency in MHz.";
+     }
+
+     leaf slot-width  {
+        aos-base-extn:nickname "sltwdth";
+        type uint32;
+        units "MHz";
+        config  false;
+        description  "The optical bandwidth of the carrier in MHz.";
+     }
+     description
+        "The ocm-measurement-profile defines a single spectrum segment that
+         is one measurement step in a complete ocm scan sequence.";
+   } /* end  ocm-measurement-profile-group */
+
+   /** definition scan-result-group **/
+   grouping scan-result-group {
+     leaf time-stamp {
+        aos-base-extn:nickname "tmstamp";
+        type yang:date-and-time;
+        config false;
+        description
+          "The time stamp of the scan measurements completion.";
+     }
+     leaf profile-name {
+        aos-base-extn:nickname "prflnm";
+        type string;
+        config false;
+        description
+           "The name of the ocm-profile used to perform the scan measured
+            in this report.";
+     }
+     leaf active-channels  {
+        aos-base-extn:nickname "actvchs";
+        type uint16;
+        config false;
+        description
+          "A count of channels where the OCM detected optical power.";
+     }
+     leaf active-bandwidth  {
+        aos-base-extn:nickname "actvbw";
+        type uint32;
+        units "MHz";
+        config false;
+        description
+            "active-bandwidth is sum of channel bandwidths over all
+	    active channels";
+     }
+   } /*  end ocm-measurement-profile-group */
+
+   typedef dash-int16-type {
+      aos-base-extn:nickname "dshint16";
+         type union {
+            type int16;
+            type string;
+         }
+    }
+
+   /** definition ocm-measurement-report-group **/
+   grouping ocm-measurement-report-group {
+      leaf optical-power {
+         aos-base-extn:nickname "ocmpwr";
+         type dash-int16-type;
+         units "dBm/10";
+         config false;
+         description
+            "The power measured within the spectrum slice defined by
+             optical center frequency and bandwidth as specified in
+             the profile.";
+      }
+      leaf power-spectral-density {
+         aos-base-extn:nickname "ocmpsd";
+         type dash-int16-type;
+         units "dBm/GHz/10";
+         config false;
+         description
+            "The computed power spectral density expressed as a function of
+             the measured channel power in dBm and the specified channel
+             bandwidth: psd = 10 x log10(power(10,ocmpwr)/optbw)";
+      }
+      description
+         "The ocm-measurement-report-group contains the meassured and computed
+          results within a single optical bandwidth segment as specified by one
+          ocm-measurement-profile row.";
+   }   /* end ocm-measurement-report-group */
+
+   /* definition of the ocm-notification-group */
+   grouping ocm-notification-group {
+      leaf time-stamp {
+         aos-base-extn:nickname "tmstamp";
+         type yang:date-and-time;
+         config false;
+         description
+           "The time stamp of the scan measurements completion.";
+      }
+      leaf profile-name {
+         aos-base-extn:nickname "prflnm";
+         type string;
+         config false;
+         description
+           "The name of the ocm-profile used to perform the scan measured
+            in this report.";
+      }
+
+      leaf filename {
+          aos-base-extn:nickname "name";
+	  type string;
+      }
+
+      leaf ocm-status {
+         aos-base-extn:nickname "ocmrstat";
+         config false;
+         type ocm-types:ocm-result-status-type;
+         description "The status result of the scan.";
+      }
+   } /* end ocm-notification-group */
+
+   /* grouping ocm-file-group */
+    grouping ocm-file-group {
+	leaf name {
+            aos-base-extn:nickname "name";
+	    type string {
+                 pattern "[0-9a-zA-Z_\-\.]+";
+            }
+            description
+              "The default file name pattern supplied by the system is:
+               current scan - PORT-<DNM>-OCM-<PROF>_YYYY-DDTHH-MM-SS.csv
+               baseline- B-PORT-<DNM>-OCM-<PROF>_YYYY-DDTHH-MM-SS.csv
+               <PROF> is optional, in case of full scan <PROF> is exclued from
+	       the file name. File names with this pattern are unique within the scope of a
+               single network element";
+	}
+        leaf description {
+            aos-base-extn:nickname "descr";
+            type string;
+        }
+	leaf creation-time {
+            aos-base-extn:nickname "crdat";
+	    type yang:date-and-time;
+	}
+    }
+
+}  /* end module aos-domain-ocm-types  */

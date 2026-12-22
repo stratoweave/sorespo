@@ -1,0 +1,37 @@
+module aos-core-object-tag-types {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-object-tag-types";
+    prefix "acor-objtagt";
+    aos-base-extn:nickname objtagt;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    
+    organization      "Adva Optical Networking";
+    
+    description 
+        "AOS generic Object-Tag entity that can be attached to 
+	 to any entity that hold resources";
+    
+    revision 2021-07-20 {
+        description "Draft version";
+    }
+    
+    /* definition of generic group that contains list of NVP (name/value) pair */
+    grouping object-tag-group {
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "0..128";
+            }
+            description "Name string of attribute"; 
+        }
+        leaf value {
+            aos-base-extn:nickname "value";
+            type string {
+                length "0..128";
+            }
+            description "Value string of the named attribute"; 
+	}
+    }
+
+}/*** end of module aos-core-state-type ***/ 

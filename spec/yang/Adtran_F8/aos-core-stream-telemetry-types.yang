@@ -1,0 +1,213 @@
+module aos-core-stream-telemetry-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-stream-telemetry-types";
+    prefix  "acor-stream-telemetry-types";
+    aos-base-extn:nickname stmtlmt;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import ietf-inet-types     { prefix "inet"; }
+    import aos-core-common-types     { prefix "aos-core-common"; }
+   
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Stream Telemetry Data type and grouping 
+                       definition.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* streaming telemetry integration with certificate mgr */
+    identity gnmi {
+        aos-base-extn:nickname "gnmi";
+        aos-base-extn:identity-num 3;
+	base aos-core-common:certificate-application-identity;
+        description "Certificate used for gNMI Streaming Telemetry.";
+    }
+
+    /*typedefs */
+    typedef stream-mode-type {
+       aos-base-extn:nickname "strmode";
+       type enumeration {
+           enum stream  { aos-base-extn:nickname stream;value 1;}
+           enum once { aos-base-extn:nickname once;value 2;}
+           enum poll { aos-base-extn:nickname poll;value 3;}
+       }
+       description "streaming mode types definition.";  
+    }
+
+    typedef subscription-mode-type {
+        aos-base-extn:nickname "submode";
+        type enumeration {
+            enum target-defined { aos-base-extn:nickname tgtdef;value 1;}
+            enum on-change   { aos-base-extn:nickname onchng;value 2;}
+            enum sample   { aos-base-extn:nickname sample;value 3;}
+        }
+        description "subscription type definition";
+    }
+
+    typedef encoding-type {
+        aos-base-extn:nickname "encode";
+        type enumeration {
+            enum json    { aos-base-extn:nickname json;value 1;}
+            enum bytes   { aos-base-extn:nickname bytes;value 2;}
+            enum proto   { aos-base-extn:nickname proto;value 3;}
+            enum ascii    { aos-base-extn:nickname asci;value 4;}
+            enum json-ietf { aos-base-extn:nickname jsnietf;value 5;}
+        }
+        description "encoding type definition";
+    }
+
+    /* Flexible type to present monitored values at the management interface */
+    typedef typed-value-type {
+        aos-base-extn:nickname "typvalt";
+        type union {
+            type int64;
+            type decimal64 { fraction-digits 6; }
+            type decimal64 { fraction-digits 18; }
+            type string    { length 0; }
+        }
+        description
+            "Type for montype values in PM bins providing different 
+            numeric options. An empty string is used for invalid values.";
+    }
+
+    typedef qos-marking-type {
+        aos-base-extn:nickname "qos";
+        type uint32;
+    }
+
+    typedef server-state-type {
+        aos-base-extn:nickname "state";
+        type enumeration {
+            enum active   { aos-base-extn:nickname act;value 1;}
+            enum inactive-invalid-certificate { aos-base-extn:nickname invcert;value 2;}
+            enum inactive-missing-certificate { aos-base-extn:nickname miscert;value 3;}
+        }
+        description "Telemetry Server Status - possible factors
+	   for inactive status - server certs not present,
+	                         invalid certificate
+	       active status - client is successfully connected to server";
+    }
+
+    /* gnmi-group definition */
+    grouping gnmi-group {
+       leaf port {
+           aos-base-extn:nickname "port";
+           type uint16;
+	   default 9090;
+       }
+       leaf server-state {
+           aos-base-extn:nickname "state";
+           type server-state-type;
+	   config false;
+       }
+    }
+
+    /* subscription-list-group definition */
+    grouping subscription-list-group {
+
+       leaf id {
+           aos-base-extn:nickname "id";
+           type string;
+       }
+
+       leaf client-address {
+           aos-base-extn:nickname "adrs";
+           type inet:ip-address;
+       }
+
+       leaf server-username {
+           aos-base-extn:nickname "un";
+           type string;
+       }
+
+       leaf prefix {
+           aos-base-extn:nickname "path";
+           type string;
+       }
+
+       leaf use-aliases {
+           aos-base-extn:nickname "ualias";
+           type boolean;
+       }
+
+       leaf qos {
+           aos-base-extn:nickname "qos";
+           type qos-marking-type;
+       }
+
+       leaf mode {
+           aos-base-extn:nickname "mode";
+           type stream-mode-type;
+       }
+
+       leaf allow-aggregation {
+           aos-base-extn:nickname "alwagr";
+           type boolean;
+       }
+
+       leaf encoding {
+           aos-base-extn:nickname "encode";
+           type encoding-type;
+           default proto;
+       }
+
+       leaf updates-only {
+           aos-base-extn:nickname "updonly";
+           type boolean;
+       }
+
+    } 
+
+    /* subscription-group definition */
+    grouping subscription-group {
+
+       leaf id {
+           aos-base-extn:nickname "id";
+           type string;
+       }
+
+       leaf path {
+           aos-base-extn:nickname "path";
+           type string;
+       }
+
+       leaf mode {
+           aos-base-extn:nickname "mode";
+           type subscription-mode-type;
+       }
+
+       leaf sample-interval {
+           aos-base-extn:nickname "sintv";
+           type uint64;
+       }
+
+       leaf suppress-redundant {
+           aos-base-extn:nickname "supred";
+           type boolean;
+       }
+
+       leaf heartbeat-interval {
+           aos-base-extn:nickname "hbtintv";
+           type uint64;
+       }
+
+    } 
+
+    /* alias-group definition - TBD in future */
+    /*
+    grouping alias-group {
+       leaf path {
+           aos-base-extn:nickname "path";
+           type string;
+       }
+       leaf alias {
+           aos-base-extn:nickname "alias";
+           type string;
+       }
+    }
+    */
+
+}/*** aos-core-stream-telemetry-types **/

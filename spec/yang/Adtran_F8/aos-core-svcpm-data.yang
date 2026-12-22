@@ -1,0 +1,33 @@
+module aos-core-svcpm-data {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-svcpm-data";
+    prefix "acor-svcpm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2021-05-28 {
+        description "Initial draft";
+    }
+
+  /* SN augments ME */
+   augment /bulk:bulk-data/me-bulk:managed-element {
+       list subnetwork {
+          key  id;
+          leaf id {
+             type string;
+          }
+          list snc {
+             key  entity-name;
+             leaf entity-name {
+                 type string;
+              }
+          }
+       }
+   }/* SN augments ME */
+
+} /* end of aos-core-svcpm-data module */

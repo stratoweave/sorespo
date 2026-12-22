@@ -1,0 +1,22 @@
+module aos-core-alien-interface-types {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-alien-interface-types";
+    prefix  "acor-cait";
+    aos-base-extn:nickname caityp;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions     { prefix "aos-base-extn";}
+    import aos-core-facility-types { prefix "facility";     }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Alien Interface container (CAI) model.";
+
+   /* alien port-type */
+    identity alien-port {
+        aos-base-extn:nickname "alien";
+        aos-base-extn:identity-num 10; 
+        base "facility:port-identity";
+        description "Port type for alien or external interfaces";
+    }
+
+}/*** module aos-core-alien-interface-types ***/

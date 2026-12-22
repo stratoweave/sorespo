@@ -1,0 +1,820 @@
+module aos-core-swmgr {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-swmgr";
+    prefix "acor-swmgr";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-event-types      { prefix "evt-type"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-fm               { prefix "fm"; }
+    import aos-core-equipment        { prefix "eq"; }
+    import aos-core-swmgr-types      { prefix "swm-type"; }
+    import ietf-inet-types           { prefix "inet"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "Core Software Manager Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2017-03-05 {
+        description
+          "Draft version";
+       reference
+          "Manish Sinha";
+    }
+
+    grouping output-status-group {
+        description "Group for output status information.";
+        leaf status {
+            type swm-type:device-update-status-type;
+            description "Status of the operation.";
+        }
+        leaf info {
+            type string {
+                length "0..128";
+            }
+            description "Additional information about the operation.";
+        }
+    }
+
+    /* augment statements */
+    augment /me:managed-element {
+        container swmgmt {
+            presence "Software management system";
+            uses swm-type:swmgmt-group;
+
+            action copy-pkg-from-remote {
+                input {
+                    leaf file-name {
+                        type string;
+                        mandatory true;
+                    }
+                    leaf comment {
+                        type string;
+                    }
+                    leaf port {
+                        type inet:port-number;
+                        description "Remote host port number.";
+                    }
+                    container file-transfer-params {
+                        uses aos-core-common:file-transfer-params;
+                    }
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+
+            /* transfer manifest and packages from remote to staging area this action copies manifest and package */
+            /* from remote server file name is not needed since all files kept on remote server wil be copied */
+            action copy-manifest-pkgs-from-remote {
+                input {
+                    leaf path {
+                        type string {
+                            length "1..128";
+                        }
+                        description "Path to directory where all s/w images are located on server.";
+                    }
+                    leaf source {
+                        type swm-type:source-type;
+                        description "Manifest file used from staging or active bank.";
+                    }
+                    leaf accept-identical {
+                        type boolean;
+                        default false;
+                        description "True will override the efficient software package transfer which is - if package
+                            is already installed on target or card type related to package is not present s/w pkg is
+                            not transferred from server to EC staging. It helps reduce the transfer time. Effcient file
+                            transfer is by default enabled i.e. this flag is false by default.";
+                    }
+                    leaf port {
+                        type inet:port-number;
+                        description "Remote host port number.";
+                    }
+                    container manifest-pkgs-transfer-params {
+                        uses aos-core-common:file-transfer-params;
+                    }
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+
+           action install {
+             description "Install software.";
+              input {
+                leaf-list pkg-name {
+             type string;
+                }
+                leaf accept-identical {
+                     type boolean;
+                     default false;
+                     description "True will override the efficient mode to
+                allow software to be
+                        installed on active bank which is identical to standy bank.";
+                }
+                leaf continue-on-failure {
+                    type boolean;
+                    default true;
+                    description "True will continue the install process even if one of the module fails to install.";
+                }
+              }
+              output {
+                uses aos-core-common:async-action-result-group;
+              }
+           }
+            action activate {
+                description "Activate software.";
+                input {
+                    leaf crypto-password {
+                        type string;
+                        description "For a Single Shelf Single Slot (SSNE) system with Encryption support
+                            crypto-password must be set.";
+                    }
+                    leaf allowed-service-impact {
+                        type swm-type:allowed-service-impact-type;
+                        default sa;
+                    }
+                    leaf sequential-protection {
+                        type boolean;
+                        default false;
+                        description "True will activate modules with configured protection group one-by-one.
+                            Optional parameter, false by default.";
+                    }
+                    container activation-params {
+                        presence "Optional Activation parameters.";
+                        uses aos-core-common:activation-params;
+                    }
+                }
+            }
+          action accept {
+         description "Accept activation.";
+             input {
+               leaf crypto-password {
+                   type string;
+           description "For a Single Shelf Single Slot (SSNE) system with
+              Encryption support crypto-password must be set.";
+               }
+             }
+          }
+          action revert {
+         description "Revert software.";
+             input {
+               leaf crypto-password {
+                   type string;
+           description "For a Single Shelf Single Slot (SSNE) system with
+              Encryption support crypto-password must be set.";
+               }
+             }
+          }
+          action cancel-activation {
+         description "Cancel activation.";
+             input {
+               leaf crypto-password {
+                   type string;
+           description "For a Single Shelf Single Slot (SSNE) system with
+              Encryption support crypto-password must be set.";
+               }
+             }
+          }
+          action remove-pkg {
+        description "Remove software package from staging area.";
+            input {
+              leaf-list pkg-name {
+           type string;
+              }
+            }
+          }
+
+            action single-step-upgrade {
+                input {
+                    leaf filename {
+                        type string;
+                        description "It can be tarball, manifest package or card package filename. It is optional
+                            attribute as card packages can be transferred via scp push or file transfer.";
+                    }
+                    leaf accept-identical {
+                        type boolean;
+                        default false;
+                        description "True will override the efficient mode to allow software to be installed on active
+                            bank which is identical to standy bank.";
+                    }
+                    leaf allowed-service-impact {
+                        type swm-type:allowed-service-impact-type;
+                        default sa;
+                    }
+                    leaf sequential-protection {
+                        type boolean;
+                        default false;
+                        description "True will activate modules with configured protection group one-by-one.
+                            Optional parameter, false by default.";
+                    }
+                    leaf continue-on-failure {
+                        type boolean;
+                        default true;
+                        description "True will continue the install process even if one of the module fails to install.";
+                    }
+                    leaf port {
+                        type inet:port-number;
+                        description "Remote host port number.";
+                    }
+                    container single-step-transfer-params {
+                        uses aos-core-common:file-transfer-params;
+                        description "It is optional parameters used in case of pull method.";
+                    }
+                    container activation-params {
+                        uses aos-core-common:activation-params;
+                        description "It is mandatory parameter.";
+                    }
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            action plug-upgrade {
+                description "Plug upgrade";
+                input {
+                    leaf-list plug {
+                        type instance-identifier;
+                        description "List of plugs on which the upgrade will be performed.";
+                    }
+                }
+                output {
+                    uses output-status-group;
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+
+      /* auto-upgrade container */
+          container auto-upgrade {
+              presence "Auto software upgrade";
+              uses swm-type:auto-upgrade-group;
+              uses fm:alarms-and-conditions-group;
+          }
+       }
+    }
+
+    /* release-manifest augments swmgmt MOT */
+    augment /me:managed-element/acor-swmgr:swmgmt {
+        container release-manifest {
+            presence "Software Release Manifest management";
+            uses swm-type:release-manifest-group;
+        config false;
+            list release-card-manifest {
+                uses swm-type:release-card-manifest-group;
+                key "card-type";
+            config false;
+                uses fm:alarms-and-conditions-group;
+                list release-package-manifest {
+                    uses swm-type:release-package-manifest-group;
+                key "pkg-type";
+                config false;
+                }
+            }
+        }
+        list manifest {
+            uses swm-type:manifest-group;
+        key type;
+        config false;
+            list release-card-manifest {
+                uses swm-type:release-card-manifest-group;
+                key "card-type";
+            config false;
+                uses fm:alarms-and-conditions-group;
+                list release-package-manifest {
+                    uses swm-type:release-package-manifest-group;
+                key "pkg-type";
+                config false;
+                }
+            }
+        }
+    }
+
+    /* Add card-swmgmt trait to card */
+    augment /me:managed-element/eq:card {
+        container card-swmgmt {
+            presence "Software Managedment at Card scope";
+            uses swm-type:card-swmgmt-group;
+            config false;
+            uses fm:alarms-and-conditions-group;
+            action install {
+          description "Install software.";
+              input {
+                leaf-list pkg-name {
+             type string;
+                }
+                leaf accept-identical {
+                     type boolean;
+                     default false;
+                     description "True will override the efficient mode to
+                allow software to be
+                        installed on active bank which is identical to standy bank.";
+                }
+              }
+              output {
+                uses aos-core-common:async-action-result-group;
+              }
+           }
+           action revert {
+         description "Revert software.";
+           }
+           action auto-upgrade-trigger {
+         description "User initiated auto upgrade action at module level.";
+           }
+            action activate {
+                description "Activate software.";
+                input {
+                    leaf crypto-password {
+                        type string;
+                        description "For a Single Shelf Single Slot (SSNE) system with Encryption support
+                            crypto-password must be set.";
+                    }
+                    container activation-params {
+                        presence "Optional Activation parameters.";
+                        uses aos-core-common:activation-params;
+                    }
+                    leaf force-cold-restart {
+                        type boolean;
+                        default false;
+                        description "True will force a cold restart after successful activation.";
+                    }
+                }
+            }
+        }
+        list sw {
+            uses swm-type:sw-group;
+            key "type";
+        config false;
+            list package {
+                uses swm-type:package-group;
+                key pkg-name;
+        config false;
+                uses fm:alarms-and-conditions-group;
+            }
+        }
+        list device {
+            uses swm-type:device-group;
+            key name;
+            action device-upgrade {
+               description "Upgrade programmable device.";
+               output {
+                    uses output-status-group;
+                }
+            }
+            action device-revert {
+               description "Revert programmable device.";
+               output {
+                    uses output-status-group;
+                }
+            }
+        }
+    }
+
+    /* Add plug-device trait to plug */
+    augment /me:managed-element/eq:plug {
+        container plug-device {
+            presence "Software Managedment at Plug scope";
+            uses swm-type:version-info-group;
+            uses swm-type:update-status-group;
+            action plug-upgrade {
+                description "Upgrade plug firmware.";
+                output {
+                    uses output-status-group;
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            action plug-revert {
+                description "Revert plug firmware.";
+                output {
+                    uses output-status-group;
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+        }
+    }
+
+    /* ACTIONS */
+    /* transfer single pkg to staging area */
+    rpc copy-pkg-from-remote {
+        status deprecated;
+       input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer swmgmt object.";
+            }
+            leaf file-name {
+           type string;
+           mandatory true;
+        }
+            leaf comment {
+           type string;
+        }
+            container file-transfer-params {
+                uses aos-core-common:file-transfer-params;
+            }
+
+       }/* end of input */
+       output {
+         uses aos-core-common:async-action-result-group;
+       }
+    }/* end of rpc copy-pkg-from-remote  */
+
+    /* transfer manifest and packages from remote to staging area */
+    /* this action copies manifest and package from remote server */
+    /* file name is not needed since all files kept on remote server
+       wil be copied
+    */
+    rpc copy-manifest-pkgs-from-remote {
+        status deprecated;
+       input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "xpath of swmgmt object.";
+            }
+            leaf path {
+            type string {
+                    length "1..128";
+            }
+                description "Path to directory where all s/w images are
+             located on server.";
+        }
+            leaf source {
+                type swm-type:source-type;
+                description "Copy manifest file on staging.";
+        }
+        leaf accept-identical {
+                type boolean;
+                default false;
+                description "True will override the efficient software package transfer which is -
+             if package is already installed on target or card type related to package is not present
+             s/w pkg is not transferred from server to EC staging. It helps reduce the transfer time.
+             Effcient file transfer is by default enabled i.e. this flag is false by default.";
+            }
+            container manifest-pkgs-transfer-params {
+                uses aos-core-common:file-transfer-params;
+            }
+
+       }/* end of input */
+       output {
+         uses aos-core-common:async-action-result-group;
+       }
+    }/* end of rpc copy-manifest-pkgs-from-remote  */
+
+    /* install is supported at ME as well card instance */
+    /* install s/w */
+    rpc install {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer swmgmt or card-swmgmt object.";
+            }
+            leaf-list pkg-name {
+        type string;
+            }
+            leaf accept-identical {
+                type boolean;
+                default false;
+                description "True will override the efficient mode to allow software to be
+                     installed on active bank which is identical to standy bank.";
+            }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc install */
+
+    /* activate s/w */
+    rpc activate {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer swmgmt object.";
+            }
+            container activation-params {
+                uses aos-core-common:activation-params;
+            }
+        }/* end of input */
+    }/* end of rpc activate */
+
+    /* accept s/w */
+    rpc accept {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to swmgmt object.";
+            }
+        }/* end of input */
+    }/* end of rpc accept */
+
+    /* revert is supported at ME as well card instance */
+    /* revert s/w */
+    rpc revert {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer swmgmt or card-swmgmt object.";
+            }
+        }/* end of input */
+    }/* end of rpc revert */
+
+    /* cancel-activation */
+    rpc cancel-activation {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer swmgmt object.";
+            }
+        }/* end of input */
+    }/* end of rpc cancel-activation */
+
+    /* remove-pkg */
+    rpc remove-pkg {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer swmgmt object.";
+            }
+            leaf-list pkg-name {
+        type string;
+            }
+        }/* end of input */
+    }/* end of rpc remove-card-pkg */
+
+    /* device-upgrade - bootloader, cpld, fpga etc. */
+    rpc device-upgrade {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                description "xpath to device object.";
+            }
+        }/* end of input */
+    }/* end of rpc device-upgrade */
+
+    /* device-revert */
+    rpc device-revert {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                description "xpath to device object.";
+            }
+        }/* end of input */
+    }/* end of rpc device-revert */
+
+    /* NOTIFICATIONS */
+
+    /* activation related events */
+    notification activate-start {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager or card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification activate-end {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager or card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification activate-fail {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager or card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification activate-pass {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager or card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    /* install related events */
+    notification install-start {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager or card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification install-end {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager or card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification install-fail {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager or card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification install-pass {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager or card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    /* validation related events */
+    notification validate-start {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification validate-fail {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification validate-pass {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    /* notification for software package upload */
+    notification valid-pkg {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification invalid-pkg {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    /* software downgrade related events */
+    notification software-downgrade {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to software-manager object.";
+        }
+        uses evt-type:common-event-grouping;
+        leaf status {
+            type aos-core-common:common-action-status-type;
+            description "Notification includes status of action response.";
+        }
+    }
+
+    /* auto-upgrade related events on card-swmgt MOT */
+    notification auto-install-and-activate-start {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification auto-install-and-activate-fail {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification auto-install-and-activate-pass {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to card-swmgt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    /* auto-upgrade related events on release-card-manifest MOC */
+    notification auto-copy-pkg-from-remote-start {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to release-card-manifest object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification auto-copy-pkg-from-remote-fail {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to release-card-manifest object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification auto-copy-pkg-from-remote-pass {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to release-card-manifest object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    /* plug-upgrade related events */
+    notification plug-upgrade-start {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager or plug-device object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification plug-upgrade-end {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager or plug-device object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification plug-upgrade-fail {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager or plug-device object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification plug-upgrade-pass {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager or plug-device object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    /* plug-revert related events */
+    notification plug-revert-start {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager or plug-device object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification plug-revert-end {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager or plug-device object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification plug-revert-fail {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager or plug-device object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification plug-revert-pass {
+        leaf target-entity {
+            type instance-identifier;
+            description "Reference to software-manager or plug-device object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+} /* end of aos-core-swmgr */

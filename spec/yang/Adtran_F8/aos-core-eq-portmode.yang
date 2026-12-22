@@ -1,0 +1,180 @@
+module aos-core-eq-portmode {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-eq-portmode";
+    prefix "aos-core-eq-portmode";
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-eq-types         { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for common port modes.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    // port mode identities
+    identity pmode-eth-103g-4lane {
+        base "eq-type:port-mode-identity";
+        description "100GE ports with 4 lanes, e.g. LR4, SR4";
+    }
+
+    identity pmode-eth-otn-112g-4lane {
+        base "eq-type:port-mode-identity";
+        description "100GE/OTU4 ports with 4 lanes, e.g. LR4, SR4";
+    }
+
+    identity pmode-112g-4lane-extended {
+        base "eq-type:port-mode-identity";
+        description "4 lane interfaces for all rates up to 112G";
+    }
+
+    identity pmode-103g-10lane {
+        base "eq-type:port-mode-identity";
+        description "100GE ports with 10 lanes, e.g. MLG plug";
+    }
+
+    identity pmode-10x10x {
+        base "eq-type:port-mode-identity";
+        description "E.g. MLG port configuration 10x10GE";
+    }
+
+    identity pmode-1x40g-6x10g {
+        base "eq-type:port-mode-identity";
+        description "E.g. MLG port configuration 1x40GE + 6x10GE";
+    }
+
+    identity pmode-2x40g-2x10g {
+        base "eq-type:port-mode-identity";
+        description "E.g. MLG port configuration 2x40GE + 2x10GE";
+    }
+
+    identity pmode-sub2g {
+        base "eq-type:port-mode-identity";
+        description "Portmode for ptps with rate up to 2.1G";
+    }
+
+    identity pmode-electrical-1g {
+        base "eq-type:port-mode-identity";
+        description "Electrical port up to 1G";
+    }
+    
+    identity pmode-optical-gbe {
+        base "eq-type:port-mode-identity";
+        description "bidirectional optical interface GBE with 850nm wavelength";
+    }   
+    
+    identity pmode-43g-4lane {
+        base "eq-type:port-mode-identity";
+        description "40GE/OTU3 ports with 4 lanes";
+    }
+
+    identity pmode-4x11g {
+        base "eq-type:port-mode-identity";
+        description "4x(8G-FC..OTU2e) ports";
+    }
+
+    identity pmode-4x14g {
+        base "eq-type:port-mode-identity";
+        description "4x(8G-FC..16G-FC) ports";
+    }
+
+    identity pmode-4x14g-data {
+        base "eq-type:port-mode-identity";
+        description "4x(8G-FC..16G-FC) ports for data protocols only";
+    }
+
+    identity pmode-4x25g {
+        base "eq-type:port-mode-identity";
+        description "4x(25GE) ports";
+    }
+
+    identity pmode-4x28g-restricted {
+        base "eq-type:port-mode-identity";
+        description "4x(25GE-..32G-FC) ports";
+    }
+
+    identity pmode-4x28g {
+        base "eq-type:port-mode-identity";
+        description "4x(16G-FC..32G-FC) ports";
+    }
+
+    identity pmode-4x28g-extended {
+        base "eq-type:port-mode-identity";
+        description "4x(8G-FC..32G-FC) ports";
+    }
+
+    identity pmode-eth-25g {
+        base "eq-type:port-mode-identity";
+        description "25GE, 1 lane port";
+    }
+
+    identity pmode-11g {
+        base "eq-type:port-mode-identity";
+        description "11G, 1 lane port";
+    }
+	
+    identity pmode-eth-103g-2lane {
+        base "eq-type:port-mode-identity";
+        description "100GE ports with 2 lanes, e.g. SR-BD";
+    }
+	
+    identity pmode-103g-1lane {
+        base "eq-type:port-mode-identity";
+        description "103G (100GE), 1 lane port";
+    }
+
+    identity pmode-eth-40g-2lane {
+        base "eq-type:port-mode-identity";
+        description "40GE ports with 2 lanes, e.g. SR-BD";
+    }
+
+    identity pmode-425g-4lane {
+        base "eq-type:port-mode-identity";
+        description "425G ports with 4 lanes, e.g. LR4, FR4";
+    }
+
+    identity pmode-425g-8lane {
+        base "eq-type:port-mode-identity";
+        description "425G ports with 8 lanes";
+    }
+
+    identity pmode-4x100g {
+        base "eq-type:port-mode-identity";
+        description "E.g. client port configuration 4x100GE used in qsfp56-dd";
+    }
+
+    identity pmode-112g-elect {
+        base "eq-type:port-mode-identity";
+        description "112G electrical (DAC) port";
+    }
+	
+    identity pmode-eth-106g-1lane {
+        base "eq-type:port-mode-identity";
+        description "100GE ports with 1 lane, PAM4";
+    }
+
+    identity pmode-16gfc-1lane {
+        base "eq-type:port-mode-identity";
+        description "Single lane 16GFC";
+    }
+    identity pmode-32gfc-1lane {
+        base "eq-type:port-mode-identity";
+        description "Single lane 32GFC";
+    }
+    identity pmode-64gfc-1lane {
+        base "eq-type:port-mode-identity";
+        description "Single lane 64GFC";
+    }    
+        
+    identity pmode-edfa {
+        base "eq-type:port-mode-identity";
+        description "Self contained EDFA amplifier plug";
+    }
+    identity pmode-otdr {
+        base "eq-type:port-mode-identity";
+        description "Self contained otdr plug";
+    }
+}

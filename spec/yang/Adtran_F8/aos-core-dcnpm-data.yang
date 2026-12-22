@@ -1,0 +1,64 @@
+module aos-core-dcnpm-data {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-dcnpm-data";
+    prefix "acor-dcnpm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-pm-data          { prefix "pm-data"; }
+    import aos-core-ip-types         { prefix "core-ip-type"; }
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2021-05-28 {
+        description "Initial draft";
+    }
+
+    grouping display-name-group {
+        leaf name {  
+            type string; 
+            description "it expresses the display name of different dcn interfaces.";
+        }
+    }
+    /* xpath definition */
+    augment /bulk:bulk-data/me-bulk:managed-element {
+        list system-router {
+            key name;
+            uses display-name-group;
+            uses pm-data:aos-core-pm-data-group;
+            list layer3-eth-interface {
+                key name;
+                uses display-name-group;
+                uses pm-data:aos-core-pm-data-group;
+            }
+            list layer3-tunnel-interface {
+                key name;
+                uses display-name-group;
+                uses pm-data:aos-core-pm-data-group;
+            }
+            list layer3-ppp-interface {
+                key name;
+                uses display-name-group;
+                uses pm-data:aos-core-pm-data-group;
+            }
+            list control-plane-protocols {
+                key "name type";
+                uses core-ip-type:control-plane-protocol-group;
+            }
+            list ipv4-route-active {
+                uses core-ip-type:ipv4-route-active-group;
+                config false;
+                key "destination next-hop metric interface";
+            }
+            list ipv6-route-active {
+                uses core-ip-type:ipv6-route-active-group;
+                config false;
+                key "destination next-hop metric interface";
+            }
+        }
+    }
+
+} /* end of aos-core-dcnpm-data module */

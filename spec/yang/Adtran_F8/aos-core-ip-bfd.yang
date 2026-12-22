@@ -1,0 +1,123 @@
+module aos-core-ip-bfd {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ip-bfd";
+    prefix  "aos-core-ip-bfd";
+
+    import aos-core-ip-bfd-types        { prefix "aos-core-ip-bfd-types";}
+    import aos-core-ip                  { prefix "aos-core-ip"; }
+    import aos-core-facility            { prefix "fac"; }
+    import aos-core-managed-element     { prefix "me"; }
+    import aos-core-service             { prefix "svc"; }    
+    import aos-core-fm                  { prefix "aos-core-fm"; }
+  
+   organization      "Adva Optical Networking";
+   description       "AOS Generic IP BFD model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2020-07-21 {
+        description "Initial revision.";
+        reference "RFC XXXX: A YANG data model for BFD";
+    } 
+
+    grouping bfd-enabled-group {
+        container bfd-control {
+            uses aos-core-ip-bfd-types:bfd-control-group;
+        }
+    }
+
+    augment "/me:managed-element/svc:subnetwork/svc:snc/aos-core-ip:virtual-router-function/aos-core-ip:control-plane-protocols" {
+       
+        container bfd {
+            description "BFD Protocol Instance";
+            
+            list sh-session {
+                config false;
+                key "if-name dest-addr";
+                uses aos-core-ip-bfd-types:sh-session-group;
+                uses aos-core-ip-bfd-types:base-config-params-group;
+                uses aos-core-ip-bfd-types:bfd-session-state-group;
+                container session-running {
+                    uses aos-core-ip-bfd-types:session-running-group;
+                }
+                container session-statistics {
+                    uses aos-core-ip-bfd-types:session-statistics-group;
+                }
+                action clear-bfd-session-statistics {
+                    description "Clear stats for sh-session.";
+                }/* end of action clear-stats  */
+            }
+
+            list config-sh-session {
+                key "if-name dest-addr";
+                uses aos-core-ip-bfd-types:config-sh-session-group;
+                uses aos-core-ip-bfd-types:base-config-params-group;
+                uses aos-core-fm:alarms-and-conditions-group;
+            }            
+
+            list mh-session-pool {
+                config false;
+                key "source-addr dest-addr";
+                uses aos-core-ip-bfd-types:mh-session-pool-group;
+                uses aos-core-ip-bfd-types:base-config-params-group;
+                list mh-session {
+                    config false;
+                    key "id";
+                    uses aos-core-ip-bfd-types:mh-session-group;
+                    uses aos-core-ip-bfd-types:bfd-session-state-group;
+                    container session-running {
+                        uses aos-core-ip-bfd-types:session-running-group;
+                    }
+                    container session-statistics {
+                        uses aos-core-ip-bfd-types:session-statistics-group;
+                    }
+                    action clear-bfd-session-statistics {
+                        description "Clear stats for mh-session.";
+                    }/* end of action clear-stats  */
+                }
+            }
+
+            list config-mh-session-pool {
+                key "source-addr dest-addr";
+                uses aos-core-ip-bfd-types:config-mh-session-pool-group;
+                uses aos-core-ip-bfd-types:base-config-params-group;
+                uses aos-core-fm:alarms-and-conditions-group;
+            }
+
+            container sh-session-summary {
+                config false;
+                uses aos-core-ip-bfd-types:bfd-session-summary-group;
+            }
+            container mh-session-summary {
+                config false;
+                uses aos-core-ip-bfd-types:bfd-session-summary-group;
+            }
+        }
+    }
+
+    augment "/me:managed-element/fac:interface/fac:logical-interface/aos-core-ip:ip-interface" {
+        container bfd-config-params {
+            uses aos-core-ip-bfd-types:base-config-params-group;
+        }
+    }
+
+    augment "/me:managed-element/svc:subnetwork/svc:snc/aos-core-ip:virtual-router-function/aos-core-ip:ip-interface" {
+        container bfd-config-params {
+            uses aos-core-ip-bfd-types:base-config-params-group;
+        }
+    }
+
+    augment "/me:managed-element/svc:subnetwork/svc:snc/aos-core-ip:virtual-router-function/aos-core-ip:ipv4-route" {
+        container ipv4-static-bfd {
+            uses aos-core-ip-bfd-types:ipv4-static-bfd-group;
+        }
+    }   
+
+    augment "/me:managed-element/svc:subnetwork/svc:snc/aos-core-ip:virtual-router-function/aos-core-ip:ipv6-route" {
+        container  ipv6-static-bfd {
+            uses aos-core-ip-bfd-types:ipv6-static-bfd-group;
+        }
+    }  
+}

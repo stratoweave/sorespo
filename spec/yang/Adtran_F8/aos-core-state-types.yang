@@ -1,0 +1,366 @@
+module aos-core-state-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-state-types";
+    prefix "acor-stt";
+    aos-base-extn:nickname sttyp;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    
+    organization      "Adva Optical Networking";
+    
+    description 
+        "AOS generic state model on managed objects";
+    
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2017-02-06 {
+        description "Draft version";
+    }
+    
+    /* Admin state type is the base extensible Enum type defined
+       by identity statement */
+    identity admin-state-identity {
+        aos-base-extn:nickname "admin";
+        description "Extensible enumeration identity TYPE for 
+                        administrative state";
+    }
+    /* Admin state type is extended with two Enum values:is and oos */
+    identity is {
+        aos-base-extn:nickname "is";
+        aos-base-extn:identity-num 1;
+        base "admin-state-identity";
+        description "In-Service state.";
+    }
+    identity oos {
+        aos-base-extn:nickname "oos";
+        aos-base-extn:identity-num 2;
+        base "admin-state-identity";
+        description "Out-Of-Service state.";
+    }
+ 
+    /* Operation state */
+    identity operation-state-identity {
+        aos-base-extn:nickname "oper";
+        description "Base operation state type on an MO.";
+    }
+
+    /* operation state has four Enum values: NR, ANR, OUT, UA */
+    identity nr {
+        aos-base-extn:nickname "nr";
+        aos-base-extn:identity-num 1;
+        base "operation-state-identity";
+        description "normal operation state.";
+    }
+   
+    identity anr {
+        aos-base-extn:nickname "anr";
+        aos-base-extn:identity-num 2;
+        base "operation-state-identity";
+        description "abnormal operation state.";
+    }
+    identity out {
+        aos-base-extn:nickname "out";
+        aos-base-extn:identity-num 3;
+        base "operation-state-identity";
+        description "compatibility outage operation state for sink enties.";
+    }
+    identity ua {
+        aos-base-extn:nickname "ua";
+        aos-base-extn:identity-num 4;
+        base "operation-state-identity";
+        description "operation state is not available.";
+    }
+    identity outtx {
+        aos-base-extn:nickname "outtx";
+        aos-base-extn:identity-num 5;
+        base "operation-state-identity";
+        description "outage operation state for source functions.";
+    }
+    identity outbi {
+        aos-base-extn:nickname "outbi";
+        aos-base-extn:identity-num 6;
+        base "operation-state-identity";
+        description 
+           "operation state when both source and sink functions are out.";
+    }
+    /* seconary states */
+    identity secondary-state-identity {
+        aos-base-extn:nickname "sst";
+        description "seconary state to indicate the reasons
+                    for not normal operation state on an MO.";
+    }
+
+    /* common secondary states. This list can be extended by applications. */
+    identity ueq {
+        aos-base-extn:nickname "ueq";
+        aos-base-extn:identity-num 1;
+        base secondary-state-identity;
+        description "A provisioned equipment MO is removed 
+                     from the equipment-holder. 
+                     - TBD : should Equipment model extend this";
+    }
+    identity sgeo {
+        aos-base-extn:nickname "sgeo";
+        aos-base-extn:identity-num 2;
+        base secondary-state-identity;
+        description "Operation state of the supporting MO is outage.";
+    }
+
+    identity mea {
+        aos-base-extn:nickname "mea";
+        aos-base-extn:identity-num 3;
+        base secondary-state-identity;
+        description "Equipment MO in mismatch state 
+                      - TBD : should be in Equipment model";
+    }
+    identity flt {
+        aos-base-extn:nickname "flt";
+        aos-base-extn:identity-num 4;
+        base secondary-state-identity;
+        description "Managed source (e.g. Equipment - hardware) is faulted";
+    }
+    identity faf {
+        aos-base-extn:nickname "faf";
+        aos-base-extn:identity-num 5;
+        base secondary-state-identity;
+        description "Facility MO is faulted
+                     - TBD : should Facility model extend this";
+    }
+    identity act {
+        aos-base-extn:nickname "act";
+        aos-base-extn:identity-num 6;
+        base secondary-state-identity;
+        description "Facility MO is Active on LAG memberport or protection object";
+    }
+    identity standby {
+        aos-base-extn:nickname "standby";
+        aos-base-extn:identity-num 7;
+        base secondary-state-identity;
+        description "Facility MO is Standby on LAG memberport or protection object";
+    }
+    identity initializing {
+        aos-base-extn:nickname "init";
+        aos-base-extn:identity-num 8;
+        base "secondary-state-identity";
+        description "HW is initializing.";
+    }
+    /* Admin in-service sub states */
+    identity admin-is-sub-state-identity {
+        aos-base-extn:nickname "isst";
+        description "base Enum type for admin-is-sub-states.";
+    }
+    identity ains {
+        aos-base-extn:nickname "ains";
+        aos-base-extn:identity-num 1;
+        base "admin-is-sub-state-identity";
+        description "automatic-in-service sub state.";
+    }
+    identity mt {
+        aos-base-extn:nickname "mt";
+        aos-base-extn:identity-num 2;
+        base "admin-is-sub-state-identity";
+        description "maintenance sub state.";
+    }
+    identity nalm {
+        aos-base-extn:nickname "nalm";
+        aos-base-extn:identity-num 3;
+        base "admin-is-sub-state-identity";
+        description "disable alarm reporting sub state.";
+    }
+    identity ntca {
+        aos-base-extn:nickname "ntca";
+        aos-base-extn:identity-num 4;
+        base "admin-is-sub-state-identity";
+        description "disable TCA reporting sub state.";
+    }
+    identity mgmtonly {
+        aos-base-extn:nickname "mgmt";
+        aos-base-extn:identity-num 5;
+        status deprecated;
+        base "admin-is-sub-state-identity";
+        description "customer traffic is disabled but management traffic is 
+	     not impacted.";
+    }
+
+    /* Admin oos-sub-state-identity */
+    identity admin-oos-sub-state-identity {
+        aos-base-extn:nickname "oosst";
+        description "base Enum type for admin-oos-sub-states.";
+    }
+    identity spare {
+        aos-base-extn:nickname "spare";
+        aos-base-extn:identity-num 1;
+        base "admin-oos-sub-state-identity";
+        description "MO in SPARE sub state when its ADMIN state is set OOS.";
+    }
+    identity uas {
+        aos-base-extn:nickname "uas";
+        aos-base-extn:identity-num 2;
+        status deprecated;
+        base "admin-oos-sub-state-identity";
+        description "MO in admin=OOS/UAS means the underlying 
+                     hardware resources can be released.";
+    }
+
+    // Administrative State Type
+    typedef admin-state-type {
+        aos-base-extn:nickname "admin";
+        type identityref {
+            base "admin-state-identity";
+        }
+    }
+    typedef operation-state-type {
+        aos-base-extn:nickname "oper";
+        type identityref {
+            base "operation-state-identity";
+        }
+    }
+    
+    typedef admin-is-sub-state-type {
+        aos-base-extn:nickname "isstt";
+        type identityref {
+            base "admin-is-sub-state-identity";
+        }
+    }
+    typedef admin-oos-sub-state-type {
+        aos-base-extn:nickname "oosstt";
+        type identityref {
+            base "admin-oos-sub-state-identity";
+        }
+    }
+
+    typedef secondary-state-type {
+        aos-base-extn:nickname "sstt";
+        type identityref {
+            base "secondary-state-identity";
+        }
+    }
+
+    /* define generic-state-grouping in aos */
+    grouping generic-state-group {
+        leaf admin-state {
+            aos-base-extn:nickname "admin";
+            type admin-state-type;
+            config true; 
+            description "Provisionable admin-state"; 
+        }
+        leaf operation-state {
+            aos-base-extn:nickname "oper";
+            type operation-state-type;
+            config false; 
+            description "The software sets the operation state,
+                         which is read-only for the user."; 
+        }
+        leaf-list admin-is-sub-states {
+            aos-base-extn:nickname "isst";
+            type admin-is-sub-state-type;
+            min-elements 0; 
+                        /* The admin-is-sub-state is an array that can contain 
+                         multiple "active" admin-is-sub-states. 
+                         The array can be empty, which means none of the
+                         is-sub-state is set. */
+                            
+            config true;
+            description "A persistent admin-is-sub-state that you can provision.";
+        }
+        leaf-list admin-oos-sub-states {
+            aos-base-extn:nickname "oosst";
+            type admin-oos-sub-state-type;
+            min-elements 0;
+                        /* The admin-oos-sub-state is an array that can contain 
+                         "active" admin-oos-sub-states. state management app
+                         will determine the valid oos-sub-state. 
+                         The array can be empty, which means none of the
+                         oos-sub-state is set. */
+            config true;
+            description "A persistent admin-oos-sub-state that you can provision.";
+        }
+        leaf-list secondary-states {
+            aos-base-extn:nickname "sst";
+            type secondary-state-type;
+            min-elements 0;
+                        /* The secondary-states is an array that can contain 
+                         multiple "active" seconary states. 
+                         The array can be empty, which means none of the
+                         secondary state is activated. */
+            config false;
+            description "secondary state(s) are set by software and read-only 
+                      for user";
+        }
+
+        leaf active-signal-duration {
+            aos-base-extn:nickname "actdurn";
+	    config false;
+	    type string {
+                pattern '(2[0-4]|[01]\d):([0-5]\d)';
+            }
+	    default "08:00";
+            description "A countdown value that does not apply to the Equipment AINS state.
+            This timer responds when the entity admin-IS substate is AINS,
+            and the system detects condition-free traffic. At that time,
+            this timer starts a countdown. The signal is soaked for a provisioned
+            ains-soak-timer. The soak duration   is in hh-mm format. This attribute
+            displays on the user interface only if the entity admin state is AINS
+            and no condition-free signal is detected.";
+        }
+    }
+
+   /*** secondary and operational grouping **/
+    grouping operation-secondary-state-group {
+        leaf operation-state {
+            aos-base-extn:nickname "oper";
+            type operation-state-type;
+            config false; 
+            description "The software sets the operation state,
+                         which is read-only for the user."; 
+        }
+
+        leaf-list secondary-states {
+            aos-base-extn:nickname "sst";
+            type secondary-state-type;
+            min-elements 0;
+                        /* The secondary-states is an array that can contain 
+                         multiple "active" seconary states. 
+                         The array can be empty, which means none of the
+                         secondary state is activated. */
+            config false;
+            description "secondary state(s) are set by software and read-only 
+                      for user";
+        }
+        /* NOTIFICATIONS */
+        //aos-extn:notification "/aos-core-state:oper-sec-change-notif";
+    }
+
+   /* ains support at ME */
+   grouping ains-group {
+
+      leaf soak-duration {
+         aos-base-extn:nickname "soak";
+	 type string {
+             pattern '(2[0-4]|[01]\d):([0-5]\d)';
+	 } 
+	 default "08:00";
+	 description "soak timer is provisioned duration in hh-mm format. It is
+	      the duration entity must run alarm free before automatically
+	      transition IS-AINS to IS. It is node level setting but applies to
+	      entity instance level.";
+      }
+   }
+
+   /* allow-sa-is-group support at Node Level */
+   grouping allow-sa-is-group {
+
+      leaf allow-sa-is {
+         aos-base-extn:nickname "sais";
+	 type boolean;
+	 default false;
+	 description "Allow service affecting attribute change when
+	      entity admin state is IS.";
+      }
+   }
+
+
+}/*** end of module aos-core-state-type ***/ 

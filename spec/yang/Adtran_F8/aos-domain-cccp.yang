@@ -1,0 +1,45 @@
+module aos-domain-cccp {
+
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-cccp";
+   prefix "aos-domain-ccc-prt";
+
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-core-protection       { prefix "prot"; }
+   import aos-core-managed-element  { prefix "me"; }
+   import aos-domain-cccp-types     { prefix "cccp-types"; }
+
+   organization      "Adva Optical Networking";
+
+   description
+      "This YANG module contains the management data definitions of
+       domain client channel card protection.";
+
+   revision "2017-05-17" {
+      description
+         "new revision according new model";
+      reference
+         "";
+   }
+
+   grouping ccc-protection-attr-group {
+      // the protection-unit will be created based on the
+      // working/protect-entity when a ccc-protection group instance is
+      // being created.
+      leaf working-entity {
+         type instance-identifier;
+         //mandatory true;
+      }
+      leaf protect-entity {
+         type instance-identifier;
+         //mandatory true;
+      }
+      uses cccp-types:client-channel-card-protection-group-group;
+   }
+
+   // augment protection-group with ccc-protection-group
+   augment /me:managed-element/prot:protection-group {
+      container ccc-protection-group {
+         uses ccc-protection-attr-group;
+      }
+   }
+} /* end of aos-domain-cccp */

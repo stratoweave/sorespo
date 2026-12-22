@@ -1,0 +1,24 @@
+module adva-f8-card-rd12rsl {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-rd12rsl";
+    prefix "f8-card-rd12rsl";
+    aos-base-extn:nickname rd12rsl;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for RD-12RS-L card.";
+
+    identity rd-12rs-l {
+        aos-base-extn:nickname "rd12rsl";
+        aos-base-extn:identity-num 639; //extensible enum
+        base "eq-type:card-type-identity";
+        description "RD-12RSL l-band ROADM Card identity type";
+    }
+
+}/*** module adva-f8-card-rd12rsl-card ***/ 

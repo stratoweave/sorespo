@@ -1,0 +1,20 @@
+module adva-f8-card-quadflex-sf {
+
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-quadflex-sf";
+    prefix "f8-card-quadflex-sf";
+    aos-base-extn:nickname eqflexs;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn"; }
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization "Adva Optical Networking";
+    description  "AOS model for MP-2B4CT-S QuadFlex Single-Fiber Card.";
+
+    identity mp-2b4ct-s-card {
+        aos-base-extn:nickname "mp2b4cts";
+        aos-base-extn:identity-num 42;
+        base "eq-type:card-type-identity";
+        description "MP-2B4CT-S (QuadFlex Single-Fiber) Card identity type";
+    }
+}

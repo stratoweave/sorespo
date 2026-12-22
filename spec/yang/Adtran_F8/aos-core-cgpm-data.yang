@@ -1,0 +1,42 @@
+module aos-core-cgpm-data {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-cgpm-data";
+    prefix "acor-cgpm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-eqpm-data        { prefix "eqpm-data"; }
+    import aos-core-pm-data          { prefix "pm-data"; }
+    import aos-core-log-types        { prefix "log-type"; }
+    import aos-core-event-types      { prefix "evt-type"; }
+
+    revision 2019-05-28 {
+        description "Initial draft";
+    }
+
+    /* domain cg ethernet pm data xpath definition */
+    augment /bulk:bulk-data/me-bulk:managed-element/eqpm-data:card {
+            container connect-guard {
+	       presence "Core Connect Guarad PM data";
+               list secure-entity {
+                   key "id";
+                   leaf id {
+                       type string;
+                   }
+	           uses pm-data:aos-core-pm-data-group;
+               }
+	       list log {
+                   leaf category {
+                       type evt-type:event-category-type;
+                       description "Crypto Event category type.";
+                   }
+                   key "category";
+                   list ne-log-entry {
+                       uses log-type:ne-category-log-group;
+                       key "log-id";
+                       config false;
+                   }
+               }
+	    }
+     }
+
+} /* end of aos-core-cgpm-data module */

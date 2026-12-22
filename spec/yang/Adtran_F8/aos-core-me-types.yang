@@ -1,0 +1,149 @@
+module aos-core-me-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-me-types";
+    prefix "acor-met";
+    aos-base-extn:nickname metypes;
+    
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import ietf-yang-types { prefix "yang";}
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-pm-types   { prefix "pm-types";}
+
+    organization      "Adva Optical Networking";
+    
+    description       "Core Cim Managed Element Common types definition.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* Type Definitions */
+    identity network-element-identity {
+        aos-base-extn:nickname "ne";
+        description "Base network element type that may be extended for
+                        different types of network elements.";
+    }
+
+    /*** typedefs for various HW types ***/
+    typedef network-element-type {
+        aos-base-extn:nickname "netype";
+        type identityref {
+            base "network-element-identity";
+        }
+        description
+            "This identity (enumeration like) data type is the 
+            shell enumeration to various enumeration extensions 
+            provided by the product specific YANG models.";
+    }
+
+    /* Management mode */
+    identity management-mode-identity {
+        aos-base-extn:nickname "mode";
+        description "AOS base for extending different management modes";
+    }
+    
+    identity nc-managed {
+        aos-base-extn:nickname "nc";
+	aos-base-extn:identity-num 1;
+        base "management-mode-identity";
+        description 
+        "ME is managed by NC";
+     }
+
+     identity locally-managed {
+        aos-base-extn:nickname "local";
+	aos-base-extn:identity-num 2;
+        base "management-mode-identity";
+        description 
+        "ME is managed locally";
+     }
+
+    typedef management-mode-type {
+        aos-base-extn:nickname "mode";
+        type identityref {
+            base "management-mode-identity";
+        }
+    }
+
+    grouping managed-element-group {
+
+        leaf entity-name {
+            aos-base-extn:nickname "ent";
+            type string;
+        }
+
+        leaf ne-type {
+            aos-base-extn:nickname "netype";
+            type network-element-type;
+            mandatory true;
+            description 
+                "The product type of this NE.";
+        }
+    
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "0..255";
+            }
+	    default "";
+            config true;
+            description "A user-assigned name for this NE. The name must be
+                         the same as the sys-name used in SNMP.";
+        }
+
+        leaf sys-uptime {
+            aos-base-extn:nickname "sysupt";
+            config false;
+            type yang:timeticks;
+            description "The length of time the system has been up and running.";
+        }
+    
+        leaf contact {
+            aos-base-extn:nickname "contact";
+            type string {
+                length "0..255";
+            }
+	    default "";
+            config true;
+            description "A contact name that an end-user provides.";
+        }
+    
+        leaf location {
+            aos-base-extn:nickname "locn";
+            type string {
+                length "0..255";
+            }
+	    default "";
+            config true;
+            description "Provide the physical location of the NE.";
+        }
+        
+        leaf description {
+            aos-base-extn:nickname "desc";
+            type string {
+                length "0..255";
+            }
+	    default "";
+            config true;
+            description "A description for the NE can be given here.";
+        }
+
+        leaf auto-prov-enabled {
+            aos-base-extn:nickname "autop";
+            type boolean;
+	    default true;
+            description "You can configure the autop attribute at the NE level.
+                         The attribute is unavailable on the shelf managed object.
+                         The behavior that the autop attribute specifies at the shelf
+                         level applies only after the shelf managed object is provisioned."; 
+        }
+
+    }
+
+    identity pm-managed-element {
+        aos-base-extn:nickname "me";
+        aos-base-extn:identity-num 2;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "Managed-Element PM entity";
+    }
+}/* end of aos-core-me-types module */

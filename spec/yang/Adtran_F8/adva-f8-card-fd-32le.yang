@@ -1,0 +1,20 @@
+module adva-f8-card-fd-32le {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-32le";
+    prefix "f8-card-fd-32le";
+    aos-base-extn:nickname fd32le;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization "Adva Optical Networking";
+    description  "AOS model for FD-32LE, passive wideband add-drop filter cards.";
+
+    identity fd-32le {
+        aos-base-extn:nickname "fd32le";
+        aos-base-extn:identity-num 614;
+        base "eq-type:card-type-identity";
+        description "FD-32LE card identity type";
+    }
+  }/*** module adva-f8-card-fd-32le ***/ 

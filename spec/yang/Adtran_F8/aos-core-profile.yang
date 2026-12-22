@@ -1,0 +1,38 @@
+module aos-core-profile {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-profile";
+    prefix "acor-prof";
+    aos-base-extn:nickname prfl;
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions {  prefix "aos-base-extn";}
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Generic Profile model provides base definitions 
+                       for specific profiles (e.g. tca-profile, pm-profile, 
+                       alarm-profile,queue-profile).";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /*** Attribute Groups ***/
+    grouping  profile-group {
+        description   "Collection of attributes that define the Profile";
+     
+        leaf name { 
+           aos-base-extn:nickname "name";
+           type string {
+              length "1..24";
+              pattern "[0-9a-zA-Z_-]{1,24}";
+           }
+
+           description "A unique name that represents this profile.";
+        }
+
+    }/* end of profile-group */
+   
+
+}/*** module aos-core-profile ***/ 

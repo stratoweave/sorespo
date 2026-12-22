@@ -1,0 +1,875 @@
+module aos-core-connect-guard-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-connect-guard-types";
+    prefix  "acor-cgt";
+    aos-base-extn:nickname cgrdtye;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types        { prefix "yang"; }
+    import ietf-inet-types        { prefix "inet"; }
+    import aos-base-extensions    { prefix "aos-base-extn";}
+    import aos-core-fm-types      { prefix "fm-type"; }
+    import aos-core-pm-types      { prefix "pm-type"; }
+    import aos-core-event-types   { prefix "evt-types"; }
+    import aos-core-common-types  { prefix "aos-core-common"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Connect Guard Application Model.";
+
+    revision "2025-06-26" {
+        description "add key-import function";
+        reference "SFS AOS – Secure Connect Guard";
+    }
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* typedefs */
+    typedef key-lifetime-duration-type {
+       aos-base-extn:nickname "keylife";
+       type enumeration {
+           enum keylife-30min    { aos-base-extn:nickname klf30m;value 1;}
+           enum keylife-1hr      { aos-base-extn:nickname klf1hr;value 2;}
+           enum keylife-2hr      { aos-base-extn:nickname klf2hr;value 3;}
+           enum keylife-3hr      { aos-base-extn:nickname klf3hr;value 4;}
+           enum keylife-6hr      { aos-base-extn:nickname klf6hr;value 5;}
+           enum keylife-12hr     { aos-base-extn:nickname klf12hr;value 6;}
+           enum keylife-1day     { aos-base-extn:nickname klf1day;value 7;}
+           enum keylife-2day     { aos-base-extn:nickname klf2day;value 8;}
+           enum keylife-3day     { aos-base-extn:nickname klf3day;value 9;}
+           enum keylife-1week    { aos-base-extn:nickname klf1wk;value 10;}
+           enum keylife-2week    { aos-base-extn:nickname klf2wk;value 11;}
+           enum keylife-disabled { aos-base-extn:nickname klfdsbl;value 12;}
+       }
+       description "key life time duration";
+    }
+
+    typedef key-exchange-state-type {
+        aos-base-extn:nickname "kxstate";
+        type enumeration {
+            enum enabled { aos-base-extn:nickname enbld;value 1;}
+            enum disabled { aos-base-extn:nickname disbld;value 2;}
+            enum pairing-inprogress { aos-base-extn:nickname kpinprg;value 3;}
+            enum fingerprint-accepted { aos-base-extn:nickname fpactpd;value 4;}
+            enum fingerprint-available { aos-base-extn:nickname fpavail;value 5;}
+        }
+        description "key exchange pair state";
+    }
+
+    typedef cipher-type {
+        aos-base-extn:nickname "cphrtyp";
+        type enumeration {
+            enum aes-128-gcm     { aos-base-extn:nickname aes128;value 1;}
+            enum aes-256-gcm     { aos-base-extn:nickname aes256;value 2;}
+            enum aes-128-ctr     { aos-base-extn:nickname ctr128;value 3;}
+            enum aes-256-ctr     { aos-base-extn:nickname ctr256;value 4;}
+            enum aes-128-gcm-xpn { aos-base-extn:nickname aesxp128;value 5;}
+            enum aes-256-gcm-xpn { aos-base-extn:nickname aesxp256;value 6;}
+        }
+        description "It is AES type and key length used for encrypting data path";
+    }
+
+    typedef key-exchange-mode-type {
+        aos-base-extn:nickname "kxchmod";
+        type enumeration {
+            enum dh-pace {aos-base-extn:nickname pace;value 1;}
+            enum dh-hybrid-1 {aos-base-extn:nickname hybrd1;value 3;}
+            enum dh-hybrid-1-auto {aos-base-extn:nickname hybrd1a;value 4;}
+            enum dh-mceliece {aos-base-extn:nickname mceliece;value 5;}
+            enum dh-mlkem {aos-base-extn:nickname mlkem;value 6;}
+            enum dh-mlkem-import {aos-base-extn:nickname mlkemimp;value 7;}
+            enum dh-mlkem-mceliece {aos-base-extn:nickname mlkemmce;value 8;}
+        }
+        description "Key establishment mode";
+    }
+
+    typedef keypair-length-type {
+        aos-base-extn:nickname "kplen";
+        type enumeration {
+            enum klen-2048 {aos-base-extn:nickname kl2048;value 1;}
+            enum klen-3072 {aos-base-extn:nickname kl3072;value 2;}
+            enum klen-4096 {aos-base-extn:nickname kl4096;value 3;}
+        }
+        description "Key pair length (bits)";
+    }
+
+    typedef encryption-mode-type {
+        aos-base-extn:nickname "encmode";
+        type enumeration {
+            enum normal-encryption   { aos-base-extn:nickname normal;value 1;}
+            enum fips-certified-encryption { aos-base-extn:nickname fips;value 2;}
+            enum bsi-certified-encryption { aos-base-extn:nickname bsi;value 3;}
+        }
+        description "encryption mode type";
+    }
+
+    typedef crypto-operation-type {
+        aos-base-extn:nickname "crypop";
+        type enumeration {
+            enum create   { aos-base-extn:nickname create;value 1;}
+            enum delete   { aos-base-extn:nickname delete;value 2;}
+            enum update   { aos-base-extn:nickname update;value 3;}
+        }
+        description "Configuration Operation Types";
+    }
+
+    typedef crypto-defect-status-type {
+        aos-base-extn:nickname "cgdefect";
+        type enumeration {
+            enum clear   { aos-base-extn:nickname clear;value 1;}
+            enum raise   { aos-base-extn:nickname raise;value 2;}
+        }
+        description "CG Defect status type";
+    }
+
+    typedef key-import-role-type {
+        aos-base-extn:nickname "kimprole";
+        type enumeration {
+            enum initiator   { aos-base-extn:nickname init;value 1;}
+            enum responder   { aos-base-extn:nickname resp;value 2;}
+        }
+        description "Intiator/Responder Crypto Sub Module Role";
+    }
+
+    typedef sae-id-origin-type {
+        aos-base-extn:nickname "origin";
+        type enumeration {
+            enum user-assigned   { aos-base-extn:nickname usr;value 1;}
+        }
+        description "SAE id user assigned";
+    }
+
+    typedef key-import-method-type {
+        aos-base-extn:nickname "kemimp";
+        type enumeration {
+            enum etsi-014   { aos-base-extn:nickname etsi014;value 1;}
+        }
+        description "QKD Import Method Type";
+    }
+
+    typedef key-material-length-type {
+        aos-base-extn:nickname "kemlen";
+        type enumeration {
+            enum key-material-256  { aos-base-extn:nickname keym256;value 1;}
+        }
+        description "QKD Key Material Length";
+    }
+
+    /* extend crypto-log category*/
+    identity crypto-log {
+        aos-base-extn:nickname "crypto";
+        aos-base-extn:identity-num 8;
+        base "evt-types:event-category";
+        description "crypto log category.";
+    }
+
+    /* extend certificate-application-identity */
+    identity key-import-sae-client {
+        aos-base-extn:nickname "kemcl";
+        aos-base-extn:identity-num 6;
+        base aos-core-common:certificate-application-identity;
+        description "Certificate used by SAE Client.";
+    }
+
+    identity key-import-sae-server-root {
+        aos-base-extn:nickname "kemsrv";
+        aos-base-extn:identity-num 7;
+        base aos-core-common:certificate-application-identity;
+        description "Certificate used by SAE Server Root.";
+    }
+
+
+    /* define connect-guard grouping */
+    grouping connect-guard-group {
+       leaf encryption-mode {
+           aos-base-extn:nickname "encmode";
+           type encryption-mode-type;
+       } 
+
+       leaf overall-self-test-result {
+           aos-base-extn:nickname "tstrslt";
+           config false;
+	   type aos-core-common:common-action-status-type;
+       } 
+
+       leaf last-self-test-time {
+           aos-base-extn:nickname "lstt";
+           config false;
+           type yang:date-and-time;
+       } 
+    }
+
+    grouping key-exchange-group {
+       leaf enable {
+           aos-base-extn:nickname "kxchenbl";
+           type boolean;
+           default true;
+       }
+    }
+
+    /* Defining the dh-key-exchange-profile-group */
+    grouping dh-key-exchange-profile-group {
+
+       leaf name {
+           aos-base-extn:nickname "name";
+           type string;
+       }
+
+       leaf mode {
+           aos-base-extn:nickname "mode";
+           type key-exchange-mode-type;
+       }
+
+       leaf keypair-length {
+           aos-base-extn:nickname "kplen";
+           type keypair-length-type;
+	   default klen-2048;
+       }
+    } /* end of dh-key-exchange-profile-group */
+
+    /* Defining pace-dh-hybrid-1-auto-group */
+    grouping pace-dh-hybrid-1-auto-group {
+       leaf authentication-password {
+           aos-base-extn:nickname "autpswd";
+	   type union {
+              type string {
+                  length "8..256";
+              }
+	      type yang:hex-string;
+	   }
+           mandatory true;
+           description "enter new authentication password.";
+       }
+
+       leaf authentication-password-repeated {
+           aos-base-extn:nickname "authpwr";
+	   type union {
+              type string {
+                  length "8..256";
+              }
+	      type yang:hex-string;
+	   }
+           mandatory true;
+           description "re-enter new authentication password.";
+       }
+    }
+        /* typedefs */
+    typedef secure-entity-oper-status-type {
+        aos-base-extn:nickname "seopsts";
+        type enumeration {
+            enum  success { aos-base-extn:nickname success;value 1;}
+            enum  failure { aos-base-extn:nickname failure;value 2;}
+        }
+        description "Statuses of last operation on secure-entity configured server";
+    }
+
+    /* Defining secure-entity-group */
+    grouping secure-entity-group {
+
+       leaf id {
+           aos-base-extn:nickname "id";
+           type string;
+       }
+
+       leaf key-lifetime {
+           aos-base-extn:nickname "klftm";
+           type key-lifetime-duration-type;
+           default keylife-1day;
+           description
+               "The time a key can be used and after which the service will be
+                shutdown. A new key must be successfully exchanged before this
+                time expires for the current key.";
+       }
+
+       leaf keyxchg-interval {
+           aos-base-extn:nickname "kxchintv";
+           type uint32;
+           units "second";
+           default 60;
+           description
+               "The periodicity of the attempts to exchange a new key with
+                the far end device.";
+       }
+
+       leaf data-path-cipher {
+           aos-base-extn:nickname "cipher";
+           type cipher-type;
+           default aes-256-gcm;
+       }
+
+       leaf finger-print-near-end {
+           aos-base-extn:nickname "fpnend";
+           type string;
+	   config false;
+       }
+
+       leaf finger-print-far-end {
+           aos-base-extn:nickname "fpfend";
+           type string;
+	   config false;
+       }
+
+       leaf keyxchg-fail-count {
+           aos-base-extn:nickname "kxflcnt";
+           type uint32;
+           config false;
+       }
+
+       leaf last-key-exchange-time {
+           aos-base-extn:nickname "lkextm";
+           type yang:date-and-time;
+           config false;
+           description "The time of the last successful key exchange.";
+       }
+
+       leaf last-key-exchange-fail {
+           aos-base-extn:nickname "lkxfail";
+           type yang:date-and-time;
+           config false;
+           description "The time of the last key exchange failure.";
+       }
+
+       leaf keylife-remaining-time {
+           aos-base-extn:nickname "klfremtm";
+           description
+               "The time that remains until the key lifetime expires and
+                service is shutdown. The keylife-remaining-time is restarted
+                with key-lifetime every time a successful key exchange occurs.";
+           type uint32;
+           units "second";
+           config false;
+       }
+
+       leaf key-exchange-state {
+           aos-base-extn:nickname "kxstate";
+           type key-exchange-state-type;
+           config false;
+           description "The key exchange state.";
+       }
+
+    }
+
+    /* fips grouping */
+    /*
+    grouping fips-group {
+
+       leaf finger-print-near-end {
+           aos-base-extn:nickname "fpnend";
+           config false;
+           type string;
+       }
+
+       leaf finger-print-far-end {
+           aos-base-extn:nickname "fpfend";
+           config false;
+           type string;
+       }
+
+       leaf key-exchange-state {
+           aos-base-extn:nickname "fpstate";
+           config false;
+           type fips-key-exchange-state-type;
+       }
+
+    }
+    */
+
+    /* self-test-report grouping */
+    grouping self-test-report-group {
+       leaf id {
+           aos-base-extn:nickname "id";
+           type uint32;
+       }
+
+       leaf test-name {
+           aos-base-extn:nickname "name";
+           type string;
+       }
+
+       leaf test-result {
+           aos-base-extn:nickname "tstrslt";
+           type aos-core-common:common-action-status-type;
+       }
+
+    }
+
+    /* alarm and pm entity */
+    identity connect-guard-fm-entity {
+        aos-base-extn:nickname "congard";
+        aos-base-extn:identity-num 601;
+        base "fm-type:fm-entity-identity";
+        description "Extending base FM enum for connect-guard.";
+    }
+    identity secure-entity-fm-entity {
+        aos-base-extn:nickname "secent";
+        aos-base-extn:identity-num 602;
+        base "fm-type:fm-entity-identity";
+        description "Extending base FM enum for secure-entity.";
+    }
+    identity crypto-user-fm-entity {
+        aos-base-extn:nickname "crypusr";
+        aos-base-extn:identity-num 603;
+        base "fm-type:fm-entity-identity";
+        description "Extending base FM enum for crypto-user.";
+    }
+    identity fips-fm-entity {
+        aos-base-extn:nickname "fips";
+        aos-base-extn:identity-num 604;
+        status deprecated;
+        base "fm-type:fm-entity-identity";
+        description "Extending base FM enum for fips-fm-entity.";
+    }
+    identity pace-fm-entity {
+        aos-base-extn:nickname "pace";
+        aos-base-extn:identity-num 6029;
+        base "fm-type:fm-entity-identity";
+        description "Extending base FM enum for pace.";
+    }
+    identity dh-hybrid-1-auto-fm-entity {
+        aos-base-extn:nickname "hybrd1a";
+        aos-base-extn:identity-num 6030;
+        base "fm-type:fm-entity-identity";
+        description "Extending base FM enum for dh-hybrid-1-auto.";
+    }
+    /* extending fm-entity-identity with key-import-secent */
+    identity key-import-secent {
+        aos-base-extn:nickname "ksecent";
+        aos-base-extn:identity-num 6050;
+        base "fm-type:fm-entity-identity";
+        description "Extending base FM enum for key-import-secent fm entity.";
+    }
+
+    identity secure-entity-pm-identity {
+        aos-base-extn:nickname "secent";
+        aos-base-extn:identity-num 401;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "Secure PM entity.";
+    }
+
+    /* extending pm-entity-identity with key-import-secent */
+    identity key-import-secent-pm-identity {
+        aos-base-extn:nickname "kimpsec";
+        aos-base-extn:identity-num 5018;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "Extending base PM enum for key-import-secent pm entity.";
+    }
+ 
+    /* fm condition types for connect-guard-fm-entity */
+    identity self-test-inprogress {
+      aos-base-extn:nickname "slftst";
+      aos-base-extn:identity-num 401;
+      base "fm-type:fm-condition-identity";
+      description "standing condition is raised when self test in progress.";
+    }
+
+    identity self-test-failed {
+      aos-base-extn:nickname "slftstfl";
+      aos-base-extn:identity-num 402;
+      base "fm-type:fm-condition-identity";
+      description "standing condition is raised when self test failed.";
+    }
+
+    identity tamper {
+      aos-base-extn:nickname "tamper";
+      aos-base-extn:identity-num 403;
+      base "fm-type:fm-condition-identity";
+      description "standing condition is raised when tamper is detected.";
+    }
+
+    identity battery-low {
+      aos-base-extn:nickname "batlow";
+      aos-base-extn:identity-num 404;
+      base "fm-type:fm-condition-identity";
+      description "standing condition is raised when chip batter is low.";
+    }
+
+    identity crypto-config-mismatch {
+      aos-base-extn:nickname "crcfgmis";
+      aos-base-extn:identity-num 5235;
+      base "fm-type:fm-condition-identity";
+      description "standing condition is raised when there is configuration
+        data mismatch between crypto boundary i.e. host(module) and guest(CSM).";
+    }
+
+    identity crypto-sw-mismatch {
+      aos-base-extn:nickname "crswmis";
+      aos-base-extn:identity-num 5280;
+      base "fm-type:fm-condition-identity";
+      description "condition is raised when software version running on CSM
+        is not compatible with the software version running on host";
+    }
+
+    /* fm condition types for secure-entity-fm-entity */
+    identity key-exchange-inprogress {
+      aos-base-extn:nickname "kxinprg";
+      aos-base-extn:identity-num 410;
+      base "fm-type:fm-condition-identity";
+      description
+         "standing condition is raised when first key exchange (e.g. after
+          cold-start) is in progress and service is still interrupted.";
+    }
+
+    identity key-exchange-degrade {
+      aos-base-extn:nickname "kxdeg";
+      aos-base-extn:identity-num 411;
+      base "fm-type:fm-condition-identity";
+      description
+         "standing condition is raised when key exchange, i.e. key
+          exchange failed 3 times, but key lifetime didn't expire
+          yet (service is not affected).";
+    }
+
+    identity key-lifetime-expired {
+      aos-base-extn:nickname "kxlftf";
+      aos-base-extn:identity-num 412;
+      base "fm-type:fm-condition-identity";
+      description
+         "standing condition is raised when key exchange failed
+          and key lifetime expired. Service is affected.";
+    }
+
+    identity internal-encryption-fail {
+      aos-base-extn:nickname "encfail";
+      aos-base-extn:identity-num 413;
+      base "fm-type:fm-condition-identity";
+      description "standing condition is raised when encryption failed.";
+    }
+
+    identity key-exchange-channel-fail {
+      aos-base-extn:nickname "kexchf";
+      aos-base-extn:identity-num 417;
+      base "fm-type:fm-condition-identity";
+      description
+         "standing condition is raised either when key-exchange-channel
+          is not configured or key-exchange communication with peer is
+          failing.";
+    }
+
+    identity key-exchange-mode-mismatch {
+      aos-base-extn:nickname "kxmdmis";
+      aos-base-extn:identity-num 419;
+      status deprecated;
+      base "fm-type:fm-condition-identity";
+      description
+         "standing condition is raised if key exchange mode at near-end is fips 
+          and at far-end is pace or vice versa. It is serice affecting condition 
+          and results in service outage.";
+    }
+
+    identity key-exchange-config-mismatch {
+      aos-base-extn:nickname "kxcfgmis";
+      aos-base-extn:identity-num 5116;
+      base "fm-type:fm-condition-identity";
+      description "standing condition is raised if key-exchange configuration 
+         at near-end mismatches with the far-end. This includes differences 
+         in keypair-length (on dh-key-exchange-profile), data-path-cipher 
+         (on secure-entity); it also covers the case when one end if restarting 
+         and the key-exchange is halted for that period.  it also covers for 
+         the fact that one side has started/accepted pairing and the other 
+         side has no";
+    }
+
+    identity fingerprint-auth-missing {
+      aos-base-extn:nickname "fpaumis";
+      aos-base-extn:identity-num 418;
+      base "fm-type:fm-condition-identity";
+      description
+         "fingerprint authorization is missing.";
+    }
+
+    identity crypto-config-error {
+      aos-base-extn:nickname "cryconer";
+      aos-base-extn:identity-num 5222;
+      base "fm-type:fm-condition-identity";
+      description
+         "Crypto Configuration error.";
+    }
+
+    /* fm condition types for crypto-user-fm-entity */
+    identity crypto-password-missing {
+      aos-base-extn:nickname "crypwmis";
+      aos-base-extn:identity-num 415;
+      base "fm-type:fm-condition-identity";
+      description "crypto-user w/o or with default crypto-user-password.";
+    }
+
+    identity crypto-temporary-lockout {
+      aos-base-extn:nickname "crypause";
+      aos-base-extn:identity-num 416;
+      base "fm-type:fm-condition-identity";
+      description
+         "access to crypto functions temporary inhibited due to multiple
+          access attempts with wrong password.";
+    }
+
+    /* alarm raised on pace or dh-hybrid-1-auto fm entity */
+    identity key-exchange-auth-missing {
+      aos-base-extn:nickname "authmis";
+      aos-base-extn:identity-num 414;
+      base "fm-type:fm-condition-identity";
+      description
+         "standing condition is raised if key exchange is stopped
+          due to missing authorization, e.g. no authentication password 
+          provided yet (pace or dh-hybrid-1-auto)";
+    }
+
+    /* fm condition types for key-import-secent */
+    identity key-import-config-mismatch {
+      aos-base-extn:nickname "kmecfgms";
+      aos-base-extn:identity-num 5330;
+      base "fm-type:fm-condition-identity";
+      description
+         "CSM reports mismatch in kme-id, peer-kme-id, 
+          local-sae-id with source, target kme-id and i
+          master and slave sae-id.";
+    }
+    identity key-import-long-age {
+      aos-base-extn:nickname "kmeage";
+      aos-base-extn:identity-num 5331;
+      base "fm-type:fm-condition-identity";
+      description
+         "CSM indicates this status if secure-entity is 
+          encrypting traffic with imported key material 
+          from earlier good response and the latest 
+          request for imported key material was not fulfilled.";
+    }
+    identity key-import-waiting-for-first {
+      aos-base-extn:nickname "kmewaitf";
+      aos-base-extn:identity-num 5332;
+      base "fm-type:fm-condition-identity";
+      description
+         "CSM indicates this status when the secure-entity 
+          instance is created until the first requested 
+          key material is received. This condition occurs 
+          after each cold boot and can occur in user workflows 
+          that stop traffic or change pairing settings.";
+    }
+    identity key-import-kme-empty {
+      aos-base-extn:nickname "kmempty";
+      aos-base-extn:identity-num 5333;
+      base "fm-type:fm-condition-identity";
+      description
+        "CSM indicates on a secure-entity when it 
+         receives a KME status response of stored_key_count 
+         of zero.";
+    }
+
+    /* pm mon-type supported on secure-entity-pm-identity */
+    identity error-free-encryption {
+        aos-base-extn:nickname "erfrenc";
+        aos-base-extn:identity-num 401;
+        base "pm-type:pm-monitored-identity-type";
+        description "Count of seconds during which no encryption error was 
+        detected.";
+    }
+
+    identity error-sec-encryption {
+        aos-base-extn:nickname "ersecenc";
+        aos-base-extn:identity-num 402;
+        base "pm-type:pm-monitored-identity-type";
+        description "Count of seconds during which encryption error was 
+        detected.";
+    }
+
+    identity degraded-encryption {
+        aos-base-extn:nickname "degenc";
+        aos-base-extn:identity-num 403;
+        base "pm-type:pm-monitored-identity-type";
+        description "Count of seconds during which encryption was degraded.";
+    }
+
+    identity gcm-tag-degrade-sec {
+        aos-base-extn:nickname "gtdegsec";
+        aos-base-extn:identity-num 404;
+        base "pm-type:pm-monitored-identity-type";
+        description "Count of seconds during which encrypted traffic was running
+        and the decryptor detected GCM tag errors were above zero and not above threshold.";
+    }
+
+    identity gcm-tag-fail-sec {
+        aos-base-extn:nickname "gtflsec";
+        aos-base-extn:identity-num 405;
+        base "pm-type:pm-monitored-identity-type";
+        description "Count of seconds during which encrypted traffic was running
+        and the decryptor detected GCM tag errors were above threshold.";
+    }
+
+    // PM mon-types supported on key-import-secure-entity
+    identity key-import-deg-seconds {
+        aos-base-extn:nickname "kimpdeg";
+        aos-base-extn:identity-num 10251;
+        base "pm-type:pm-monitored-identity-type";
+        description "key-import-deg-seconds counts the number of seconds 
+        during which the active traffic encryption key was derived from 
+        imported keying material that is more than 5 minutes old.";
+    }
+    
+    identity key-import-fail-seconds  {
+        aos-base-extn:nickname "kimpfail";
+        aos-base-extn:identity-num 10252;
+        base "pm-type:pm-monitored-identity-type";
+        description "key-import-fail-seconds counts the number of seconds 
+        during which Key Import is provisioned but the active traffic key 
+        was derived without any imported keying material available.";
+    }
+
+    /* generic structure for defect logged in crypto log */
+    grouping cg-defect-grouping {
+    leaf defect-type {
+            aos-base-extn:nickname "dfecttyp";
+            aos-base-extn:transpose "event-info";
+            type fm-type:fm-condition-type;
+            description "The defect type.";
+        }
+        leaf defect-status {
+           aos-base-extn:nickname "dfectsts";
+           aos-base-extn:transpose "event-info";
+           type crypto-defect-status-type;
+           description "Defines the defect status - raised or clear.";
+        }
+        leaf defect-detect-time {
+            aos-base-extn:nickname "detectm";
+            aos-base-extn:transpose "event-info";
+            type yang:date-and-time;
+            description "The time defect is detected or cleared on CSM.";
+        }
+    }
+
+    /* define qkd-key-import-grouping */
+    grouping key-import-grouping {
+
+       leaf key-import-method {
+           aos-base-extn:nickname "kimpmthd";
+           type key-import-method-type;
+           default etsi-014;
+           description "QKD Key import method type.";
+       }
+
+       leaf import-role {
+           aos-base-extn:nickname "kimprole";
+           type key-import-role-type;
+           mandatory true;
+           description "QKD Key import role type.";
+       }
+
+       leaf key-material-bit-length {
+           aos-base-extn:nickname "kemlen";
+           type key-material-length-type;
+           default key-material-256;
+           description "QKD Key Material bit length.";
+       }
+           
+       leaf key-quantity-per-request {
+           aos-base-extn:nickname "kperreq";
+           type uint32 { range 1..256; }
+           default 1;
+           description "QKD Key Quantity per request.";
+       }
+
+       leaf kme-response-time-limit {
+           aos-base-extn:nickname "kmerestm";
+           type uint32 { range 1..5; }
+           default 1;
+           units "second";
+           description "KME Response Time Limit in seconds.";
+       }
+
+       leaf kme-probe-period {
+           aos-base-extn:nickname "kmeprobe";
+           type uint32 { range 10..60;}
+           default 15;
+           units "second";
+           description "KME Probe Interval in seconds.";
+       }
+
+       leaf kme-hostname {
+           aos-base-extn:nickname "kmehost";
+           type inet:host;
+           mandatory true;
+           description "KME Hostname.";
+       }
+
+       leaf kme-id {
+           aos-base-extn:nickname "kmeid";
+           type string {
+              length "1..42";
+              pattern "[a-zA-Z0-9.\\-]{1,42}";
+           } 
+           mandatory true;
+           description "KME ID UTF-8 format.";
+       }
+
+    }
+
+    /* define key-import-secure-entity-grouping */
+    grouping key-import-secure-entity-grouping {
+
+       leaf local-sae-id {
+           aos-base-extn:nickname "lsaeid";
+           type string {
+              length "1..42";
+              pattern "[0-9a-zA-Z\\-._~]{1,42}";
+           } 
+           mandatory true;
+           description "Local SAE ID";
+       }
+
+       leaf key-id-in-use {
+           aos-base-extn:nickname "keyinuse";
+           config false;
+           type string;
+           description "Key in use";
+       }
+
+       leaf confirm-tag-in-use {
+           aos-base-extn:nickname "ctaguse";
+           config false;
+           type string;
+           description "Confirmed Tag in use";
+       }
+
+       leaf sae-id-origin {
+           aos-base-extn:nickname "saeorign";
+           type sae-id-origin-type;
+           default "user-assigned";
+           description "SAE ID origin";
+       }
+
+       leaf peer-sae-id {
+           aos-base-extn:nickname "psaeid";
+           type string {
+              length "1..42";
+              pattern "[0-9a-zA-Z\\-._~]{1,42}";
+           } 
+           mandatory true;
+           description "Peer SAE ID";
+       }
+
+       leaf peer-kme-id {
+           aos-base-extn:nickname "pkmeid";
+           type string {
+              length "1..42";
+              pattern "[a-zA-Z0-9.\\-]{1,42}";
+           }
+           mandatory true;
+           description "Peer KME ID";
+       }
+
+       leaf last-good-import-time {
+           aos-base-extn:nickname "limptm";
+           config false;
+           type yang:date-and-time;
+           description "Last successful import time";
+       }
+
+       leaf last-failed-import-time {
+           aos-base-extn:nickname "lfail";
+           config false;
+           type yang:date-and-time;
+           description "Last failed import time";
+       }
+    }
+
+}/* module aos-core-connect-guard-types */ 

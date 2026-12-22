@@ -1,0 +1,50 @@
+module adva-f8-card-spmxn {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-spmxn";
+    prefix "f8-card-spmxn";
+    aos-base-extn:nickname spmxn;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for the Passive Splitter Combiner cards.";
+
+    identity sp-16x4 {
+        aos-base-extn:nickname "sp16x4";
+        aos-base-extn:identity-num 66;
+        base "eq-type:card-type-identity";
+        description "Passive Splitter Combiner (SP-16x4) Card identity type";
+    }
+
+    identity sp-16x8 {
+        aos-base-extn:nickname "sp16x8";
+        aos-base-extn:identity-num 67;
+        base "eq-type:card-type-identity";
+        description "Passive Splitter Combiner (SP-16x8) Card identity type";
+    }
+    
+    identity sp-8x4 {
+        aos-base-extn:nickname "sp8x4";
+        aos-base-extn:identity-num 597;
+        base "eq-type:card-type-identity";
+        description "Passive Splitter Combiner (SP-8x4) Card identity type";
+    }
+
+    identity sp-8x8 {
+        aos-base-extn:nickname "sp8x8";
+        aos-base-extn:identity-num 598;
+        base "eq-type:card-type-identity";
+        description "Passive Splitter Combiner (SP-8x8) Card identity type";
+    }
+    identity sp-2-1x4 {
+        aos-base-extn:nickname "2sp1x4";
+        aos-base-extn:identity-num 638;
+        base "eq-type:card-type-identity";
+        description "Dual Passive Splitter Combiner (SP-2-1x4) Card identity type";
+    }
+}/*** module adva-f8-card-spmxn ***/ 

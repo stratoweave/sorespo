@@ -1,0 +1,30 @@
+module adva-f8-card-am-mode {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-am-mode";
+    prefix "f8-card-am-mode";
+    aos-base-extn:nickname f8ammode;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for AM-2S23-M Optical Amplifier";
+    
+     identity dual-ots-amplifier {
+        aos-base-extn:nickname "dots";
+        aos-base-extn:identity-num 4;
+        base "eq-type:card-mode-identity";
+        description "AM-2S23-M Twin Amplifier dual OTS mode.";
+    }
+
+    identity single-ots-amplifier {
+        aos-base-extn:nickname "sots";
+        aos-base-extn:identity-num 5;
+        base "eq-type:card-mode-identity";
+        description "AM-2S23-M Twin Amplifier single network OTS mode.";
+    }   
+}

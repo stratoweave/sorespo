@@ -1,0 +1,23 @@
+module adva-f8-shelf-alien {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-shelf-alien";
+   prefix "f8-shelf-alien";
+   aos-base-extn:nickname shalien;
+
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+   description       "AOS model for F8 shelf types shelf-alien.";
+
+   identity shelf-alien {
+      aos-base-extn:nickname "shalien";
+      aos-base-extn:identity-num 27;
+      base "eq-type:shelf-eq-type-identity";
+      description
+         "Alien (unknown) shelf. These shelves do not belong to the
+          managed-element and created only for rack-view purposes.";
+   }
+}

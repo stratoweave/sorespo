@@ -1,0 +1,332 @@
+module aos-core-config-files {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-config-files";
+    prefix  "acor-config-files";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-event-types      { prefix "evt-type"; }
+    import aos-core-config-files-types { prefix "cfgfile-types"; }	
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Configuration Files Management Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* config mgmt is child of managed-element */
+    augment /me:managed-element {
+        container config-mgmt {
+           presence  "Config file management.";
+           /* ACTIONS */
+	   /* copy config file from server */
+           action config-copy-from {
+               input {
+                 leaf remote-file {
+                      type string;
+                 }
+                 leaf description {
+                      type string;
+                 }
+                 container from-file-info {
+                    uses aos-core-common:file-transfer-params;
+                 }
+               }
+               output {
+                 uses aos-core-common:async-action-result-group;
+               }
+           }
+
+	   /* copy config file to server */
+           action config-copy-to {
+               input {
+                 leaf remote-file {
+                      type string;
+                  }
+                  leaf file-name {
+                       mandatory true;
+	               type aos-core-common:file-name-type;
+                  }
+                  leaf description {
+                       type string;
+                  }
+                  container to-file-info {
+                     uses aos-core-common:file-transfer-params;
+                  }
+                }
+                output {
+                  uses aos-core-common:async-action-result-group;
+                }
+           }
+
+	   /* load config file */
+           action load {
+               input {
+	         leaf file-name {
+                      mandatory true;
+	              type aos-core-common:file-name-type;
+	         }
+	         leaf merge {
+	             type empty;
+	         }
+                 list parameter {
+                      uses cfgfile-types:parameter-group;
+	              key "name value";
+                 }
+               }
+               output {
+                 uses aos-core-common:async-action-result-group;
+               }
+           }
+
+	   /* remove a or all files */
+           action remove-file {
+               input {
+	         leaf file-name {
+	              type string;
+	         }
+               }
+           }
+
+	   /* generate config file */
+           action generate-config-file {
+               input {
+	         leaf file-name {
+	              type aos-core-common:file-name-type;
+	              mandatory true;
+	         }
+	         leaf format {
+                      type cfgfile-types:config-type;
+	              default "cli";
+	         }
+	         leaf config {
+                      type cfgfile-types:config-scope-type;
+	              default "system";
+	         }
+               }
+               output {
+                 uses aos-core-common:async-action-result-group;
+               }
+           }
+
+           /* show-config data detail view */
+           action show-config {
+               input {
+	         leaf type {
+	              type cfgfile-types:config-output-type;
+	              default "running";
+	         }
+	         leaf file-name {
+	              type aos-core-common:file-name-type;
+	         }
+	         leaf delta {
+	              type cfgfile-types:config-scope-type;
+	              default "system";
+	         }
+               }
+               output {
+                 uses aos-core-common:async-action-result-group;
+               }
+           }
+           action system-restart-with-file {
+               input {
+	         leaf filename {
+	             type aos-core-common:file-name-type;
+	             mandatory true;
+	         }
+	         leaf merge {
+	             type empty;
+	         }
+	         leaf config {
+	             type cfgfile-types:restart-config-type;
+	             default system;
+	         }
+               }/* end of input */
+           }
+	   list file {
+               uses aos-core-common:file-group;
+               config false;
+	       key name;
+	   }
+	   list execution-trace {
+               uses cfgfile-types:execution-trace-group;
+               config false;
+	       key id;
+	   }
+        }
+    }/* End of augment of managed-element */
+
+    /* ACTIONS */
+    rpc config-copy-from {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                description "reference to config mgmt object.";
+            }
+            leaf remote-file {
+                type string;
+            }
+            leaf description {
+                type string;
+            }
+            container from-file-info {
+               uses aos-core-common:file-transfer-params;
+            }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc config-copy-from  */
+
+    rpc config-copy-to {
+        status "deprecated";
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                description "reference to config mgmt object.";
+            }
+            leaf remote-file {
+                type string;
+            }
+
+            leaf file-name {
+               mandatory true;
+	       type aos-core-common:file-name-type;
+            }
+
+            leaf description {
+                type string;
+            }
+
+            container to-file-info {
+               uses aos-core-common:file-transfer-params;
+            }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }
+
+    rpc load {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                description "reference to config mgmt object.";
+            }
+	    leaf file-name {
+               mandatory true;
+	       type aos-core-common:file-name-type;
+	    }
+            list parameter {
+                uses cfgfile-types:parameter-group;
+	        key "name value";
+            }
+
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc load */
+
+    /* remove file from file-system */
+    rpc remove-file {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                description "reference to config mgmt object.";
+            }
+	    leaf file-name {
+	       type string;
+	    }
+        }/* end of input */
+    }/* end of rpc remove-file */
+
+    /* generated config file */
+    rpc generate-config-file {
+        status "deprecated";
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                description "reference to config mgmt object.";
+            }
+	    leaf file-name {
+	       type aos-core-common:file-name-type;
+	       mandatory true;
+	    }
+	    leaf format {
+               type cfgfile-types:config-type;
+	       default "cli";
+	    }
+	    leaf config {
+               type cfgfile-types:config-scope-type;
+	       default "system";
+	    }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc generate-config-file */
+
+    /* show-config data detail view */
+    rpc show-config {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                description "reference to config mgmt object.";
+            }
+	    leaf type {
+	       type cfgfile-types:config-output-type;
+	       default "running";
+	    }
+	    leaf file-name {
+	       type aos-core-common:file-name-type;
+	    }
+	    leaf delta {
+	       type cfgfile-types:config-scope-type;
+	       default "system";
+	    }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc show */
+
+    /* notification for invalid config fie scp pushed */
+    notification invalid-config-file {
+        leaf target-entity { 
+            type instance-identifier;
+            description "reference to config-mgmt object.";
+        }
+	uses evt-type:common-event-grouping;
+    }
+
+    /* config file generation start and complete notification */
+    notification config-file-generation-started {
+        leaf target-entity { 
+            type instance-identifier;
+            description "reference to config-mgmt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification config-file-generation-completed {
+        leaf target-entity { 
+            type instance-identifier;
+            description "reference to config-mgmt object.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+}/* module aos-core-config-files */ 

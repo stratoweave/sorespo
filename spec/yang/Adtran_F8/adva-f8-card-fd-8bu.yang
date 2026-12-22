@@ -1,0 +1,20 @@
+module adva-f8-card-fd-8bu {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-8bu";
+   prefix "f8-card-fd-8bu";
+   aos-base-extn:nickname fd8bu;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+   description       "AOS model for FD-8BU filter card.";
+
+   identity fd-8bu-card {
+      aos-base-extn:nickname "fd8bu";
+      aos-base-extn:identity-num 608;
+      base "eq-type:card-type-identity";
+      description "Filter FD-8BU Card identity type";
+   }
+}

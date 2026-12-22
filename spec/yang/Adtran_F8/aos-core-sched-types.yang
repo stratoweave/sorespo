@@ -1,0 +1,194 @@
+module aos-core-sched-types {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-sched-types";
+    prefix  "acor-schedt";
+    aos-base-extn:nickname schedtyp;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import ietf-yang-types     { prefix "yang"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Native Yang common types for Common Schedule Model.";
+
+    /* sched related typedefs */
+    typedef sched-activity-type {
+       aos-base-extn:nickname "schact";
+       type enumeration {
+           enum one-shot  { aos-base-extn:nickname oneshot;value 1;}
+           enum periodic  { aos-base-extn:nickname period;value 2;}
+       }
+       description "schedule activity type.";
+    }
+
+    typedef sched-activity-status-type {
+       aos-base-extn:nickname "schactst";
+       type enumeration {
+           enum initial   { aos-base-extn:nickname init;value 1;}
+           enum active    { aos-base-extn:nickname act;value 2;}
+           enum completed { aos-base-extn:nickname compld;value 3;}
+       }
+       description "schedule activity status type.";
+    }
+
+    /* sched operation extensible enum */
+    identity sched-operation-identity {
+       aos-base-extn:nickname "schedop";
+       description "Extensible that shall be extended by appln supported sched op.";
+    }
+
+    /* typedef */
+    typedef sched-operation-type {
+        aos-base-extn:nickname "schedop";
+        type identityref {
+            base "sched-operation-identity";
+        }
+        description "Typedef to hold extensible enums of 
+              sched-operation-identity supported by appln.";
+    }
+
+    //grouping sched-op-group {
+    grouping sched-profile-group {
+       leaf enable-schedule {
+           aos-base-extn:nickname "enable";
+           type boolean;
+           default false;
+           description "This attribute enables the schedule activity.";
+       }
+       leaf type {
+           aos-base-extn:nickname "type";
+           type sched-activity-type;
+       }
+       leaf sched-op {
+            aos-base-extn:nickname "schedop";
+            type sched-operation-type;
+       }
+       leaf suspend-interval {
+           aos-base-extn:nickname "susintv";
+           type uint32;
+       }
+       container interval {
+           aos-base-extn:nickname "intv";
+           description "This container defines the sched-op interval.";
+           choice interval {
+                mandatory true;
+                description "sched-op interval.";
+
+                case seconds {
+                    leaf seconds {
+                        aos-base-extn:nickname "sec";
+                        type uint32;
+                        units "second";
+                        description
+                             "This object specifies the start time to be immediately at the time
+                              of sched-op creation.";
+                    }
+		}
+                case minutes {
+                    leaf minutes {
+                        aos-base-extn:nickname "min";
+                        type uint32;
+                        units "minute";
+                        description
+                             "This object specifies the start time to be immediately at the time
+                              of sched-op creation.";
+                    }
+		}
+                case hours {
+                    leaf hours {
+                        aos-base-extn:nickname "hrs";
+                        type uint32;
+                        units "hour";
+                        description
+                             "This object specifies the start time to be immediately at the time
+                              of sched-op creation.";
+                    }
+		}
+                case weeks {
+                    leaf weeks {
+                        aos-base-extn:nickname "week";
+                        type uint32;
+                        units "week";
+                        description
+                             "This object specifies the start time to be immediately at the time
+                              of sched-op creation.";
+                    }
+		}
+                case days {
+                    leaf days {
+                        aos-base-extn:nickname "day";
+                        type uint32;
+                        units "day";
+                        description
+                             "This object specifies the start time to be immediately at the time
+                              of sched-op creation.";
+                    }
+		}
+           }
+       }
+       container start-time {
+           aos-base-extn:nickname "start";
+           description "This container defines the sched-op start time.";
+           choice start-time {
+                mandatory true;
+                description
+                  "Measurement session start time can be immediate, relative or
+                   absolute.";
+		case now {
+                    leaf now {
+                        aos-base-extn:nickname "now";
+                        type empty;
+                        description
+                             "This object specifies the start time to be immediately at the time
+                              of sched-op creation.";
+                    }
+		}
+		case time {
+                    leaf time {
+                        aos-base-extn:nickname "time";
+                        type yang:date-and-time;
+                        description
+                             "Specific time sched-op is created.";
+                    }
+	        }
+           }
+       }
+       container end-time {
+           aos-base-extn:nickname "end";
+           description "This container defined sched-op end time.";
+           choice end-time {
+                description
+                  "Measurement session start time can be immediate, relative or
+                   absolute.";
+                case forever {
+                      leaf forever {
+                          aos-base-extn:nickname "forever";
+                          type empty;
+                          description "sched-op runs forever";
+                      }
+		}
+                case time {
+                      leaf time {
+                          aos-base-extn:nickname "time";
+                          type yang:date-and-time;
+                          description
+                               "Specific time sched-op ends.";
+                      }
+		}
+           }
+       }
+    }
+
+    /* sched-entity group */
+    grouping sched-entity-group {
+       leaf sched-op {
+            aos-base-extn:nickname "schedop";
+            type sched-operation-type;
+       }
+       leaf enable {
+           aos-base-extn:nickname "enbl";
+	   type boolean;
+       }
+    }
+
+}/*** module aos-core-sched-types ***/ 

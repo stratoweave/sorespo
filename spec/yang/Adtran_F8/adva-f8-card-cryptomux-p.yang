@@ -1,0 +1,20 @@
+module adva-f8-card-cryptomux-p {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-cryptomux-p";
+   prefix "f8-card-cryptomux-p";
+   aos-base-extn:nickname crmuxp;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization "Adva Optical Networking";
+   description  "AOS model for MA-B2C3LT-A CryptoMux Plus Card.";
+
+   identity ma-b2c3lt-a-card {
+      aos-base-extn:nickname "mab2c3la";
+      aos-base-extn:identity-num 48;
+      base "eq-type:card-type-identity";
+      description "CryptoMux Plus card identity";
+   }
+}

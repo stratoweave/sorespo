@@ -1,0 +1,78 @@
+module aos-core-file-storage-types {
+    namespace "http://www.advaoptical.com/cim/aos-core-file-storage";
+    prefix  "aos-filestorage-types";
+    aos-base-extn:nickname fstort;
+
+    import aos-base-extensions       { prefix "aos-base-extn"; }
+    import ietf-yang-types           { prefix "yang"; }
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    organization      "Adva Optical Networking";
+
+    
+    description "AOS Core Common Types for File Storage Model";
+
+    revision "2025-03-06" {
+        description "Initial revision";
+    }
+
+    grouping file-storage-group {
+        leaf max-files {
+            aos-base-extn:nickname "mfiles";
+            type uint32;
+            description "Specifies a maximum amount of files stored";
+        }
+        leaf max-file-size {
+            aos-base-extn:nickname "msize";
+            type uint64;
+            units "Byte";
+            description "Specifies a maximum file size";
+        }
+    }
+
+    typedef file-status-type {
+        aos-base-extn:nickname "fsts";
+        type enumeration {
+            enum ok         {value 1;}
+            enum deleted    {value 2;}
+            enum renamed    {value 3;}
+        }
+        description "Status of stored file";
+    }
+
+    grouping file-info-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint32;
+            description "Unique identifier of stored file";
+            mandatory true;
+        }
+        leaf name {
+            aos-base-extn:nickname "name";
+            type aos-core-common:file-name-type;
+            description "Name of stored file";
+            mandatory true;
+        }
+        leaf creation-time {
+            aos-base-extn:nickname "ctime";
+            type yang:date-and-time;
+            description "Indicates a time of creation of stored file";
+            mandatory true;
+        }
+        leaf last-modification-time {
+            aos-base-extn:nickname "mtime";
+            type yang:date-and-time;
+            description "Indicates a time of last modification of stored file";
+        }
+        leaf file-status {
+            aos-base-extn:nickname "fsts";
+            type file-status-type;
+            description "Status of stored file";
+            mandatory true;
+        }
+        leaf status-info {
+            aos-base-extn:nickname "sinfo";
+            type string;
+            description "Additional information about file status";
+        }
+    }
+}

@@ -1,0 +1,292 @@
+module aos-domain-croma {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-croma";
+    prefix "adom-croma";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element  { prefix "me";         }
+    import aos-core-equipment        { prefix "eq";   }
+    import aos-core-facility         { prefix "fac";   }
+    import aos-core-service          { prefix "svc";  }
+    import aos-domain-croma-types    { prefix "croma-types";}
+    import aos-core-state            { prefix "state";}
+    import aos-core-event-types      { prefix "evt-type";   }
+
+    organization  "Adva Optical Networking";
+    description   " ";
+
+    revision 2021-02-05 { description "first edition"; }
+
+   /* equipment-inventory-group */
+   grouping equipment-inventory-group {
+      list equipment-inventory { 
+          uses croma-types:common-equipment-item-group;
+          leaf port-instance {
+              type instance-identifier;
+          }
+          key port-instance;
+      }
+   }
+
+    /* spectrum-inventory-group */
+    grouping spectrum-inventory-group {
+        uses croma-types:flex-grid-capability-group;
+
+      list spectrum-inventory { 
+	 uses croma-types:frequency-slot-group;
+         key slice-index;
+         description "A bidirectional spectrum inventory list.";
+      }
+      list spectrum-inventory-so { 
+	 uses croma-types:frequency-slot-group;
+         key slice-index;
+         description "unidirectional source list";
+      }
+      list spectrum-inventory-sk { 
+	 uses croma-types:frequency-slot-group;
+         key slice-index;
+         description "unidirectional sink list";
+      }
+   } 
+   
+   /* Server layerr end point resource group */
+   grouping slc-endpoint-resource-group {
+      leaf slc-resource-instance {
+         type instance-identifier;
+         mandatory true;
+         description
+            "One of two possible SLC endpoints. No semantics are present
+             for the aend or zend if the slc-type is simple and slc-direction
+             is bi-directional. If the slc-direction is uni-directional,
+             an implied aend to zend is semantic. When the slc-type is simple,
+             both the aend and zend contain only one list item. If the slc-type
+             is not simple, one list might contain two entities and the other
+             is only one entity.";
+      }
+      leaf protection-path-instance {
+         type instance-identifier;
+         description
+            "Add-drop service with OPPM protection configuration could result in multiple 
+            connectivity map entries. This attribute is to specify which oppm path is taken
+            for the service. This must be OPPM Ptp";
+      }
+      uses croma-types:owner-tag-group;
+   }
+
+    grouping service-endpoint-non-key-attr-group {
+        leaf-list degree-list {            
+            type instance-identifier;
+            description "Describe the degree list the endpoint entity is able to reach";
+        }
+        leaf org {            
+            type instance-identifier;
+            description "Describe the org the endpoint entity connects to";
+        }
+        leaf slc {            
+            type instance-identifier;
+            description "Empty means that availability for service usage; otherwise, taken by some service";
+        }
+      
+        leaf-list port-endpoint-list {
+            type instance-identifier;            
+            description "Describe the port endpoint list the service endpoint uses,
+                       card(gtp) entity-uri includes multiple port-endpoints;
+                       port entity-uri includes ptp port-endpoint";
+        }        
+        uses spectrum-inventory-group;
+    }
+
+    grouping spectrum-assembly-group {
+      list  spectrum-assembly {
+        uses croma-types:slc-optical-assembly-group;
+        key id;
+      }
+    }
+
+
+    augment /me:managed-element { 
+        container croma {
+            presence "Connection Resource Optical Management";
+            config true;
+            uses  croma-types:croma-capability-group; 
+            list degree {
+                config true;
+                uses croma-types:degree-common-description-group;
+                uses equipment-inventory-group;
+                uses spectrum-inventory-group;
+                key degree-num;
+                leaf associated-port {
+                    type instance-identifier {
+                        require-instance true;
+                    }
+                    config true;
+                    mandatory true;
+                }
+	    }
+            list optical-resource { 
+                config true;
+                uses croma-types:optical-resource-common-group;
+                uses equipment-inventory-group;
+                uses spectrum-inventory-group;      
+                key optical-resource-num;
+            }
+            list connectivity-map { 
+                 uses croma-types:connectivity-map-group;
+                 key "map-type aend zend";
+		            container croma-resource {
+                    presence "Croma Resource subsystem.";
+                    uses croma-types:croma-resource-group;
+		        }
+            }
+            list service-endpoint {
+                uses service-endpoint-non-key-attr-group;
+                uses croma-types:service-endpoint-group;
+                key  "entity-uri";
+            }
+            list service-layer-connection {
+                uses croma-types:service-layer-descriptor-group;
+                uses spectrum-assembly-group;
+                uses croma-types:owner-tag-group;
+                key "slc-identifier";
+                container slc-aendpoint {
+                    presence "Service layer aend-points";
+                    uses croma-types:slc-endpoint-group;
+                    uses state:state-attribute-group;
+                    container slc-active-endpoint {
+                        uses slc-endpoint-resource-group;
+                        description "slc-aendpoint with slc-active-endpoint"; 
+                        container slc-equalize-status {
+                           uses croma-types:slc-equalize-status-group;
+                           description "slc-active-endpoint slc equalize status"; 
+                        }
+		            }
+                    container slc-nominal-endpoint {
+                        uses slc-endpoint-resource-group;
+                        description "slc-aendpoint with slc-nominal-endpoint"; 
+                    }
+		        }
+                container slc-zendpoint {
+                    presence "Service layer zend-points";
+                    uses croma-types:slc-endpoint-group;
+                    uses state:state-attribute-group;
+                    description "augment aend for service layer connection SLC"; 
+                    container slc-active-endpoint {
+                        uses slc-endpoint-resource-group;
+                        description "slc-aendpoint with slc-active-endpoint"; 
+                        container slc-equalize-status {
+                            uses croma-types:slc-equalize-status-group;
+                            description "slc-active-endpoint slc equalize status"; 
+			            }
+                    }
+                    container slc-nominal-endpoint {
+                        uses slc-endpoint-resource-group;
+                        description "slc-aendpoint with slc-nominal-endpoint"; 
+		            }
+                }
+                container migrate-alien-to-disaggregation {
+                    presence "Serice layer alienwave migration";
+                    description "augment slc for migration alienwave to disaggregation";
+                    leaf alien-migration-time {
+                        type string;
+                        config false;
+                        description "The creation timestamp of this alien migration mot; that is, 
+                            the time when alien mgiration against this SLC completes successfully";
+                    }
+                }
+            }
+        }
+    }
+
+    /* croma-resource augments */
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+	 container croma-resource {
+            presence "Croma Resource subsystem.";
+            uses croma-types:croma-resource-group;
+	 }
+    }
+    augment /me:managed-element/fac:interface/fac:grouped-interface {
+	 container croma-resource {
+            presence "Croma Resource subsystem.";
+            uses croma-types:croma-resource-group;
+	 }
+    }
+    augment /me:managed-element/eq:card/svc:subnetwork/svc:snc {
+	 container croma-resource {
+            presence "Croma Resource subsystem.";
+            uses croma-types:croma-resource-group;
+	 }
+    }
+    augment /me:managed-element/eq:card/svc:cross-connect {
+	 container croma-resource {
+            presence "Croma Resource subsystem.";
+            uses croma-types:croma-resource-group;
+	 }
+    }
+    augment /me:managed-element/svc:topological-link { 
+	 container croma-resource {
+            presence "Croma Resource subsystem.";
+            uses croma-types:croma-resource-group;
+	 }
+    }
+
+    /* Actions */
+   rpc equalize {
+      input {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "Xpath to slc a-end or z-end";
+        }
+      }
+      description "equalize channen in the implied direction";
+    }
+
+   rpc get-next-slcid {
+      input {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "Xpath to croma";
+        }
+      }
+      output {
+         leaf next-slcid {
+             type uint32;
+             description 
+               "next available slc-identifier that can be committed in DB";
+         }
+         leaf number-of-slc {
+             type uint32;
+             description 
+               "Number of slc MOs in DB.";
+         }
+       }
+       description "rpc to get next slcid and total provisioned slc in DB";
+    }
+
+    rpc pwr-corr-equalize {
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Xpath to a croma disaggregate degree entity on
+                         a client port of a ROADM module:
+                         e.g. /mit/me/1/croma/degree/11";
+            }
+        }
+        description "pwr-corr-equalize command.";
+   }
+   
+   notification slc-equalize-notif {
+       leaf target-entity {
+           type instance-identifier;
+           mandatory true;
+           description "pointer to slc endpoint activeslc entity";
+       }
+       uses evt-type:common-event-grouping;
+       uses croma-types:slc-equalize-notification-group;
+   }
+
+
+} /* end module aos-domain-croma */
+

@@ -1,0 +1,712 @@
+module aos-core-cert-mgr-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-cert-mgr-types";
+    prefix acor-certmgrt;
+    aos-base-extn:nickname "crtmgtyp";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+
+    import aos-base-extensions {
+        prefix aos-base-extn;
+    }
+    import ietf-inet-types {
+        prefix inet;
+    }
+    import aos-core-common-types {
+        prefix aos-common-type;
+    }
+    import aos-core-fm-types {
+        prefix fm-types;
+    }
+    import ietf-yang-types { 
+        prefix yang; 
+    }
+
+    organization
+        "Adva Optical Networking";
+    description
+        "AOS Core Certificate Mgr common data types
+         and grouping definition.";
+
+    revision 2022-07-16 {
+        description
+            "Draft model for Certficate Management.";
+        reference
+            "";
+    }
+
+    /* typedefs */
+
+    typedef cert-status-type {
+        aos-base-extn:nickname "certsts";
+        type enumeration {
+            enum in-use {
+                aos-base-extn:nickname "inuse";
+                value 1;
+            }
+            enum not-used {
+                aos-base-extn:nickname "notused";
+                value 2;
+            }
+            enum expired {
+                aos-base-extn:nickname "expired";
+                value 3;
+            }
+            enum revoked {
+                aos-base-extn:nickname "revoked";
+                value 4;
+            }
+            enum missing-private-key {
+                aos-base-extn:nickname "misprv";
+                value 5;
+            }
+            enum invalid-private-key {
+                aos-base-extn:nickname "invprv";
+                value 6;
+            }
+            enum expiring {
+                aos-base-extn:nickname "expiring";
+                value 7;
+            }
+            enum valid-in-future {
+                aos-base-extn:nickname "valinfut";
+                value 8;
+            }
+        }
+        description
+            "Certificate status";
+    }
+
+    typedef key-usage-type {
+        aos-base-extn:nickname "keyusgt";
+        type enumeration {
+            enum digital-signature {
+                aos-base-extn:nickname "digsign";
+                value 1;
+            }
+            enum key-encipherment {
+                aos-base-extn:nickname "keycpher";
+                value 2;
+            }
+        }
+        description
+            "key usage type sent in CSR request.";
+    }
+
+    typedef extended-key-usage-type {
+        aos-base-extn:nickname "ekeyusgt";
+        type enumeration {
+            enum client-authentication {
+                aos-base-extn:nickname "client";
+                value 1;
+            }
+            enum server-authentication {
+                aos-base-extn:nickname "server";
+                value 2;
+            }
+        }
+        description
+            "Extended key usage type sent in CSR request.";
+    }
+
+    typedef key-validity-period-type {
+        aos-base-extn:nickname "keyvldty";
+        type enumeration {
+            enum 1-week {
+                aos-base-extn:nickname "1week";
+                value 1;
+            }
+            enum 1-year {
+                aos-base-extn:nickname "1year";
+                value 2;
+            }
+            enum 2-years {
+                aos-base-extn:nickname "2years";
+                value 3;
+            }
+            enum 3-years {
+                aos-base-extn:nickname "3years";
+                value 4;
+            }
+            enum 4-years {
+                aos-base-extn:nickname "4years";
+                value 5;
+            }
+            enum 5-years {
+                aos-base-extn:nickname "5years";
+                value 6;
+            }
+        }
+        description
+            "Key validitiy period sent in CSR request.";
+    }
+
+    typedef key-algorithm-type {
+        aos-base-extn:nickname "keyalg";
+        type enumeration {
+            enum rsa {
+                aos-base-extn:nickname "rsa";
+                value 1;
+            }
+        }
+        description
+            "Algorithm used to generate key pair.";
+    }
+
+    typedef key-length-type {
+        aos-base-extn:nickname "keylen";
+        type enumeration {
+            enum length-2048 {
+                aos-base-extn:nickname "len2048";
+                value 1;
+            }
+            enum length-4096 {
+                aos-base-extn:nickname "len4096";
+                value 2;
+            }
+            enum length-3072 {
+                aos-base-extn:nickname "len3072";
+                value 3;
+            }
+        }
+        description
+            "Key Length used to generate key pair.";
+    }
+
+    typedef csr-status-type {
+        aos-base-extn:nickname "csrsts";
+        type enumeration {
+            enum draft {
+                aos-base-extn:nickname "draft";
+                value 1;
+            }
+            enum pending {
+                aos-base-extn:nickname "pending";
+                value 2;
+            }
+            enum completed {
+                aos-base-extn:nickname "compld";
+                value 3;
+            }
+            enum failed {
+                aos-base-extn:nickname "failed";
+                value 4;
+            }
+        }
+        description
+            "CSR request status";
+    }
+
+    typedef certificate-enrollment-protocol-type {
+        aos-base-extn:nickname "crtenrol";
+        type enumeration {
+            enum scep {
+                aos-base-extn:nickname "scep";
+                value 1;
+            }
+            enum manual {
+                aos-base-extn:nickname "man";
+                value 2;
+            }
+            //enum est { aos-base-extn:nickname est;value 3;}
+        }
+        description
+            "Certificate Enrollment Protocol type";
+    }
+
+    typedef vendor-type {
+        aos-base-extn:nickname "vendor";
+        type enumeration {
+            enum insta-pki {
+                aos-base-extn:nickname "insta";
+                value 1;
+            }
+            enum microsoft-pki {
+                aos-base-extn:nickname "msft";
+                value 2;
+            }
+            enum digicert-pki {
+                aos-base-extn:nickname "dgct";
+                value 3;
+            }
+        }
+        description
+            "PKI vendor type";
+    }
+
+    typedef trust-type {
+        aos-base-extn:nickname "trust";
+        type enumeration {
+            enum not-applicable {
+                aos-base-extn:nickname "na";
+                value 1;
+            }
+            enum trusted {
+                aos-base-extn:nickname "trust";
+                value 2;
+            }
+            enum untrusted {
+                aos-base-extn:nickname "untrust";
+                value 3;
+            }
+      }
+      description
+            "Certificate trust type.";
+    }
+    typedef auto-renewal-status-type {
+        aos-base-extn:nickname "ars";
+        type enumeration {
+            enum not-applicable {
+                aos-base-extn:nickname "na";
+                value 1;
+            }
+            enum success {
+                aos-base-extn:nickname "success";
+                value 2;
+            }
+            enum failure {
+                aos-base-extn:nickname "failure";
+                value 3;
+            }
+      }
+      description
+            "Certificate auto renewal status of last operation";
+    }
+
+    typedef renewal-threshold-unit-type {
+        aos-base-extn:nickname "rtunit";
+        type enumeration {
+            enum days {
+                aos-base-extn:nickname "days";
+                value 1;
+            }
+            enum percentage {
+                aos-base-extn:nickname "percent";
+                value 2;
+            }
+      }
+      description
+            "Controls which unit to use as a value of expiration threshold";
+    }
+
+    /* certificate mgmt settings group */
+    grouping certificate-mgmt-settings-group {
+       leaf certificate-about-to-expire-alarm-threshold {
+            aos-base-extn:nickname "cexprth";
+            type uint16 {
+                range "0..365";
+            }
+            units "day";
+            default 30;
+            description
+                "Number of days before certificate expiration to raise certificate-about-to-expire alarm";
+        }
+    }
+
+    /* csr-key-pair group */
+
+    grouping csr-key-pair-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type string;
+            description
+                "Key-pair unique id.";
+        }
+        leaf public-key {
+            aos-base-extn:nickname "pubkey";
+            type string;
+            config false;
+            description
+                "Public key generated by key pair action on
+                 certificate entity.";
+        }
+        leaf algorithm {
+            aos-base-extn:nickname "algo";
+            type key-algorithm-type;
+            config false;
+            description
+                "Key algorithm";
+        }
+        leaf length {
+            aos-base-extn:nickname "len";
+            type key-length-type;
+            config false;
+            description
+                "Key length";
+        }
+        leaf extractable
+        {
+            aos-base-extn:nickname "extr";
+            type boolean;
+            config false;
+            description "Extractable property";
+        }
+    }
+
+    /* certificate group */
+
+    grouping certificate-group {
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string;
+            description
+                "Certificate name.";
+        }
+        leaf status {
+            aos-base-extn:nickname "sts";
+            type cert-status-type;
+            config false;
+            description
+                "Certificate status.";
+        }
+        leaf trusted {
+            aos-base-extn:nickname "trust";
+            type trust-type;
+            description
+                "Certificate trust - none, trusted and untrusted.";
+        }
+        uses aos-common-type:x509-standard-certificate-group;
+    }
+
+    /* Defining CA authority */
+
+    grouping certificate-authority-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type aos-common-type:key-string-pattern-type;
+            description
+                "Certificate authority name.";
+        }
+        leaf user-label {
+            aos-base-extn:nickname "usrlbl";
+            type aos-common-type:user-label-type;
+            description
+                "User label for CA authority.";
+        }
+        leaf certificate-enrollment-protocol-type {
+            aos-base-extn:nickname "crtenrol";
+            type certificate-enrollment-protocol-type;
+            description
+                "CMP protocol used for certificate enrollment";
+        }
+        leaf vendor {
+            aos-base-extn:nickname "vendor";
+            type vendor-type;
+            description
+                "Vendor type.";
+        }
+    } /* end of certificate-authority-group */
+
+    /* defining grouping for certificate-request-group send in CSR request */
+
+    grouping certificate-request-group {
+        leaf common-name {
+            aos-base-extn:nickname "cnm";
+            type string;
+        }
+        leaf alternative-ip {
+            aos-base-extn:nickname "altipadr";
+            type inet:ip-address;
+        }
+        leaf alternative-dns {
+            aos-base-extn:nickname "altdns";
+            type inet:domain-name;
+        }
+        leaf-list key-usage {
+            aos-base-extn:nickname "keyusg";
+            type key-usage-type;
+        }
+        leaf-list extended-key-usage {
+            aos-base-extn:nickname "exkeyusg";
+            type extended-key-usage-type;
+        }
+        leaf request-challenge {
+            aos-base-extn:nickname "reqch";
+            type string {
+                length "1..64";
+            }
+        }
+    }
+
+    /* defining grouping for certificate-signing-request */
+
+    grouping certificate-signing-request-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type aos-common-type:key-string-pattern-type;
+            description
+                "Certificate Signing Request (CSR) id.";
+        }
+        leaf status {
+            aos-base-extn:nickname "sts";
+            type csr-status-type;
+            config false;
+            description
+                "CSR status.";
+        }
+        leaf failed-csr-info {
+            aos-base-extn:nickname "failinf";
+            type string;
+            config false;
+            description
+                "CSR failed info description.";
+        }
+        uses certificate-request-group;
+    }
+
+    /* Defining auto-revocation-group */
+
+    grouping auto-revocation-group {
+        leaf-list url-list {
+            aos-base-extn:nickname "urls";
+            type inet:uri;
+            description
+                "Certification Revocation (CRL) address.";
+        }
+        leaf refresh-interval {
+            aos-base-extn:nickname "refresh";
+            type uint32;
+            units "hour";
+            description
+                "Refresh interval to used for CRL.";
+        }
+    } /* end of grouping auto-revocation-group */
+
+    /* Defining scep-group */
+
+    grouping scep-group {
+        leaf user {
+            aos-base-extn:nickname "user";
+            type string;
+            description
+                "User id to login to CA.";
+        }
+        leaf password {
+            aos-base-extn:nickname "passwd";
+            type string;
+        }
+        leaf domain {
+            aos-base-extn:nickname "domain";
+            type inet:domain-name;
+        }
+        leaf url {
+            aos-base-extn:nickname "url";
+            type inet:uri;
+            description
+                "CA authority URL.";
+        }
+        leaf message {
+            aos-base-extn:nickname "message";
+            type string;
+            description
+                "Some CA needs name CA in message ";
+        }
+    } /* end of grouping scep-group */
+
+    /* Defining certificate-application group */
+
+    grouping certificate-application-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type string;
+            description
+                "Certificate authority name.";
+        }
+        leaf application {
+            aos-base-extn:nickname "app";
+            type aos-common-type:certificate-application-type;
+            description
+                "Application using Certificate.";
+        }
+    } /* end of certificate-application-group */
+
+    grouping certificate-auto-renewal-group {
+
+        leaf auto-renewal-enabled {
+            aos-base-extn:nickname "enbl";
+            type boolean;
+            mandatory true;
+            description "Property determining if the automatic certificate renewal is active";
+        }
+
+        leaf renewal-threshold-unit {
+            aos-base-extn:nickname "rnwthru";
+            type renewal-threshold-unit-type;
+            mandatory true;
+        }
+
+        leaf renewal-threshold-days {
+            aos-base-extn:nickname "rnwthrd";
+            type uint16 {
+                range "0..365";
+            }
+            units "day";
+            default 90;
+            description 
+                "Time before expiration to initiate the renewal process expressed in days before expiration";
+        }
+
+        leaf renewal-threshold-percentage {
+            aos-base-extn:nickname "rnwthrp";
+            type uint8 {
+                range "0..100";
+            }
+            units "percent";
+            default 10;
+            description 
+                "Time before expiration to initiate the renewal process expressed in percentage of total validity time";
+        }
+
+        leaf retry-delay {
+            aos-base-extn:nickname "rtrdly";
+            type uint16 {
+                range "1..1000";
+            }
+            units "hour";
+            default 24;
+            description 
+                "The time to wait before re-try in case previous request failure";
+        }
+
+        leaf regenerate-private-key {
+            aos-base-extn:nickname "rgnprv";
+            type boolean;
+            default true;
+            description "Controls whether the renewal CSR should be linked to new private key.";
+        }
+
+        leaf priv-key-algorithm {
+            aos-base-extn:nickname "keyalg";
+            type key-algorithm-type;
+            default "rsa";
+            description
+                "Algorithm used to generate new private key";
+        }
+
+        leaf priv-key-length {
+            aos-base-extn:nickname "keylen";
+            type key-length-type;
+            default "length-2048";
+            description
+                "New private key length";
+        }
+
+        container retry-attempts-limit {
+            aos-base-extn:nickname "maxrtr";
+            description "Retry attempts limit";
+            choice retry-attempts-limit {
+                case unlimited {
+                      leaf unlimited {
+                          aos-base-extn:nickname "unlmtd";
+                          type empty;
+                          description "The number of retry attempts is unlimited";
+                      }
+		        }
+                case rate-limited {
+                    leaf value {
+                        aos-base-extn:nickname "val";
+                        type uint16 {
+                            range 1..100;
+                        }
+                        default "10";
+                        description "When the limit is reached, an alarm is raised.";
+                    }
+                }
+            }
+        }
+
+        leaf next-request-time {
+            aos-base-extn:nickname "nxrqtm";
+            type yang:date-and-time;
+            config false;
+            description
+                "Time of planned next request";
+        }
+
+        leaf last-request-time {
+            aos-base-extn:nickname "lastrqtm";
+            type yang:date-and-time;
+            config false;
+            description
+                "Time of last request";
+        }
+
+        leaf last-status {
+            aos-base-extn:nickname "lststs";
+            type auto-renewal-status-type;
+            description
+                "Status of the renewal operation";
+            config false;
+        }
+
+        leaf fail-info {
+            aos-base-extn:nickname "failinf";
+            type string;
+            config false;
+            description
+                "Error message of last request if failed";
+        }
+        
+        leaf failed-attempts {
+            aos-base-extn:nickname "failcnt";
+            type uint32;
+            config false;
+            description
+                "Number of already failed attempts.";
+        }
+
+    } /* end of certificate-auto-renewal-group */
+
+    /* FM identity definitions */
+
+    identity certificate {
+        aos-base-extn:nickname "cert";
+        aos-base-extn:identity-num "6037";
+        base fm-types:fm-entity-identity;
+        description
+            "FM entity for Certificate.";
+    }
+
+    /* FM condition definitions */
+
+    identity certificate-expiring {
+        aos-base-extn:nickname "cexpng";
+        aos-base-extn:identity-num "5278";
+        base fm-types:fm-condition-identity;
+        description
+            "Certificate is expiring soon.Additonal-info shall
+             contains expiration date.";
+    }
+
+    identity certificate-expired {
+        aos-base-extn:nickname "cexprd";
+        aos-base-extn:identity-num "5279";
+        base fm-types:fm-condition-identity;
+        description
+            "Certificate expired.";
+    }
+
+    identity certificate-valid-in-future {
+        aos-base-extn:nickname "cevldfu";
+        aos-base-extn:identity-num "33";
+        base fm-types:fm-condition-identity;
+        description
+            "Certificate Valid in Future";
+    }
+
+    identity certificate-revoked {
+        aos-base-extn:nickname "cerevok";
+        aos-base-extn:identity-num "5320";
+        base fm-types:fm-condition-identity;
+        description
+            "Certificate revoked.";
+    }
+
+    identity certificate-renewal-failed {
+        aos-base-extn:nickname "cernwfld";
+        aos-base-extn:identity-num "5326";
+        base fm-types:fm-condition-identity;
+        description
+            "Certificate renewal failed.";
+    }
+}

@@ -1,0 +1,87 @@
+module aos-core-ip-bgppm-data {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ip-bgppm-data";
+    yang-version 1.1;
+    prefix "acor-bgppm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-svcpm-data          { prefix "svcpm-data"; }
+    import aos-core-eqpm-data          { prefix "eqpm-data"; }
+    import aos-core-ippm-data          { prefix "ippm-data"; }
+    import aos-core-dcnpm-data       { prefix "dcn-bulk"; }
+    import aos-core-ip-bgp-types    { prefix "aos-core-ip-bgp-types"; }
+    import ietf-inet-types                   { prefix "inet"; }
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2021-05-28 {
+        description "Initial draft";
+    }
+
+    grouping bgp-instance-data-group {
+        container bgp {
+            description "BGP Protocol Instance";
+            list address-family {
+                description
+                    "BGP Address Family.";
+                key "address-family";
+                leaf address-family {
+                    type aos-core-ip-bgp-types:address-family-type;
+                }
+                list local-rib {
+                    description
+                        "Local RIB.";
+                    key "index";
+                    config false;
+                    uses aos-core-ip-bgp-types:bgp-rib-group;
+                }
+            }
+
+            list neighbor {
+                description
+                    "BGP neighbor.";
+
+                key "remote-address";
+
+                leaf remote-address {
+                    type inet:ip-address;
+                }
+
+                list neighbor-address-family {
+                    description
+                        "Neighbor Address Family.";
+                    key "address-family";
+                    leaf address-family {
+                        type aos-core-ip-bgp-types:address-family-type;
+                    }
+                    list in-rib {
+                        description
+                            "In RIB.";
+                        key "index";
+                        config false;
+                        uses aos-core-ip-bgp-types:bgp-rib-group;
+                    }
+                    list out-rib {
+                        description
+                            "Out RIB.";
+                        key "index";
+                        config false;
+                        uses aos-core-ip-bgp-types:bgp-rib-group;
+                    }
+                }
+            }
+        }
+    }
+
+    /* xpath definition */
+    augment /bulk:bulk-data/me-bulk:managed-element/dcn-bulk:system-router/dcn-bulk:control-plane-protocols {
+        uses bgp-instance-data-group;
+    }
+
+    augment "/bulk:bulk-data/me-bulk:managed-element/svcpm-data:subnetwork/svcpm-data:snc/ippm-data:virtual-router-function/ippm-data:control-plane-protocols" {
+        uses bgp-instance-data-group;
+    }
+} /* end of aos-core-ip-bgppm-data module */

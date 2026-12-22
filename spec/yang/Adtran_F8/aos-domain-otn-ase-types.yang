@@ -1,0 +1,56 @@
+module aos-domain-otn-ase-types {
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn-ase-types";
+   prefix "adom-asetypes";
+   aos-base-extn:nickname otnasety;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions     { prefix "aos-base-extn";}
+
+   organization      "Adva Optical Networking";
+   description       "AOS generic model - ase test function for
+                      optical amplifiers.";
+
+   revision 2021-03-25 {
+      description "[WDMDEV-167361] ase test mode for optical amplifiers";
+   }
+
+   typedef ase-mode-enable-type {
+      aos-base-extn:nickname "asenablt";
+      type enumeration {
+         enum enable { aos-base-extn:nickname "enable"; value 1;}
+            /* enabled permitted only when isst contains mt   */
+         enum disable { aos-base-extn:nickname "disable"; value 2;}
+            /* default value. Must be disabled befor mt can be released */
+      }
+      description "Control type to enable/disable ase test mode.";
+   }
+
+    typedef ase-mode-status-type {
+      aos-base-extn:nickname "asestaty";
+      type enumeration {
+         enum active { aos-base-extn:nickname "active"; value 1;}
+            /* when los-p is true & MA is true & ase-mode-enable is enable */
+         enum inactive { aos-base-extn:nickname "inactive"; value 2;}
+            /* when los-p is false & MA is true & ase-mode-enable is enable */
+         enum disabled { aos-base-extn:nickname "disabled"; value 3;}
+            /* when ase-mode-enable is disable */
+      }
+      description "Status of ase test mode.";
+   }  
+
+   grouping ase-test-mode-group {
+      leaf ase-mode-enable {
+         aos-base-extn:nickname "enblase";
+         type ase-mode-enable-type;
+         default disable;
+         description "Enable/disable ase-mode. See constraints in typedef";
+      }
+      leaf ase-mode-status {
+         aos-base-extn:nickname "statase";
+         type ase-mode-status-type;
+         config false;
+         description "Current mode status. See definition in typedef";
+      }
+   }
+
+}/* end of module aos-domain-otn-ase-types */

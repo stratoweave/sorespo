@@ -1,0 +1,396 @@
+module aos-core-service-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-service-types";
+    prefix "acor-svct";
+    aos-base-extn:nickname svct;
+   
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-facility-types    { prefix "fac-type"; }
+   import aos-core-common-types { prefix "common-types"; }
+
+   
+   organization      "Adva Optical Networking";
+   
+   description       "Core Common type used in Multilayer Connectivity Model.";
+
+   revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+   }
+
+   typedef direction-type {
+       aos-base-extn:nickname "dircn";
+       type enumeration {
+           enum uni-directional { aos-base-extn:nickname uni;value 1;}
+           enum bi-directional  { aos-base-extn:nickname bi;value 2;}
+       }
+       description "connection direction is local scope to service model.
+           uni-directional  : uni directional;
+           bi-directional   : bi  directional";
+   }
+
+   identity snc-type-identity {
+      aos-base-extn:nickname "snctype";
+      description "AOS base for extending SNC type";
+   }
+   
+   identity snc-type-simple {
+      aos-base-extn:nickname "simple";
+      aos-base-extn:identity-num 1;
+      base "snc-type-identity";
+      description "For simple two-ended connection operation where there is
+	   one aend entity and one zend entity.If the direction is
+           bidirectional,there is no implied relationship between the aend
+           and zend. If the direction is unidirectional there is an implicit
+           signal flow from the aend to the zend.";
+      reference "MTOSI SD1-36_SNC_Types section 2.2.1 Figure 2-1 ST_SIMPLE";
+   }
+
+   identity p2p-flow {
+      aos-base-extn:nickname "p2pflow";
+      aos-base-extn:identity-num 2;
+      base "snc-type-identity";
+      description "In p2p-flow, a-end-tplist attribute flow end-points.
+           z-end-list attribute not supported.Directional is always 
+           bidirectional.";
+   }
+
+   identity snc-type-add-drop-z {
+      aos-base-extn:nickname "adz";
+      aos-base-extn:identity-num 3;
+      base "snc-type-identity";
+      description "For connections involving an add/drop operation that have
+           three ends, one signal on the aend and two signals in the zend.
+	   If the direction is bidirectional, there is an implicit bridge
+	   starting at the aend entity. There is a selector between the zend
+	   and aend the state of which is not conveyed by the SNC. The selector
+	   is controlled externally. If the direction is unidirectional there
+	   is an implicit bridge starting at the aend entity.";
+      reference "MTOSI SD1-36_SNC_Types section 2.2.1 Figure 2-3 ST_ADD_DROP_Z";
+   }
+   
+   identity mp-flow {
+      aos-base-extn:nickname "mpflow";
+      aos-base-extn:identity-num 4;
+      base "snc-type-identity";
+      description "Multi-point to multi-point (MP2MP) connection between any
+           of the aend list entries. The zend is not used. Bidirectional is
+	   supported. Unidirectional is not supported. ADVA proprietary.";
+   }
+
+   identity snc-type-add-drop-a {
+      aos-base-extn:nickname "ada";
+      aos-base-extn:identity-num 5;
+      base "snc-type-identity";
+      description "For connections involving an add/drop operation that have
+	   three ends, two signals on the aend and one signal in the zend.
+           If the direction is bidirectional, there is an implicit bridge
+	   starting at the zend entity. There is a selector between the aend
+	   and zend the state of which is not conveyed by the SNC. The selector
+	   is controlled externally. If the direction is unidirectional the
+	   aend always represents the ingress traffic to the SNC and the zend
+           egress. The snc-type does not convey information about the internal
+           structure of the selector starting at the aend which is controlled
+           externally.";
+      reference "MTOSI SD1-36_SNC_Types section 2.2.1 Figure 2-2 ST_ADD_DROP_A";
+   }
+   
+   typedef snc-type-type {
+      aos-base-extn:nickname "snctype";
+      type identityref {
+         base "snc-type-identity";
+      }
+      description "This enumeration data type defines the SNC type of an SNC
+           including both MTOSI definitions and ADVA specific types.";
+      reference "MTNM 3.5: SD1-36_SNC_Types section";
+   }
+
+   /* Link Type for a TL */
+   identity link-type-identity {
+      aos-base-extn:nickname "lnktype";
+      description "AOS base for extending different layers.";
+   }
+   
+   identity link-type-logical {
+      aos-base-extn:nickname "logical";
+      aos-base-extn:identity-num 1;
+      base "link-type-identity";
+   }
+   
+   identity link-type-physical {
+      aos-base-extn:nickname "physical";
+      aos-base-extn:identity-num 2;
+      base "link-type-identity";
+   }
+   
+   /*** typedefs of extensible enums  (identityref) ***/
+   typedef link-type-type {
+      aos-base-extn:nickname "lnktype";
+      type identityref {
+         base "link-type-identity";
+      }
+      description
+      "This enumeration data type defines the link type 
+            of a TL.";
+   }
+
+   /* Attribute Groups */
+   grouping link-group {
+      leaf direction {
+         aos-base-extn:nickname "dirn";
+         type fac-type:directionality-type;
+	 status deprecated;
+         description "The direction";
+      }
+      leaf layer {
+         aos-base-extn:nickname "lyr";
+         type fac-type:layer-type;
+      }
+      leaf user-label {
+         aos-base-extn:nickname "usrlbl";
+         type common-types:user-label-type;
+	 default "";
+         description "Link name assigned by the user.";
+      }
+   }
+   
+   grouping link-connection-group {
+      description "Represents the transfer of CI across a Logical Link, 
+           or between two endpoints of the same Layer Rate.";
+      
+      leaf id {
+         aos-base-extn:nickname "lcid";
+         type string;
+      }
+      leaf name {
+         aos-base-extn:nickname "lcname";
+         type string;
+      }
+      /*
+      leaf aend {
+         aos-base-extn:nickname "aend";
+         type instance-identifier {
+            aos-extn:mo-reference "/aos-core-tp:connection-termination-point";
+         }
+         mandatory true;
+      }
+      leaf zend {
+         aos-base-extn:nickname "zend";
+         type instance-identifier {
+            aos-extn:mo-reference "/aos-core-tp:connection-termination-point";
+         }
+         mandatory true;
+      }
+      */
+      leaf link-direction {
+         aos-base-extn:nickname "lcdirn";
+         type direction-type;
+         default "bi-directional";
+         description "uni-directional or bi-directional Link Connection";
+      }
+      uses link-group;
+   }
+
+   grouping topological-link-group {
+      description "Topological Link represents a Physical Link 
+           (transmission media) or a G.805 Trail (or a Trail like entity 
+	   without termination). At any physical layer, the fiber or electrical
+	   transmission media is a TL of type Physical.At all other layers,TL 
+	   is of type Trail.";
+           
+      leaf id {
+         aos-base-extn:nickname "tlid";
+         type string;
+      }
+      leaf name {
+         aos-base-extn:nickname "tlname";
+         type string;
+      }
+      leaf link-type {
+         aos-base-extn:nickname "lnktype";
+         type link-type-type;
+         default link-type-physical;
+      }
+      /*
+      leaf aend {
+         aos-base-extn:nickname "aend";
+         type instance-identifier;
+         mandatory true;
+	 description "aend can be logical-interface or physical-interface or
+	      remote interface.";
+      }
+      leaf zend {
+         aos-base-extn:nickname "zend";
+         type instance-identifier;
+         mandatory true;
+	 description "aend can be logical-interface or physical-interface or
+	      remote interface.";
+      }
+      */
+      leaf tl-direction {
+         aos-base-extn:nickname "tldirn";
+         type direction-type;
+         default "bi-directional";
+         description "A uni-directional or a bi-directional topological link.";
+      }
+      uses link-group;
+   }
+
+   /* grouping trail definition */
+   grouping trail-group {
+      leaf id {
+          aos-base-extn:nickname "trlid";
+          type string;
+      }
+
+      leaf name {
+          aos-base-extn:nickname "trlname";
+          type string;
+      }
+
+      leaf trail-direction {
+         aos-base-extn:nickname "trldirn";
+         type direction-type;
+         default "bi-directional";
+         description "uni-directional or bi-directional Trail";
+      }
+      uses link-group;
+   }
+
+   /* SNC common grouping definition */
+   grouping subnetwork-connection-group {
+      leaf entity-name {
+         aos-base-extn:nickname "entname"; 
+         type string;
+      }
+      leaf user-label {
+         aos-base-extn:nickname "usrlbl";
+         type common-types:user-label-type;
+         default "";
+         description "Subnetwork connection name assigned by the user.";
+      }
+      leaf is-fixed {
+         aos-base-extn:nickname "fixed"; 
+         type boolean;
+      }
+      leaf is-bundled {
+         aos-base-extn:nickname "bundled"; 
+	 status obsolete;
+         type boolean;
+      }
+      leaf snc-type {
+         aos-base-extn:nickname "snctype";
+         type snc-type-type;
+         description "Subnetwork connection type.";
+      }
+      leaf layer {
+         aos-base-extn:nickname "layer"; 
+         type fac-type:layer-type;
+      }
+      leaf direction {
+         aos-base-extn:nickname "dirn";
+         type fac-type:directionality-type;
+	 status deprecated;
+         description "The direction";
+      }
+      leaf snc-direction {
+         aos-base-extn:nickname "sncdirn";
+         type direction-type;
+         default "bi-directional";
+         description "Indicates whether the subnetwork connection
+                      is uni-directional or bi-directional.";
+      }
+      
+      /*
+      leaf-list aend-tp-list {
+         aos-base-extn:nickname "aendlist"; 
+         type instance-identifier;
+         description "List of TPs participating in SNC for A End";
+      }
+      leaf-list zend-tp-list {
+         aos-base-extn:nickname "zendlist"; 
+         type instance-identifier;
+         description "List of TPs participating in SNC for Z End. In case
+	      of SNC type elan Z-end list is empty. In case of snc type
+	      etree, z-end is the list of tp";
+      }
+      */
+
+   }
+
+   /* cross-connect common grouping */
+   grouping cross-connect-group {
+      leaf entity-name {
+         aos-base-extn:nickname "ent"; 
+         type string;
+      }
+      leaf is-fixed {
+         aos-base-extn:nickname "fixed"; 
+         type boolean;
+      }
+      leaf layer {
+         aos-base-extn:nickname "layer"; 
+         type fac-type:layer-type;
+      }
+      leaf direction {
+         aos-base-extn:nickname "dirn";
+         type fac-type:directionality-type;
+	 status deprecated;
+         description "The direction";
+      }
+      leaf crs-direction {
+         aos-base-extn:nickname "crsdirn";
+         type direction-type;
+         default "bi-directional";
+         description "Uni-directional or bi-directional cross connection.";
+      }
+   }
+
+   /* internal-cross-connection-group common grouping */
+   grouping internal-fix-connection-group {
+      leaf ix {
+         aos-base-extn:nickname "ix";
+         type uint16;
+      }
+      leaf ifixconn-direction {
+         aos-base-extn:nickname "ifcdirn";
+         type direction-type;
+         default "bi-directional";
+         description "Directionality of connections in the matrix.";
+      }
+   }
+
+   /* SN common grouping */
+   grouping subnetwork-group {
+      
+      leaf id {
+         aos-base-extn:nickname "name"; 
+         type string;
+         description
+            "Id/name of the subnetwork, key in the sn list under one entity.";
+      }
+      
+      leaf layer-rate {
+         aos-base-extn:nickname "layer"; 
+         type fac-type:layer-type;
+         description "A layer associated with the subnetwork.";
+      }
+
+      leaf user-label {
+         aos-base-extn:nickname "usrlbl";
+         type common-types:user-label-type;
+         default "";
+         description "name for SNC as specified by a 
+                      user/operator and saved in database.";
+      }
+      /* equipment moc instance-identifier which contains SN */
+      /*
+      leaf associated-equipment {
+         aos-base-extn:nickname "supeqp"; 
+         type instance-identifier;
+      }
+      */
+   }/* SN mo-class */ 
+   
+}/* module aos-core-service-types */ 

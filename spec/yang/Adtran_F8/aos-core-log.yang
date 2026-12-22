@@ -1,0 +1,189 @@
+module aos-core-log {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-log";
+    prefix  "acor-log";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-event-types      { prefix "evt-type"; }
+    import aos-core-log-types        { prefix "log-type"; }
+    import aos-core-fm-types         { prefix "fm-types";}
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Log model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+  grouping log-config-group {
+         description "Log configuration group.";
+         list log {
+	     uses log-type:log-group;
+             key "category";
+             /* copy log to remote server */
+             action copy-to-remote {
+	        input {
+                  container file-transfer-params {
+                     uses aos-core-common:file-transfer-params;
+                  }
+                  leaf remote-file {
+                       type string;
+                       mandatory false;
+                  }
+	        }
+                output {
+                  uses aos-core-common:async-action-result-group;
+                }
+             }
+             /* clear certain log categories */
+             action clear-log {
+               description "Clear Log categories - such as event, alarm,
+                  audit log.";
+             }
+         }
+   }/* end of log-config-group */
+
+  grouping system-log-state-group {
+         list log {
+             leaf category {
+                 type evt-type:event-category-type;
+                 description "Event category type.";
+             }
+             key "category";
+	     config false;
+             list log-entry {
+                 description "List contains log per event category types.";
+                 uses log-type:common-log-group;
+                 key "event-id";
+                 config false;
+		 /*
+		 container user-info {
+		    presence "Audit and Security log";
+                    uses log-type:user-log-info-group;
+	         }
+		 */
+		 container alarm-info {
+		    presence "Alarm log info";
+		    leaf alarm-uri {
+                        type instance-identifier {
+			    require-instance false;
+			}
+			description "Log record may point to Xpath which may not
+			    exists in system - for example alarm may not be 
+			    active in the system but alarm log-record may 
+			    contain the xpath of non-existent alarm entity!.";
+		    }
+		    uses fm-types:alarm-group;
+	          }
+             }
+             list ne-log-entry {
+                 uses log-type:ne-category-log-group;
+                 key "log-id";
+                 config false;
+		 /*
+		 container user-info {
+		    when "category = ('/evt-type:event-category-type:audit' or '/evt-type:event-category-type:security')";
+		    presence "Audit and Security log";
+                    uses log-type:user-log-info-group;
+	         }
+		 */
+		 container alarm-info {
+		    when "category = '/evt-type:event-category-type:alarm'";
+		    presence "Alarm log info";
+		    leaf alarm-uri {
+                        type instance-identifier {
+			    require-instance false;
+			}
+			description "Log record may point to Xpath which may not
+			    exists in system - for example alarm may not be 
+			    active in the system but alarm log-record may 
+			    contain the xpath of non-existent alarm entity!.";
+		    }
+		    uses fm-types:alarm-group;
+	          }
+             }
+       }
+   }/* end of system-log-group */
+
+    /* ACTIONS */
+    rpc copy-to-remote {
+        status deprecated;
+	input {
+            leaf target-entity { 
+                type instance-identifier;
+	        mandatory true;
+                description "Pointer to log object.";
+            }
+            container file-transfer-params {
+                uses aos-core-common:file-transfer-params;
+            }
+            leaf remote-file {
+               type string;
+               mandatory false;
+            }
+	}
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc copy-to-remote  */
+
+    rpc clear-log {
+        status deprecated;
+	input {
+            leaf target-entity { 
+                type instance-identifier;
+	        mandatory true;
+                description "Pointer to log object";
+            }
+        }
+    }/* end of rpc clear  */
+
+    /* NOTIFICATIONS */
+    notification copy-to-remote-notif {
+    }/* end of notification copy-to-remote-notif  */
+
+    notification clear-log-notif {
+       leaf target-entity { 
+           type instance-identifier;
+	   mandatory true;
+           description "Pointer to log object";
+       }
+       uses evt-type:common-event-grouping;
+       leaf status {
+           type int32;
+           description "This carries status of failure.";
+        }
+        leaf detail {
+            type string;
+            description "This carries the detail of failure.";
+        }
+    }/* end of notification copy-log-notif  */
+
+    /* Syslog server activated notification */
+    notification syslog-server-certifcate-activated {
+       leaf target-entity { 
+           type instance-identifier;
+	   mandatory true;
+           description "Xpath of syslog entity";
+       }
+       uses evt-type:common-event-grouping;
+    }/* end of notification syslog-certificate-activated  */
+
+    /* Syslog server transfer notification */
+    notification copy-root-certificate-notif {
+       leaf target-entity { 
+           type instance-identifier;
+	   mandatory true;
+           description "Xpath of syslog entity";
+       }
+       leaf status {
+	   type aos-core-common:common-action-status-type;
+	   description "notification includes status of certifcate transfer.";
+       }
+       uses evt-type:common-event-grouping;
+    }/* end of notification copy-root-certificate-notif  */
+
+
+}/*** module aos-core-log ***/ 

@@ -1,0 +1,2863 @@
+module aos-core-eq-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-eq-types";
+    prefix "acor-eqtt";
+    aos-base-extn:nickname eqtypes;
+    
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import ietf-yang-types     { prefix "yang"; }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-fm-types   { prefix "fm-types";}
+    import aos-core-pm-types   { prefix "pm-types";}
+    import aos-core-common-types { prefix "common-types";}
+
+    organization    "Adva Optical Networking";
+    
+    description     "data type definition used in AOS Core Equipment CIM Mode.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    
+    revision 2016-12-20 {
+      description "Initial draft";
+    }
+
+    /*
+    In the following section we have the need to define several extensible 
+    enumerations. 
+    */
+
+
+    /* equipment-holder-category identity */
+    identity equipment-holder-category {
+        aos-base-extn:nickname "eqh";
+        description 
+            "Base equipment holder category that can be extended 
+             for different categories of equipment holders.";
+    }
+
+    identity rack-category {
+        aos-base-extn:nickname "rack";
+        aos-base-extn:identity-num 1;
+        base "equipment-holder-category";
+        description "A rack.";
+    }
+
+    identity shelf-category {
+        aos-base-extn:nickname "shelf";
+        aos-base-extn:identity-num 2;
+        base "equipment-holder-category";
+        description "A shelf.";
+    }
+
+    identity slot-category {
+        aos-base-extn:nickname "slot";
+        aos-base-extn:identity-num 3;
+        base "equipment-holder-category";
+        description "A traffic slot equipment holder.";
+    }
+
+    identity plug-holder-category {
+        aos-base-extn:nickname "plgh";
+        aos-base-extn:identity-num 4;
+        base "equipment-holder-category";
+        description "A plug holder category.";
+    }  
+
+    identity unmanaged-shelf-category {
+        aos-base-extn:nickname "umgdsh";
+        aos-base-extn:identity-num 5;
+        base "equipment-holder-category";
+        description "A unmanaged shelf which is detected but not yet
+	     provisioned.";
+    }
+
+    typedef equipment-holder-category-type {
+        aos-base-extn:nickname "eqh";
+        type identityref {
+            base "equipment-holder-category";
+        }
+        description "Typedef to hold extensible enums of 
+              equipment-holder category (shelf, slot plgh etc..).";
+    }
+
+    /* slot-type-identity */
+    identity slot-type-identity {
+        aos-base-extn:nickname "sltype";
+        description "Base identity for generic slot type that can be extended 
+             for different slot types of slot.";
+    }
+
+    identity mgmt-slot-identity {
+        aos-base-extn:nickname "mgmtslot";
+        aos-base-extn:identity-num 1;
+        base "slot-type-identity";
+        description "identity for mgmt slot.";
+    }
+
+    identity generic-slot-identity {
+        aos-base-extn:nickname "genslot";
+        aos-base-extn:identity-num 2;
+        base "slot-type-identity";
+        description "identity for generic slot.";
+    }
+
+    identity psu-slot-identity {
+        aos-base-extn:nickname "psuslot";
+        aos-base-extn:identity-num 3;
+        base "slot-type-identity";
+        description "identity for psu slot.";
+    }
+
+    identity fan-slot-identity {
+        aos-base-extn:nickname "fanslot";
+        aos-base-extn:identity-num 4;
+        base "slot-type-identity";
+        description "identity for fan slot.";
+    }
+
+    identity external-slot-identity {
+        aos-base-extn:nickname "extslot";
+        aos-base-extn:identity-num 5;
+        base "slot-type-identity";
+        description
+            "identity for external slot, e.g. managed via CEM interconnect port.";
+    }
+
+    identity alien-slot-identity {
+        aos-base-extn:nickname "alinslot";
+        aos-base-extn:identity-num 6;
+        base "slot-type-identity";
+        description
+            "identity for alien interfaces";
+    }    
+
+    identity unmanaged-slot-identity {
+        aos-base-extn:nickname "unmgslot";
+        aos-base-extn:identity-num 7;
+        base "slot-type-identity";
+        description
+            "identity for unmanaged slots, i.e. HW is not visible to system";
+    }    
+
+    typedef slot-type {
+        aos-base-extn:nickname "sltype";
+        type identityref {
+            base "slot-type-identity";
+        }
+        description "Typedef to hold extensible enums of slot-types 
+	     (generic slot, psu slot, fan slot,cem slot, timing etc..).";
+    }
+
+    /* plug-holder-type-identity */
+    identity plug-holder-type-identity {
+        aos-base-extn:nickname "plghtyp";
+        description "Base identity for plug holder type that can be extended 
+             for different plug-holder.";
+    }
+
+    identity sfp-plgh {
+        aos-base-extn:nickname "sfp";
+        aos-base-extn:identity-num 1;
+        base "plug-holder-type-identity";
+        description
+           "SFP Plug holder which can take
+            SFP, SFP+, SFP28, SFP56 Plugs.";
+    }
+
+    identity cfp-plgh {
+        aos-base-extn:nickname "cfp";
+        aos-base-extn:identity-num 2;
+        base "plug-holder-type-identity";
+        description "CFP Plug holder which can take CFP Plugs.";
+    }
+
+    identity qsfp-plgh {
+        aos-base-extn:nickname "qsfp";
+        aos-base-extn:identity-num 3;
+        base "plug-holder-type-identity";
+        description
+           "QSFP Plug holder which can take
+            QSFP10, QSFP14, QSFP28, and QSFP56 Plugs.";
+    }
+
+    identity cfp2-plgh {
+        aos-base-extn:nickname "cfp2";
+        aos-base-extn:identity-num 4;
+        base "plug-holder-type-identity";
+        description "CFP2 Plug holder which can take CFP2 Plugs.";
+    }
+
+    identity qsfpdd-plgh {
+        aos-base-extn:nickname "qsfpdd";
+        aos-base-extn:identity-num 5;
+        base "plug-holder-type-identity";
+        description
+           "QSFP double density plug holder which can take 
+            QSFP28-DD, QSFP56-DD, and QSFPn Plugs.";
+    }
+
+    identity xfp-plgh {
+        aos-base-extn:nickname "xfp";
+        aos-base-extn:identity-num 6;
+        base "plug-holder-type-identity";
+        description "XFP plug holder which can take XFP Plugs.";
+    }
+
+    identity sfpdd-plgh {
+        aos-base-extn:nickname "sfpdd";
+        aos-base-extn:identity-num 7;
+        base "plug-holder-type-identity";
+        description
+           "SFP double density plug holder which can take
+            SFP28-DD, SFP56-DD and SFPn Plugs.";
+    }
+
+    typedef plgh-type {
+        aos-base-extn:nickname "plghtyp";
+        type identityref {
+            base "plug-holder-type-identity";
+        }
+        description "Typedef to hold extensible enums of 
+              plug-holder-type.";
+    }
+
+
+    /* extensible enum: base (shell) identity for 
+       concrete provisioned shelf types to be extended by 
+       real products. 
+    */
+    identity shelf-eq-type-identity {
+        aos-base-extn:nickname "sheqtype";
+        description 
+            "it is shelf equipment type which sellable item. Unlike slot eqh,
+	     shelf is holder as well a equipment which sellable.";
+    }
+
+    typedef shelf-eq-type {
+        aos-base-extn:nickname "sheq";
+        type identityref {
+            base "shelf-eq-type-identity";
+        }
+        description
+            "this shelf-equipment-type defined for shelf equipment MOC
+             underlying enum or identity construct is hidden.";
+    }
+
+    /* extensible enum: provisioned states for slot and 
+       plug-holder 
+    */
+    identity eqh-provision-state {
+        aos-base-extn:nickname "provst";
+        description "Equipment Holder provisioned state extensible enum";
+    }
+        
+    identity eqh-unprovision {
+        aos-base-extn:nickname "unprov";
+        aos-base-extn:identity-num 1;
+        base "eqh-provision-state";
+        description "Equipment is not provisioned in slot.";
+    }
+    
+    identity eqh-provision {
+        aos-base-extn:nickname "prov";
+        aos-base-extn:identity-num 2;
+        base "eqh-provision-state";
+        description
+            "There is equipment provisioned in this slot. The leftmost slot 
+             of any card is updated with the assigned state, the remaining 
+             slots are set to un-available for further provisioning.";
+    }
+    
+    identity eqh-unavailable {
+        aos-base-extn:nickname "unavail";
+        aos-base-extn:identity-num 3;
+        base "eqh-provision-state";
+        description
+            "Slots being occupied by multislot cards and which is not 
+             leftmost slot.  These slots are basically 'covered' by 
+             multi-slot cards.";
+    }
+    
+    typedef eqh-provision-state-type {
+        aos-base-extn:nickname "provst";
+        type identityref {
+            base "eqh-provision-state";
+        }
+        description
+            "This data type is encapsulating the extensible enumeration  
+            for eqh provisioned state .";
+    }
+       
+    /* equipment-category extensible enum */
+    identity equipment-category {
+        aos-base-extn:nickname "eq";
+        description 
+            "Base equipment category that may be extended 
+             for different categories of equipment. This category serves one 
+             purpose: 
+             The user has to select the category first and then 
+             he can select the concrete type of equipment.";
+    }
+
+    identity card-category {
+        aos-base-extn:nickname "card";
+        aos-base-extn:identity-num 1;
+        base "equipment-category";
+        description
+            "A card category for traffic bearing card.";
+    }
+
+    identity plug-category {
+        aos-base-extn:nickname "plg";
+        aos-base-extn:identity-num 2;
+        base "equipment-category";
+        description "A category of various plug type equipment.";
+    }
+
+
+    identity usb-device-category {
+        aos-base-extn:nickname "usb";
+        aos-base-extn:identity-num 3;
+        base "equipment-category";
+        description "A category of various usb device,storage,network interface
+	             dongle etc. equipment.";
+    }
+
+    typedef usb-device-category-type {
+        aos-base-extn:nickname "usbtype";
+        type identityref {
+            base "equipment-category";
+        }
+        description
+            "This type is encapsulating the enumeration  construct so that 
+             underlying enum or identity construct is hidden.";
+    }
+
+    typedef equipment-category-type {
+        aos-base-extn:nickname "eq";
+        type identityref {
+            base "equipment-category";
+        }
+        description "Typedef to hold extensible enums of 
+              equipment category (card, psu, fan, plug etc..)";
+    }
+
+    /* extensible enum for base card-type */
+    identity card-type-identity {
+        aos-base-extn:nickname "type";
+        description 
+             "Base card type that may be extended for the purpose of 
+             provisioning a specific card type in a given slot. It serves
+             the need for being able to pre-provision specific card types 
+             in the NE, as well as being able to identify card (inventory)
+             when card is found to be inserted.";
+    }
+
+    identity card-type-none {
+        aos-base-extn:nickname "cnone";
+        aos-base-extn:identity-num 1;
+        base "card-type-identity";
+        description 
+             "when slot is un-equipped/empty, inserted-card-type field
+	     shall gets this identity value."; 
+    }
+
+    typedef card-type {
+        aos-base-extn:nickname "type";
+        type identityref {
+            base "card-type-identity";
+        }
+        description "Typedef to hold extensible enums of 
+              card concrete types (ECM, CEM, QuadFlex, etc..)";
+    }
+
+    /* extensible enum for base plug-type */
+    identity plug-type-identity {
+        aos-base-extn:nickname "plgtyp";
+        description 
+             "Base plug type that may be extended for the purpose of 
+             provisioning a specific plg type in a given plug-holder. It serves
+             the need for being able to pre-provision specific plug types 
+             in plug-holder, as well as being able to identify plug (inventory)
+             when plug is found to be inserted.";
+    }
+
+    identity plug-type-none {
+        aos-base-extn:nickname "plgnone";
+        aos-base-extn:identity-num 1;
+        base "plug-type-identity";
+        description 
+             "when plug-holder is un-equipped/empty, inserted-plug-name field
+	     shall gets this identity value."; 
+    }
+
+    identity sfp {
+        aos-base-extn:nickname "sfp";
+        aos-base-extn:identity-num 2;
+        base "plug-type-identity";
+        description 
+             "SFP plug";
+    }
+
+    identity sfp-plus {
+        aos-base-extn:nickname "sfpp";
+        aos-base-extn:identity-num 3;
+        base "plug-type-identity";
+        description 
+             "SFP+ plug";
+    }
+
+    identity xfp {
+        aos-base-extn:nickname "xfp";
+        aos-base-extn:identity-num 4;
+        base "plug-type-identity";
+        description 
+             "XFP plug";
+    }
+
+    identity cfp {
+        aos-base-extn:nickname "cfp";
+        aos-base-extn:identity-num 5;
+        base "plug-type-identity";
+        description 
+             "CFP plug";
+    }
+
+    identity qsfp {
+        aos-base-extn:nickname "qsfp";
+        aos-base-extn:identity-num 6;
+        base "plug-type-identity";
+        description 
+             "QSFP plug";
+    }
+
+    identity qsfp28 {
+        aos-base-extn:nickname "qsfp28";
+        aos-base-extn:identity-num 7;
+        base "plug-type-identity";
+        description 
+             "QSFP28 plug";
+    }
+
+    identity UNKNOWN {
+        aos-base-extn:nickname "unk";
+        aos-base-extn:identity-num 8;
+        base "plug-type-identity";
+        description 
+             "UNKNOWN value is displayed if plug-type can't be read or 
+	      MSA detect unknown plug ";
+    }
+
+    typedef plug-type {
+        aos-base-extn:nickname "plgtyp";
+        type identityref {
+            base "plug-type-identity";
+        }
+        description "Typedef to hold extensible enums of 
+              concrete plug types";
+    }
+
+    /* extensible enum for base usb-type */
+    identity usb-type-identity {
+        aos-base-extn:nickname "usbtyp";
+        description 
+             "Base usb type that may be extended for the purpose of 
+             provisioning a specific usb device."; 
+    }
+
+    identity usb-type-none {
+        aos-base-extn:nickname "usbnone";
+        aos-base-extn:identity-num 1;
+        base "usb-type-identity";
+        description 
+             "when usb-holder is un-equipped/empty, inserted-plug-name field
+	     shall gets this identity value."; 
+    }
+
+    typedef usb-type {
+        aos-base-extn:nickname "usbtyp";
+        type identityref {
+            base "usb-type-identity";
+        }
+        description "Typedef to hold extensible enums of 
+              concrete usb types";
+    }
+
+    /* extensible enum for base environment-identity */
+    identity environment-identity {
+        aos-base-extn:nickname "envi";
+        description
+           "Identity to define types of environment for shelf deployment.";
+    }
+    identity central-office {
+        aos-base-extn:nickname "ctraloff";
+        aos-base-extn:identity-num 1;
+        base "environment-identity";
+        description "Installation in telecommunication central office.";
+    }
+    identity street-cabinet {
+        aos-base-extn:nickname "strcab";
+        aos-base-extn:identity-num 2;
+        base "environment-identity";
+        description "Installation in street cabinet.";
+    }
+    typedef environment-type {
+       aos-base-extn:nickname "envt";
+       type identityref {
+          base "environment-identity";
+       }
+       description
+          "Typedef to hold extensible enums of environment types.";
+    }
+
+    typedef street-cabinet-type {
+       aos-base-extn:nickname "strcabt";
+       type enumeration {
+          enum low {aos-base-extn:nickname "low"; value 1;}
+          enum high {aos-base-extn:nickname "high"; value 2;}
+       }
+       description "Additional type specific to street-cabinet enviroment.";
+   }
+
+    /* Data types used in Plug Physical Inventory */
+
+    /* change rate-type to string-encoded integers instead of identity:
+       refer to defect artf221212 for detail discussion */
+
+    typedef rate-type {
+        aos-base-extn:nickname "rate";
+        type string {
+            pattern "[1-9][0-9]*|[a-z0-9][-_a-z0-9]*";
+        }
+        description
+            "Typedef for defining a data rate.
+             Values are positive integers in megabits per second.
+             They are coded in strings without spaces, periods, commas or
+             trailing zeros, e.g. '2666', '10709' (format may be extended in
+             future to also accommodate data rate ranges).
+             Alternatively, values can also be a string specifying a signal type
+             instead of its numeric data rate. This can be used e.g. to distinguish
+             different signal types that happen to have the same data rate.
+             In this case recommendation is to use the same string as used for the
+             ctp entity-name for that signal (e.g. et100zr).
+            ";
+    }
+
+    /* 
+        ADVA Reach parameter.Programmed value must be compatiable with reach
+	value programmed in plug physical inventory.
+    */
+    identity reach-identity {
+        aos-base-extn:nickname "reach";
+        description "This extensible identity allows for enumerations for
+                     both provisioned reach and inventory reach values.";
+    }
+
+    identity intra-office-reach {
+      aos-base-extn:nickname "intra";
+      aos-base-extn:identity-num 1;
+      base "reach-identity";
+      description "Intra Office 0.5-5km (850nm, MM fiber)";
+    }    
+
+    identity short-reach {
+      aos-base-extn:nickname "short";
+      aos-base-extn:identity-num 2;
+      base "reach-identity";
+      description "Short 5-30km (1310nm, SM fiber)";
+    }    
+
+    identity long-reach {
+      aos-base-extn:nickname "long";
+      aos-base-extn:identity-num 4;
+      base "reach-identity";
+      description "Long 30-70km (1500nm, SM fiber)";
+    }    
+
+    identity very-long-reach {
+      aos-base-extn:nickname "vlong";
+      aos-base-extn:identity-num 5;
+      base "reach-identity";
+      description "Very Long 70-110km (15XXnm, SM fiber)";
+    }    
+
+    identity ultra-long-reach {
+      aos-base-extn:nickname "ulong";
+      aos-base-extn:identity-num 6;
+      base "reach-identity";
+      description "Ultra Long 110-165km (SM fiber)";
+    }    
+
+    identity regional-reach {
+      aos-base-extn:nickname "regio";
+      aos-base-extn:identity-num 7;
+      base "reach-identity";
+      description "Regional 290-360km (SM fiber)";
+    }    
+
+    identity extra-long-regional-reach {
+      aos-base-extn:nickname "xregio";
+      aos-base-extn:identity-num 8;
+      base "reach-identity";
+      description "Extra Long Regional 360-600km (SM fiber)";
+    }
+
+    identity long-noise-margin-reach {
+      aos-base-extn:nickname "lnlong";
+      aos-base-extn:identity-num 10;
+      base "reach-identity";
+      description "Long-Noise Margin 30-70km (15XXnm, SM fiber)";
+    }
+
+    identity extended-reach {
+      aos-base-extn:nickname "xlong";
+      aos-base-extn:identity-num 11;
+      base "reach-identity";
+      description "Extended 165-220km (SM fiber)";
+    }
+
+    identity hyper-long-reach {
+      aos-base-extn:nickname "hlong";
+      aos-base-extn:identity-num 12;
+      base "reach-identity";
+      description "Hyper Long 220-290km (SM fiber)";
+    }
+
+    identity long-noise-reach {
+      aos-base-extn:nickname "lnrlong";
+      aos-base-extn:identity-num 13;
+      base "reach-identity";
+      description "Long-Noise Reduced Spec 30-70km (15XXnm, SM fiber)";
+    }
+
+    identity ultra-long-haul-reach {
+      aos-base-extn:nickname "uhl";
+      aos-base-extn:identity-num 14;
+      base "reach-identity";
+      description "Ultra Long Haul 500-2500km (SM fiber)";
+    }
+
+    identity short-intra-office-reach {
+      aos-base-extn:nickname "sintra";
+      aos-base-extn:identity-num 15;
+      base "reach-identity";
+      description "Short Intra Office 0-500m (850nmm, MM fiber)";
+    }
+
+    identity ultra-long-haul-c-reach {
+      aos-base-extn:nickname "uhlc";
+      aos-base-extn:identity-num 16;
+      base "reach-identity";
+      description "Ultra Long Haul-C 500-2500km (SM fiber)";
+    }
+
+    identity long-reduced-reach {
+      aos-base-extn:nickname "longr";
+      aos-base-extn:identity-num 17;
+      base "reach-identity";
+      description "Long-Reduced Spec. 20-40km (1550nm, SM fiber)";
+    }   
+
+    identity very-long-extended-reach {
+      aos-base-extn:nickname "vlongx";
+      aos-base-extn:identity-num 18;
+      base "reach-identity";
+      description "Very Long Extended 85-125km (1550nm, SM Fiber)";
+    }
+
+    identity very-short-reach {
+      aos-base-extn:nickname "vshort";
+      aos-base-extn:identity-num 19;
+      base "reach-identity";
+      description "Very Short 0-5km (1310nm, SM Fiber)";
+    }
+
+    identity ultra-long-haul-20-reach {
+      aos-base-extn:nickname "uhl20";
+      aos-base-extn:identity-num 20;
+      base "reach-identity";
+      description "Ultra Long Haul 500-2500km (SM fiber)";
+    }
+
+    identity extra-short-reach {
+      aos-base-extn:nickname "xshort";
+      aos-base-extn:identity-num 22;
+      base "reach-identity";
+      description "Very Short 0-0.5km (1310nm, SM Fiber)";
+    }
+
+    identity any-reach {
+        aos-base-extn:nickname "any";
+        aos-base-extn:identity-num 99;
+        base "reach-identity";
+        description "It represents unknown reach.";
+    }
+
+    typedef reach-type {
+      aos-base-extn:nickname "reach";
+      type identityref {
+         base "reach-identity";
+      }
+      description "This type provides the extensible enumerations for
+           reach-identity types.";
+    }
+
+    /* fiber type extensible enum */
+    identity fiber-type {
+        aos-base-extn:nickname "fbrtype";
+      	description "identity types for fiber-type ";
+    }
+
+    identity smf-fiber {
+        aos-base-extn:nickname "smf";
+        aos-base-extn:identity-num 1;
+        base "fiber-type";
+        description "it represents Single Mode Fiber.";
+    }
+
+    identity mmf-fiber {
+        aos-base-extn:nickname "mmf";
+        aos-base-extn:identity-num 2;
+        base "fiber-type";
+        description "it represents Multi-Mode Fiber.";
+    }
+    
+    
+    typedef fiber-type {
+        aos-base-extn:nickname "fbrtype";
+        type identityref {
+            base "fiber-type";
+        }
+        description "Typedef for different pluggable fiber types ";
+    }
+
+    /* Define network-fiber type base identity (extensible Enum). 
+       The network-fiber-type is used by auto-gain-and-tilt settings on an amplifier.
+    */
+    identity network-fiber-type {
+        aos-base-extn:nickname "nwfbrtyp";
+      	description "identity types for network-fiber-type";
+    }
+    
+    identity ssmf {
+        aos-base-extn:nickname "ssmf";
+        aos-base-extn:identity-num 1;
+        base "network-fiber-type";
+        description "it represents Single Mode Fiber.";
+    }
+
+    identity allwave {
+        aos-base-extn:nickname "allwave";
+        aos-base-extn:identity-num 2;
+        base "network-fiber-type";
+        description "it represents smf made by AllWave.";
+    }
+
+    identity teralight {
+        aos-base-extn:nickname "teralit";
+        aos-base-extn:identity-num 3;
+        base "network-fiber-type";
+        description "it represents smf made by TeraLight.";
+    }
+
+    identity truewave-reach {
+        aos-base-extn:nickname "truwavr";
+        aos-base-extn:identity-num 4;
+        base "network-fiber-type";
+        description "it represents smf made by TrueWave-REACH.";
+    }
+
+    identity leaf {
+        aos-base-extn:nickname "leaf";
+        aos-base-extn:identity-num 5;
+        base "network-fiber-type";
+        description "it represents smf made by LEAF.";
+    }
+
+    identity metrocore {
+        aos-base-extn:nickname "metrocor";
+        aos-base-extn:identity-num 6;
+        base "network-fiber-type";
+        description "it represents smf made by MetroCore.";
+    }
+
+    identity truewave-rs {
+        aos-base-extn:nickname "truwavrs";
+        aos-base-extn:identity-num 7;
+        base "network-fiber-type";
+        description "it represents smf made by TrueWave-RS.";
+    }
+
+    identity truewave-cplus {
+        aos-base-extn:nickname "truwavp";
+        aos-base-extn:identity-num 8;
+        base "network-fiber-type";
+        description "it represents smf made by TrueWave-C/+.";
+    }
+
+    identity ls-fiber-type {
+        aos-base-extn:nickname "lsfbr";
+        aos-base-extn:identity-num 9;
+        base "network-fiber-type";
+        description "it represents smf made by LS.";
+    }
+
+    identity dsf-fiber-type {
+        aos-base-extn:nickname "dsffbr";
+        aos-base-extn:identity-num 10;
+        base "network-fiber-type";
+        description "it represents smf made by DSF.";
+    }
+
+    identity smf28e-fiber-type {
+        aos-base-extn:nickname "smf28e";
+        aos-base-extn:identity-num 11;
+        base "network-fiber-type";
+        description "it represents lower loss variant of standard smf.";
+    }
+  
+    identity ull-fiber-type {
+        aos-base-extn:nickname "ull";
+        aos-base-extn:identity-num 12;
+        base "network-fiber-type";
+        description "it represents ultra low loss fiber type.";
+    }
+
+    /* define the typedef for network-fiber-type identity */
+    typedef network-fiber-type {
+        aos-base-extn:nickname "nwfbrtyp";
+        type identityref {
+            base "network-fiber-type";
+        }
+        description "Typedef of network-fiber-type";
+    }
+   
+    /* channel type extensible enum */
+    identity channel-type {
+        aos-base-extn:nickname "chnltype";
+      	description "identity types for channel-type ";
+    }
+
+
+    identity chn-850nm {
+        aos-base-extn:nickname "chn850";
+        aos-base-extn:identity-num 1;
+        base "channel-type";
+        description "it represents Wide band 850nm channel.";
+    }
+
+    identity chn-1310nm {
+        aos-base-extn:nickname "chn1310";
+        aos-base-extn:identity-num 2;
+        base "channel-type";
+        description "it represents Wide band 1310nm channel.";
+    }
+
+    identity chn-1550nm {
+        aos-base-extn:nickname "chn1550";
+        aos-base-extn:identity-num 3;
+        base "channel-type";
+        description "it represents Wide band 1550nm channel.";
+    }
+
+    identity chn-cwdm {
+        aos-base-extn:nickname "chncwdm";
+        aos-base-extn:identity-num 4;
+        base "channel-type";
+        description "it represents Coarse WDM channel.";
+    }
+
+    identity chn-dwdm {
+        aos-base-extn:nickname "chndwdm";
+        aos-base-extn:identity-num 5;
+        base "channel-type";
+        description "it represents Dense WDM channel.";
+    }
+    
+   identity chn-sr4 {
+      aos-base-extn:nickname "chnsr4";
+      aos-base-extn:identity-num 6;
+      base "channel-type";
+      description "it represents SR4 channel type.";
+   }
+     
+   identity chn-lr4 {
+      aos-base-extn:nickname "chnlr4";
+      aos-base-extn:identity-num 7;
+      base "channel-type";
+      description "it represents LR4 channel type.";
+   }
+     
+   identity chn-10lr {
+      aos-base-extn:nickname "chn10lr";
+      aos-base-extn:identity-num 8;
+      base "channel-type";
+      description "it represents 10LR MLG channel type.";
+   }
+    
+    typedef channel-type {
+        aos-base-extn:nickname "chnltype";
+        type identityref {
+            base "channel-type";
+        }
+        description "Typedef to different pluggable channel types";
+    }
+
+    /* connector type extensible enums */
+    identity connector-type {
+        aos-base-extn:nickname "contyp";
+      	description "identity types for connector-type ";
+    }
+
+    identity lc-connector {
+        aos-base-extn:nickname "lc";
+        aos-base-extn:identity-num 1;
+        base "connector-type";
+        description "A LC fiber connector.";
+    }
+
+    identity fc-connector {
+        aos-base-extn:nickname "fc";
+        aos-base-extn:identity-num 2;
+        base "connector-type";
+        description "A FC - fiber assembly connector.";
+    }
+
+    identity fc-pc-connector {
+        aos-base-extn:nickname "pc";
+        aos-base-extn:identity-num 3;
+        base "connector-type";
+        description "A FC/PC - FC connector designed for physical contact.";
+    }
+
+    identity fc-apc-connector {
+        aos-base-extn:nickname "apc";
+        aos-base-extn:identity-num 4;
+        base "connector-type";
+        description "A FC/PC-FC connector for angled physical contact.";
+    }
+
+    identity sc-connector {
+        aos-base-extn:nickname "sc";
+        aos-base-extn:identity-num 5;
+        base "connector-type";
+        description "A SC - Subscriber fiber connector.";
+    }
+
+    identity st-connector {
+        aos-base-extn:nickname "st";
+        aos-base-extn:identity-num 6;
+        base "connector-type";
+        description "A ST - straigt tip fiber connector.";
+    }
+
+    identity upc-connector {
+        aos-base-extn:nickname "upc";
+        aos-base-extn:identity-num 7;
+        base "connector-type";
+        description "A UPC - ultra physical contact fiber connector.";
+    }
+
+    identity mpo-connector {
+        aos-base-extn:nickname "mpo";
+        aos-base-extn:identity-num 8;
+        base "connector-type";
+        description "A MPO fiber connector.";
+    }
+    identity rj45-connector {
+        aos-base-extn:nickname "rj";
+        aos-base-extn:identity-num 9;
+        base "connector-type";
+        description "A RJ45 connector connector.";
+    }
+
+    identity dsub-9-connector {
+        aos-base-extn:nickname "dsb9";
+        aos-base-extn:identity-num 10;
+        base "connector-type";
+        description "A  D-shaped 9 pin electrical connector.";
+    }
+
+    identity dsub-44hd-connector {
+        aos-base-extn:nickname "dsb44";
+        aos-base-extn:identity-num 11;
+        base "connector-type";
+        description "A  D-shaped 44 pin high density electrical connector.";
+    }
+
+    identity usb-s-connector {
+        aos-base-extn:nickname "usb";
+        aos-base-extn:identity-num 12;
+        base "connector-type";
+        description "A  USB (universal serial bus) interface connector.";
+    }
+
+    identity firewire-4p-connector {
+        aos-base-extn:nickname "fw4p";
+        aos-base-extn:identity-num 13;
+        base "connector-type";
+        description "A Firewire 4-pin connector.";
+    }
+
+    identity firewire-6p-connector {
+        aos-base-extn:nickname "fw6p";
+        aos-base-extn:identity-num 14;
+        base "connector-type";
+        description "A Firewire 6-pin connector.";
+    }
+
+    identity firewire-9p-connector {
+        aos-base-extn:nickname "fw9p";
+        aos-base-extn:identity-num 15;
+        base "connector-type";
+        description "A Firewire 9-pin connector.";
+    }
+
+    identity unknown {
+        aos-base-extn:nickname "unkn";
+        aos-base-extn:identity-num 16;
+        base "connector-type";
+        description "Connetor type not defined in CIM.";
+    }
+   
+    typedef connector-type {
+        aos-base-extn:nickname "contyp";
+        type identityref {
+            base "connector-type";
+        }
+        description "Typedef for different pluggable connector types 
+	     (SC,FC,Copper,etc..)";
+    }
+
+    /* band-identity */
+    identity band-identity {
+      aos-base-extn:nickname "band";
+      description "This extensible identity allows for enumerations for
+           band types.";
+    }
+
+    identity band-l {
+      aos-base-extn:nickname "lband";
+      aos-base-extn:identity-num 1;
+      base "band-identity";
+    }
+
+    identity band-c {
+      aos-base-extn:nickname "cband";
+      aos-base-extn:identity-num 2;
+      base "band-identity";
+    }
+
+    identity band-a {
+      aos-base-extn:nickname "aband";
+      aos-base-extn:identity-num 3;
+      base "band-identity";
+    }
+
+    identity band-ci {
+      aos-base-extn:nickname "ciband";
+      aos-base-extn:identity-num 4;
+      base "band-identity";
+    }
+
+    identity band-c-ci {
+      aos-base-extn:nickname "cciband";
+      aos-base-extn:identity-num 5;
+      base "band-identity";
+    }
+
+    identity band-b {
+      aos-base-extn:nickname "bband";
+      aos-base-extn:identity-num 6;
+      base "band-identity";
+    }
+    
+    identity band-c-l {
+      aos-base-extn:nickname "clband";
+      aos-base-extn:identity-num 7;
+      base "band-identity";
+    }
+
+    typedef band-type {
+      aos-base-extn:nickname "band";
+      type identityref {
+         base "band-identity";
+      }
+      description "This type provides the extensible enumerations for
+           wavelength band types.";
+    }
+
+
+    /* extensible enum: types used in action */
+    identity restart-type {
+        aos-base-extn:nickname "rsrttype";
+        description "AOS base for extending different equipment 
+             startup modes.";
+    }
+
+    identity cold-start {
+        aos-base-extn:nickname "cold";
+        aos-base-extn:identity-num 1;
+        base "restart-type";
+        description 
+            "Equipment has been forced to coldstart via 
+            management or SW action. Power-on starts 
+            are signalled separately. See also poweron below.";
+    }
+    
+    identity warm-start {
+        aos-base-extn:nickname "warm";
+        aos-base-extn:identity-num 2;
+        base "restart-type";
+        description 
+            "Equipment has been forced to warmstart via 
+            management or SW action.";
+    }
+    
+    typedef restart-type {
+        aos-base-extn:nickname "rsrttype";
+        type identityref {
+            base "restart-type";
+        }
+        description
+            "Type to be used for all attributes that refers to 
+            equipment startup mode.";
+    } 
+    
+    // port mode type extensible enum
+    identity port-mode-identity {
+        aos-base-extn:nickname "portmode";
+      	description
+            "Identifies a configuration mode of a port that results in a
+             fix arrangement of ptps. Has to be extended to identify modes
+             of fixed card ports and plugs.";
+    }
+
+    identity port-mode-none {
+        aos-base-extn:nickname "none";
+        aos-base-extn:identity-num 1;
+        base "port-mode-identity";
+        description
+            "Value to be used for port-mode attributes with no input.";
+    }
+
+    identity port-mode-generic {
+        aos-base-extn:nickname "generic";
+        aos-base-extn:identity-num 2;
+        base "port-mode-identity";
+        description
+            "This port-mode can be used for very simple ports e.g. on 
+             WDM filter cards. To support one ptp only w/o any
+             specific requirement to signal-rate.";
+    }
+
+    typedef port-mode-type {
+        aos-base-extn:nickname "portmode";
+        type identityref {
+            base "port-mode-identity";
+        }
+        description "See port-mode-identity.";
+    }
+
+    // card mode type extensible enum
+    identity card-mode-identity {
+        aos-base-extn:nickname "mode";
+      	description
+            "Identifies configuration modes of a card that results in a
+             fix arrangement of ptps and ctps.";
+    }
+
+    typedef card-mode-type {
+        aos-base-extn:nickname "mode";
+        type identityref {
+            base "card-mode-identity";
+        }
+        description "See card-mode-identity description.";
+    }
+
+    typedef input-voltage-type {
+       aos-base-extn:nickname "involtt";
+       type enumeration {
+          enum input-voltage-ac {aos-base-extn:nickname "ac"; value 1;}
+          enum input-voltage-dc {aos-base-extn:nickname "dc"; value 2;}
+          enum input-voltage-ac-120v {aos-base-extn:nickname "ac120"; value 3;}
+          enum input-voltage-ac-240v {aos-base-extn:nickname "ac240"; value 4;}
+       }
+       description "Input voltage AC or DC.";
+   }
+
+
+    typedef plug-management-category {
+       aos-base-extn:nickname "plgmgtcat";
+       type enumeration {
+          enum plug-management-fixed {aos-base-extn:nickname "fixed"; value 1;}
+          enum plug-management-generic {aos-base-extn:nickname "generic"; value 2;}
+       }
+       description "Plug Management Category, fixed or generic";
+    }
+
+    typedef ptp-state-propagation-type {
+       aos-base-extn:nickname "ptpstpt";
+       type enumeration {
+          enum no-propagation {aos-base-extn:nickname "noprp"; value 1;}
+          enum to-operation-state {aos-base-extn:nickname "tooperst"; value 2;}
+          // enum to-admin-state {aos-base-extn:nickname "toadmst"; value 3;}
+       }
+       description "Plug Management Category, fixed or generic";
+    }
+
+    /* typedefs used in gmetro-plug-management grouping */
+    typedef gmetro-role-type {
+       aos-base-extn:nickname "role";
+       type enumeration {
+          enum head-end {aos-base-extn:nickname "he"; value 1;}
+          enum tail-end {aos-base-extn:nickname "te"; value 2;}
+          enum none     {aos-base-extn:nickname "none"; value 3;}
+       }
+       description "G.Metro plug mgmt role";
+    }
+
+    typedef tuning-mode-type {
+       aos-base-extn:nickname "tunmod";
+       type enumeration {
+          enum disable {aos-base-extn:nickname "dsbl"; value 1;}
+          enum pair-tuning {aos-base-extn:nickname "pair"; value 2;}
+          enum autonomous-tuning {aos-base-extn:nickname "auto"; value 3;}
+       }
+       description "G.Metro tuning modes.";
+    }
+
+    typedef tuning-status-type {
+       aos-base-extn:nickname "tunsts";
+       type enumeration {
+          enum none {aos-base-extn:nickname "none"; value 1;}
+          enum tuning-in-progress {aos-base-extn:nickname "inprg"; value 2;}
+       }
+       description "G.Metro tuning status.";
+    }
+
+    typedef out-of-band-control-type {
+       aos-base-extn:nickname "oobc";
+       type enumeration {
+          enum enable {aos-base-extn:nickname "enbl"; value 1;}
+       }
+       description "G.Metro OOBC control.";
+    }
+
+    typedef out-of-band-status-type {
+       aos-base-extn:nickname "oobsts";
+       type enumeration {
+          enum disabled {aos-base-extn:nickname "dsbld"; value 1;}
+          enum idle {aos-base-extn:nickname "idle"; value 2;}
+          enum comm-in-progress {aos-base-extn:nickname "cominprg"; value 3;}
+          enum comm-error {aos-base-extn:nickname "comerror"; value 4;}
+       }
+       description "G.Metro OOB status.";
+    }
+
+    /* equipment-holder such as shelf/slot/plug-slot and equipment such as card, psu
+       status */
+    /* none  - Informs that status is unavailable. none is reported on CLI "--" */
+    /* ueq   - informs that equipment has been provisioned but not detected */
+    /* ok    - informs that equipment has been detected and provisioned */
+    /* mea   - informs that different equipment has been detected than provisioned.
+               meacap case also mea status shall be returned */
+    /* empty - informs slot status, slot is empty */
+    /* occupied - informs slot status, slot is occupied. In case of more than
+                1RU card, if equipment covers multiple slots, each slot status
+		shall be shown occupied */
+    /* spare - informs that equipment has been detected but not provisioned */
+    /* notok - informs that equipment has some alarm */
+
+    typedef eqh-eq-status-type {
+       aos-base-extn:nickname "eqheqsts";
+       type enumeration {
+          enum none {aos-base-extn:nickname "none"; value 1;}
+          enum ueq {aos-base-extn:nickname "ueq"; value 2;}
+          enum ok {aos-base-extn:nickname "ok"; value 3;}
+          enum mea {aos-base-extn:nickname "mea"; value 4;}
+          enum empty {aos-base-extn:nickname "empty"; value 5;}
+          enum occupied {aos-base-extn:nickname "occupied"; value 6;}
+          enum spare {aos-base-extn:nickname "spare"; value 8;}
+          enum notok {aos-base-extn:nickname "notok"; value 10;}
+       }
+       description "Equipment holder(eqh/plgh) and module (equipment) status";
+    }
+
+    /* Status of the auto card-mode detection state machine */
+    /* disabled - Auto mode detection is switched off / disabled */
+    /* in-progress - Auto mode detection in progress */
+    /* suspended - Auto mode detection is suspended after some failed attempts */
+    /* succeeded - Auto mode detection succeeded and mode is found */
+    /* manually-overridden - Auto detection enabled, but mode set manually by user */
+    typedef auto-detection-status-type {
+       aos-base-extn:nickname "amdstt";
+       type enumeration {
+          enum disabled {aos-base-extn:nickname "dsbld"; value 1;}
+          enum in-progress {aos-base-extn:nickname "inprg"; value 2;}
+          enum suspended {aos-base-extn:nickname "suspd"; value 3;}
+          enum succeeded {aos-base-extn:nickname "succd"; value 4;}
+          enum manually-overridden {aos-base-extn:nickname "manovr"; value 5;}
+       }
+       description "G.Metro tuning status.";
+    }
+
+    // base identity for card-family
+    identity card-family-identity {
+        aos-base-extn:nickname "family";
+        description 
+            "Identifies various card families."; 
+    }
+
+    typedef card-family-type {
+        aos-base-extn:nickname "family";
+        type identityref {
+            base "card-family-identity";
+        }
+        description
+            "Defines various card family";
+    }
+
+
+    /*
+    In the following section eq related groups used by several components are defined.
+    */
+
+    // port-mode-group definition for fixed ports and plugs
+    grouping port-mode-group {
+       description
+           "port-mode-group definition for fixed ports and plugs 
+            controls different modes supported by port/plug HW and 
+            links to ptp-creation-cap.";
+      
+       leaf-list port-modes {
+           aos-base-extn:nickname "modes";
+           type port-mode-type;
+           description
+               "Lists the modes that are supported on a port-type.
+                Usually this list only has one entry, different port-modes
+                only exist when the port/plug can be configured in different
+                ways resulting in a different set of ptps.";
+       }
+       
+       leaf default-mode {
+           aos-base-extn:nickname "dfltmode";
+           type port-mode-type;
+           description
+               "default-mode can be set to any port-mode in the modes list.
+                When set, ptps will be automatically be created when underlying
+                HW (card or plug) is created as defined in the ptp-creation-cap
+                for this mode.";
+       }
+    }
+
+    /* physical inventory for card */
+    grouping  inventory-group {
+        description   
+            "Collection of attributes that define common inventory
+            attributes for both equipment and equipment-holder.";
+        
+        leaf unit-name {
+           aos-base-extn:nickname "name";
+           type string;
+	   config false;
+        }
+    
+        leaf product-item-number {
+           aos-base-extn:nickname "itemnum";
+           type string;
+	   config false;
+           description "The part number of a sellable item. Use for display
+                        purposes only! Example: 1044019001-01.
+                        The software (CC, EC, and NC) should not use this number.";
+        }
+    
+        leaf serial-number {
+           aos-base-extn:nickname "serial";
+           type string;
+	   config false;
+           description "Serial Number. Example: 'FA0123456789'.";
+        }
+    
+        leaf hw-rev {
+           aos-base-extn:nickname "hwrev";
+           type string;
+	   config false;
+           description "Hardware revision. Format: xx.yy.zz.
+           A customer sees only xx.yy, not zz. Example: 01.02.03";
+        }
+    
+        leaf manufacturer-id {
+           aos-base-extn:nickname "manfid";
+           type string;
+	   config false;
+           description "The manufacturer or vendor name. Example: ADVA.";
+        }
+    
+        leaf manufacturer-site {
+           aos-base-extn:nickname "site";
+           type string;
+	   config false;
+           description "The manufacturer site. Example: Richardson,Atlanta.";
+        }
+    
+        leaf manufacturing-date {
+           aos-base-extn:nickname "date";
+           type string;
+	   config false;
+           description "The manufacturing date in yyyymmdd format. 
+                Example: 20130510.";
+        }
+    
+        leaf clei-code {
+           aos-base-extn:nickname "clei";
+           type string;
+	   config false;
+           description "CLEI Code. Example: CNL1590GAA.";
+        }
+    } /* end of inventory-group for a card */   
+
+    grouping  adva-inventory-group {
+        description   
+            "Collection of AOS specific HW inventory attributes 
+            not listed in aos-core.";
+        
+        leaf capability-variant {
+           aos-base-extn:nickname "capvar";
+           type uint16;
+           config false;
+            description 
+                "The capability-variant defines the variant of the feature set
+                 that a certain card type supports. HW-variants that support only
+                 the base feature set, such as the first HW-variant, are assigned
+                 the capability-variant of 0. The system uses higher numbers when
+                 a new HW-variant for the same card type extends the feature set
+                 of the previous capability-variant.";
+        }  
+    }/* end of adva-inventory-group */
+
+    /* physical inventor aka MSA of Plug */
+    grouping  plug-inventory-group {
+        description   
+            "Collection of attributes that define common inventory
+            attributes for plug.";
+        
+        leaf-list rates {
+           aos-base-extn:nickname "rts";
+           type rate-type;
+	   config false;
+           description "List of data rates supported by the plug.";
+        }
+
+        /* channel attribute not required and apparently not used */
+        leaf channel {
+           aos-base-extn:nickname "chnl";
+           type channel-type;
+           status deprecated;
+	   config false;
+           description "Channel type.";
+        }
+
+        leaf reach {
+           aos-base-extn:nickname "rch";
+           type reach-type;
+	   config false;
+           description "Short-reach, Long-reach.";
+        }
+    
+        leaf fiber {
+           aos-base-extn:nickname "fbr";
+           type fiber-type;
+	   config false;
+           description "SMF, MMF etc.";
+        }
+
+        leaf connector {
+           aos-base-extn:nickname "con";
+           type connector-type;
+	   config false;
+           description "LC, FC, MPO etc.";
+        }
+
+        leaf-list spec-compliance {
+           aos-base-extn:nickname "compl";
+           type string;
+	   config false;
+           description
+              "For QSFP only (approved/non-approved): Specification Compliance Type
+               list according to EEPROM Page 00h Byte 131 to 138 (see e.g. SFF-8636)
+               plus extension according to Byte 192 (SFF-8024 chapter 4.4)";
+        }
+
+        leaf adva-approved {
+           aos-base-extn:nickname "aprvd";
+           type boolean;
+	   config false;
+           description "Plug ADVA approved, derived from presence of
+               ADVA specific page in the EEPROM.";
+        }
+
+        leaf aoc-cable-plug-id {
+           aos-base-extn:nickname "aocid";
+           type uint8;
+	   config false;
+           description "AOC cable plug id, retrieved from ADVA specific page 
+               in the EEPROM (non-AOC plugs carry id 0).
+               Shall be set to 0 if ADVA page is missing (non-ADVA approved 
+	       plugs).";
+        }
+
+        leaf-list lane-to-fiber-map {
+           aos-base-extn:nickname "lanemap";
+           type uint8;
+           config false;
+           description
+              "List of fibers used by lanes 1, 2, ..., i.e. first 
+               entry in list is the fiber associated with lane 1, etc.
+               This information is retrieved from ADVA page but only
+               is provided for plug-types for which this mapping is
+               not uniquely defined in agreements.
+               For plugs for which this information is not available
+               attribute is not existent.";
+        }
+
+        leaf tunable-frequency-min {
+           aos-base-extn:nickname "tfreqmin";
+           type uint32;
+           units "MHz";
+           config false;
+           description
+              "For tunable plugs this shows the minimum frequency
+               that can be set.
+               For non-tunable plugs attribute is not existent.";
+        }
+
+        leaf tunable-frequency-max {
+           aos-base-extn:nickname "tfreqmax";
+           type uint32;
+           units "MHz";
+           config false;
+           description
+              "For tunable plugs this shows the maximum frequency
+               that can be set.
+               For non-tunable plugs attribute is not existent.";
+        }
+
+        leaf tunable-frequency-grid {
+           aos-base-extn:nickname "tfreqgrd";
+           type uint32;
+           units "MHz";
+           config false;
+           description
+              "For tunable plugs this shows the frequency grid, i.e.
+               the difference between two consecutive settable frequencies.
+               Therefore, the set of settable frequencies is defined by
+               F(n) = tfreqmin + n*tfreqgrd, n=0,1,..., F(n)<=tfreqmax
+               For non-tunable plugs attribute is not existent.";
+        }
+
+        leaf nominal-wavelength {
+           aos-base-extn:nickname "nomwl";
+           type uint32;
+           units "picometer";
+           config false;
+           description
+              "For non-tunable plugs this attribute shows the nominal wavelength.
+               For multi-lane and multi-wavelength plugs this will show the
+               arithmetic average of all wavelengths.";
+        }
+
+        // Attributes specific for QSFP56-DD plugs
+        leaf media-type-encoding {
+           aos-base-extn:nickname "medtyp";
+           type string;
+           config false;
+           description
+              "For QSFP56-DD shows the media type encoding 
+               (Module Management Memory Map byte 85).
+               For other plug-types attribute is not existent.";
+        }
+
+        list application-advertising {
+           aos-base-extn:nickname "appadv";
+           config false;
+           description
+              "For QSFP56-DD shows the list of supported 
+               application codes.
+               For other plug-types list is not existent.";
+
+           leaf host-electrical-interface {
+              aos-base-extn:nickname "helif";
+              type uint8;
+              config false;
+              description
+                 "Host electrical interface code according to
+                  SFF-8024 Table 'Host Electrical Interface Codes'
+                  (Table 4-5 in Rev 4.6).";
+           }
+
+           leaf module-media-interface {
+              aos-base-extn:nickname "modmedif";
+              type uint8;
+              config false;
+              description
+                 "Media interface codes dependent on media-type-encoding
+                  according to corresponding SFF-8024 tables (4-6 .. 4-10
+                  in Rev 4.6).";
+           }
+        }
+
+        leaf firmware-revision {
+           aos-base-extn:nickname "fwrev";
+           type string;
+           config false;
+           description
+              "For CMIS plug show the firmware revision in format x.y
+               with x being the firmware major revieion and y the firmware
+               minor revision.
+               For other plug-types attribute is not existent.";
+        }
+
+        leaf-list supported-link-length {
+           aos-base-extn:nickname "lnklen";
+           type uint32;
+           units "meter";
+           config false;
+           description
+              "For QSFP56-DD lists 5 supported fiber link lengths
+               for SMF, OM5, OM4, OM3 and OM2, resp.
+               For other plug-types attribute is not existent.";
+        }
+    } /* end of plug-inventory-group */ 
+
+    grouping eqh-eq-state-group {
+       leaf status {
+          aos-base-extn:nickname "status";
+          type eqh-eq-status-type;
+	  config false;
+          description "it is read-only eqh-holder and eq status 
+	       e.g. shelf,slot,plug-holder, card, plug.";
+       }
+    }
+
+    grouping equipment-holder-group {
+
+       leaf eqh-type {  
+          aos-base-extn:nickname "type";
+          type equipment-holder-category-type; 
+          description "Used for addressing different types
+               of eqh category such as rck, shelf, slot,plug-holder.";
+       }
+
+       leaf eqh-id {  
+          aos-base-extn:nickname "id";
+          type string;
+          description "The logical number of the shelf-id, slot-id,
+                    or plug-holder-id, and so on.";
+       }
+
+       leaf user-label {
+          aos-base-extn:nickname "usrlbl";
+          type common-types:user-label-type;
+          default "";
+          description "A meaningful string or label that a user can select.";
+       }
+
+       /* equipment-holder status */
+       uses eqh-eq-state-group;
+
+    }/* equipment-holder-group */ 
+
+   /* Shelf group */
+   grouping shelf-group {   
+
+      /* indicates if it is master shelf */
+      leaf master {
+         aos-base-extn:nickname "master";
+         type boolean; 
+	 config false;
+         description "The application sets the Boolean expression to true for
+                      the master shelf. The master shelf ID is always 1.";
+      }
+
+      leaf provision-serial {
+         aos-base-extn:nickname "provsrl";
+         type string {
+            length "0..256";
+         }
+         default "";
+	 config true;
+         description "When user provisions the shelf,does not know the serial 
+	       nubmer. When unmanaged shelf is 
+	       detected, customer can look at the list of unmanaged shelves
+	       serial number and assigned it (edit operation) to a provisioned
+	       shelf to make it functional shelf.";
+      }
+
+      leaf shelf-type {
+         aos-base-extn:nickname "shtyp";
+         type shelf-eq-type;
+         config true;
+         mandatory true;
+         description 
+              "The provisioned shelf type identifies the product 
+              specific shelf that might be supported by this MOC. 
+              Mismatch alarm is detected based on this attribute 
+              (and possibly other mandatory attributes) that specify 
+              the concrete and expected the shelf. The list of 
+              'shelf-type's  allowed by a product is described in the 
+              product specific extensible enum. 
+              shelf-eq-type' is an extensible enumeration.";
+      }
+
+      /* psu-redundancy on Shelf */
+      leaf psu-redundancy-enabled {
+         aos-base-extn:nickname "pred";
+         type boolean;
+         default true;
+         config true;
+         description "Use to calculate the provisioned power.";
+      }
+
+      leaf product-description {
+         aos-base-extn:nickname "descr";
+         type string;
+         default "";
+         config false;
+         description "This fields describes additional description to sellable
+         parts to user e.g. SH12, 12HU,20-slots, SH4, 4HU 7-slots."; 
+      }
+
+      leaf power-reserve {
+         aos-base-extn:nickname "pwrrsv";
+         type int16;
+         units "Watt";
+         config false;
+         description
+           "Power reserve is calculated based on:
+            if PSU redundancy is configured:
+            Reserve = Sum of power of provisioned PSMs excluding one -
+                      Sum of max. power consumption of provisioned modules -
+                      n x 10W for n empty slots
+            if no PSU redundancy is configured:
+            Reserve = Sum of power of provisioned PSMs -
+                      Sum of max power consumption of provisioned modules -
+                      n x 10W for n empty slots.";
+      }
+
+      leaf ambient-temperature {
+         aos-base-extn:nickname "ambtemp";
+         type int16;
+         config false;
+         units "degree-Celsius";
+         description "This value is the ambient temperature of the shelf.
+                     Temperature sensors that measure ambient shelf temperature
+                     might be on different cards (EC or CC). The shelf that contains
+                     the card with temperature sensors reports this value.";
+      }
+
+   }/* End of shelf-group */
+
+   /* slot-group */
+   grouping slot-group {
+      leaf slot-type {
+          aos-base-extn:nickname "sltyp";
+          type slot-type;
+          config false;
+          description
+            "This setting indicates the type of slots, e.g. generic card slot,
+             psu-slot, fan-slot, cem-slot.";
+      }
+            
+      leaf provision-state {
+         aos-base-extn:nickname "provst";
+         type eqh-provision-state-type;
+         config false;
+         description
+              "Showing the provision state of the slot. If the 
+              slot shows assigned or unavailable, the slot is not 
+              available for  provisioning of other cards. 
+              Slots covered by multi-slot cards (and not being left-most 
+              slot) will report unavailable on these 'covered' slots. 
+              Only leftmost slot reports assigned in this case. 
+              Unassigned means the slot is not taken and can be used for 
+              provisioning unless other business logic prohibits its use 
+              for the wanted behavior.";            
+      }
+            
+      leaf inserted-card-type {
+         aos-base-extn:nickname "eqtyp";
+         type card-type;
+         config false;
+         description "The inserted equipment type.Product needs to define 
+              valid identities for equipment type.";
+      }
+            
+      /* logical slot is kept in eqh-id leaf on equipent-holder MOC. 
+         Below leaf is physical slot mapped to logical id 
+      */
+      leaf physical-slot-id {
+         aos-base-extn:nickname "pslid";
+         config false;
+         type uint32;
+         description  "This is physical slot number.";
+      }
+   }/* slot-group */
+
+    /* MOC : equipment */
+   grouping equipment-group {
+
+      leaf eq-category {
+         aos-base-extn:nickname "eqcat";
+         type equipment-category-type; 
+         config true;
+         description "Provisioned equipment category. It is key attribute
+         of equipment MOC"; 
+      }
+
+      leaf is-inserted {
+         aos-base-extn:nickname "insrtd";
+         type boolean;
+         config false;
+         description "Showing the presence/inserted (equippage) 
+         state of the equipment.";
+      }
+
+      leaf user-label {
+         aos-base-extn:nickname "usrlbl";
+         type common-types:user-label-type;
+         default "";
+         config true;
+         description 
+              "A user selectable string or label that is meaningful for 
+              the user.";
+      }
+
+      leaf product-description {
+         aos-base-extn:nickname "descr";
+         type string;
+         default "";
+         config false;
+         description "This fields describes additional description to sellable
+             parts to user e.g. Qflex- 400G Dual Network card,Optical Amplifier
+             card etc."; 
+      }
+
+      /* AOS mandatory attributes for environment monitoring */
+      leaf temperature {
+         aos-base-extn:nickname "temp";
+         type int16;
+         config false;
+         description "The current temperature of the device in degrees Celsius.
+             Note: If the performance monitoring profile monitors the equipment temperature,
+             you can set this attribute to unsupported by using capabilities.";
+         units "degree-Celsius/10";
+      }
+      /* module status */
+      uses eqh-eq-state-group;
+
+   }/* MOC equipment */
+
+   /* Card definition */
+   grouping card-group {
+
+       /* it is corresponding extensible enum various card-type
+	  which can be extended by product 
+       */
+       leaf card-type {
+	   aos-base-extn:nickname "type";
+	   type card-type;
+	   config true;
+	   mandatory true;
+	   description "The provisioned card type.";
+       }
+
+       leaf required-variant {
+           aos-base-extn:nickname "reqvarnt";
+           type uint16;
+           description
+              "Specifies the required capability variant to be equipped.
+               Equipping a higher variant will be accepted, equipping a
+               lower variant will lead to a mea-capability alarm.";
+       }
+
+       leaf uptime {
+           aos-base-extn:nickname "uptm";
+           config false;
+           type yang:timeticks;
+           description "The time the card controller has been up and running.";
+       }
+   }/* end of card */
+
+   /* plug-holder-group */
+   grouping plug-holder-group {
+
+      leaf plug-holder-type {
+         aos-base-extn:nickname "plghtyp";
+         type plgh-type;
+         config false;
+         description "it indicates type of plg-holder-types - viz sfp,cfp,
+	      qsfp4.";
+      }
+
+      /* inserted-plug-name needs to be contructed from plg MSA */
+      leaf inserted-plug-name {
+         aos-base-extn:nickname "plgname"; 
+         type string;
+         config false;
+         description "The inserted plug name.";  
+      }
+
+      leaf provision-state {
+         aos-base-extn:nickname "provst";
+         type eqh-provision-state-type;
+         config false;
+         description "Showing the provisioned state of the plug-holder.If 
+	      the plug-holder shows provisioned or unavailable, 
+	      the plugH is not available for provisioning any plugs.";            
+      }
+
+   } /* plug-holder-group */
+
+   /* plug */
+   grouping plug-group {
+      description "MO Trait Plug which augment equipment MOC.";
+      
+      leaf plug-name {
+         aos-base-extn:nickname "name";
+         type string;
+         mandatory true;
+         description "The provisioned plug name."; 
+      }
+
+   } /* plug-group */
+
+
+   /* plug management */
+   grouping plug-management-group {
+      description "MO Trait Plug Management which augments managed-element MOC.";
+      
+      leaf plug-mangement-type {
+         aos-base-extn:nickname "plgmgmtt";
+         type plug-management-category;
+         description "The plug management type, fixed or generic."; 
+      }
+
+      leaf port-state-propagation {
+         aos-base-extn:nickname "ptpstprp";
+         type ptp-state-propagation-type;
+         default no-propagation;
+         description
+            "If this attribute is true, the alarms on a plug will be suppressed
+             if no ptp exists associated to this plug which has admin-state is,
+             i.e. if none those ptp exist or all of them have admin-state oos.";
+      }
+
+       leaf plug-auto-deletion {
+          aos-base-extn:nickname "autodlt";
+          type boolean;
+          default false;
+          description
+              "If this attribute is true, compatible plug can be swapped 
+               for SFP or SFP+ plug holder. 
+               The attribute is only meaningful for 
+               plug-mangement-type == plug-management-generic. 
+               If plug being swapped contains user configuration,it 
+               can not be swapped e.g. tuned-freq, fec etc.";
+       } 
+
+   } /* plug-management-group */
+
+
+   /* PSU */
+   grouping psu-card-group {
+      description "psu is sub-trait of card.";
+
+      leaf input-voltage-ac-dc-operation {
+         aos-base-extn:nickname "inacdc";
+         type input-voltage-type;
+         description "Input voltage AC or DC.";
+      }
+
+      leaf output-voltage {
+         aos-base-extn:nickname "volt";
+         type int32;
+         units "milliVolt";
+         config false;
+         description "PSU current output voltage";
+      }
+
+      leaf output-current {
+         aos-base-extn:nickname "current";
+         type int32;
+         units "milliAmpere";
+         config false;
+         description "PSU current delivered current";
+      }
+   }/* End of psu-card */
+
+   grouping deployment-group {
+      leaf environment {
+         aos-base-extn:nickname "env";
+         type environment-type;
+         //default central-office;
+         description
+            "Environment of deployment of shelf to be considered e.g. by fans.
+             Typically used to select fan temperature:rpm curve and equipping
+             restrictions.";
+      }
+   }
+
+   /*  usb-device - used for AOS Storage/NW devices */
+   grouping usb-device-group {
+
+      leaf usb-type {
+         aos-base-extn:nickname "typ";
+         type usb-type;
+         description "The provisioned usb type."; 
+      }
+   }/* End of usb-device-mot */
+
+   /* fan-filter group */
+   grouping fan-filter-group {
+       description   "Fan filter replacement grouping.";
+
+       leaf filter-clean-count {
+           aos-base-extn:nickname "fclr";
+           type uint16 {
+               range "0..5";
+           }
+           default "2";
+           description "The number of times you can clean a filter before you replace it.
+                        0 means replace every time after each occurrence
+                        of a FAN-CLEAN alarm (warning).";
+       }
+       leaf filter-timer {
+           aos-base-extn:nickname "ftmr";
+           type uint16 {
+               range "0 | 1..24";
+           }
+           default "6";
+           units "month";
+           description "Filter replacement time in months. Use a value of 0 to stop the timer.
+                If the filter-clean-count reaches its maximum limit,
+                a FILTER-REPLACE alarm is raised. If the filter-clean-count
+                iteration does not reach its maximum limit, a FILTER-CLEAN alarm (warning)
+                is raised. The reset-filter-reminder clears either alarm.";
+       }
+       leaf time-to-next-reminder {
+           aos-base-extn:nickname "ttnr";
+	   config false;
+           type uint16;
+           units "day";
+           description "Remaining-filter-timer replacement in days. It is a
+                initialized to provisioing filter-timer and it counts down
+                to 0";
+       }
+       leaf remaining-clean-count {
+           aos-base-extn:nickname "rccnt";
+	   config false;
+           type uint16;
+           description "The number of attempts that remain before
+                        a fan filter must be replaced.";
+       }
+   } /* end of fan-filter-group */   
+
+   /* component lifetime groups */
+    grouping component-lifetime-group {
+        leaf flash-estimated-used-lifetime {
+            aos-base-extn:nickname "flshlife";
+            type uint8{
+                range "0..100";
+            }
+            units "percent";
+            config false;
+      	    description "Query flash used lifetime";
+        }
+    }
+
+   /* card mode groups */
+   grouping card-mode-group {
+      leaf mode {
+          aos-base-extn:nickname "mode";
+          type card-mode-type;
+      	  description
+            "Identifies configuration modes of a card that results in a
+             fix arrangement of ptps and ctps. card-mode-identity to be
+             extended by product card type model.
+             Pre/post-condition for changing card mode:
+             1) card-mode is mandatory parameter for create if a card supports
+                card-mode.
+             2) card-mode can not be change if there are any CTPs exists on
+                the card. All CTPs must be deleted before card-mode can be 
+                changed.
+             3) Pre-provisioning of card with card-mode shall be supported.
+             4) auto-provision is not supported on a card that supports 
+                card-mode unless a default value is defined in capabilities.
+             5) When card-mode is changed, preference shall be that EQPT app
+                perform a cold reboot to wipe out any old configuration 
+                from h/w. Some card may not require reboot, it shall be 
+                specified cat-1 capability. default behavor shall be cold
+                reboot.";
+      }
+   }
+
+   grouping auto-card-mode-detection-group {
+      leaf auto-mode-detection-enable {
+          aos-base-extn:nickname "amden";
+          type boolean;
+          default false;
+      	  description "Enable/disable automatic card-mode detection.";
+      }
+
+      leaf auto-mode-detection-status {
+          aos-base-extn:nickname "amdst";
+          config false;
+          type auto-detection-status-type;
+      	  description "State of the auto card-mode detection state machine.";
+      }
+   }
+
+   /* gmetro-plug-management-group */
+   grouping gmetro-plug-management-group{
+      leaf role {
+          aos-base-extn:nickname "role";
+          type gmetro-role-type;
+      	  description
+            "Identifies configuration gmetro configured as head-end or tail-end. 
+             Default value is tail-end.";
+      }
+      leaf tuning-mode {
+          aos-base-extn:nickname "tunmod";
+          type tuning-mode-type;
+      	  description
+            "Identifies configuration gmetro configured on head-end disable or 
+	     pair-tuning.Default value is pair-tuning at both head-end
+	     and tail-end.";
+      }
+      leaf tuning-status {
+          aos-base-extn:nickname "tunsts";
+          type tuning-status-type;
+	  config false;
+      	  description
+            "G.Metro pair or autonomous tuning can take long time. It provides 
+	     tuning status.";
+      }
+      leaf out-of-band-control {
+          aos-base-extn:nickname "oobc";
+          type out-of-band-control-type;
+	  default enable;
+      	  description
+            "Identifies configuration of gmetro out-of-band-control. It is fixed
+	     to enable at both head-end and tail-end.";
+      }
+      leaf out-of-band-status {
+          aos-base-extn:nickname "oobsts";
+          type out-of-band-status-type;
+      	  description
+            "Shows the status of gmetro out-of-band-control protcol.";
+      }
+   }
+
+   grouping plug-characteristics-group {
+      leaf-list rates {
+         aos-base-extn:nickname "rts";
+         type rate-type;
+         description "List of data rates supported by the plug.";
+      }
+      leaf reach {
+         aos-base-extn:nickname "rch";
+         type reach-type;
+         description "Short-reach, Long-reach.";
+      }
+      leaf fiber {
+         aos-base-extn:nickname "fbr";
+         type fiber-type;
+         description "SMF, MMF etc.";
+      }
+      leaf connector {
+         aos-base-extn:nickname "con";
+         type connector-type;
+         description "LC, FC, MPO etc.";
+      }
+   }
+
+   grouping unmanaged-eqpt-provisioning-group {
+      description "Attributes for unmanaged-equipment-provisioning motrait.";
+      leaf serial-number {
+         aos-base-extn:nickname "serial";
+         type string {
+            length "0..26";
+         }
+         mandatory true;
+         description
+            "Configuration of the equipment's serial number as it cannot be
+             read from physical equipment when unmanaged.
+             It is shown in inventory when equipment is configured as 'equipped'";
+      }    
+      leaf equipped {
+         aos-base-extn:nickname "eqped";
+         type boolean;
+         default false;
+         description
+            "Configuration whether equipment is physically present (equipped).";
+      }
+   }
+
+   grouping rack-group {
+      description "Rack properties.";
+      leaf id {
+         aos-base-extn:nickname "id";
+         type uint16 {
+            range "1..100";
+         }
+         description
+            "Rack is user created entity that can host one or more shelves.
+             id is key to rack entity.";
+      }    
+      leaf height {
+         aos-base-extn:nickname "ht";
+         type uint16 {
+            range "1..80";
+         }
+	 units "rack unit";
+	 default 43;
+         description
+            "Rack height in RU. One RU is 1.75 inches.";
+      }
+      leaf width {
+         aos-base-extn:nickname "wd";
+         type uint16 {
+            range "1..100";
+         }
+	 units "inch";
+	 default 19;
+         description
+            "Rack width in inches.";
+      }
+      leaf depth {
+         aos-base-extn:nickname "dp";
+         type uint16 {
+            range "1..100";
+         }
+	 units "inch";
+	 default 24;
+         description
+            "Rack depth in inches.";
+      }
+      leaf user-label {
+         aos-base-extn:nickname "usrlbl";
+	 type common-types:user-label-type;
+         default "";
+         description
+            "Rack user-label.";
+      }
+   }
+
+   grouping shelf-info-group {
+      leaf shelf-position {
+         aos-base-extn:nickname "shpos";
+         type uint16 {
+            range "1..80";
+         }
+	 units "rack unit";
+         description
+            "Shelf position in the rack from bottom.";
+      }
+
+      leaf height {
+         aos-base-extn:nickname "ht";
+         type uint16 {
+            range "0..80";
+         }
+	 units "rack unit";
+         mandatory true;
+         description
+            "Shelf height in RU. One RU is 1.75 inches.";
+      }
+   }
+   
+   grouping psu-swap-group {
+       leaf enabled {
+           aos-base-extn:nickname "enbl";
+           type boolean;
+           default false;
+       }
+   }
+
+   /* PM entities */
+   identity shelf-pm-identity {
+        aos-base-extn:nickname "sh";
+        aos-base-extn:identity-num 1;
+        base "pm-types:pm-monitored-entity-identity-type";
+   }
+
+   identity card-pm-identity {
+        aos-base-extn:nickname "card";
+        aos-base-extn:identity-num 3;
+        base "pm-types:pm-monitored-entity-identity-type";
+   }
+
+   identity plug-pm-identity {
+        aos-base-extn:nickname "plg";
+        aos-base-extn:identity-num 4;
+        base "pm-types:pm-monitored-entity-identity-type";
+   }
+
+   /* PM mon types */
+   identity efficiency {
+       aos-base-extn:nickname "effic";
+       aos-base-extn:identity-num 1;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity efficiency-mean {
+       aos-base-extn:nickname "efficm";
+       aos-base-extn:identity-num 2;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity fan-speed {
+       aos-base-extn:nickname "fansp";
+       aos-base-extn:identity-num 3;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity fan-speed-mean {
+       aos-base-extn:nickname "fanspm";
+       aos-base-extn:identity-num 4;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity output-current {
+       aos-base-extn:nickname "curr";
+       aos-base-extn:identity-num 5;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity output-current-mean {
+       aos-base-extn:nickname "currm";
+       aos-base-extn:identity-num 6;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity output-current-hi {
+       aos-base-extn:nickname "currh";
+       aos-base-extn:identity-num 7;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity output-power {
+       aos-base-extn:nickname "opwr";
+       aos-base-extn:identity-num 15;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity output-power-mean {
+       aos-base-extn:nickname "opwrm";
+       aos-base-extn:identity-num 16;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity output-power-hi {
+       aos-base-extn:nickname "opwrh";
+       aos-base-extn:identity-num 17;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity power-consumption {
+       aos-base-extn:nickname "pwr";
+       aos-base-extn:identity-num 8;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity power-consumption-mean {
+       aos-base-extn:nickname "pwrm";
+       aos-base-extn:identity-num 9;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity power-consumption-hi {
+       aos-base-extn:nickname "pwrh";
+       aos-base-extn:identity-num 10;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity energy-consumption {
+       aos-base-extn:nickname "energy";
+       aos-base-extn:identity-num 109;
+       description "Accumulated energy consumption in interval.";
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity temperature {
+       aos-base-extn:nickname "temp";
+       aos-base-extn:identity-num 11;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity temperature-lo {
+       aos-base-extn:nickname "templ";
+       aos-base-extn:identity-num 12;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity temperature-mean {
+       aos-base-extn:nickname "tempm";
+       aos-base-extn:identity-num 13;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+   identity temperature-hi {
+       aos-base-extn:nickname "temph";
+       aos-base-extn:identity-num 14;
+       base "pm-types:pm-monitored-identity-type";
+   }
+
+
+   /* FM entity identity for Shelf,card,plug etc. */
+   /* Shelf FM Entity */
+   identity shelf-fm-identity {
+        aos-base-extn:nickname "sh";
+        aos-base-extn:identity-num 1;
+        base "fm-types:fm-entity-identity";
+        description "shelf alarm and condition types.";
+   }
+
+   /* Card FM Entity */
+   identity card-fm-identity {
+        aos-base-extn:nickname "card";
+        aos-base-extn:identity-num 3;
+        base "fm-types:fm-entity-identity";
+        description "card alarm and condition types.";
+   }
+
+   /* Plug FM Entity */
+   identity plug-fm-identity {
+        aos-base-extn:nickname "plg";
+        aos-base-extn:identity-num 4;
+        base "fm-types:fm-entity-identity";
+        description "plug alarm and condition types.";
+   }
+
+   /* plug-holder FM Entity */
+   identity plug-holder-fm-identity {
+        aos-base-extn:nickname "plgh";
+        aos-base-extn:identity-num 5;
+        base "fm-types:fm-entity-identity";
+        description "plug-holder mea-accept alarm due to power class,
+	     clocking etc. ";
+   }
+   
+   /* slot FM Entity */
+   identity slot-fm-identity {
+        aos-base-extn:nickname "sl";
+        aos-base-extn:identity-num 6054;
+        base "fm-types:fm-entity-identity";
+        description "slot alarm and condition types.";
+   }
+
+   /* extend FM condition identity for equipment model */
+   identity volt-anr {
+        aos-base-extn:nickname "voltanr";
+        aos-base-extn:identity-num 1;
+        base "fm-types:fm-condition-identity";
+        description "Abnormal voltage alarm.";
+   }
+
+   identity remove {
+        aos-base-extn:nickname "rmv";
+        aos-base-extn:identity-num 2;
+        base "fm-types:fm-condition-identity";
+        description "Equipment removed/missing/unequipped alarm.";
+   }
+
+   identity fault {
+        aos-base-extn:nickname "flt";
+        aos-base-extn:identity-num 3;
+        base "fm-types:fm-condition-identity";
+        description "Equipment/HW fault alarm.";
+   }
+
+   identity mea {
+        aos-base-extn:nickname "mea";
+        aos-base-extn:identity-num 4;
+        base "fm-types:fm-condition-identity";
+        description "mea (Mismatch of Equipment and Attributes) alarm.";
+   }
+
+   identity mea-capability {
+        aos-base-extn:nickname "meacap";
+        aos-base-extn:identity-num 8;
+        base "fm-types:fm-condition-identity";
+        description "Variant with incompatible capabilities.";
+   }
+   
+   identity mea-alw {
+        aos-base-extn:nickname "meaalw";
+        aos-base-extn:identity-num 5350;
+        base "fm-types:fm-condition-identity";
+        description "Raised when inserted equipment is not allowed in the equipment holder.";
+   }
+
+   identity eqp-incompathw {
+        aos-base-extn:nickname "incmpthw";
+        aos-base-extn:identity-num 5;
+        base "fm-types:fm-condition-identity";
+        description "Incompatible h/w alarm acc. to HSC-ID.";
+   }
+
+   identity fwp-mism-sa {
+        aos-base-extn:nickname "fwpmsa";
+        aos-base-extn:identity-num 21;
+        base "fm-types:fm-condition-identity";
+        description "FW mismatch, upgrade is service-affecting.";
+   }
+
+   identity fwp-mism-nsa {
+        aos-base-extn:nickname "fwpm";
+        aos-base-extn:identity-num 9;
+        base "fm-types:fm-condition-identity";
+        description "FW mismatch, upgrade is non-service-affecting.";
+   }
+
+   identity database-mismatch {
+        aos-base-extn:nickname "databm";
+        aos-base-extn:identity-num 12;
+        base "fm-types:fm-condition-identity";
+        description "Mismatch between databases on main vs. card controller.";
+   }
+
+   identity bpl-comm-fail {
+        aos-base-extn:nickname "bplcommf";
+        aos-base-extn:identity-num 11;
+        base "fm-types:fm-condition-identity";
+        description "Communication failure on Backplane to card.";
+   }
+
+   identity plug-comm-fail {
+        aos-base-extn:nickname "plgcommf";
+        aos-base-extn:identity-num 30;
+        base "fm-types:fm-condition-identity";
+        description "Communication failure on host to plug.";
+   }
+
+   identity plug-2-host-interface-fail {
+        aos-base-extn:nickname "p2hiff";
+        aos-base-extn:identity-num 35;
+        base "fm-types:fm-condition-identity";
+        description "Traffic fail on electrical interface from plug to host.";
+   }
+
+   identity host-2-plug-interface-fail {
+        aos-base-extn:nickname "h2piff";
+        aos-base-extn:identity-num 36;
+        base "fm-types:fm-condition-identity";
+        description "Traffic fail on electrical interface from host to plug.";
+   }
+
+   identity firmware-fault {
+        aos-base-extn:nickname "fwflt";
+        aos-base-extn:identity-num 38;
+        base "fm-types:fm-condition-identity";
+        description "FW fault on device, e.g. on plug.";
+   }
+
+   identity reboot-inprogress {
+        aos-base-extn:nickname "rbinprg";
+        aos-base-extn:identity-num 28;
+        base "fm-types:fm-condition-identity";
+        description "Card reboot is progress. Once condition clears, card inventory
+             can be retrieved";
+   }
+
+   identity hardware-busy {
+        aos-base-extn:nickname "hwbusy";
+        aos-base-extn:identity-num 29;
+        base "fm-types:fm-condition-identity";
+        description "H/w is busy honoring previous request. Any h/w configuration 
+          during hw-busy state will be put in the queue. If multiple configuration
+          request is sent during this phase for same attribite, the latest 
+          configuration will be applied to h/w after hw-busy is cleared";
+   }
+
+   identity high-temp-gradient {
+        aos-base-extn:nickname "htmpgrd";
+        aos-base-extn:identity-num 10;
+        base "fm-types:fm-condition-identity";
+        description "High temperature gradient alarm reported on card.";
+   }
+
+   identity high-temp-shutdown {
+        aos-base-extn:nickname "htmpsdn";
+        aos-base-extn:identity-num 13;
+        base "fm-types:fm-condition-identity";
+        description "High temperature shutdown alarm reported on card.";
+   }
+
+   identity component-temperature-high {
+        aos-base-extn:nickname "ctemph";
+        aos-base-extn:identity-num 5123;
+        base "fm-types:fm-condition-identity";
+        description "Component Temperature High alarm reported on card.";
+   }
+
+   identity component-temperature-high-shutdown {
+        aos-base-extn:nickname "ctempsd";
+        aos-base-extn:identity-num 5187;
+        base "fm-types:fm-condition-identity";
+        description "Component Temperature High Shutdown alarm reported on card.";
+   }
+
+    identity component-temperature-high-warning {
+        aos-base-extn:nickname "ctempw";
+        aos-base-extn:identity-num 5188;
+        base "fm-types:fm-condition-identity";
+        description "Component Temperature High Warning alarm reported on card.";
+    }
+
+   /* supported on shelf controller */
+   identity bpl-eeprom-comm-fail {
+        aos-base-extn:nickname "bplepf";
+        aos-base-extn:identity-num 16;
+        base "fm-types:fm-condition-identity";
+        description "Communication failure to Backplane EEPROM.";
+   }
+   
+   /* supported on power supply modules */
+   identity power-feed-undervoltage {
+        aos-base-extn:nickname "fdvolt";
+        aos-base-extn:identity-num 17;
+        base "fm-types:fm-condition-identity";
+        description "Power feed undervoltage warning.";
+   }
+   
+   identity power-feed-a-fail {
+        aos-base-extn:nickname "fdaf";
+        aos-base-extn:identity-num 18;
+        base "fm-types:fm-condition-identity";
+        description "Power feed A failure.";
+   }
+   
+   identity power-feed-b-fail {
+        aos-base-extn:nickname "fdbf";
+        aos-base-extn:identity-num 19;
+        base "fm-types:fm-condition-identity";
+        description "Power feed B failure.";
+   }
+   
+   identity output-overcurrent {
+        aos-base-extn:nickname "ocurr";
+        aos-base-extn:identity-num 24;
+        base "fm-types:fm-condition-identity";
+        description "12V output overcurrent warning.";
+   }
+   
+   identity output-power-fail {
+        aos-base-extn:nickname "opwrf";
+        aos-base-extn:identity-num 20;
+        base "fm-types:fm-condition-identity";
+        description "Output power of PSM failed.";
+   }
+
+   identity output-current-warning {
+        aos-base-extn:nickname "ocwar";
+        aos-base-extn:identity-num 5291;
+        base "fm-types:fm-condition-identity";
+        description "12V output current warning.";
+   }
+
+   /* supported on fan modules */
+   identity fan-fault {
+        aos-base-extn:nickname "fanflt";
+        aos-base-extn:identity-num 25;
+        base "fm-types:fm-condition-identity";
+        description "Equipment/HW fault alarm.";
+   }
+
+   /* supported on shelves */
+   identity psu-redundancy-mismatch {
+        aos-base-extn:nickname "predmiss";
+        aos-base-extn:identity-num 14;
+        base "fm-types:fm-condition-identity";
+        description "PSU equipping doesn't match configured redundancy type.";
+   }
+
+   identity insufficient-power {
+        aos-base-extn:nickname "insufpwr";
+        aos-base-extn:identity-num 15;
+        base "fm-types:fm-condition-identity";
+        description "System not enough Actual Power.";
+   }
+
+   identity fan-filter-clean {
+        aos-base-extn:nickname "ffclean";
+        aos-base-extn:identity-num 26;
+        base "fm-types:fm-condition-identity";
+        description "Fan filter needs cleaning.";
+   }
+
+   identity fan-filter-replace {
+        aos-base-extn:nickname "ffrepl";
+        aos-base-extn:identity-num 27;
+        base "fm-types:fm-condition-identity";
+        description "Fan filter needs replacement.";
+   }
+
+   identity door-open {
+        aos-base-extn:nickname "dooropen";
+        aos-base-extn:identity-num 50;
+        base "fm-types:fm-condition-identity";
+        description "Shelf Door is open.";
+   }
+
+   /* supported on Plug equipment */
+   identity mea-approve {
+        aos-base-extn:nickname "meaaprv";
+        aos-base-extn:identity-num 6;
+        base "fm-types:fm-condition-identity";
+        description "Equipped plug not adva approved.";
+   }
+
+   identity mea-accept {
+        aos-base-extn:nickname "meaacpt";
+        aos-base-extn:identity-num 7;
+        base "fm-types:fm-condition-identity";
+        description "this alarm is raised on plug-holder to indicate
+	     it is an non-adva plug. The only way to clear the alarm is by
+	     provisioning alien plug as UNAPPROVED. Alien plugs are not 
+	     auto-provisioned. User needs to manually create UNAPPROVED
+	     plug";
+   }
+
+   identity temperature-high {
+        aos-base-extn:nickname "temph";
+        aos-base-extn:identity-num 22;
+        base "fm-types:fm-condition-identity";
+        description "Temperature high alarm (when not monitored via PM-TCA).";
+   }
+
+   identity temperature-low {
+        aos-base-extn:nickname "templ";
+        aos-base-extn:identity-num 23;
+        base "fm-types:fm-condition-identity";
+        description "Temperature low alarm.";
+   }
+
+   identity temperature-high-warning {
+        aos-base-extn:nickname "temphw";
+        aos-base-extn:identity-num 37;
+        base "fm-types:fm-condition-identity";
+        description "Temperature high warning alarm.";
+   }
+
+   /* supported on specific cards only */
+   identity hardware-abnormal  {
+        aos-base-extn:nickname "hwanr";
+        aos-base-extn:identity-num 880;
+        base "fm-types:fm-condition-identity";
+        description  "A hardware failure has been detected, existing services 
+          are not affected but management of services may be restricted.
+          Some operations may not be available";
+   }
+   identity hardware-initializing  {
+        aos-base-extn:nickname "hwinit";
+        aos-base-extn:identity-num 881;
+        base "fm-types:fm-condition-identity";
+        description "The module is initializing and is not ready for 
+          provisioning or functional operation. (For example certain equipment
+          may need to reach a certain temperature before operating)";
+   }
+   identity ocm-fault  {
+        aos-base-extn:nickname "ocmflt";
+        aos-base-extn:identity-num 882;
+        base "fm-types:fm-condition-identity";
+        description "An OCM device failure has been detected, new services 
+          cannot be established, existing channel powers cannot be monitored,
+          but existing services are not affected otherwise.";
+   }
+   identity timing-control-comm-fail {
+      aos-base-extn:nickname "tmctlcf";
+      aos-base-extn:identity-num 891;
+      base "fm-types:fm-condition-identity";
+      description
+         "Timing and/or control communication failure for HW configurations
+          requiring special these special connections.";
+   }
+
+   /* Specific FMs for ROADM Card entity*/
+   identity opr-damage  {
+        aos-base-extn:nickname "oprdmg";
+        aos-base-extn:identity-num 883;
+        base "fm-types:fm-condition-identity";
+        description "The received optical power on one or more ports exceeds
+         the WSS device damage threshold (the device may not function correct
+         going forward)";
+   }
+      identity opt-damage  {
+        aos-base-extn:nickname "optdmg";
+        aos-base-extn:identity-num 884;
+        base "fm-types:fm-condition-identity";
+        description "The transmitted optical power on one or more ports exceeds
+         the WSS device damage threshold (the device may not function correctly
+         going forward)"; 
+   }
+      
+      identity wss-fault  {
+        aos-base-extn:nickname "wssflt";
+        aos-base-extn:identity-num 5141;
+        base "fm-types:fm-condition-identity";
+        description "The alarm is raised when a WSS device failure has been detected, 
+        new services cannot be established, existing services may be affected.
+        The WSS device fault is indicated from WSS bit-field registers 
+        and/or WSS communications is down."; 
+   }                                        
+
+   /* FM condition identities for equipment PM TCAs */
+   identity tca-output-current-hi {
+       aos-base-extn:nickname "tcurrh";
+       aos-base-extn:identity-num 2005;
+       base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-output-power-hi {
+       aos-base-extn:nickname "topwrh";
+       aos-base-extn:identity-num 2015;
+       base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-power-consumption-hi {
+       aos-base-extn:nickname "tpwrh";
+       aos-base-extn:identity-num 2008;
+       base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-temperature-hi {
+       aos-base-extn:nickname "ttemph";
+       aos-base-extn:identity-num 2011;
+       base "fm-types:fm-condition-identity";
+   }
+
+   /*
+   Definitions for equipment types shared between different ADVA product families
+   */
+
+   /* card-type-identity shared between different ADVA product families */
+   identity psm-ac9-card {
+       aos-base-extn:nickname "psmac9";
+       aos-base-extn:identity-num 71;
+       base "card-type-identity";
+       description "PSM-AC9 PSU card identity type";
+   }
+
+   identity psm-dc9-card {
+       aos-base-extn:nickname "psmdc9";
+       aos-base-extn:identity-num 72;
+       base "card-type-identity";
+       description "PSM-DC9 PSU card identity type";
+   }
+
+}/* module aos-core-eq-types */ 

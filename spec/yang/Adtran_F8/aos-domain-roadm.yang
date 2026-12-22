@@ -1,0 +1,521 @@
+module aos-domain-roadm {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-roadm";
+    prefix "adom-roadm";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element  { prefix "me";       }
+    import aos-core-equipment        { prefix "eq";       }
+    import aos-core-facility         { prefix "fac";      }
+    import aos-core-facility-types   { prefix "fac-type"; }
+    import aos-core-fm               { prefix "fm";       }
+    import aos-domain-otn            { prefix "dom-otn";  }
+    import aos-domain-roadm-types    { prefix "roadmtyp"; }
+    import aos-core-event-types      { prefix "evt-type"; }
+    import aos-core-sched            { prefix "sched";    }
+   
+   organization "Adva Optical Networking";
+   description  "AOS Domain ROADM Model.";
+   revision "2022-03-30" {
+      description "Added yang-version 1.1";
+      reference "";
+   }
+   revision 2018-10-22 {
+      description "Initial revision.";
+   }
+
+   /* augment managed-element with pre-emphasis-control */
+   /* managed-element containment */
+   augment /me:managed-element {
+      container pre-emphasis-control {
+	      presence "pre-emphasis-control";
+         uses roadmtyp:pre-emphasis-control-group;
+         description "pre-emphasis-control configuration.";
+      }
+   }
+
+   /* augment card with card-usecase */
+   augment /me:managed-element/eq:card {
+      container card-usecase {
+         presence "card-usecase";
+         uses roadmtyp:card-usecase-group;
+         description "card-usecase at card layer.";
+      }
+   }
+
+   /* augment card with ase-noise-mode */
+   augment /me:managed-element/eq:card {
+      container ase-noise-mode {
+         presence "ase-noise-mode";
+         uses roadmtyp:ase-noise-mode-group;
+         description "ase-noise-mode feature at card layer.";
+      }
+   }
+
+   /* oms containment */
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:oms {
+      container carrier-power-management {
+	      presence "carrier-power-management";
+	      uses roadmtyp:carrier-power-management-group;
+         description "carrier power management at oms level.";
+      /* action supported at OMS layer */
+         action equalize {
+            description "The equalize command triggers the power adjustment process which attempts to set the optical power levels of each OTSi to the 
+		      OTSi Set Point value which is calculated as setpoint + setpoint-deviation + pre-emphasis adjustment. The equalize command applies to a ROADM port or to an OTSiA on a ROADM port on which an OCM monitors the OTSi power levels on the ROADM port output. For an equalize command on the OTSiA, the power adjustment process attempts to equalize the optical power levels for all OTSi of the OTSiA at the ROADM port output.For an equalize command issued on the OMS, the power adjustment process attempts to equalize the optical power levels for all OTSi of all OTSiA on the ROADM port.";
+         }
+      /* powerset  Action */
+         action powerset {
+            description "The powerset command triggers the power adjustment processes which attempts to set the optical power levels of each OTSi to the OTSi Set Point value which is calculated as 
+            setpoint + setpoint-deviation. The powerset command applies to a ROADM port or to an OTSiA on a ROADM port on which there is no OCM for monitoring OTSi power levels on the ROADM port output. For a powerset command on the OTSiA, the power adjustment process attempts 
+		      to equalize the optical power levels for all OTSi of the OTSiA at the ROADM port output. For a powerset command issued on the OMS, the power adjustment process attempts to equalize the optical power levels for all OTSi of all OTSiA on the ROADM port.";
+         }
+      }
+      container pre-emphasis-control {
+         presence "pre-emphasis-control";
+         uses roadmtyp:pre-emphasis-control-group;
+         description "pre-emphasis-control configuration.";
+      }
+   }
+
+   /* ostia containment */
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:otsia {
+      container carrier-power-management {
+	      presence "carrier-power-management";
+	      uses roadmtyp:carrier-power-management-group;
+         description "carrier power management at ostia level.";
+      /* action supported at OTSia layer */
+         action equalize {
+            description "The equalize command triggers the power adjustment process which attempts to set the optical power levels of each OTSi to the OTSi Set Point value which is calculated as setpoint + setpoint-deviation + pre-emphasis adjustment. The equalize command applies to a ROADM port or to an OTSiA on a ROADM port on which an OCM monitors the OTSi power levels on the ROADM port output. For an equalize command on the OTSiA, the power adjustment process attempts to equalize the optical power levels for all OTSi of the OTSiA at the ROADM port output.For an equalize command issued on the OMS, the power adjustment process attempts to equalize the optical power levels for all OTSi of all		 OTSiA on the ROADM port.";
+         }
+      /* powerset  Action */
+         action powerset {
+            description "The powerset command triggers the  power adjustment processes which attempts to set the optical power levels of each OTSi to the OTSi Set Point value which is calculated as 
+            setpoint + setpoint-deviation. The powerset command applies to a ROADM port or to an OTSiA on a ROADM port on which there is no OCM for monitoring OTSi power levels on the ROADM port output. For a powerset command on the OTSiA, the power adjustment process attempts to equalize the optical power levels for all OTSi of the OTSiA at the ROADM port output. For a powerset command issued on the OMS, the power adjustment process attempts to equalize the optical power levels for all OTSi of all OTSiA on the ROADM port.";
+         }
+      }
+      container loopback {
+         presence "Enables Loopback functionality";
+         uses fac-type:loopback-attr-group;
+         uses fm:alarms-and-conditions-group;
+     }      
+
+      container otsia-carrier {
+	      presence "ostia carrier configuration";
+         uses roadmtyp:otsia-carrier-group;
+         description "ostia carrier configuration.";
+      }
+      uses sched:sched-entity-group;
+      description "otsia creates sched-entity that provides schedue-power-adjustment feature.";
+      
+      container pre-emphasis-control {
+	      presence "pre-emphasis-control";
+         uses roadmtyp:pre-emphasis-control-group;
+         description "pre-emphasis-control configuration.";
+      }
+   }
+ 
+   /* osti containment */
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:otsia/dom-otn:otsi {
+      container slot-config {
+	      presence "slot-config";
+	      uses roadmtyp:slot-config-group;
+         description "otsi slot configuration.";
+      }
+      container carrier-power-management {
+	      presence "carrier-power-management";
+	      uses roadmtyp:carrier-power-management-group;
+         description "carrier power management at osti level.";
+      }
+      container otsi-carrier {
+	      presence "osti carrier configuration";
+         uses roadmtyp:otsi-carrier-group;
+         description "osti carrier configuration.";
+      }
+      container calculated-performance-metric {
+         presence "calculated-performance-metric";
+         status deprecated; /* not supported beginning F8 R8.1.1 */
+         config false;
+         uses roadmtyp:calculated-pm-group;
+         description "osti calculated-performance-metric; opt-cal and opr-cal.";
+      }            
+   }
+
+   /* rpc supported */
+   rpc equalize {
+      description 
+         "The equalize command triggers the power adjustment process which attempts to set the optical power levels of each 
+         OTSi to the OTSi Set Point value which is calculated as setpoint + setpoint-deviation + pre-emphasis adjustment. 
+         The equalize command applies to a ROADM port or to an OTSiA on a ROADM port on which an OCM monitors the OTSi power 
+         levels on the ROADM port output. For an equalize command on the OTSiA, the power adjustment process attempts to equalize
+         the optical power levels for all OTSi of the OTSiA at the ROADM port output. 
+         For an equalize command issued on the OMS, the power adjustment process attempts to equalize the optical power levels
+         for all OTSi of all OTSiA on the ROADM port.";
+      input {
+         leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+	      }
+      }
+   }
+
+   /* powerset  Action */
+   rpc powerset {
+      description
+         "The powerset command triggers the power adjustment processes which attempts to set the optical power levels of each 
+         OTSi to the OTSi Set Point value which is calculated as setpoint + setpoint-deviation. 
+         The powerset command applies to a ROADM port or to an OTSiA on a ROADM port on which there is no OCM for monitoring 
+         OTSi power levels on the ROADM port output. 
+         For a powerset command on the OTSiA, the power adjustment process attempts to equalize the optical power levels for 
+         all OTSi of the OTSiA at the ROADM port output. 
+         For a powerset command issued on the OMS, the power adjustment process attempts to equalize the optical power levels for
+         all OTSi of all OTSiA on the ROADM port.";
+      input {
+         leaf target-entity {
+	         type instance-identifier;
+	         mandatory true;
+		      description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+	      }
+      }
+   }
+
+   /* Notifications emitted and logged in power-adjust log */
+   /* ROADM power adjustment notifications (transient event) */ 
+    notification adjust-process-begin {
+      leaf target-entity {
+	      type instance-identifier;
+	      mandatory true;
+	      description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      description
+         "An optical channel power adjustment process (equalize or powerset)
+          has started and it is active (equipment is busy).";
+   }
+
+   notification adjust-process-end {
+      leaf target-entity {
+	      type instance-identifier;
+	      mandatory true;
+	      description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      description 
+        "An optical channel power adjustment process 
+         (equalize or powerset) has ended.";
+   }
+
+   notification adjust-power-begin {
+      leaf target-entity {
+	      type instance-identifier;
+	      mandatory true;
+	      description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      description 
+        "An optical channel power adjustment request (equalize or powerset) has started.";
+   }
+
+   notification adjust-power-end {
+      leaf target-entity {
+	  type instance-identifier;
+	  mandatory true;
+	  description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      description 
+         "An optical channel power adjustment request
+          (equalize or powerset) has ended.";
+   }
+
+   notification adjust-wait {
+      leaf target-entity {
+	      type instance-identifier;
+	      mandatory true;
+	      description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      description 
+         "Optical channel power adjustment request 
+          can not be started at this time.";
+   }
+
+   notification adjust-deny {
+      leaf target-entity {
+         type instance-identifier;
+	      mandatory true;
+	      description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      description "Optical chanel power adjustment request is prevented.";
+   }
+
+   notification adjust-start {
+      leaf target-entity {
+	      type instance-identifier;
+	      mandatory true;
+	      description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      description 
+         "The optical power adjustment started for the requested entity."; 
+   }
+
+   notification adjust-complete {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      description 
+         "An optical power adjustment has completed for the requested entity.";
+   }
+
+   notification adjust-pass {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;   
+      description 
+         "The optical power adjustment completed for the optical carrier, and
+          the optical carrier power level is within the Equalization Band.";
+   }
+
+   notification adjust-fail {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;     
+      description
+         "The optical power adjustment completed for an optical carrier, and 
+          optical carrier power level is not within the Equalization Band.";
+   }
+
+   notification adjust-null {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      description 
+         "No optical power adjustment is required for the requested entity.";
+   }
+   
+   notification block-pass {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;   
+      description 
+         "When the parent OTSiA transitions to out of service (OOS), each child
+          OTSi transitions to the blocked state (no optical power passing
+          through the WSS). The block-pass event is sent when the WSS blocked
+          state is successful.";
+   }
+
+   notification block-fail {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;     
+      description
+         "When the parent OTSiA transitions to out of service (OOS), each child
+          OTSi transitions to the blocked state (no optical power passing
+          through the WSS). The block-fail event is sent when the WSS blocked state
+          fails. The WSS state is undefined.";
+   }
+   
+   notification switch-pass {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;   
+      description 
+         "When CROMA requests switch-only, the WSS is moved from BLOCKED
+          state to a routed state without equalizing. The switch-pass event
+          is sent when the operation succeeds.";
+   }
+
+   notification switch-fail {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;     
+      description
+         "When CROMA requests switch-only, the WSS is moved from BLOCKED
+          state to a routed state without equalizing. The switch-fail event
+          is sent when the operation fails.";
+   }
+
+   notification minimum-attenuation-pass {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;    
+      description 
+         "When OMS eqlz-config or pwrset-config is disabled, OTSiA was
+          successfully adjusted to the minimum supported attenuation.";
+   }
+   
+   notification minimum-attenuation-fail {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;    
+      description 
+          "When OMS eqlz-config or pwrset-config is disabled, minimum
+          supported attenuation was adjusted to OTSiA on that service
+          and the operation failed.";
+   }    
+   
+   notification minimum-attenuation-null {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;    
+      description 
+          "When OMS eqlz-config or pwrset-config is disabled, minimum
+          supported attenuation was adjusted to OTSiA on that service
+          and the operation is not needed.";
+   }    
+
+   notification adjust-correction {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on NW OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;  
+      description "A Correction adjustment was made for the optical carrier.";
+   }
+
+   notification adjust-scheduled {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;    
+      description 
+         "A Scheduled Optical Control adjustment was made for the 
+          optical carrier.";
+   }
+
+   notification adjust-restore {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;    
+      description 
+          "Attenuation was restored from persistent memory instead of equalizing.";
+   }
+
+   notification adjust-pre-emphasis {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on NW OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;    
+      description 
+         "An Optical Spectrum Pre-Emphasis adjustment was made for the 
+          optical carrier.";
+   }
+
+   notification adjust-pre-emphasis-prohibit {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on NW OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;    
+      description 
+         "An Optical Spectrum Pre-Emphasis adjustment request is prohibited.";
+   } 
+
+   notification adjust-prohibit-pass {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on NW OMS/OTSiA/OTSi entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;    
+      description 
+         "The event is generated for an OTSi whose optical power cannot be adjusted by the process for the specific user request or NI request due to the WSS attenuation being set at an extreme value  (highest possible attenuation or lowest possible attenuation), but the optical power level of the OTSi is within the Equalization Band (between the values [Set Point + Offset] and [Set Point - Offset]).";
+   }
+
+    notification adjust-prohibit-fail {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to carrier-power-management on NW OMS/OTSIa/OTSI entity.";
+      }
+      uses evt-type:common-event-grouping;
+      uses roadmtyp:adjustment-common-group;
+      uses roadmtyp:adjustment-data-group;    
+      description 
+         "The event is generated for an OTSi whose optical power cannot be adjusted by the process for the specific user request or NI request due to the WSS attenuation being set at an extreme value (highest possible attenuation or lowest possible attenuation), but the optical power level of the OTSi is equal to the value of [Set Point + Offset], is equal to the value of [Set Point - Offset], or is outside
+         of the Equalization Band.";
+   }                      
+}

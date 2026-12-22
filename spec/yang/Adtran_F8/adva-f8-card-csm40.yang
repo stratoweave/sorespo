@@ -1,0 +1,34 @@
+module adva-f8-card-csm40 {
+
+    namespace "http://www.advaoptical.com/aos/adva-f8-card-csm40";
+    prefix "f8-card-csm40";
+    aos-base-extn:nickname eqcsm40;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn"; }
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization "Adva Optical Networking";
+    description  "AOS model for F7-based 40CSM AWG filter cards";
+
+    identity csm40-2hu-19590-19200-card {
+        aos-base-extn:nickname "csm40e";
+        aos-base-extn:identity-num 40;
+        base "eq-type:card-type-identity";
+        description "AWG filter 40CSM/2HU-#19590-#19200 Card identity type";
+    }
+
+    identity csm40-2hu-19595-19205-card {
+        aos-base-extn:nickname "csm40o";
+        aos-base-extn:identity-num 41;
+        base "eq-type:card-type-identity";
+        description "AWG filter 40CSM/2HU-#19595-#19205 Card identity type";
+    }
+
+    identity csm48-card {
+        aos-base-extn:nickname "csm48";
+        aos-base-extn:identity-num 44;
+        base "eq-type:card-type-identity";
+        description "AWG filter 48CSM Card identity type";
+    }
+}

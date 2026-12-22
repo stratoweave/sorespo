@@ -1,0 +1,24 @@
+module adva-f8-card-tecm {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-tecm";
+    prefix "f8-card-tecm";
+    aos-base-extn:nickname eqtecm;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    description       "AOS model for ECM card used in TeraFlex.";
+
+    identity t-ecm {
+        aos-base-extn:nickname "tecm";
+        aos-base-extn:identity-num 300;
+        base "eq-type:card-type-identity";
+        description "T-ECM Card identity type used is 
+             TeraFlex shelf types T-SH1R/T-SH1R-2";
+    }
+
+}/*** module adva-f8-card-ecm ***/ 

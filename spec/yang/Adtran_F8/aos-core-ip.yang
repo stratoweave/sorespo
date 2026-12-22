@@ -1,0 +1,586 @@
+module aos-core-ip {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ip";
+    prefix  "acor-ip";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-inet-types           { prefix "inet"; }
+    import aos-core-ip-types         { prefix "core-ip-type"; }
+    import aos-core-state            { prefix "state"; }
+    import aos-core-fm               { prefix "fm"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-service          { prefix "svc"; }
+    import aos-core-facility         { prefix "fac"; }
+    import aos-core-snmp             { prefix "snmp"; }
+    import aos-core-equipment        { prefix "eq";}
+    import aos-core-common-types     { prefix "aos-core-common"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS Core IP model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* routing-function-group */
+    grouping  routing-function-group {
+        uses core-ip-type:routing-function-common-group;
+        /*** ping-result ***/
+        list ping-result {
+            config false;
+            uses core-ip-type:ping-result-group;
+            key "address";
+        }
+        /*** trace-route-result ***/
+        list trace-route-result {
+            config false;
+            uses core-ip-type:trace-route-result-group;
+            key "address";
+        }
+        /*** ipv4-route-active ****/
+        list ipv4-route-active {
+            uses core-ip-type:ipv4-route-active-group;
+            config false;
+            key "destination next-hop metric interface";
+        }
+        /*** ipv4-route ****/
+        list ipv4-route {
+            uses core-ip-type:ipv4-route-group;
+            key "destination next-hop metric interface";
+        }
+        /*** ipv6-route-active ****/
+        list ipv6-route-active {
+            uses core-ip-type:ipv6-route-active-group;
+            config false;
+            key "destination next-hop metric interface";
+        }
+        /*** ipv6-route ****/
+        list ipv6-route {
+            uses core-ip-type:ipv6-route-group;
+            key "destination next-hop metric interface";
+        }
+        /*** ipv4-multicast-route-active ***/
+        list ipv4-multicast-route-active {
+            uses core-ip-type:ipv4-multicast-route-group;
+            config false;
+            key "group-address source-address incoming-interface";
+        }
+        /*** ipv6-multicast-route-active ***/
+        list ipv6-multicast-route-active {
+            uses core-ip-type:ipv6-multicast-route-group;
+            config false;
+            key "group-address source-address incoming-interface";
+        }
+
+        /*** dns ***/
+        container dns {
+            presence "DNS feature";
+            uses core-ip-type:dns-group;
+            container dns-cache {
+                list dns-cache-list {
+                    config false;
+                    uses core-ip-type:dns-cache-list-group;
+                }
+
+                action clear-dns-cache {
+                    description "Clear the DNS cache.";
+                }
+            }
+        }
+        /*** dhcp-relay-agent ***/
+        list dhcp-relay-agent {
+            uses core-ip-type:dhcp-relay-agent-group;
+            key "entity-name";
+        }
+
+        /*** control-plane-protocols ***/
+        list control-plane-protocols {
+            uses core-ip-type:control-plane-protocol-group;
+            key "name type";
+        }
+
+        /*** routing-policy ***/
+        container routing-policy {
+            presence "Routing policy";
+            description
+                "Top-level container for all routing policy";
+            list prefix-set {
+                key "name mode";
+                description
+                    "Data definitions for a list of IPv4 or IPv6
+                    prefixes which are matched as part of a policy";
+
+                uses core-ip-type:prefix-set-group;
+
+                list prefix-list {
+                    key "ip-prefix masklength-lower masklength-upper";
+                    description
+                    "List of prefixes in the prefix set";
+                    uses core-ip-type:prefix-group;
+                }
+            }
+            list policy-definition {
+                key "name";
+                description
+                    "List of top-level policy definitions, keyed by unique
+                    name.  These policy definitions are expected to be
+                    referenced (by name) in policy chains specified in import
+                    or export configuration statements.";
+
+                uses core-ip-type:policy-definition-group;
+
+                list policy-statement {
+                    key "name";
+                    unique "sequence";
+                    description
+                        "Policy statements group conditions and actions
+                        within a policy definition.  They are evaluated in
+                        the order specified (see the description of policy
+                        evaluation at the top of this module.";
+
+                    uses core-ip-type:policy-statement-group;
+
+                    container actions {
+                        presence "Action";
+                        description
+                            "Top-level container for policy action statements";
+                        uses core-ip-type:policy-action-group;
+                    }
+
+                    container conditions {
+                        presence "Conditions";
+                        description
+                            "Condition statements for the current policy statement";
+                        container match-prefix-set {
+                            presence "Match Prefix Set";
+                            leaf prefix-set {
+                                type instance-identifier;
+                                description "References a defined prefix set";
+                            }
+
+                            description
+                                "Match a referenced prefix-set";
+                        }
+                    }
+                }
+            }
+        }
+        /*** end of routing-policy container ***/
+
+    }/* end of MO group definition - routing-function-group */
+
+    /*** MO Grouping dhcpv4-group ***/
+    grouping dhcp-v4-group {
+        container dhcp-v4 { /* embedded STRUCT */
+            presence "DHCPv4";
+            uses core-ip-type:dhcp-v4-common-group;
+            leaf relay-agent {
+                type instance-identifier {
+                    require-instance false;
+                }
+                description "DHCP relay agent.";
+            }
+
+            container dhcp-v4-client-offer {
+        		presence "DHCP offer.";
+                config false;
+                uses core-ip-type:dhcp-v4-offer-group;
+            }
+            container dhcp-v4-client-options {
+		        presence "DHCP offer options.";
+                config false;
+                uses core-ip-type:dhcp-v4-options-group;
+            }
+        }/* end of container dhcp-v4 */
+
+        action dhcp-v4-release {
+            description "Release the DHCP lease.";
+        }
+        action dhcp-v4-renew {
+            description "Renew the DHCP lease.";
+        }
+    }/* end of grouping dhcp-v4-group */
+
+    /*** MO Grouping dhcp-v6-group ***/
+    grouping dhcp-v6-group {
+        container dhcp-v6 {   /* embedded STRUCT */
+            presence "DHCPv6";
+            uses core-ip-type:dhcp-v6-common-group;
+            leaf relay-agent {
+            type instance-identifier;
+                description "DHCP relay agent.";
+            }
+        }/* end of container dhcp-v6 */
+
+        action dhcp-v6-release {
+            description "Release the DHCPv6 lease.";
+        }
+        action dhcp-v6-renew {
+            description "Renew the DHCPv6 lease.";
+        }
+    }/* end of grouping dhcp-v6-group */
+
+    /*** container grouping ip-security-group ***/
+    grouping  ip-security-group {
+        container ip-security {
+            presence "IP Security configuration";
+            description "IP Security trait extending the routing-function-group";
+            uses core-ip-type:ip-security-settings-group;
+        }
+    }
+    /* end of grouping ip-security-group */
+/* route-policy-group */
+    grouping route-policy-group {
+        description
+        "This grouping provides route policy definition";
+
+        leaf inbound-policy {
+            type instance-identifier {
+                require-instance false;
+            }
+        }
+        leaf outbound-policy {
+            type instance-identifier {
+                require-instance false;
+            }
+        }
+
+        leaf default-inbound-policy {
+            type core-ip-type:policy-result-type;
+            default accept-route;
+            description
+                "default inbound policy, either
+                accept or reject.";
+        }
+
+        leaf default-outbound-policy {
+            type core-ip-type:policy-result-type;
+            default accept-route;
+            description
+                "default outbound policy, either
+                accept or reject.";
+        }
+
+    }
+    /* end of route-policy-group*/
+    /*** MO Grouping ip-interface-group ***/
+    grouping ip-interface-group {
+        uses core-ip-type:ip-interface-common-group;
+        uses state:state-attribute-group;
+        uses fm:alarms-and-conditions-group;
+        uses ip-security-group;
+    }
+
+    /*** MO Grouping ipv4-interface-group ***/
+    grouping ipv4-interface-group {
+        leaf-list ipv4-addr-list {
+            type core-ip-type:ipv4-address-w-prefix;
+        }
+        uses core-ip-type:active-ipv4-addr-list-group;
+        uses acor-ip:dhcp-v4-group;
+
+        leaf proxy-arp-enabled {
+            type boolean;
+            description "Enable or disable the proxy Address Resolution Protocol (ARP)
+                        on this interface.";
+        }
+
+        list arp {
+            uses core-ip-type:arp-group;
+            unique "ip-address";
+            key "ip-address mac-address";
+        }
+
+        list arp-active {
+            uses core-ip-type:arp-active-group;
+            config false;
+            key "ip-address mac-address";
+        }
+    }/* end of grouping ipv4-interface-group */
+
+    /*** MO Grouping ipv6-interface-group ***/
+    grouping ipv6-interface-group {
+        leaf-list ipv6-addr-list {
+            type core-ip-type:ipv6-address-w-prefix;
+        }
+        
+        choice eui64-address {
+            default none;
+            case none {
+                leaf eui64-none {
+                    type empty;
+                    description "Do not generate an EUI-64 IPv6 address.";
+                }
+            }
+            case eui64 {
+                leaf eui64-prefix {
+                    type core-ip-type:ipv6-address-w-prefix;
+                    description "Prefix for the EUI-64 IPv6 address.";
+                }
+                leaf eui64-ipv6-address {
+                    config false;
+                    type core-ip-type:ipv6-address-w-prefix;
+                    description "Generated EUI-64 IPv6 address.";
+                }
+            }
+        }
+        uses core-ip-type:active-ipv6-addr-list-group;
+        uses acor-ip:dhcp-v6-group;
+
+        leaf proxy-ndp-enabled {
+            type boolean;
+            description "Enable or disable the proxy Neighbor Discovery Protocol (NDP)
+                        on this interface.";
+        }
+
+        list ndp {
+            uses core-ip-type:ndp-group;
+            unique "ip-address";
+            key "ip-address mac-address";
+        }
+
+        list ndp-active {
+            uses core-ip-type:ndp-active-group;
+            config false;
+            key "ip-address mac-address";
+        }
+
+        list nd-proxy {
+            key "ip-address";
+            leaf ip-address {
+                type inet:ipv6-address-no-zone;
+            }
+        }
+
+        leaf link-local-ipv6-address {
+            config true;
+            type union {
+                type core-ip-type:auto-enum-type;
+                type core-ip-type:ipv6-address-w-prefix;
+                type inet:ipv6-address-no-zone;
+            }
+            default auto;
+            description "Explicit configuration for the Link Local IPV6 address 
+                of this interface. Setting to 'auto' will set the link-local address
+                using the modified EUI-64 format";
+        }
+
+        container ipv6-autoconf {
+            presence "IPV6 autoconf.";
+            description
+                    "This augmentation is only valid only when the packet
+                    forwarding is disabled for this interface (the interface
+                    is running as an IPv6 host)";
+            uses core-ip-type:ipv6-autoconf-group;
+        }
+
+        container ipv6-router-advertisements {
+            presence "IPV6 router advertisements.";
+            description
+                    "This augmentation is only valid only when the packet
+                    forwarding is enabled for this interface (the interface
+                    is running as an IPv6 router)";
+            uses core-ip-type:ipv6-router-advertisements-group;
+            container ipv6-rdnss {
+                presence "ipv6 rdnss";
+                uses core-ip-type:ipv6-rdnss-group;
+            }
+        }
+
+    }/* end of grouping ipv6-interface-group */
+
+    /* moclass definition - ip-router */
+    grouping ip-router-group {
+        list router {
+            key "name";
+            uses acor-ip:routing-function-group;
+
+            list ip-interface {
+                key "name";
+                uses acor-ip:ip-interface-group;
+
+                uses acor-ip:ipv4-interface-group;
+
+                uses acor-ip:ipv6-interface-group;
+                
+                action flush-arp-cache {
+                    description "Flush ARP cache.";
+                }
+
+                action flush-ndp-cache {
+                    description "Flush NDP cache.";
+                }
+                   
+            }
+            
+            action ping {
+                input {
+                    leaf address {
+                    type union {
+                           type inet:ipv4-address;
+                           type inet:ipv6-address;
+                           type inet:domain-name;
+                         }
+                        mandatory true;
+                        description "IP Address/hostname to which ICMP Echo is sent.";
+                    }
+                    leaf if-name {
+                        type string;
+                        description "Interface name to which ping is sent.";
+                    }
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }/* end of action ping */  
+            
+            action trace-route {
+                input {
+                    leaf address {
+                        type union {
+                              type inet:ipv4-address;
+                              type inet:ipv6-address;
+                              type inet:domain-name;
+                          }
+                      mandatory true;
+                      description "IP Address or hostname to which ICMP Trace Route
+                                   is sent.";
+                    }
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }/* end of action trace-route */ 
+            
+            action flush-ipv4-routes {
+                description "Flush IPv4 routes.";
+            }
+            
+            action flush-ipv6-routes {
+                description "Flush IPv6 routes.";
+            }
+        }
+        
+    }
+    
+    /*** MO Trait ipv4-interface, ipv6-interface augment CTP ***/
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container ip-interface {
+            presence "IP interface sub-system.";
+            uses core-ip-type:ip-interface-vrf-group;
+            uses ip-interface-group;
+            uses snmp:snmp-facility-group;
+            leaf associated-snc {
+                config false;
+                type instance-identifier {
+                    require-instance false;
+                }
+                description "Associated virtual router forwarder.";
+            }
+            description  "IP interface layer rate";
+            container ipv4-interface {
+                presence "IPv4 interface";
+                uses ipv4-interface-group;
+                action flush-arp-cache {
+                    description "Flush ARP cache.";
+                }
+            }
+            container ipv6-interface {
+                presence "IPv6 interface";
+                uses ipv6-interface-group;
+                action flush-ndp-cache {
+                    description "Flush NDP cache.";
+                }
+            }
+        }
+    }/* End of augment logical-interface */
+
+    augment /me:managed-element/svc:subnetwork/svc:snc {
+        container virtual-router-function {
+            presence "Virtual Router Function";
+            uses core-ip-type:virtual-router-function-group;
+            uses routing-function-group;
+            description  "Virtual Router Function.";
+            list ip-interface {
+                uses ip-interface-group;
+                uses ipv4-interface-group;
+                uses ipv6-interface-group;
+                key "name";
+            }
+
+            action flush-arp-cache {
+                description "Flush ARP cache.";
+            }
+
+            action flush-ndp-cache {
+                description "Flush NDP cache.";
+            }
+            
+            action ping {
+                input {
+                    leaf address {
+                    type union {
+                           type inet:ipv4-address;
+                           type inet:ipv6-address;
+                           type inet:domain-name;
+                         }
+                        mandatory true;
+                        description "IP Address/hostname to which ICMP Echo is sent.";
+                    }
+                    leaf if-name {
+                        type string;
+                        description "Interface name to which ping is sent.";
+                    }
+                }
+            }/* end of action ping */  
+            
+            action trace-route {
+                input {
+                    leaf address {
+                        type union {
+                              type inet:ipv4-address;
+                              type inet:ipv6-address;
+                              type inet:domain-name;
+                          }
+                      mandatory true;
+                      description "IP Address or hostname to which ICMP Trace Route
+                                   is sent.";
+                    }
+                    leaf if-name {
+                        type string;
+                        description "Interface name to which traceroute is sent.";
+                    }
+                }
+            }/* end of action trace-route */ 
+            
+            action flush-ipv4-routes {
+                description "Flush IPv4 routes.";
+            }
+            
+            action flush-ipv6-routes {
+                description "Flush IPv6 routes.";
+            }
+        }
+    }/* End of augment subnetwork-connection */
+
+    augment /me:managed-element {
+        container ip-system {
+                presence "IP sub-system";
+            }
+        list acl-rule-profile {
+                uses core-ip-type:acl-rule-profile-group;
+            key "name";
+                list vlan-acl-list {
+                    uses core-ip-type:eth-vlan-acl-group;
+                    key position-type;
+                }
+            }
+    }
+
+    augment /me:managed-element/eq:card {
+        uses ip-router-group;
+    }
+
+}/*** module aos-core-ip ***/
+

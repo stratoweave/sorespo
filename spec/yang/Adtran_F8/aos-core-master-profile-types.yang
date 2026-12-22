@@ -1,0 +1,155 @@
+module aos-core-master-profile-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-master-profile-types";
+    prefix  "acor-mproft";
+    aos-base-extn:nickname mproft;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions   { prefix "aos-base-extn";}
+    import ietf-yang-types       { prefix "yang"; }
+    import aos-core-fm-types     { prefix "fm-types";}
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core common types for Master Profile Model.";
+
+    revision "2022-08-22" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* typedefs */
+    typedef master-profile-state-type {
+       aos-base-extn:nickname "mprofst";
+       type enumeration {
+           enum none  { aos-base-extn:nickname none;value 1;}
+           enum unlocked { aos-base-extn:nickname unlocked;value 2;}
+           enum locked { aos-base-extn:nickname locked;value 3;}
+       }
+       description "Master profile lock state types.
+           none  : no master profile;
+           unlocked : master profile is unlocked;
+           locked : master profile is locked";
+    }
+
+    typedef master-profile-tag-type {
+       aos-base-extn:nickname "mproftag";
+       type enumeration {
+           enum local   { aos-base-extn:nickname local;value 1;}
+           enum network { aos-base-extn:nickname network;value 2;}
+       }
+       description "Master profile tag.
+           local : master profile local;
+           network: master profile network";
+    }
+
+    /* FM identity definitions */
+    identity master-profle {
+        aos-base-extn:nickname "mprof";
+        aos-base-extn:identity-num 2;
+        base "fm-types:fm-entity-identity";
+        description "FM entity for master profile.";
+    }
+
+    identity master-profile-inactive {
+        aos-base-extn:nickname "mpinact";
+        aos-base-extn:identity-num 34;
+        base "fm-types:fm-condition-identity";
+        description "Master profile is not active.";
+    }
+
+    /* Defining master-profile-group */
+    grouping master-profile-group {
+        leaf state {
+            aos-base-extn:nickname "state";
+            type master-profile-state-type;
+	        config false;
+            description "Master profile state.";
+        }
+    }
+
+    /* A common typedef set (might be used in data tree, actions, notifications */
+    typedef master-profile-name-type {
+        aos-base-extn:nickname "mpname";
+        type string {
+            length "0..43";
+        }
+    }
+    typedef master-profile-version-type {
+        aos-base-extn:nickname "mpver";
+        type uint32 {
+            range "1..max";
+        }
+    }
+    typedef master-profile-comment-type {
+        aos-base-extn:nickname "mpcmnt";
+        type string {
+            length "0..60";
+        }
+    }
+
+    /* Master profile metadata */
+    grouping master-profile-meta-data-group {
+        leaf name {
+            aos-base-extn:nickname "name";
+            type master-profile-name-type;
+            description "Master profile name.";
+        }
+        leaf tag {
+            aos-base-extn:nickname "tag";
+            type master-profile-tag-type;
+            description "Master profile tag - local or network.";
+        }
+        leaf last-update-time {
+            aos-base-extn:nickname "lupdtime";
+            type yang:date-and-time;
+            description "Master profile last update time.";
+        }
+        leaf version {
+            aos-base-extn:nickname "ver";
+            type master-profile-version-type;
+            description "Master profile version.";
+        }
+        leaf comment {
+            aos-base-extn:nickname "cmnt";
+            type master-profile-comment-type;
+            description "Master profile comment.";
+        }
+        leaf node-sw-version {
+            aos-base-extn:nickname "swver";
+            type string {
+                length "0..32";
+            }
+            description "Node software version.";
+        }
+        leaf checksum {
+            aos-base-extn:nickname "chksum";
+            type string;
+            description "Master profile checksum (SHA256)";
+        }
+    }
+
+    /* Master profile metadata that lands in the notification */
+    grouping master-profile-metadata-notification-group {
+        leaf name {
+            aos-base-extn:nickname "name";
+            type master-profile-name-type;
+            aos-base-extn:transpose "event-info";
+            description "Master profile name.";
+        }
+        leaf version {
+            aos-base-extn:nickname "ver";
+            type master-profile-version-type;
+            aos-base-extn:transpose "event-info";
+            description "Master profile version.";
+        }
+        leaf comment {
+            aos-base-extn:nickname "cmnt";
+            type master-profile-comment-type;
+            aos-base-extn:transpose "event-info";
+            description "Master profile comment.";
+        }
+    }
+
+}/*** module aos-core-master-profile-types ***/ 

@@ -1,0 +1,24 @@
+module adva-f8-card-am-s20-2 {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-am-s20-2";
+    prefix "f8-card-am-s20-2";
+    aos-base-extn:nickname ams20p2;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for AM-S20-2 Optical pre-amplifier Card without midstage access.";
+
+    identity am-s20-2-card {
+        aos-base-extn:nickname "ams20p2";
+        aos-base-extn:identity-num 13;
+        base "eq-type:card-type-identity";
+        description "Optical Pre-amplifier AM-S20-2 Card identity type";
+    }
+
+}/*** module adva-f8-card-am-s20-2 ***/ 

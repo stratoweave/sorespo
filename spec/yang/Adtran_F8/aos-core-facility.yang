@@ -1,0 +1,371 @@
+module aos-core-facility {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-facility";
+    prefix "acor-fac";
+    
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-core-facility-types   { prefix "fac-type"; }
+    import aos-core-managed-element  { prefix "me"; }    
+    import aos-core-pm               { prefix "pm"; }    
+    import aos-core-fm               { prefix "fm"; }    
+    import aos-core-snmp             { prefix "snmp"; }    
+    import aos-core-state            { prefix "state"; }    
+    import aos-core-fac-portmode-types  { prefix "portmode-type"; }    
+    import aos-core-object-tag       { prefix "object-tag"; }
+    import aos-core-event-types      { prefix "evt-types"; }
+    import aos-core-equipment        { prefix "acor-eq";   }
+
+    organization      "Adva Optical Networking";
+    
+    description       "Core CIM Facility Model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2016-12-20 {
+      description "Initial draft";
+    }
+
+    /*
+    typedef interface-ref {
+      type leafref {
+        path "/me:managed-element/acor-fac:interface/acor-fac:name";
+      }
+      description
+        "This type is used by data models that need to reference
+       configured interfaces.";
+    }
+    */
+
+   augment /me:managed-element {
+    list interface {
+       key "name";
+
+       leaf name {
+         type string {
+	     length "1..128";
+	 }
+         description "Interface name.";
+       }
+
+       /*
+       leaf interface-type {
+         type fac-type:if-type; 
+         description "This type of interface e.g. physical-interface/logical-interface/floating-interface/gruped-interface/remote-interface used 
+              by data models to identify interface-types.";
+       }
+       */
+    }
+   }
+
+   /* augment and container statements */
+   augment /me:managed-element/acor-fac:interface {
+      container remote-interface {
+        presence "Remote interface";
+        status obsolete;
+        uses fac-type:rtp-group;
+      }
+   }
+   
+
+   augment /me:managed-element/acor-fac:interface {
+      container physical-interface {
+        presence "Physical interface";
+        uses fac-type:ptp-group;
+	uses state:state-attribute-group;
+	uses object-tag:object-tag-group;
+        uses pm:pm-all-group;
+      }
+
+      container floating-interface {
+        presence "Floating interface";
+        uses fac-type:fltp-group;
+        uses pm:pm-all-group;
+        leaf-list tp-list {
+	   ordered-by user;
+           type instance-identifier;
+        }
+	uses state:state-attribute-group;
+	container port-config {
+          presence "Port configuration";
+          uses portmode-type:port-config-group;
+          uses state:operational-secondary-state-group;
+          uses fm:alarms-and-conditions-group;
+	  uses snmp:snmp-facility-group;
+	}
+        container constant-bit-rate {
+          presence "Constant bit rate facility type";
+          uses fac-type:constant-bit-rate-signal-group;
+          uses state:operational-secondary-state-group;
+          uses snmp:snmp-facility-group;
+          uses fm:alarms-and-conditions-group;
+        }
+      }
+
+      container logical-interface {
+        presence "Connection Termination interface";
+        uses fac-type:ctp-group;
+        uses state:state-attribute-group;
+        uses pm:pm-all-group;
+          container constant-bit-rate {
+            presence "Constant bit rate facility type";
+            uses fac-type:constant-bit-rate-signal-group;
+            uses state:operational-secondary-state-group;
+	         uses snmp:snmp-facility-group;
+            uses fm:alarms-and-conditions-group;
+               container loopback {
+               presence "Enables Loopback functionality";
+               uses fac-type:loopback-attr-group;
+               uses fm:alarms-and-conditions-group;
+               }
+          container prbs {
+            presence "Enables PRBS functionality";
+	         uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+	         action reset-prbs-counter {
+	      description "Resets all PRBS related PM counters to 0 for start of
+                new test.";
+	    }
+            list prbs-monitoring { 
+               uses fac-type:prbs-monitoring-group;
+               uses pm:aos-core-pm-group;
+               uses fm:alarms-and-conditions-group;
+               key lane-id;
+            }
+          }
+        }
+	container resource-control {
+          presence "Resource control";
+          uses fm:alarms-and-conditions-group;
+	}
+	container rs232 {
+          presence "Serial port management";
+          uses fac-type:rs232-config-group;
+	}
+	container layer-selection {
+          presence "Layer rate selection management";
+          uses fac-type:layer-selection-group;
+	}
+      }
+
+      container grouped-interface {
+        presence "Group Termination interface";
+        uses fac-type:gtp-group;
+        leaf-list tp-list {
+           type instance-identifier;
+        }
+	uses state:state-attribute-group;
+      }/* end of gtp */
+
+   } /*end of ME augment */
+
+   augment /me:managed-element/acor-fac:interface/acor-fac:physical-interface {
+      container lr-phys-optical {
+         presence "Optical port";
+         uses fac-type:lr-phys-opt;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+	 uses snmp:snmp-facility-group;
+	 action force-laser {
+            description "force-laser is timed action.";
+	    input {
+              leaf laser-control { 
+                   type fac-type:action-ctrl-type;
+                   description "enabled = force-laser-on standing condition shall
+                        be raised till timer expires.The action does not
+                        survive warm, cold restart and equipment reseat. 
+                        disabled = force-laser action is disabled, standing
+                        condition shal clear";
+              }
+              leaf duration {
+                   type uint16 {
+                        range "1..1440";
+                    }
+                    default 1440;
+                    units "minute";
+                    description "force-laser-on standing condition shall be raised
+                        till timer expires.The action does not survive warm,
+                        cold restart and equipment reseat.";
+              }
+            }
+	 }
+         container receiver-configuration {
+            presence "Optical receiver configuration";
+            uses fac-type:optical-config-group;
+         }
+         container frequency-auto-tuning {
+            presence "Interface supports auto-tuning";
+            uses fac-type:frequency-auto-tuning-group;
+         }
+         container opt-lane-power-spec {
+            config false;
+            uses fac-type:opt-lane-power-spec-group;
+         }
+      }
+      container lr-physm-optical {
+         presence "Optical Multilane port";
+         uses fac-type:lr-physm-opt;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses pm:pm-all-group;
+         uses fm:alarms-and-conditions-group;
+	      uses snmp:snmp-facility-group;
+         container opt-lane-power-spec {
+            config false;
+            uses fac-type:opt-lane-power-spec-group;
+         }
+	      action force-laser {
+            description "force-laser is timed action.";
+	         input {
+              leaf laser-control { 
+                   type fac-type:action-ctrl-type;
+                   description "enabled = force-laser-on standing condition shall
+                        be raised till timer expires.The action does not
+                        survive warm, cold restart and equipment reseat. 
+                        disabled = force-laser action is disabled, standing
+                        condition shal clear";
+              }
+              leaf duration {
+                   type uint16 {
+                        range "1..1440";
+                    }
+                    default 1440;
+                    units "minute";
+                    description "force-laser-on standing condition shall be raised
+                        till timer expires.The action does not survive warm,
+                        cold restart and equipment reseat.";
+              }
+            }
+	 }
+      }
+      container lr-phys-elect {
+         presence "Electrical port";
+         uses state:operational-secondary-state-group;
+         uses fm:alarms-and-conditions-group;
+	      uses snmp:snmp-facility-group;
+      }
+      container bundle {
+         presence "bundle presentes group fibers";
+         uses fac-type:ptp-bundle-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+      }
+      container he-remote-opt {
+         presence "Remote optical phy port at head-end";
+         uses fac-type:optical-config-group;
+         uses pm:aos-core-pm-group;
+      }
+      container te-remote-opt {
+         presence "Remote optical phy port at tail-end";
+	      config false;
+         uses fac-type:te-remote-opt-group;
+      }
+      container auto-tune-opt {
+         presence "Auto tuned Freq";
+         uses fac-type:auto-tune-opt-group;
+	      config false;
+         description  "Used to show auto tuned freq by G.metro pair tuning.";
+      }
+      container media-detect {
+         presence "Dual Media Port";
+         uses fac-type:media-detect-group;
+         description "Trait used for enabling dual media feature.";
+      }
+   }
+
+   /* lr-physm-opt contains opt-lane */
+   augment /me:managed-element/acor-fac:interface/acor-fac:physical-interface/acor-fac:lr-physm-optical {
+      list opt-lane {
+	   key lane-id;
+	    uses fac-type:opt-lane-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            container receiver-configuration {
+               presence "Optical receiver configuration";
+               uses fac-type:optical-config-group;
+            }
+	   }
+   }
+
+  /* actions */
+   rpc reset-prbs-counter {
+       status deprecated;
+      input {
+      /* XPATH of prbs container -> /acor-fac:logical-interface/acor-fac:prbs */
+         leaf target-entity { 
+            type instance-identifier;
+	         mandatory true;
+            description "Pointer to ctp/etyk or ctp/oduk container.";
+         }
+      }
+   }
+
+   rpc force-laser {
+       status deprecated;
+     description "force-laser is a timed action.";
+     input {
+         /* XPATH of prbs container */
+         leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "Pointer to ptp/opt & ptp/optm container.";
+         }
+         leaf laser-control {
+             type fac-type:action-ctrl-type;
+             description "enabled = force-laser-on standing condition shal
+                     be raised till timer expires.The action does not
+                     survive warm, cold restart and equipment reseat.
+                     disabled = force-laser action is disabled, standing
+                     condition shal clear";
+         }
+
+         leaf duration {
+             type uint16 {
+                 range "1..1440";
+             }
+                default 1440;
+                units "minute";
+                description "force-laser-on standing condition shall be raised
+                            till timer expires.The action does not survive warm,
+                            cold restart and equipment reseat.";
+          }
+     }
+   }
+
+   /* Notification */
+   /* detected-media-info notification */
+   notification detected-media-info {
+        description "Notifcation returns the detected-media-type and
+	    and interface rate.";
+	uses evt-types:common-event-grouping;
+        uses fac-type:detected-media-info-group;
+    }
+/* Card contains y-cable automation entity */
+   augment /me:managed-element/acor-eq:card {
+      container y-cable {
+         presence "y-cable pure passive card";
+
+         typedef ptp-instance-type {
+           type instance-identifier;
+           description "reference to a ptp for a TL zend entity";
+         }
+
+         leaf c1-aend {
+           type ptp-instance-type;
+           description "TL zend is the ycable ptp c1 entity, the aend is c1-aend";
+         }
+         leaf c2-aend {
+           type ptp-instance-type;
+           description "TL zend is the ycable ptp c2 entity, the aend is c2-zend";
+         }
+         leaf n-zend {
+           type ptp-instance-type;
+           description "TL aend is the ycable ptp n entity, the zend is n-zend";
+         }
+      }
+   }
+} /* end of aos-core-facility module */

@@ -1,0 +1,22 @@
+module adva-f8-card-ot-8es18-mo {
+
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-ot-8es18-mo";
+    prefix "f8-card-ot-8es18-mo";
+    aos-base-extn:nickname ot8es18m;
+
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS model : 8 Filter client ports with 2 Amplifiers.";
+
+    identity ot-8es18-mo {
+        aos-base-extn:nickname "ot8es18m";
+        aos-base-extn:identity-num 654;
+        base "eq-type:card-type-identity";
+        description "Optical Filter and Amplifier Card identity type";
+    }
+}

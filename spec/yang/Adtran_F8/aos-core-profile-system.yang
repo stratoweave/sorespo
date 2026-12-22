@@ -1,0 +1,21 @@
+module aos-core-profile-system {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-profile-system";
+    prefix "acor-profsys";
+    
+   organization   "Adva Optical Networking";
+    
+   description    "AOS Generic Profile Sub System model.";
+   revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+   }
+
+   /* Defining the MO Trait profile-system */
+   grouping profile-system-group {
+       container profile-system {
+           presence "Profile management system.";
+       }
+   }
+
+}/*** module aos-core-profile-system ***/ 

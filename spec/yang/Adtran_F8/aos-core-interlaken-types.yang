@@ -1,0 +1,51 @@
+module aos-core-interlaken-types {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-interlaken-types";
+   prefix "acor-ilkt";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions     { prefix "aos-base-extn"; }
+   import aos-core-facility-types { prefix "fac-types"; }
+
+   aos-base-extn:nickname ilktypes;
+
+   organization      "Adva Optical Networking";
+   description       "AOS Interlaken type definitions.";
+
+   revision "2022-01-31" {
+      description "Interlaken common type definitions";
+      reference "";
+   }
+
+   identity layer-interlaken {
+      aos-base-extn:nickname "ilaken";
+      aos-base-extn:identity-num 209;
+      base fac-types:layer-identity;
+      description "Layer rate Interlaken (chip-to-chip interconnection protocol)";
+   }
+
+   identity layer-interlaken-channel {
+      aos-base-extn:nickname "ilkchn";
+      aos-base-extn:identity-num 210;
+      base fac-types:layer-identity;
+      description "Layer rate Interlaken channel";
+   }
+
+   identity layer-interlaken-lanes {
+      aos-base-extn:nickname "ilklanes";
+      aos-base-extn:identity-num 211;
+      base fac-types:layer-identity;
+      description "Layer rate Interlaken (chip-to-chip interconnection protocol)";
+   }
+
+   /* Attributes for interlaken-channel trait */
+   grouping interlaken-channel-group {
+      description
+         "Attributes for interlaken-channel-trait.";
+
+      leaf channel-number {
+         aos-base-extn:nickname "chn";
+         type uint16;
+      }
+   }
+}

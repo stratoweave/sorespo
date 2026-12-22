@@ -1,0 +1,160 @@
+module aos-core-fiber-map {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-fiber-map";
+    prefix  "acor-fiber-map";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-common-types     { prefix "aos-common-types"; }
+    import aos-core-managed-element  { prefix "me";               }
+    import aos-core-event-types      { prefix "evt-type";         }
+    import aos-core-fiber-map-types  { prefix "fibermap-types";   }
+
+    organization      "Adva Optical Networking";
+    description       "AOS Core Fiber Map import Model.";
+
+    /* fiber-map is child of managed-element */
+    augment /me:managed-element {
+      container fiber-map {
+        presence  "Fiber map Import/Export";
+        /* ACTIONS */
+	      /* copy map file from server */
+        action copy-from {
+          input {
+            leaf remote-file {
+              type string {
+                pattern "[0-9a-zA-Z_.-/]+";
+                length "1..224";
+              }
+            }
+            leaf description {
+              type string;
+            }
+            container from-file-info {
+              uses aos-common-types:file-transfer-params;
+            }
+          }
+          output {
+            uses aos-common-types:async-action-result-group;
+          }
+        }
+	      /* copy map file to server */
+        action copy-to {
+          input {
+            leaf remote-file {
+              type string {
+                pattern "[0-9a-zA-Z_.-/]+";
+                length "1..224";
+              }
+            }
+            leaf file-name {
+              mandatory true;
+	            type aos-common-types:file-name-type;
+            }
+            container to-file-info {
+               uses aos-common-types:file-transfer-params;
+            }
+          }
+          output {
+            uses aos-common-types:async-action-result-group;
+          }
+        }
+        /* export configuration file */
+        action export {
+          input {
+	          leaf file-name {
+              mandatory true;
+	            type aos-common-types:file-name-type;
+	          }
+          }
+          output {
+            uses aos-common-types:async-action-result-group;
+          }
+        }
+	      /* load map file */
+        action load {
+          input {
+	          leaf file-name {
+              mandatory true;
+	            type aos-common-types:file-name-type;
+	          }
+          }
+          output {
+            uses aos-common-types:async-action-result-group;
+          }
+        }
+	      /* remove a or all files */
+        action remove {
+          input {
+	          leaf filename {
+              mandatory true;
+	            type string;
+	          }
+          }
+        }
+	      /* generate fiber-map export file */
+        action generate {
+          input {
+            leaf filename {
+              type aos-common-types:file-name-type;
+              mandatory true;
+            }
+          }
+          output {
+            uses aos-common-types:async-action-result-group;
+          }
+        }
+        action validate {
+          input {
+	          leaf filename {
+	            type aos-common-types:file-name-type;
+	            mandatory true;
+	          }
+            leaf policy {
+              type fibermap-types:policy-type;
+              mandatory true;
+            }
+          }
+          output {
+             uses aos-common-types:async-action-result-group;
+          } /* end of output */
+        } /* end of validate action */
+
+        list fiber-map-file {
+            uses fibermap-types:fiber-map-file-group;
+            config false;
+          key name;
+	      }
+        list fiber-map-validate-summary {
+            uses fibermap-types:fiber-map-validate-summary-group;
+            config false;
+          key file-name;
+	      }
+      } /* End of fiber-map container */
+    }/* End of augment of managed-element */
+
+    /* notification for invalid fiber map file pushed */
+    notification invalid-file {
+      leaf target-entity { 
+        type instance-identifier;
+        description "reference to fiber map object.";
+      }
+	    uses evt-type:common-event-grouping;
+    }
+
+    /* Fiber map file generation start and complete notification */
+    notification generation-started {
+      leaf target-entity { 
+        type instance-identifier;
+        description "reference to fiber map object.";
+      }
+      uses evt-type:common-event-grouping;
+    }
+    notification generation-completed {
+      leaf target-entity { 
+        type instance-identifier;
+        description "reference to fiber map object.";
+      }
+      uses evt-type:common-event-grouping;
+    }
+
+}/* module aos-core-fiber-map */

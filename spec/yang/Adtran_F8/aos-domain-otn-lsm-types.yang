@@ -1,0 +1,49 @@
+module aos-domain-otn-lsm-types {
+
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn-lsm-types";
+   prefix "lsm-types";
+   aos-base-extn:nickname lsmty;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions        { prefix "aos-base-extn";}
+   import aos-core-fm-types          { prefix "fm-types";     }
+ 
+   organization      "Adva Optical Networking";
+   description       
+      "AOS model supporting laser safety monitor functions";
+
+   revision 2022-10-11 {
+      description
+         "[WDMDEV-237907] Laser Safety Monitor types";
+   }
+
+   /* start - fm-types:fm-entity-identity extensible identity */
+   identity fm-laser-safety-monitor  {
+      aos-base-extn:nickname "lsm";
+      aos-base-extn:identity-num 923;
+      base "fm-types:fm-entity-identity";
+      description "Laser Safety Monitor FM entity";
+   }
+
+   /* start - fm-types:fm-condition-identity extensible identity */
+   identity port-1m-hazard-potential {
+      aos-base-extn:nickname "p1mhp";
+      aos-base-extn:identity-num 5292;
+      base "fm-types:fm-condition-identity";
+      description 
+        "Set during migration when a non-supported fiber map configuration
+         is discovered on a port. 
+         Cleared only when a supported fiber map is found.";
+   }
+   identity port-1m-hazard-shutdown {
+      aos-base-extn:nickname "p1mhs";
+      aos-base-extn:identity-num 5293;
+      base "fm-types:fm-condition-identity";
+      description 
+        "Set when amplifier entity is created and when a non-supported
+         fiber map is discovered, and amplifier shutdown is required.
+         Clear when a supported fiber map is found.";
+   }
+
+} /* end module aos-domain-otn-lsm-types */
+

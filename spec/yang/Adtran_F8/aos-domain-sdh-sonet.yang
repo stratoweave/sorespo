@@ -1,0 +1,103 @@
+module aos-domain-sdh-sonet {
+
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-sdh-sonet";
+   prefix  "dom-sdhsonet";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-core-managed-element  { prefix "me"; }
+   import aos-core-facility   { prefix "fac"; }
+   import aos-core-facility-types  { prefix "fac-type"; }
+   import aos-core-state   { prefix "state"; }
+   import aos-core-pm      { prefix "pm"; }
+   import aos-core-fm      { prefix "fm"; }
+   import aos-domain-sdh-sonet-types { prefix "sdh-types"; }
+   import aos-core-snmp    { prefix "snmp"; }    
+
+   organization "Adva Optical Networking";
+   description  "AOS Domain SDH/SONET Model (types).";
+
+   /* augment CTP with OTS trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container regenerator-section-64 {
+         presence "RS layer object";
+         uses sdh-types:rs-monitor-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+	    uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring { 
+                uses fac-type:prbs-monitoring-group;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+                key lane-id;
+            }
+         }
+         uses state:operational-secondary-state-group;
+         description "Trait for SONET/SDH regen section layer that extends 
+                       connection-termination-point.";
+      }
+      container multiplex-section-64 {
+         presence "MS layer object";
+         uses sdh-types:ms-monitor-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait for SONET/SDH regen section layer that extends 
+                       connection-termination-point.";
+      }
+      container regenerator-section-16 {
+         presence "RS layer object";
+         uses sdh-types:rs-monitor-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         uses state:operational-secondary-state-group;
+         description "Trait for SONET/SDH regen section layer that extends 
+                       connection-termination-point.";
+      }
+      container regenerator-section-4 {
+         presence "RS layer object";
+         uses sdh-types:rs-monitor-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         uses state:operational-secondary-state-group;
+         description "Trait for SONET/SDH regen section layer that extends 
+                       connection-termination-point.";
+      }
+      container regenerator-section-1 {
+         presence "RS layer object";
+         uses sdh-types:rs-monitor-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         uses state:operational-secondary-state-group;
+         description "Trait for SONET/SDH regen section layer that extends 
+                       connection-termination-point.";
+      }
+   }
+}

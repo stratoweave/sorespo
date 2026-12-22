@@ -1,0 +1,22 @@
+module adva-f8-card-ps-1x2-cr {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-ps-1x2-cr";
+   prefix "f8-card-ps1x2cr";
+   aos-base-extn:nickname ps1x2cr;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+    
+   description       "AOS model for PS-1X2-CR passive card.";
+
+   identity ps-1x2-cr-card {
+      aos-base-extn:nickname "ps1x2cr";
+      aos-base-extn:identity-num 575;
+      base "eq-type:card-type-identity";
+      description "PS-1X2-CR Splitter Circulator Filter Card identity type";
+   }
+}

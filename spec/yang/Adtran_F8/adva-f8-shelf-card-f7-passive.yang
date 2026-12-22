@@ -1,0 +1,47 @@
+module adva-f8-shelf-card-f7-passive {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-shelf-card-f7-passive";
+   prefix "adva-shelf-card-f7-passive";
+   aos-base-extn:nickname f7passv;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions {prefix "aos-base-extn";}
+   import aos-core-eq-types   {prefix "eq-type";}
+
+   organization "Adva Optical Networking";
+   description  "AOS model for F8 shelf and card types for F7 SH1HU/PASSIVE/FT";
+
+   identity shelf-sh1-passive-ft {
+      aos-base-extn:nickname "sh1psvft";
+      aos-base-extn:identity-num 250;
+      base "eq-type:shelf-eq-type-identity";
+      description "F7/SH1HU/PASSIVE/FT 1HU passive shelf from F7.";
+   }
+
+   identity csm8-upgrade-dwdm {
+      aos-base-extn:nickname "csm8ud";
+      aos-base-extn:identity-num 601;
+      base "eq-type:card-type-identity";
+      description
+         "F7/8CSM+#19430-#19290 filter module with upgrade port for
+          F7/SH1HU/PASSIVE/FT passive shelf.";
+   }
+
+   identity csm9-upgrade-dwdm {
+      aos-base-extn:nickname "csm9ud";
+      aos-base-extn:identity-num 602;
+      base "eq-type:card-type-identity";
+      description
+         "F7/9CSM+#19610-#19450 filter module with upgrade port for
+          F7/SH1HU/PASSIVE/FT passive shelf.";
+   }
+
+   identity bsm2-d01-d32-cband {
+      aos-base-extn:nickname "bsm2cb";
+      aos-base-extn:identity-num 603;
+      base "eq-type:card-type-identity";
+      description
+         "F7/2BSM-#D01-#D32 red/blue c-band splitter module for
+          F7/SH1HU/PASSIVE/FT passive shelf.";
+   }
+}

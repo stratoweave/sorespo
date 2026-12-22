@@ -1,0 +1,131 @@
+module aos-core-protection {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-protection";
+   prefix "aos-core-prt";
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-core-managed-element { prefix "me"; }
+    import aos-core-equipment       { prefix "eq"; }
+    import aos-core-fm              { prefix "fm"; }
+    import aos-core-prot-types      { prefix "prot-type"; }
+    import aos-core-event-types     { prefix "evt-type"; }
+    import aos-core-object-tag      { prefix "object-tag"; }
+    
+    organization      "Adva Optical Networking";      
+
+    description 
+        "This YANG module contains the management data definitions of 
+         core protection.";
+     
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision "2016-08-31" {
+        description
+            "new revision according new model";
+        reference
+            "";
+    }
+
+    augment /me:managed-element {
+        list protection-group {
+            uses prot-type:protection-group;
+            uses fm:alarms-and-conditions-group;
+            uses object-tag:object-tag-group;
+            key entity-name;
+	    action switch-action {
+                input {
+                  leaf type {
+                       type prot-type:protection-switch-action-type;
+	               mandatory true;
+                  }
+                  leaf transport-entity {
+                       type instance-identifier;
+                  }
+                }
+	    }
+            description "This prot collection aggregates all protection-group  
+                 instances in a managed element.
+                 For a protection-group under a card,the display-name is 
+                 <shelf-id>/<slot-id>/protection-group-name e.g. 1/1/odu4/1";
+            list protection-unit {
+                uses prot-type:protection-unit-group;
+                key entity-name; 
+                leaf transport-entity {
+                    type instance-identifier;
+                }
+            }
+            container trigger-config {
+                presence "Protection groups permits trigger configuration.";
+                uses prot-type:trigger-config-group;
+            }
+        }
+    }
+
+    augment /me:managed-element/eq:card {
+        list protection-group {
+            uses prot-type:protection-group;
+            uses fm:alarms-and-conditions-group;
+            key entity-name;
+	    action switch-action {
+                input {
+                  leaf type {
+                       type prot-type:protection-switch-action-type;
+	               mandatory true;
+                  }
+                  leaf transport-entity {
+                       type instance-identifier;
+                  }
+                }
+	    }
+            description "This prot collection aggregates all protection-group  
+                 instances in a managed element.
+                 For a protection-group under a card,the display-name is 
+                 <shelf-id>/<slot-id>/protection-group-name e.g. 1/1/odu4/1";
+            list protection-unit {
+                uses prot-type:protection-unit-group;
+                key entity-name;
+                leaf transport-entity {
+                    type instance-identifier;
+                }
+            }
+        }
+    }
+
+    rpc switch-action {
+        status deprecated;
+        input {
+          leaf target-entity {
+              type instance-identifier;
+              mandatory true;
+              description "Pointer to protection group instance.";
+           }
+           leaf type {
+             type prot-type:protection-switch-action-type;
+	     mandatory true;
+           }
+           leaf transport-entity {
+             type instance-identifier;
+           }
+        }
+    }
+
+    /* protection switch notification emitted on pg object */
+    notification protection-switch-event {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Full display name of pg object.";
+        }
+        leaf type {
+            type prot-type:protection-switch-action-type;
+        }
+        leaf active-protection-unit {
+            type instance-identifier;
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+} /* end of aos-core-protection module */

@@ -1,0 +1,22 @@
+module adva-f8-card-am-s22h-l {
+
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-am-s22h-l";
+    prefix "f8-card-am-s22h-l";
+    aos-base-extn:nickname ams22hl;
+
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS model : AM-S22H-L L-Band Post-Amp";
+
+    identity am-s22h-l-card {
+        aos-base-extn:nickname "ams22hl";
+        aos-base-extn:identity-num 645;
+        base "eq-type:card-type-identity";
+        description "Optical Amplifier AM-S22H-L Card identity type";
+    }
+}

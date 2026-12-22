@@ -1,0 +1,421 @@
+module aos-core-ip-bfd-types {
+
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ip-bfd-types";
+    prefix  "acor-bfd-types";
+    aos-base-extn:nickname aosbfdt;
+
+    import ietf-yang-types             { prefix "yang"; }
+    import ietf-inet-types             { prefix "inet"; }
+    import aos-base-extensions         { prefix "aos-base-extn";}    
+    import aos-core-ip-types           { prefix "acor-ipt"; }
+    import aos-core-fm-types           { prefix "fm-types"; }	
+
+	organization "ADVA Networking Group";
+
+	contact
+		"Web:   <http://www.advaoptical.com>
+
+		Editors:  Asky Lee (alee@advaoptical.com)";
+
+	description
+		"This module contains the YANG definition for BFD parameters as
+		 per RFC5880.";
+
+        revision "2021-08-10" {
+                description "Added yang-version 1.1";
+                reference "";
+        }
+	revision 2017-09-05 {
+
+		description "Initial revision.";
+		reference "RFC XXXX: A YANG data model for BFD";
+	}
+
+    identity bfd-fail {
+        aos-base-extn:nickname "bfdfail";
+        aos-base-extn:identity-num 5275;
+        base "fm-types:fm-condition-identity";
+    }
+
+    identity fm-config-sh-session {
+        aos-base-extn:nickname "bfdcshs";
+        aos-base-extn:identity-num 6042;
+        base "fm-types:fm-entity-identity";
+        description "fm entity type for entity config single hop session";
+    }
+
+    identity fm-config-mh-session-pool {
+        aos-base-extn:nickname "bfdcmhsp";
+        aos-base-extn:identity-num 6043;
+        base "fm-types:fm-entity-identity";
+        description "fm entity type for entity config multiple hop session pool";
+    }
+
+    identity bfd-down {
+        aos-base-extn:nickname "bfddown";
+        aos-base-extn:identity-num 5327;
+        base "fm-types:fm-condition-identity";
+        description "fm condition type for bfd down";
+    }
+
+    identity bfd {
+        aos-base-extn:nickname "bfd";
+        aos-base-extn:identity-num  9;
+        base acor-ipt:control-plane-protocol-identity;
+        description "BFD protocol";
+    }
+
+    /*** Type definitions - BEGIN ***/
+    typedef bfd-session-state-type {
+        aos-base-extn:nickname "bfdssta";
+        type enumeration {
+            enum admin-down  {
+            value 1;
+            aos-base-extn:nickname "admdown";}
+            enum down    {
+            value 2;
+            aos-base-extn:nickname "down";}
+            enum init    {
+            value 3;
+            aos-base-extn:nickname "init";}
+            enum up    {
+            value 4;
+            aos-base-extn:nickname "up";}
+        }
+    }
+    
+    typedef session-created-type {
+        aos-base-extn:nickname "bfdsct";
+        type enumeration {
+            enum dynamic  {
+            value 1;
+            aos-base-extn:nickname "dynamic";}
+            enum static    {
+            value 2;
+            aos-base-extn:nickname "static";}
+        }
+    }
+    
+    typedef bfd-session-diagnostic-type {
+        aos-base-extn:nickname "bfdsdiag";
+        type enumeration {
+            enum no-diagnostic  {
+            value 1;
+            aos-base-extn:nickname "nodiag";}
+            enum control-detection-time-expired    {
+            value 2;
+            aos-base-extn:nickname "timeexpr";}
+            enum echo-function-failed    {
+            value 3;
+            aos-base-extn:nickname "failed";}
+            enum neighbor-signaled-session-down    {
+            value 4;
+            aos-base-extn:nickname "nssdown";}
+            enum forwarding-plane-reset    {
+            value 5;
+            aos-base-extn:nickname "fpreset";}
+            enum path-down    {
+            value 6;
+            aos-base-extn:nickname "pdown";}
+            enum concatenated-path-down    {
+            value 7;
+            aos-base-extn:nickname "cpdown";}
+            enum administratively-down    {
+            value 8;
+            aos-base-extn:nickname "admdown";}
+            enum reverse-concatenated-path-down    {
+            value 9;
+            aos-base-extn:nickname "rcpdown";}
+            enum mis-conectivity-defect    {
+            value 10;
+            aos-base-extn:nickname "miscon";}
+        }
+    }
+
+    /*** Type definitions - END ***/
+
+    grouping session-statistics-group {
+        leaf create-time {
+            aos-base-extn:nickname "crttm";
+            type yang:date-and-time;
+        }
+        leaf last-down-time {
+            aos-base-extn:nickname "downtm";
+            type yang:date-and-time;
+        }
+        leaf last-up-time {
+            aos-base-extn:nickname "uptm";
+            type yang:date-and-time;
+        }
+        leaf down-count {
+            aos-base-extn:nickname "downcnt";
+            type uint32;
+        }
+        leaf admin-down-count {
+            aos-base-extn:nickname "adowncnt";
+            type uint32;
+        }
+        leaf receive-packet-count {
+            aos-base-extn:nickname "rxpktcnt";
+            type uint64;
+        }
+        leaf send-packet-count {
+            aos-base-extn:nickname "txpktcnt";
+            type uint64;
+        }
+        leaf receive-bad-packet {
+            aos-base-extn:nickname "rxbadpkt";
+            type uint64;
+        }
+        leaf send-failed-packet {
+            aos-base-extn:nickname "txbadpkt";
+            type uint64;
+        }
+    }
+
+    /*** Group definition BEGIN ***/
+    grouping session-running-group {
+        leaf local-state {
+            aos-base-extn:nickname "lstate";
+            type bfd-session-state-type;
+        }
+        leaf remote-state {
+            aos-base-extn:nickname "rstate";
+            type bfd-session-state-type;
+        }
+        leaf local-diagnostic {
+            aos-base-extn:nickname "ldiag";
+            type bfd-session-diagnostic-type;
+        }
+        leaf remote-diagnostic {
+            aos-base-extn:nickname "rdiag";
+            type bfd-session-diagnostic-type;
+        }
+        leaf negotiated-rx-interval {
+            aos-base-extn:nickname "rxinterv";
+            type uint32;
+        }
+        leaf negotiated-tx-interval {
+            aos-base-extn:nickname "txinterv";
+            type uint32;
+        }
+        leaf detection-time {
+            aos-base-extn:nickname "detecttm";
+            type uint32;
+        }
+    }
+
+    grouping bfd-session-state-group {
+        leaf local-discriminator {
+            aos-base-extn:nickname "ldiscrmt";
+            type uint32;
+            config false;
+        }
+        leaf remote-discriminator {
+            aos-base-extn:nickname "rdiscrmt";
+            type uint32;
+            config false;
+        }
+        leaf remote-multiplier {
+            aos-base-extn:nickname "rmplier";
+            type uint32;
+            config false;
+        }
+        leaf source-port {
+            aos-base-extn:nickname "srcport";
+            type inet:port-number;
+            config false;
+        }
+        leaf dest-port {
+            aos-base-extn:nickname "dstport";
+            type inet:port-number;
+            config false;
+        }
+    }
+
+    grouping base-config-params-group {
+        leaf local-multiplier {
+            aos-base-extn:nickname "lmplier";
+            type uint32 {
+                range "1..255";
+            }
+            default 3;
+        }
+        leaf desired-min-tx-interval {
+            aos-base-extn:nickname "mintxinv";
+            type uint32;
+            units "microsecond";
+            default 1000000;
+        }
+        leaf required-min-rx-interval {
+            aos-base-extn:nickname "minrxinv";
+            type uint32;
+            units "microsecond";
+            default 1000000;
+        }
+    }
+
+    grouping sh-session-group {
+        leaf if-name {
+            aos-base-extn:nickname "ifname";
+            type string;
+        }
+        leaf dest-addr {
+            aos-base-extn:nickname "dstaddr";
+            type inet:ip-address;
+        }
+        leaf source-addr {
+            aos-base-extn:nickname "srcaddr";
+            type inet:ip-address;
+            mandatory true;
+        }
+        leaf admin-down {
+            aos-base-extn:nickname "admdown";
+            type boolean;
+            default false;
+        }
+        leaf session-type {
+            aos-base-extn:nickname "stype";
+            type session-created-type;
+            config false;
+        }
+    }
+
+    grouping mh-session-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint32;
+        }
+    }
+
+    grouping mh-session-pool-group {
+        leaf source-addr {
+            aos-base-extn:nickname "srcaddr";
+            type inet:ip-address;
+        }
+        leaf dest-addr {
+            aos-base-extn:nickname "dstaddr";
+            type inet:ip-address;
+        }
+        leaf admin-down {
+            aos-base-extn:nickname "admdown";
+            type boolean;
+            default false;
+        }
+        leaf tx-ttl {
+            aos-base-extn:nickname "txttl";
+            type uint32 {
+                range "1..255";
+            }
+            default 255;
+        }
+        leaf rx-ttl {
+            aos-base-extn:nickname "rxttl";
+            type uint32 {
+                range "1..255";
+            }
+            default 1;
+        }
+        leaf session-type {
+            aos-base-extn:nickname "stype";
+            type session-created-type;
+            config false;
+        }
+    }
+
+    grouping bfd-session-summary-group {
+        leaf number-of-sessions {
+            aos-base-extn:nickname "snum";
+            type uint32;
+            config false;
+        }
+        leaf number-of-sessions-up {
+            aos-base-extn:nickname "upsnum";
+            type uint32;
+            config false;
+        }
+        leaf number-of-sessions-down {
+            aos-base-extn:nickname "dwsnum";
+            type uint32;
+            config false;
+        }
+        leaf number-of-sessions-admin-down {
+            aos-base-extn:nickname "adwsnum";
+            type uint32;
+            config false;
+        }
+    }
+    
+    grouping bfd-control-group {
+        leaf enable {
+            aos-base-extn:nickname "enable";
+            type boolean;
+            default false;
+        }
+    }
+
+    grouping ipv4-static-bfd-group {
+        leaf enabled {
+            aos-base-extn:nickname "enabled";
+            type boolean;
+            default false;
+        }
+    }
+
+    grouping ipv6-static-bfd-group {
+        leaf enabled {
+            aos-base-extn:nickname "enabled";
+            type boolean;
+            default false;
+        }
+    }
+
+    grouping config-sh-session-group {
+        leaf if-name {
+            aos-base-extn:nickname "ifname";
+            type string;
+        }
+        leaf dest-addr {
+            aos-base-extn:nickname "dstaddr";
+            type inet:ip-address;
+        }
+        leaf admin-down {
+            aos-base-extn:nickname "admdown";
+            type boolean;
+            default false;
+        }
+    }
+
+    grouping config-mh-session-pool-group {
+        leaf source-addr {
+            aos-base-extn:nickname "srcaddr";
+            type inet:ip-address;
+            mandatory true;
+        }
+        leaf dest-addr {
+            aos-base-extn:nickname "dstaddr";
+            type inet:ip-address;
+        }
+        leaf admin-down {
+            aos-base-extn:nickname "admdown";
+            type boolean;
+            default false;
+        }
+        leaf tx-ttl {
+            aos-base-extn:nickname "txttl";
+            type uint8 {
+                range 1..255;
+            }
+            default 255;
+        }
+        leaf rx-ttl {
+            aos-base-extn:nickname "rxttl";
+            type uint8 {
+                range 1..255;
+            }
+            default 1;
+        }
+    }
+
+}

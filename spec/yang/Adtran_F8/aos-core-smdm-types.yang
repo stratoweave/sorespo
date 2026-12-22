@@ -1,0 +1,579 @@
+module aos-core-smdm-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-smdm-types";
+    prefix  "acor-diagt";
+    aos-base-extn:nickname smdmtyp;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types     { prefix "yang"; }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-pm-types   { prefix "pm-types";}
+    
+    organization      "Adva Optical Networking";
+    
+    description       "System Monitoring and Diagnostics Model Common
+                       types definition.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    typedef reset-cause-type {
+        aos-base-extn:nickname "rstcse"; 
+        type enumeration {
+            enum common-hardware-fault   {aos-base-extn:nickname hwflt;value 1;}
+            enum hw-watchdog-expired     {aos-base-extn:nickname wdog;value 2;}
+            enum kernel-panic            {aos-base-extn:nickname kernel;value 3;}
+            enum low-voltage             {aos-base-extn:nickname lowvolt;value 4;}
+            enum power-on                {aos-base-extn:nickname pwron;value 5;}
+            enum unrecoverable-application-event {aos-base-extn:nickname unrecov;value 6;}
+            enum user-initiated-cold     {aos-base-extn:nickname coldrst;value 7;}
+            enum user-initiated-warm     {aos-base-extn:nickname warmrst;value 8;}
+        }
+        description "System Reset Cause Type.";
+    }
+
+    typedef process-status-type {
+        aos-base-extn:nickname "procstat"; 
+        type enumeration {
+            enum uninterruptible-sleep   {aos-base-extn:nickname unintrpt;value 1;}
+            enum running                 {aos-base-extn:nickname running;value 2;}
+            enum sleeping                {aos-base-extn:nickname sleeping;value 3;}
+            enum traced-or-stopped       {aos-base-extn:nickname trcdstpd;value 4;}
+            enum zombie                  {aos-base-extn:nickname zombie;value 5;}
+            enum unknown                 {aos-base-extn:nickname unknown;value 6;}
+        }
+        description "Process Status Type.";
+    }
+
+    typedef diagnostics-status-type {
+        aos-base-extn:nickname "diagsts"; 
+        type enumeration {
+            enum in-progress             {aos-base-extn:nickname inprg;value 1;}
+            enum completed               {aos-base-extn:nickname compltd;value 2;}
+            enum aborted                 {aos-base-extn:nickname aborted;value 3;}
+            enum not-started             {aos-base-extn:nickname notstart;value 4;}
+            enum failed                  {aos-base-extn:nickname failed;value 5;}
+        }
+        description "Diagnostic Status Type.";
+    }
+
+    typedef percent-type {
+        aos-base-extn:nickname "percent";
+        type uint8 {
+          range "0 .. 100";
+        }
+        description "Percentage";
+     }
+
+    /* Defining system-diagnostics grouping */
+    grouping system-diagnostics-group {
+
+        leaf last-gen-diagnostics-time-stamp {
+            aos-base-extn:nickname "lstdiag";
+            type yang:date-and-time;
+            description "Time stamp of the last diagnostic generation.";
+        }
+
+        leaf status {
+            aos-base-extn:nickname "status";
+            type diagnostics-status-type;
+            description "Status of diagnostics generation. If the system fails
+	          to generate diagnostics, it inserts additional information 
+		  into the status-info leaf to provide a reason for failure.";
+        }
+
+        leaf status-info {
+            aos-base-extn:nickname "stsinfo";
+            type string;
+            description "This field provides additional information if a diagnostic generation fails.
+            A status-info message is returned only if these conditions are not true:
+            a diagnostic process is in-progress, aborted, completed, or not-started.";
+	    }
+
+        leaf max-cards-supported-pm {
+            aos-base-extn:nickname "maxcspm";
+            type uint8;
+            default 6;
+            config false;
+            description "The maximum number of cards for which diagnostics can be generated along with PMs";
+        }
+    }/* end of grouping */
+
+    /* Defining smdm grouping */
+    grouping smdm-group {
+
+        leaf last-reset-cause {
+            aos-base-extn:nickname "lstrstcs";
+            type reset-cause-type;
+        }
+
+    }/* end of grouping definition */
+
+    /* Defining 'system-threads' grouping */
+    grouping system-thread-group {
+
+        leaf tid {
+            aos-base-extn:nickname "tid";
+            type uint32;
+        }
+
+        leaf percent-cpu {
+            aos-base-extn:nickname "pctcpu";
+            type percent-type;
+            units "percent";
+        }
+
+        leaf percent-memory {
+            aos-base-extn:nickname "pctmem";
+            type percent-type;
+            units "percent";
+        }
+    }
+
+    /* Defining the MOC 'process' */
+    grouping process-group {
+
+        leaf pid {
+            aos-base-extn:nickname "pid";
+            type uint32;
+        }
+
+        leaf status {
+            aos-base-extn:nickname "stat";
+            type process-status-type;
+        }
+
+        leaf priority {
+            aos-base-extn:nickname "prio";
+            type uint32;
+        }
+
+        leaf cmdline {
+            aos-base-extn:nickname "cmdln";
+            type string;
+        }
+
+    }/* end of process */
+
+    /* Defining the MOT 'memory' */
+    grouping memory-group {
+
+        leaf total-memory {
+            aos-base-extn:nickname "total";
+            type uint64;
+            units "Byte";
+        }
+
+        leaf used-memory {
+            aos-base-extn:nickname "used";
+            type uint64;
+            units "Byte";
+        }
+
+        leaf free-memory {
+            aos-base-extn:nickname "free";
+            type uint64;
+            units "Byte";
+        }
+
+        leaf buffered-memory {
+            aos-base-extn:nickname "buffered";
+            type uint64;
+            units "Byte";
+        }
+
+        leaf stolen-memory {
+            aos-base-extn:nickname "stolen";
+            type uint64;
+            units "Byte";
+        }
+
+        leaf used-percent {
+            aos-base-extn:nickname "usedpct";
+            type percent-type;
+            units "percent";
+        }
+    }/* end of memory */
+
+
+    /* Defining the MOC 'cpu' */
+    grouping cpu-group {
+
+        leaf index {
+            aos-base-extn:nickname "ind";
+            type uint32;
+        }
+    }/* end of cpu */
+
+    /* Defining the MOC 'disk' */
+    grouping disk-group {
+
+        leaf id {
+            aos-base-extn:nickname "id";
+            type string;
+        }
+    }/* end of disk */
+
+
+    /* Defining 'network-if' group */
+    grouping network-if-group {
+
+        leaf interface {
+            aos-base-extn:nickname "if";
+            type string;
+        }
+    }/* end of network-if */
+
+
+    /* Defining 'abnormal-reset-log' group */
+    grouping abnormal-reset-log-group {
+
+        leaf time-stamp {
+            aos-base-extn:nickname "ts";
+            type string;
+        }
+
+        leaf info {
+            aos-base-extn:nickname "info";
+            type string;
+        }
+    }/* end of abnormal-reset-log */
+
+    /* SMDM PM Monitored Entity Types */
+    identity system-process {
+        aos-base-extn:nickname "proc";
+        aos-base-extn:identity-num 101;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "System Process Monitored Entity Type.";
+    }
+  
+    identity cpu {
+        aos-base-extn:nickname "cpu";
+        aos-base-extn:identity-num 102;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "CPU Monitored Entity Type.";
+    }
+
+    identity memory {
+        aos-base-extn:nickname "memory";
+        aos-base-extn:identity-num 103;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "Memory Monitored Entity Type.";
+    }
+
+    identity network-if {
+        aos-base-extn:nickname "netif";
+        aos-base-extn:identity-num 104;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "Network Interface Monitored Entity Type.";
+    }
+
+    identity disk {
+        aos-base-extn:nickname "disk";
+        aos-base-extn:identity-num 105;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "Disk Monitored Entity Type.";
+    }
+
+    /* SMDM PM Monitored Types */
+    /*** System Process Monitored Type identities ***/
+    identity cpu-usage-percent {
+        aos-base-extn:nickname "cpupct";
+        aos-base-extn:identity-num 101;
+        base "pm-types:pm-monitored-identity-type";
+        description "CPU usage percent.";
+    }
+    identity cpu-time {
+        aos-base-extn:nickname "cputm";
+        aos-base-extn:identity-num 102;
+        base "pm-types:pm-monitored-identity-type";
+        description "CPU time.";
+    }
+    identity memory-usage-percent {
+        aos-base-extn:nickname "memupct";
+        aos-base-extn:identity-num 103;
+        base "pm-types:pm-monitored-identity-type";
+        description "Memory usage percent.";
+    }
+    identity virtual-memory-usage {
+        aos-base-extn:nickname "vmu";
+        aos-base-extn:identity-num 104;
+        base "pm-types:pm-monitored-identity-type";
+        description "Virtual Memory usage.";
+    }
+    identity io-read-rate {
+        aos-base-extn:nickname "iordrt";
+        aos-base-extn:identity-num 105;
+        base "pm-types:pm-monitored-identity-type";
+        description "IO Read Rate.";
+    }
+    identity io-write-rate {
+        aos-base-extn:nickname "iowrrt";
+        aos-base-extn:identity-num 106;
+        base "pm-types:pm-monitored-identity-type";
+        description "IO Write Rate.";
+    }
+    identity network-tx-rate {
+        aos-base-extn:nickname "nettxrt";
+        aos-base-extn:identity-num 107;
+        base "pm-types:pm-monitored-identity-type";
+        description "Network TX Rate.";
+    }
+    identity network-rx-rate {
+        aos-base-extn:nickname "netrxrt";
+        aos-base-extn:identity-num 108;
+        base "pm-types:pm-monitored-identity-type";
+        description "Network RX Rate.";
+    }
+
+    /*** CPU Monitored Type identities ***/
+    identity user-cpu-time {
+        aos-base-extn:nickname "ucputm";
+        aos-base-extn:identity-num 111;
+        base "pm-types:pm-monitored-identity-type";
+        description "User CPU Time.";
+    }
+    identity system-cpu-time {
+        aos-base-extn:nickname "scputm";
+        aos-base-extn:identity-num 112;
+        base "pm-types:pm-monitored-identity-type";
+        description "System CPU Time.";
+    }
+    identity nice-cpu-time {
+        aos-base-extn:nickname "ncputm";
+        aos-base-extn:identity-num 113;
+        base "pm-types:pm-monitored-identity-type";
+        description "Nice CPU Time.";
+    }
+    identity io-wait-time {
+        aos-base-extn:nickname "iowttx";
+        aos-base-extn:identity-num 114;
+        base "pm-types:pm-monitored-identity-type";
+        description "IO Wait Time.";
+    }
+    identity hw-irq-time {
+        aos-base-extn:nickname "hwirqtm";
+        aos-base-extn:identity-num 115;
+        base "pm-types:pm-monitored-identity-type";
+        description "Hardware Interrupt Request Time.";
+    }
+    identity sw-interrupts-time {
+        aos-base-extn:nickname "swintrtm";
+        aos-base-extn:identity-num 116;
+        base "pm-types:pm-monitored-identity-type";
+        description "Software Interrupts Time.";
+    }
+    identity steal-time {
+        aos-base-extn:nickname "stltm";
+        aos-base-extn:identity-num 117;
+        base "pm-types:pm-monitored-identity-type";
+        description "Steal Time.";
+    }
+    identity idle-time {
+        aos-base-extn:nickname "idltm";
+        aos-base-extn:identity-num 118;
+        base "pm-types:pm-monitored-identity-type";
+        description "Idle Time.";
+    }
+    identity used-percent-cpu {
+        aos-base-extn:nickname "upctcpu";
+        aos-base-extn:identity-num 157;
+        base "pm-types:pm-monitored-identity-type";
+        description "Used Percentage of cpu, base type to compute mcpuload.";
+    }
+    identity average-cpu-load {
+        aos-base-extn:nickname "acpuutlz";
+        aos-base-extn:identity-num 10085;
+        base "pm-types:pm-monitored-identity-type";
+        description "Average CPU utilization in percentage.";
+    }
+    identity max-cpu-load {
+        aos-base-extn:nickname "mcpuload";
+        aos-base-extn:identity-num 120;
+        base "pm-types:pm-monitored-identity-type";
+        description "Max CPU load in percentage.";
+    }
+
+    /*** Memory Monitored Type identities ***/
+    identity total-memory {
+        aos-base-extn:nickname "totmem";
+        aos-base-extn:identity-num 131;
+        base "pm-types:pm-monitored-identity-type";
+        description "Total Memory in KB.";
+    }
+    identity free-memory {
+        aos-base-extn:nickname "freemem";
+        aos-base-extn:identity-num 132;
+        base "pm-types:pm-monitored-identity-type";
+        description "Free Memory in KB.";
+    }
+    identity used-memory {
+        aos-base-extn:nickname "usedmem";
+        aos-base-extn:identity-num 133;
+        base "pm-types:pm-monitored-identity-type";
+        description "Used Memory in KB.";
+    }
+    identity average-used-memory {
+        aos-base-extn:nickname "avgumem";
+        aos-base-extn:identity-num 10086;
+        base "pm-types:pm-monitored-identity-type";
+        description "Average Used Memory in KB.";
+    }
+    identity maximum-used-memory {
+        aos-base-extn:nickname "maxumem";
+        aos-base-extn:identity-num 10087;
+        base "pm-types:pm-monitored-identity-type";
+        description "Maximum Memory in KB.";
+    }
+    identity max-memory-usage {
+         aos-base-extn:nickname "mmemusg";
+	 aos-base-extn:identity-num 119;
+	 base "pm-types:pm-monitored-identity-type";
+	 description "Max Memory Usage in Percentage.";
+    }
+    identity buffered-memory {
+        aos-base-extn:nickname "bufmem";
+        aos-base-extn:identity-num 134;
+        base "pm-types:pm-monitored-identity-type";
+        description "Buffered Memory in KB.";
+    }
+    identity cached-memory {
+        aos-base-extn:nickname "cachemem";
+        aos-base-extn:identity-num 135;
+        base "pm-types:pm-monitored-identity-type";
+        description "Cached Memory in KB.";
+    }
+    identity used-percent-of-memory {
+        aos-base-extn:nickname "upctmem";
+        aos-base-extn:identity-num 136;
+        base "pm-types:pm-monitored-identity-type";
+        description "Used Percentage of Memory.";
+    }
+
+    /*** Network Interface Monitored Type identities ***/
+    identity rx-pkts {
+        aos-base-extn:nickname "rxpkts";
+        aos-base-extn:identity-num 141;
+        base "pm-types:pm-monitored-identity-type";
+        description "Received Packets.";
+    }
+    identity rx-errors {
+        aos-base-extn:nickname "rxerrs";
+        aos-base-extn:identity-num 142;
+        base "pm-types:pm-monitored-identity-type";
+        description "Received errored packets.";
+    }
+    identity rx-dropped {
+        aos-base-extn:nickname "rxdrpd";
+        aos-base-extn:identity-num 143;
+        base "pm-types:pm-monitored-identity-type";
+        description "Received dropped packets.";
+    }
+    identity rx-overrun {
+        aos-base-extn:nickname "rxovrn";
+        aos-base-extn:identity-num 144;
+        base "pm-types:pm-monitored-identity-type";
+        description "Received overrun packets.";
+    }
+    identity rx-bytes {
+        aos-base-extn:nickname "rxbyt";
+        aos-base-extn:identity-num 145;
+        base "pm-types:pm-monitored-identity-type";
+        description "Received bytes.";
+    }
+    identity rx-rate {
+        aos-base-extn:nickname "rxrt";
+        aos-base-extn:identity-num 146;
+        base "pm-types:pm-monitored-identity-type";
+        description "Received rates.";
+    }
+    identity tx-pkts {
+        aos-base-extn:nickname "txpkts";
+        aos-base-extn:identity-num 147;
+        base "pm-types:pm-monitored-identity-type";
+        description "Transmitted Packets.";
+    }
+    identity tx-errors {
+        aos-base-extn:nickname "txerrs";
+        aos-base-extn:identity-num 148;
+        base "pm-types:pm-monitored-identity-type";
+        description "Transmitted errors.";
+    }
+    identity tx-dropped {
+        aos-base-extn:nickname "txdrpd";
+        aos-base-extn:identity-num 149;
+        base "pm-types:pm-monitored-identity-type";
+        description "Transmitted pkt dropped.";
+    }
+    identity tx-overrun {
+        aos-base-extn:nickname "txovrn";
+        aos-base-extn:identity-num 150;
+        base "pm-types:pm-monitored-identity-type";
+        description "Transmitted overrun packets.";
+    }
+    identity tx-bytes {
+        aos-base-extn:nickname "txbyt";
+        aos-base-extn:identity-num 151;
+        base "pm-types:pm-monitored-identity-type";
+        description "Transmitted bytes.";
+    }
+    identity tx-rate {
+        aos-base-extn:nickname "txrt";
+        aos-base-extn:identity-num 152;
+        base "pm-types:pm-monitored-identity-type";
+        description "Transmitted rates.";
+    }
+
+    /*** Disk Monitored Type identities ***/
+    identity total-size {
+        aos-base-extn:nickname "totsz";
+        aos-base-extn:identity-num 153;
+        base "pm-types:pm-monitored-identity-type";
+        description "Total Size.";
+    }
+    identity used-size {
+        aos-base-extn:nickname "usedsz";
+        aos-base-extn:identity-num 154;
+        base "pm-types:pm-monitored-identity-type";
+        description "Used Size.";
+    }
+    identity free-size {
+        aos-base-extn:nickname "freesz";
+        aos-base-extn:identity-num 155;
+        base "pm-types:pm-monitored-identity-type";
+        description "Free Size.";
+    }
+    identity used-percent {
+        aos-base-extn:nickname "usedpct";
+        aos-base-extn:identity-num 156;
+        base "pm-types:pm-monitored-identity-type";
+        description "Used Percentage.";
+    }
+
+    /* Defining 'copy-to' group */
+    grouping copy-to-group {
+                leaf copy-to-remote-server {
+                    aos-base-extn:nickname "cptors";
+                    type empty;
+                    description "Attribute preceding the input of data for file transfer.";
+                    //Attribute added to include information about copy-to-remote-server in the action syntax.
+                }
+                container to-file-info {
+                    when "../copy-to-remote-server";
+                    aos-base-extn:nickname "toinfo";
+                    uses aos-core-common:file-transfer-params;
+                }
+                leaf remote-file {
+                    when "../copy-to-remote-server";
+                    aos-base-extn:nickname "rfile";
+                    type string {
+	                    pattern '(.+\.tgz)|(.+\.tar\.gz)';
+                    }
+                    mandatory true;
+                }
+    } /* end of copy-to-group */
+
+}/*** module aos-core-smdm-types ***/ 

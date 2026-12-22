@@ -1,0 +1,114 @@
+ module aos-core-async {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-async";
+    prefix "acor-async";
+
+    import aos-core-managed-element {prefix "me"; }
+    import aos-core-async-types     {prefix "async-type"; }
+    import aos-core-event-types     {prefix "evt-type"; }
+    import aos-core-event           {prefix "aos-core-evt"; }
+    import aos-core-common-types    {prefix "common-types"; }
+
+    organization      "Adva Optical Networking";
+    description       "Managing asynchronous API operations";
+    
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+   /* ME contains async-operation */   
+   augment /me:managed-element {
+      list async-operation {
+        uses async-type:async-operation-group;
+        uses common-types:request-status-group;
+        key id;
+	config false;
+        description "Asynchronous operations which are to be visible
+                     to all users can be instantiated in this list.
+                     Once the operation has finished, the instance
+                     should be maintained in this list for no less
+                     than 300 seconds which allows a client sufficient
+                     time to poll to retrieve the status and response
+                     information.";
+
+        container async-job {
+            uses async-type:async-job-group;
+            action cancel {
+                status "obsolete";
+                description "Requests that the process associated with the
+                    entity is to be cancelled.
+                    Server-side logic will dictate whether the cancel
+                    happens immediately or is scheduled and reflected
+                    in an update to the asynchronous-operation or
+                    asynchronous-job";
+             }
+	    container progress-indication {
+	        presence "Async job progress in items";
+		uses async-type:progress-indication-group;
+		config false;
+	    }
+	    container time-indication {
+	        presence "Async job progress in time";
+		uses async-type:time-indication-group;
+		config false;
+	    }
+	    config false;
+            description "A resource used to track state and report progress
+                         of the asynchronous processing of this operation.";
+        }
+      }
+   }
+
+   /* Actions */
+   /*
+   rpc cancel {
+      status "deprecated";
+      description "Requests that the process associated with the
+                 entity is to be cancelled.
+
+                 Server-side logic will dictate whether the cancel
+                 happens immediately or is scheduled and reflected
+                 in an update to the asynchronous-operation or
+                 asynchronous-job";
+      input {
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of async-job.";
+        }
+      }
+   }
+   */
+
+   /* Notifications */
+   /* async-op object supports create and delete notification */
+   /* async-job object supports create,state-change and delete notification */
+    notification async-create {
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "Reference async-op or async-job instance";
+        }
+        uses evt-type:common-event-grouping;
+	uses aos-core-evt:user-info-container-grouping;
+    }
+
+    notification asyncjob-state-change {
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "Reference async-job instance";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification async-delete {
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "Refeence to async-op or async-job instance";
+        }
+        uses evt-type:common-event-grouping;
+	uses aos-core-evt:user-info-container-grouping;
+    }
+} /* end of async module */

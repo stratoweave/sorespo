@@ -1,0 +1,65 @@
+module adva-f8-card-sflex {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-sflex";
+    prefix "f8-card-sflex";
+    aos-base-extn:nickname eqsflex;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization "Adva Optical Networking";
+    description  "AOS models for Adva OTN Muxponder/Transponder Cards:
+                 SF-D19DCT-A (S-Flex with FIPS encryption),
+                 SF-D19DCT-G (S-Flex with BSI encryption), and
+                 SF-D19DCT (S-Flex w/o encryption).";
+
+    identity sf-d19dct-a {
+        aos-base-extn:nickname "sfd19dca";
+        aos-base-extn:identity-num 576;
+        base "eq-type:card-type-identity";
+        description "S-Flex OTN Muxponder/Transponder card with FIPS encryption";
+    }
+
+    identity sf-d19dct-g {
+        aos-base-extn:nickname "sfd19dcg";
+        aos-base-extn:identity-num 577;
+        base "eq-type:card-type-identity";
+        description "S-Flex OTN Muxponder/Transponder card with BSI encryption";
+    }
+
+    identity sf-d19dct {
+        aos-base-extn:nickname "sfd19dc";
+        aos-base-extn:identity-num 582;
+        base "eq-type:card-type-identity";
+        description "S-Flex OTN Muxponder/Transponder card without encryption";
+    }
+
+    /* fibre-channel and Ethernet card model */
+    identity fibre-channel   {
+        aos-base-extn:nickname "fc";
+        aos-base-extn:identity-num 102;
+        base "eq-type:card-mode-identity";
+        description "Sflex fibre-channel card mode supports FC16 + FC32 + FC64 + et10roce + 10gcelr + 1GBE services.";
+    }
+    identity ethernet-100g {
+        aos-base-extn:nickname "eth100g";
+        aos-base-extn:identity-num 104;
+        base "eq-type:card-mode-identity";
+        description "Sflex ethernet-100G card mode supports 100GBE + 10GB + et10roce + 10gcelr + 1GBE services.";
+    }
+    identity ethernet-400g {
+        aos-base-extn:nickname "eth400g";
+        aos-base-extn:identity-num 105;
+        base "eq-type:card-mode-identity";
+        description "Sflex ethernet-400g card mode supports 400GBE service.";
+    }
+    identity otu4 {
+        aos-base-extn:nickname "otu4";
+        aos-base-extn:identity-num 106;
+        base "eq-type:card-mode-identity";
+        description "Sflex otu4 card mode supports OTU4 or 100GBE services.";
+    }
+}

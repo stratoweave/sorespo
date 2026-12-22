@@ -1,0 +1,20 @@
+module adva-f8-shelf-unmanaged-shelves {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-shelf-unmanaged-shelves";
+   prefix "adva-shelf-unmanaged-shelves";
+   aos-base-extn:nickname shunmsh;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions {prefix "aos-base-extn";}
+   import aos-core-eq-types   {prefix "eq-type";}
+
+   organization "Adva Optical Networking";
+   description  "AOS model for F8 shelf and card types for virtual shelf-unmanaged-cardshelves";
+
+   identity shelf-unmanaged-cardshelves {
+      aos-base-extn:nickname "shunmcrd";
+      aos-base-extn:identity-num 252;
+      base "eq-type:shelf-eq-type-identity";
+      description "Virtual shelf to model unmanaged passive (filter) shelves.";
+   }
+}

@@ -1,0 +1,1043 @@
+module aos-domain-span-eq-types {
+
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-span-eq-types";
+    prefix "span-eq-types";
+    aos-base-extn:nickname spaneqt;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types     { prefix "yang";         }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type";      }
+    import aos-core-fm-types   { prefix "fm-types";}
+    import aos-core-event-types  { prefix "evt-type";     }
+
+    organization  "Adva Optical Networking";
+    description   "Span equalization types module defines
+                   common data types for cim and netconf models.";
+
+    revision 2018-07-20 { description "first edition"; }
+
+    /*******************************************/
+    /** Enumerations common to both OMS & OTS **/
+    /*******************************************/
+
+    /* data type reflecting the FSM status */
+    typedef span-equalization-state-type {
+       aos-base-extn:nickname "speqste";
+       type enumeration {
+           enum disabled          { aos-base-extn:nickname "disabled";value 1;}
+           enum unavailable       { aos-base-extn:nickname "unavail"; value 2;}
+           enum idle              { aos-base-extn:nickname "idle";    value 3;}
+           enum unaligned         { aos-base-extn:nickname "unalign"; value 4;}
+           enum initialize        { aos-base-extn:nickname "init";    value 5;}
+           enum auto-tuning       { aos-base-extn:nickname "autotune";value 6;}
+           enum dynamic-tuning    { aos-base-extn:nickname "dynamic"; value 7;}
+       }
+       description "Status of the span-equalization. Generic status applied for
+                    for both OMS (degree-span-equalization) and
+                    OTS (span-equalization)";
+    }
+ 
+    identity fm-spdegree  {
+      aos-base-extn:nickname "spdegree";
+      aos-base-extn:identity-num 6016;
+      base "fm-types:fm-entity-identity";
+      description "SPANEQ FM entity";
+    }
+
+     identity fm-sptrail {
+      aos-base-extn:nickname "sptrail";
+      aos-base-extn:identity-num 6025;
+      base "fm-types:fm-entity-identity";
+      description "Trail-Span-equalization FM entity";
+    }
+
+    identity spaneq-agates-incomplete {
+      aos-base-extn:nickname "speqicmp";
+      aos-base-extn:identity-num 5185;
+      base "fm-types:fm-condition-identity";
+      description "Span EQ Agates operation failed/not-initialized";
+    }
+
+    identity spaneq-spectrum-change {
+      status deprecated;
+      aos-base-extn:nickname "specchg";
+      aos-base-extn:identity-num 5259;
+      base "fm-types:fm-condition-identity";
+      description "Span EQ Spectrum Changed";
+    }
+    
+   identity spaneq-not-optimized {
+      aos-base-extn:nickname "spenoptm";
+      aos-base-extn:identity-num 6049;
+      base "fm-types:fm-condition-identity";
+      description "OMS Span optical layer power not optimized";
+   }
+
+    /* define manual span eq (agates) result Enum values. */
+    typedef initialization-result-type {
+       aos-base-extn:nickname "speqrslt";
+       type enumeration {
+           // Default value at create
+           enum unavailable
+               { aos-base-extn:nickname "unavail"; value 1;}
+           enum in-progress
+               { aos-base-extn:nickname "inprog";  value 2;}
+           enum success
+               { aos-base-extn:nickname "success"; value 3;}
+           enum success-abnormal
+               { aos-base-extn:nickname "anr";     value 4;}
+           enum fail
+               { aos-base-extn:nickname "fail";    value 5;}
+           enum fail-timeout
+               { aos-base-extn:nickname "timeout"; value 6;}
+           enum unavailable-admin
+               { aos-base-extn:nickname "unavadm"; value 7;}
+           enum denied
+               { aos-base-extn:nickname "denied";  value 8;}
+       }
+       description "span equalization result codes.";
+   }
+ 
+
+    /*******************************************/
+    /** Enumerations for OMS only             **/
+    /*******************************************/
+    /* data type reflecting allowed FSM state restrictions */
+    typedef span-equalization-enable-type {
+       aos-base-extn:nickname "speqenbl";
+       type enumeration {
+          enum span-eq-disable {
+             aos-base-extn:nickname "speqdsbl";
+             value 1;
+             description "Disable does not permit user or automatic control
+                          of any span equalization features.";
+          }
+          enum span-eq-initialize {
+             aos-base-extn:nickname "speqinit";
+             value 2;
+             description "Initialize permits user initialization
+                          of amplifier cascade.";
+          }
+          enum span-eq-automatic {
+             aos-base-extn:nickname "speqauto";
+             value 3;
+             description "Automatic permits user initialization preceeding
+                          dynamic maintainance of amplifier operation.";
+          }
+          enum span-eq-dynamic {
+             aos-base-extn:nickname "speqdyna";
+             value 4;
+             description "Dynamic maintainance of amplifier operation directly 
+                          without initialization by AGATES first. User
+                          simply adopting existing GAIN/TILT setting of the span.";
+          }
+       }
+       description "Values of configurable enable attribute.";
+    }
+    /* data type provides a display interface for manual controls */
+    typedef manual-status-type {
+       aos-base-extn:nickname "manstat";
+       type string;
+       description "When manual overide status is available display
+                    Initialize %2d - Tuning %2d
+                    Where the values are the count of amplifiers that are
+                    set for manual operation of initialization or tuning.
+                    If both counts are zero then display the empty string.";
+    }
+    /* data type to enumerate reason why FSM state is unavailable */
+   typedef span-equalization-reason-type-type {
+      aos-base-extn:nickname "speqreas";
+      type enumeration {
+         enum span-eq-none-reason {
+            aos-base-extn:nickname "speqnone";
+            value 1;
+            description "The state is not unavailable";
+         }
+         enum span-eq-configuration-reason {
+            aos-base-extn:nickname "speqcnfg";
+            value 2;
+            description "A configuration error is detected including
+                         incomplete fiber map or attribute value.";
+         }
+         enum span-eq-administrative-reason {
+            aos-base-extn:nickname "speqadmn";
+            value 3;
+            description "A resource that is necessary for span eq operation
+                         is administratively out of service.";
+         }
+         enum span-eq-defect-reason {
+            aos-base-extn:nickname "speqdfct";
+            value 4;
+            description "A span eq resource has an alarm or a condition 
+                         standing due to facility failure.";
+         }
+         enum span-eq-remote-reason {
+            aos-base-extn:nickname "speqrmot";
+            value 5;
+            description "A remote resource is unavailable. Reasons include
+                         configuration, administrative or defect.";
+         }
+         enum span-eq-other-reason {
+            aos-base-extn:nickname "speqothr";
+            value 6;
+            description "A reason cannot not be classified.";
+         }
+      }
+      description "Values of unavailable-reason status attribute.";
+   }
+
+   typedef oms-trail-control-type {
+     aos-base-extn:nickname "omsctlt";
+     type enumeration {
+       enum oms 
+         { aos-base-extn:nickname "oms"; value 1; }
+       enum pass-through 
+         { aos-base-extn:nickname "passthru"; value 2; }
+       enum edfa 
+         { aos-base-extn:nickname "edfa"; value 3; }
+       enum raman 
+         { aos-base-extn:nickname "raman"; value 4; }
+     }
+   }
+
+   /*************************************************************
+    * Define error codes under a discovered node of an oms-trail. 
+    *   1. no error.
+    *   2. control unreachable. (uneq, comms error)
+    *   3. incomplete fiber map definition on an interface.
+    *   4. osc interface is OOS or not provisioned.
+    *   5. osc interface operation state is outage caused by losh, los or other
+    *      faults.
+    *   6. ots interface is OOS or not provisioned.
+    *   7. ots interface operation state is out.
+    *   8. lldp on ots interface is malfunctioning.
+    *   9. support entity group (parent of span-eq interface) is OOS or UA (sgeo).
+    *   10. roadm bridge is unavailable. 
+    *************************************************************/
+   typedef oms-trail-error-type {
+     aos-base-extn:nickname "omstrlet";
+     type enumeration {
+       enum no-error
+         { aos-base-extn:nickname "noerr"; value 1; }
+       enum span-equalization-disabled
+         { aos-base-extn:nickname "speqdsbl";  value 2;}
+       enum equipment-unreachable
+         { aos-base-extn:nickname "eqptua";  value 3;}
+       enum incomplete-provision
+         { aos-base-extn:nickname "icmpprov";  value 4;}
+       enum osc-unavailable
+         { aos-base-extn:nickname "oscus"; value 5;}
+       enum opr-outofrange-low
+         { aos-base-extn:nickname "oproorl"; value 6;}
+       enum support-entity-outage 
+         { aos-base-extn:nickname "sgeo"; value 7;}
+       enum carrier-bandwidth-unavailable
+         { aos-base-extn:nickname "carrbwua"; value 8;}
+       enum version-mismatch
+         { aos-base-extn:nickname "vermis"; value 9;}
+       enum raman-char-fail
+         { aos-base-extn:nickname "rmncfail"; value 10;}
+     }
+     description "oms trail error under each control interface in 
+                  a discovered node, including the near (local starting) node";
+   }
+
+    /* span-equalization-error */
+   grouping oms-trail-node-group {      
+     description "span-eq-oms-error-group contains oms trail errors";
+     leaf node-sequence {
+       aos-base-extn:nickname "nodeseq";
+       type uint32;
+       config false;
+       description "the sequence number of a discovered node in oms-trail.";
+     }
+     leaf node-name {
+       aos-base-extn:nickname "nodename";
+       type string;
+       config false;
+       description "the node name of a discovered node in oms-trail.";
+     }
+     leaf control-rx-interface {
+       aos-base-extn:nickname "ctrlrxif";
+       type string;
+       config false;
+       description "span-eq control rx interface per direction for span-eq to
+                    exchange data and perform agates operations as applicable.
+                    It contains the display name of client or network ptp";
+     }
+     leaf control-tx-interface {
+       aos-base-extn:nickname "ctrltxif";
+       type string;
+       config false;
+       description "span-eq control tx interface per direction for span-eq to
+                    exchange data and perform agates operations as applicable
+                    It contains the display name of network or client ptp";
+     }
+     leaf oms-trail-discovery-error {
+       aos-base-extn:nickname "omserr";
+       type oms-trail-error-type;
+       config false;
+       description "The error code on a node in the oms-trail.";
+     }
+   }
+
+   /*************************************************************/
+   /** Define degree-control group OMS only control attributes **/
+   /*************************************************************/
+   grouping degree-config-group {
+      description "OMS degree control attributes.";
+
+      leaf span-equalization-enable {
+         aos-base-extn:nickname "speqenab";
+         type span-equalization-enable-type;
+         default span-eq-automatic;
+         description "Control allowed span equalization operations.";
+      }
+   }
+
+   /************************************************************************/
+   /** Define span-equalization-control group OTS only control attributes **/
+   /************************************************************************/
+   grouping span-equalization-config-group {
+      description "span equalization configuration attributes.";
+      leaf target-output-power-spectral-density {
+         aos-base-extn:nickname "tgtpwr";
+         type int32 {
+            range "-400..-60";
+         }
+         units "dBm/GHz";
+         description "";
+      }
+      leaf auto-power-spectral-density-optimization {
+         aos-base-extn:nickname "autopsd";
+         type boolean;
+         default true;
+         description  "If set to true, span equalization
+                       algorithm will determine an optimal
+                       target power based on specific criteria.
+                       If set to false, span equalization
+                       will try to achieve the requested tgtpwr
+                       as provisioned by the user.";
+      }
+   }
+
+
+   /*************************************************************/
+   /* Define the fixed filter specific configuration attributes */
+   /*************************************************************/
+   grouping fixed-filter-config-group {
+      leaf number-of-carriers {
+         aos-base-extn:nickname "nc";
+         type uint32 {
+            range "0..192";
+         }
+         description "Number of wavelengths in the oms.";
+      }
+      leaf max-number-of-carriers {
+         aos-base-extn:nickname "maxnumc";
+         type uint32 {
+            range "0..192";
+         }
+         description "Maximum expected number of wavelengths in the oms.";
+      }
+      leaf proxy-card-type {
+         aos-base-extn:nickname "pxytype";
+         type eq-type:card-type;
+         config false;
+         description "Attribute used by the OMS proxy to identify
+                      the mirrored filter type. Set by Cat2.";
+      }
+      leaf carrier-bandwidth {
+         aos-base-extn:nickname "carrbwth";
+         type uint32;
+         units "MHz";
+         description "Typical carrier bandwidth - provisioned by user";
+      }
+   }
+
+   /* Define fixed-filter capability 
+      instead of needing cat1 */
+   grouping fixed-filter-optbw-group {
+      leaf max-bw {
+         aos-base-extn:nickname "fltrbw";
+         type uint32;
+         config false;
+	 default 4800000;
+	 units "MHz";
+         description "Filter max bandwidth derived from nw optbw";
+      }
+      leaf chan-spacing {
+         aos-base-extn:nickname "chaspc";
+         type uint32;
+	 config false;
+         default 37500;
+         units "MHz";
+         description "Filter channel spacing derived from cl optbw ";
+      }
+   }
+
+   /*************************************************************/
+   /* Define OCM detected carriers and baseline value for       */
+   /*   Fixed Filter with OCM capable configurations            */
+   /*************************************************************/
+   grouping carrier-baseline-group {
+      leaf detected-carriers {
+         aos-base-extn:nickname "dtectdnc";
+         type uint32 {
+            range "0..192";
+         }
+         config false;
+         default 0;
+         description "When a fixed filter's network port is connected to a twin-amp
+                      or an OCM capable device, spaneq app will initiate OCM scan upon
+                      performing AGATES operation and set the dtectdnc based on the scan
+                      result. If the filter is not connected to a twin-amp (or an OCM
+                      device), this attribute has no relevance.";
+      }
+      leaf baseline-carriers {
+         aos-base-extn:nickname "bslnnc";
+         type uint32 {
+            range "0..192";
+         }
+         config false;
+         default 0;
+         description "This is the number of carriers detected by AGATES operation when
+                      the last time AGATES was successfully run. Initially therefore,
+                      baseline is equal to detected number of carriers.
+                      Post AGATES baseline value is compared with detected carriers
+                      at a certain interval and if the values are off by a pre-determined
+                      threshold (3 dB) then an alarm is raised to suggest to the user
+                      to run AGATES again.";
+      }
+   }
+
+  /*************************************************************/
+  /* Define the roadm-oms-config MOT attributes                */
+  /*************************************************************/
+   grouping roadm-oms-config-group {
+      leaf provisioned-bandwidth {
+         aos-base-extn:nickname "provbw";
+         type uint32;
+         config false;
+         units "MHz";
+         description "provsioned bandwidth on roadm's network port based on
+                      the sum of otsi(s) that have valid laser power";
+      }
+      leaf max-bandwidth {
+         aos-base-extn:nickname "maxbw";
+         type uint32 {
+            range "37500..4918750";
+         }
+         default 4800000;
+         units "MHz";
+         description "Maximum bandwidth on roadm network oms.";
+      }
+      leaf baseline-bandwidth {
+         aos-base-extn:nickname "bslnbw";
+         type uint32;
+         default 0;
+         config false;
+         units "MHz";
+         description " baseline bandwidth is set at the time of a successful
+                       AGATES opertaion.
+                       At this time it will take the provisioned bandwidth value.
+                       Then at set intervals, baseline is compared against
+                       provisioned value and when there is difference of more
+                       than 3 dB, an alarm is raised
+                       to indicate to user that a re-run of AGATES operation
+                       may be needed.";
+      }
+   }
+
+  /*************************************************************/
+  /* Define the span-eq-oms-config MOT attributes                */
+  /*************************************************************/
+   grouping span-eq-oms-config-group {
+      leaf provisioned-bandwidth {
+         aos-base-extn:nickname "provbw";
+         type uint32;
+         units "MHz";
+         default 0;
+         config false;
+         description "provsioned bandwidth is used for auto-span-equalization 
+                      and is set by edgeols or croma software app.";
+      }
+      leaf discovered-bandwidth {
+         aos-base-extn:nickname "discvdbw";
+         type uint32;
+         units "MHz";
+         default 0;
+         config false;
+         description "discovered bandwidth is dynamically calculated 
+                      by edgeols or other apps. span-eq will use the 
+                      sum of provisioned-bandwidth and discovered-bandwidth 
+                      for AGATES operation.";
+      }
+      leaf max-bandwidth {
+         aos-base-extn:nickname "maxbw";
+         type uint32 {
+            range "37500..4918750";
+         }
+         default 4800000;
+         units "MHz";
+         description "max-bandwidth is used for auto-span-equalization
+                      and can be set by user.";
+      }
+      leaf baseline-bandwidth {
+         aos-base-extn:nickname "bslnbw";
+         type uint32;
+         default 0;
+         units "MHz";
+         config false;
+         description " provisioned bandwidth + discovered banwidth
+                       is set as baseline bandwidth after successfull AGATES";
+      }
+      leaf fill-ratio {
+         aos-base-extn:nickname "filratio";
+         type uint32;
+         default 100;
+         config false;
+         description "ratio of carrier width to slot width for each service
+                      computed by Span Equalization Application";
+      }
+   }
+
+   /***************************************************************/
+   /* Define the span eq state group used by OMS and OTS entities */
+   /***************************************************************/
+   grouping span-equalization-state-group {
+      description "Span Equalization MOT defines current FSM state and
+                   initialization results.";
+
+      leaf span-equalization-state {
+        aos-base-extn:nickname "state";
+        type span-equalization-state-type;
+        default disabled;
+        config false;
+        description "span-equalization-state provides an indication of the
+                     internal operation of the span eq process. Certain
+                     administrative actions are inhibited when in-progress
+                     state:  Write access to the parent entity, gain tilt
+                     and voa attributes are rejected.";
+      }
+      leaf initialization-result {
+        aos-base-extn:nickname "initrslt";
+        type initialization-result-type;
+        default unavailable;
+        config false;
+        description "For the OMS provides results of all amplifiers in the
+                     cascade. For the OTS provides results of a single amp.";
+      }
+      leaf initialization-last-success {
+        aos-base-extn:nickname "lstsuc";
+        type union {
+            type yang:date-and-time;
+            type string;
+        }
+        config false;
+        description "Last process completion date and time. If there are no
+                     successful completion then return 'not initialized'.";
+      }
+      leaf-list initialization-last-error {
+        aos-base-extn:nickname "lsterr";
+        type string;
+        config false;
+        description "Text description of last failure. If the completion result
+                     success without error then this field is the null
+                     terminated string.";
+      }
+   }
+
+   /**************************************************************/
+   /* Define the span eq results group used only by OTS entities */
+   /**************************************************************/
+   grouping span-equalization-results-group {
+      leaf initial-gain{
+        aos-base-extn:nickname "initgain";
+        /*
+        type union {
+           type int32;  // for valid gain value
+           type string {
+              length "0";
+           }
+        }
+        */
+        type int32;  // for valid gain value
+        units "dB/10";
+        config false;
+        description "Span equalizaion gain value computed during the
+                     initialization process. The default is intended to
+                     identify a recognizable invalid value.";
+      }
+      leaf initial-tilt {
+        aos-base-extn:nickname "inittilt";
+        /*
+        type union {
+           type int32;  // for valid gain value
+           type string {
+              length "0";
+           }
+        }
+        */
+        type int32;  // for valid gain value
+        units "dB/10";
+        config false;
+        description "Span equalization tilt value computed during the
+                     initialization process. The default is intended to
+                     identify a recognizable invalid value.";
+      }
+      leaf initial-voa {
+        aos-base-extn:nickname "initvoa";
+        /*
+        type union {
+           type int32;  // for valid gain value
+           type string {
+              length "0";
+           }
+        }
+        */
+        type int32;  // for valid gain value
+        units "dB/10";
+        config false;
+        description "Span equalization voa value computed diring the
+                     initialization process. The default is intended to
+                     identify a recognizable invalid value.";
+      }
+      leaf optimal-target-power-spectral-density {
+        aos-base-extn:nickname "otgtpsd";
+        type int32 {
+           range "-400..-60";
+        }
+        config false;
+        units "dBm/GHz";
+        description "Optimal Target Power Spectral Density calculated by
+                     Span Equalization application based on span loss
+                     and fiber type";
+      }
+   }
+
+
+   /* Define the span eq notification group. the type of gain, tilt and voa 
+      is of string, which can contain description of "no change" for tilt/voa  */
+   /***************************************************************/   
+   grouping span-equalization-notification-group {
+      leaf gain{
+        aos-base-extn:nickname "gain";
+	aos-base-extn:transpose "event-info";
+        type string;
+        config false;
+      }
+      leaf tilt {
+        aos-base-extn:nickname "tilt";
+	aos-base-extn:transpose "event-info";
+        type string;
+        config false;
+      }
+      leaf voa {
+        aos-base-extn:nickname "voa";
+	aos-base-extn:transpose "event-info";
+        type string; 
+        config false;
+      }
+      leaf info {
+         aos-base-extn:nickname "info";
+	 aos-base-extn:transpose "event-info";
+         type string;
+      }
+   }
+
+   /* span-loss baseline and span-loss devition configuration */
+   grouping span-loss-config-group {
+      leaf span-loss-deviation {
+         aos-base-extn:nickname "splosdev";
+         type int32 {
+            range "1..6";
+         }
+         default 2;
+         units "dB";
+         description  "This offset is used for configuring span-loss-hi threshold, 
+	               span-loss-baseline + splosdev or span-loss-lo threshold,
+	               span-loss-baseline - splosdev.";
+      }
+      leaf span-loss-baseline {
+         aos-base-extn:nickname "splosbln";
+         type union {
+            type int32;
+            type string;
+         }
+	 config false;
+	 default 999; 
+         units "dB/10";
+         description  "Baseline shall be persisteted in application. 
+	               Once AGATE is successfully run, span-eq application 
+		       shall update the baseline.";
+      }
+      leaf span-loss-tcaspec-reset {
+         aos-base-extn:nickname "splosres";
+         type boolean;
+         default false;
+         description  "If set to true, span equalization application
+                       shall reset the m15,SpanLoss local spec to default
+                       thresholds and clearing any standing TCAs. Default is
+                       false which means spaneq calculated baseline is used to
+                       set the threshold range.";
+      }
+   }
+
+
+   /* groups that detail GAIN, TILT and VOA adjustment */
+   grouping gain-data-group {     
+      leaf gain {
+         aos-base-extn:nickname "gain";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "new adjusted gain or no change";
+      }
+      leaf min-gain {
+         aos-base-extn:nickname "gainmin";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "Gain Range : min";
+      }
+      leaf max-gain {
+         aos-base-extn:nickname "gainmax";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "Gain Range : max";
+      }
+      leaf calculated-edfa-gain {
+         aos-base-extn:nickname "edfagain";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "Calculated Edfa Gain";
+      }
+      leaf target-power {
+         aos-base-extn:nickname "tgtpwr";
+         type decimal64 {fraction-digits 1;}
+         units "dBm/GHz";
+         aos-base-extn:transpose "event-info";
+         description "provisioned tgtpwr if autopsd is false; optimal tgtpwr if true";
+      }
+      leaf gain-net {
+         aos-base-extn:nickname "gainnet";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "initial net gain calculated";
+      }
+      leaf stable-receive-power {
+         aos-base-extn:nickname "stblopr";
+         type decimal64 {fraction-digits 1;}
+         units "dBm";
+         aos-base-extn:transpose "event-info";
+         description "stable receive power";
+      }
+      leaf local-ase {
+         aos-base-extn:nickname "localase";
+         type decimal64 {fraction-digits 1;}
+         units "dBm";
+         aos-base-extn:transpose "event-info";
+         description "local ase";
+      }
+      leaf cumulative-ase {
+         aos-base-extn:nickname "asecum";
+         type decimal64 {fraction-digits 1;}
+         units "dBm";
+         aos-base-extn:transpose "event-info";
+         description "cumulative ase";
+      }
+      leaf expected-power {
+         aos-base-extn:nickname "exppwr";
+         type decimal64 {fraction-digits 1;}
+         units "dBm";
+         aos-base-extn:transpose "event-info";
+         description "expected power";
+      }
+      leaf fill-ratio {
+         aos-base-extn:nickname "filratio";
+         type decimal64 {fraction-digits 1;}
+         units "GHz";
+         aos-base-extn:transpose "event-info";
+         description "ratio of carrier-bandwidth to slot width";
+      }
+   } 
+
+   grouping voa-data-group {     
+      leaf voa {
+         aos-base-extn:nickname "voa";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "new adjusted voa or no change";
+      }
+      leaf min-voa {
+         aos-base-extn:nickname "voamin";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "Voa Range : min";
+      }
+      leaf max-voa {
+         aos-base-extn:nickname "voamax";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "Voa Range : max";
+      }
+      leaf calculated-voa {
+         aos-base-extn:nickname "calcvoa";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "intermediate calculated value for voa";
+      }
+      leaf downstream-gain-min {
+         aos-base-extn:nickname "dsgmin";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "downstream controls cumulative minimum gain";
+      }
+   } 
+
+   grouping tilt-data-group {     
+      leaf tilt {
+         aos-base-extn:nickname "tilt";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "new adjusted tilt or no change";
+      }
+      leaf min-tilt {
+         aos-base-extn:nickname "tiltmin";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "Tilt Range : min";
+      }
+      leaf max-tilt {
+         aos-base-extn:nickname "tiltmax";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "Tilt Range : max";
+      }
+      leaf total-tilt {
+         aos-base-extn:nickname "tottilt";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "total tilt ";
+      }
+      leaf remaining-tilt {
+         aos-base-extn:nickname "remtilt";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "remaining tilt";
+      }
+      leaf stable-transmit-power {
+         aos-base-extn:nickname "stblopt";
+         type decimal64 {fraction-digits 1;}
+         units "dBm";
+         aos-base-extn:transpose "event-info";
+         description "stable transmit power";
+      }
+   } 
+
+   grouping common-data-group {     
+      leaf agates-result {
+         aos-base-extn:nickname "agtsrslt";
+         type span-eq-types:initialization-result-type;
+         aos-base-extn:transpose "event-info";
+         description "Sucess or fail";
+      }
+      leaf control-type {
+         aos-base-extn:nickname "ctrltyp";
+         type string;
+         aos-base-extn:transpose "event-info";
+         description "spaneq control type";
+      }
+      leaf upstream-spanloss {
+         aos-base-extn:nickname "uplspan";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "spanloss - Fend Tx to Nend Rx";
+      }
+      leaf downstream-spanloss {
+         aos-base-extn:nickname "dwnlspan";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "spanloss - Nend Tx to Fend Rx";
+      }
+      leaf osc-spanloss {
+         aos-base-extn:nickname "osclspan";
+         type decimal64 {fraction-digits 1;}
+         units "dB";
+         aos-base-extn:transpose "event-info";
+         description "osc spanloss - based on control type. May not be applicable for some.";
+      }
+      leaf auto-power-spectral-density {
+         aos-base-extn:nickname "autopsd";
+         type boolean;
+         aos-base-extn:transpose "event-info";
+         description "auto psd flag";
+      }
+      leaf optimal-target-power {
+         aos-base-extn:nickname "otgtpsd";
+         type decimal64 {fraction-digits 1;}
+         units "dBm/GHz";
+         aos-base-extn:transpose "event-info";
+         description "optimal target power calculated";
+      }
+      leaf target-power-max {
+         aos-base-extn:nickname "maxtgtpw";
+         type decimal64 {fraction-digits 1;}
+         units "dBm/GHz";
+         aos-base-extn:transpose "event-info";
+         description "max target power calculated";
+      }
+      leaf downstream-target-power-max {
+         aos-base-extn:nickname "maxdstpw";
+         type decimal64 {fraction-digits 1;}
+         units "dBm/GHz";
+         aos-base-extn:transpose "event-info";
+         description "max target power calculated downstream";
+      }
+      leaf target-power-osnr {
+         aos-base-extn:nickname "osnrtpw";
+         type decimal64 {fraction-digits 1;}
+         units "dBm/GHz";
+         aos-base-extn:transpose "event-info";
+         description "max osnr target power calculated";
+      }
+      leaf target-power-nli {
+         aos-base-extn:nickname "nlitpw";
+         type decimal64 {fraction-digits 1;}
+         units "dBm/GHz";
+         aos-base-extn:transpose "event-info";
+         description "max nli target power calculated";
+      }
+      leaf opt-max {
+         aos-base-extn:nickname "optmax";
+         type decimal64 {fraction-digits 1;}
+         units "dBm";
+         aos-base-extn:transpose "event-info";
+         description "Maximum output power of the amplifier";
+      }
+      leaf provisioned-bandwidth {
+         aos-base-extn:nickname "provbw";
+         type decimal64 {fraction-digits 1;}
+         config false;
+         units "MHz";
+         aos-base-extn:transpose "event-info";
+         description "total provsioned bandwidth on oms span";
+      }
+   }
+
+   /* extend event category*/
+   identity spaneq {
+         aos-base-extn:nickname "spnlog";
+         aos-base-extn:identity-num 10;
+         base "evt-type:event-category";
+         description "spaneq gain/tilt/voa adjustment notifcation with added data "; 
+   }
+
+   grouping oms-trail-control-attr-group {
+     leaf control-sequence {
+       aos-base-extn:nickname "ctrlseq";
+       config false;
+       type uint32;
+       description "the sequence number of span-eq control entity in oms-trail per direction.";
+     }
+
+     leaf node-sequence {
+       aos-base-extn:nickname "nodeseq";
+       config false;
+       type uint32;
+       description "the sequence number of a discovered node in oms-trail.";
+     }
+
+     leaf node-name {
+       aos-base-extn:nickname "nodename";
+       type string;
+       config false;
+       description "the node name of a discovered node in oms-trail.";
+     }
+
+     leaf control-type {
+       aos-base-extn:nickname "ctrltype";
+       type span-eq-types:oms-trail-control-type;
+       config false;
+       description "the type of a control that are: edfa, pass-through, raman in
+                    per direction.";
+     }
+
+     leaf control-rx-interface {
+       aos-base-extn:nickname "ctrlrxif";
+       type string;
+       config false;
+       description "span-eq control rx interface per direction for span-eq to
+                    exchange data and perform agates operations as applicable.
+                    It contains the display name of client or network ptp";
+     }
+     leaf control-tx-interface {
+       aos-base-extn:nickname "ctrltxif";
+       type string;
+       config false;
+       description "span-eq control tx interface per direction for span-eq to
+                    exchange data and perform agates operations as applicable
+                    It contains the display name of network or client ptp";
+     }
+     leaf oms-trail-discovery-error {
+       aos-base-extn:nickname "omserr";
+       type span-eq-types:oms-trail-error-type;
+       config false;
+       description "The error code on a node in the oms-trail.";
+     }
+   }  
+
+   /* Define the OMS agates notification events */
+   grouping agates-notification-group {
+      leaf agates-result {
+        aos-base-extn:nickname "agtsrslt";
+	aos-base-extn:transpose "event-info";
+        type span-eq-types:initialization-result-type;
+        description "Agates result notified on OMS head end.
+                     Result could be one of Success, Success-abnormal,
+                     Fail, Fail-Timeout, Denied"; 
+      }
+      leaf additional-event-info {
+        aos-base-extn:nickname "aevtinfo";
+        type string;
+        aos-base-extn:transpose "event-info";
+        description "optional additional information about denial/failure of AGATES action";
+      }
+   }
+
+   grouping passive-flex-config-group {
+       leaf occupied-bandwidth {
+          aos-base-extn:nickname "occbwdth";
+          type uint32;
+          default 0;
+          units "MHz";
+          config false;
+          description " Occupied Bandwidth on Edge OLS configuration";
+       }
+       leaf max-bandwidth {
+          aos-base-extn:nickname "maxbwdth";
+          type uint32;
+          default 4800000;
+          units "MHz";
+          description " Maximum Bandwidth possible on Edge OLS configuration";
+       }
+    }
+
+} /* end module aos-domain-span-eq-types */

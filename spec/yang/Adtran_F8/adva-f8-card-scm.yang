@@ -1,0 +1,31 @@
+module adva-f8-card-scm {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-scm";
+    prefix "f8-card-scm";
+    aos-base-extn:nickname eqscm;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for SCM Card.";
+
+    identity scm-card {
+        aos-base-extn:nickname "scm";
+        aos-base-extn:identity-num 12; 
+        base "eq-type:card-type-identity";
+        description "SCM Card identity type";
+    }
+
+    identity scm-3-card {
+        aos-base-extn:nickname "scm3";
+        aos-base-extn:identity-num 35; 
+        base "eq-type:card-type-identity";
+        description "SCM-3 Card identity type";
+    }
+
+}/*** module adva-f8-card-scm ***/ 

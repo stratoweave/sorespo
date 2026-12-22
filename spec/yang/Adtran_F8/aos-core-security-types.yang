@@ -1,0 +1,2063 @@
+module aos-core-security-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-security-types";
+    prefix "acor-sect";
+    aos-base-extn:nickname sectype;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types { prefix "yang"; }
+    import ietf-inet-types { prefix "inet"; }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-fm-types         { prefix "fm-type"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "Core Security Common types definition.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2020-09-16 {
+        description
+          "Add cipher-management";
+       reference
+          "Manish Sinha";
+    }
+
+    revision 2019-05-09 {
+        description
+          "Add system-role for config-file and autop to use to update database using this role";
+       reference
+          "Manish Sinha";
+    }
+
+    revision 2016-04-09 {
+        description
+          "Common types used in security model.";
+        reference
+          "Manish Sinha";
+    }
+
+
+    /* Certificate Version Enum */
+    identity certificate-version-identity {
+        aos-base-extn:nickname "crtv";
+        description "Base identity for X509 certificate versions.";
+    }
+
+    typedef certificate-version-type {
+        type identityref {
+            base "certificate-version-identity";
+        }
+        description
+            "This enumeration data type defines possible certificate versions.";
+        aos-base-extn:nickname "crtvt";
+    }
+
+    identity certv1 {
+        aos-base-extn:nickname "v1";
+        aos-base-extn:identity-num 1;
+        base "certificate-version-identity";
+        description
+            "V1";
+    }
+
+    identity certv2 {
+        aos-base-extn:nickname "v2";
+        aos-base-extn:identity-num 2;
+        base "certificate-version-identity";
+        description
+            "V2";
+    }
+
+    identity certv3 {
+        aos-base-extn:nickname "v3";
+        aos-base-extn:identity-num 3;
+        base "certificate-version-identity";
+        description
+            "V3";
+    }
+
+    /* Authentication Type Enum */
+    identity authentication-type-identity {
+        aos-base-extn:nickname "atype";
+        description "Base identity for authentication types.";
+    }
+
+    typedef authentication-type {
+        type identityref {
+            base "authentication-type-identity";
+        }
+        description
+            "Data type for authentication types.";
+        aos-base-extn:nickname "atypet";
+    }
+
+    identity auth-type-pap {
+        aos-base-extn:nickname "pap";
+        aos-base-extn:identity-num 1;
+        base "authentication-type-identity";
+        description
+            "Password Authentication Protocol (PAP)";
+    }
+
+    identity auth-type-chap {
+        aos-base-extn:nickname "chap";
+        aos-base-extn:identity-num 2;
+        base "authentication-type-identity";
+        description
+            "Challenge Handshake Authentication Protocol (CHAP)";
+    }
+
+    // ASCII is not supported in R1. It should be enabled once support for
+    // ASCII is added to TACACS+.
+    /*
+    identity auth-type-ascii {
+        aos-base-extn:nickname "ascii";
+        aos-base-extn:identity-num 3;
+        base "authentication-type-identity";
+        description
+            "American Standard Code for Information Interchange (ASCII)";
+    }
+    */
+
+    /* Authentication order */
+    identity authentication-order-identity {
+        aos-base-extn:nickname "authoi";
+        description "Base identity for authentication order types.";
+    }
+
+    typedef authentication-order-type {
+        type identityref {
+            base "authentication-order-identity";
+        }
+        description
+            "Data type for authentication order types.";
+        aos-base-extn:nickname "authot";
+    }
+
+    identity authentication-order-local {
+        aos-base-extn:nickname "loc";
+        aos-base-extn:identity-num 1;
+        base "authentication-order-identity";
+        description
+            "Local authentication";
+    }
+
+    identity authentication-order-tacacs-plus {
+        aos-base-extn:nickname "tccsp";
+        aos-base-extn:identity-num 2;
+        base "authentication-order-identity";
+        description
+            "Terminal Access Controller Access Control System Plus (TACACS+)";
+    }
+
+    identity authentication-order-radius {
+        aos-base-extn:nickname "rds";
+        aos-base-extn:identity-num 3;
+        base "authentication-order-identity";
+        description
+            "Remote Authentication Dial-In User Service (RADIUS)";
+    }
+
+    /* Administrative status */
+    identity admin-status-identity {
+        aos-base-extn:nickname "adstid";
+        description "Base identity for user's administrative status.";
+    }
+
+    typedef admin-status-type {
+        aos-base-extn:nickname "adstt";
+        type identityref {
+            base "admin-status-identity";
+        }
+        description
+            "Data type for user's administrative status.";
+    }
+
+    identity admin-status-enabled {
+        aos-base-extn:nickname "en";
+        aos-base-extn:identity-num 1;
+        base "admin-status-identity";
+        description
+            "User's administrative status - enabled.";
+    }
+
+    identity admin-status-disabled {
+        aos-base-extn:nickname "dis";
+        aos-base-extn:identity-num 2;
+        base "admin-status-identity";
+        description
+            "User's administrative status - disabled.";
+    }
+
+    /* Certificate role */
+    identity cert-role-identity {
+        aos-base-extn:nickname "crlid";
+        description "Base identity for X.509 certificate roles.";
+    }
+
+    typedef cert-role-type {
+        aos-base-extn:nickname "crlt";
+        type identityref {
+            base "cert-role-identity";
+        }
+        description
+            "Data type for certificate role.";
+    }
+
+    identity cert-role-dont-care {
+        aos-base-extn:nickname "dc";
+        aos-base-extn:identity-num 1;
+        base "cert-role-identity";
+        description
+            "Certificate can be used anywhere in the system.";
+    }
+
+    identity cert-role-ext {
+        aos-base-extn:nickname "ext";
+        aos-base-extn:identity-num 2;
+        base "cert-role-identity";
+        description
+            "Certificate should be used for external communication.";
+    }
+
+    identity cert-role-int {
+        aos-base-extn:nickname "int";
+        aos-base-extn:identity-num 3;
+        base "cert-role-identity";
+        description
+            "Certificate should be used for internal communication.";
+    }
+
+    /* Role type */
+    identity role-type-identity {
+        aos-base-extn:nickname "rti";
+        description "Base identity for user role types.";
+    }
+
+    typedef role-type-type {
+        aos-base-extn:nickname "rtt";
+        type identityref {
+            base "role-type-identity";
+        }
+        description
+            "Data type for user role types.";
+    }
+
+    identity role-type-administrator {
+        aos-base-extn:nickname "rta";
+        aos-base-extn:identity-num 1;
+        base "role-type-identity";
+        description
+            "Administrator role.";
+    }
+
+    identity role-type-provisioning {
+        aos-base-extn:nickname "rtp";
+        aos-base-extn:identity-num 2;
+        base "role-type-identity";
+        description
+            "Provisioning role.";
+    }
+
+    identity role-type-maintenance {
+        aos-base-extn:nickname "rtmt";
+        aos-base-extn:identity-num 3;
+        base "role-type-identity";
+        description
+            "Maintenance role.";
+    }
+
+    identity role-type-monitoring {
+        aos-base-extn:nickname "rtmn";
+        aos-base-extn:identity-num 4;
+        base "role-type-identity";
+        description
+            "Monitoring role.";
+    }
+
+    identity role-type-debug {
+        aos-base-extn:nickname "rtd";
+        aos-base-extn:identity-num 5;
+        base "role-type-identity";
+        description
+            "Debug role.";
+    }
+
+    identity role-type-custom {
+        aos-base-extn:nickname "rtc";
+        aos-base-extn:identity-num 6;
+        base "role-type-identity";
+        description
+            "Custom role.";
+    }
+
+    identity role-type-system {
+        aos-base-extn:nickname "rts";
+        aos-base-extn:identity-num 7;
+        base "role-type-identity";
+        description
+            "System role which is used by application to update database. Security app shall create a user with
+             this role which can not deleted - owned by device. Any system created object shall contain system user in
+             audit log";
+    }
+
+
+    /* crypto-officer */
+    identity crypto-officer {
+        aos-base-extn:nickname "crypto";
+        aos-base-extn:identity-num 8;
+        base "role-type-identity";
+        description "crypto officer role.";
+    }
+
+    /* password-algorithm-type */
+    typedef password-algorithm-type {
+       aos-base-extn:nickname "pwalg";
+       type enumeration {
+           enum sha256        { aos-base-extn:nickname sha256;value 1;}
+           enum argon2        { aos-base-extn:nickname argon2;value 2;}
+       }
+    }
+
+    /* SSL cipher strength */
+    identity ssl-cipher-strength-identity {
+        aos-base-extn:nickname "scsi";
+        description "Base identity for SSL cipher strengths.";
+    }
+
+    typedef ssl-cipher-strength-type {
+        aos-base-extn:nickname "scst";
+        type identityref {
+            base "ssl-cipher-strength-identity";
+        }
+        description
+            "Data type for SSL cipher strengths.";
+    }
+
+    identity ssl-cipher-strength-low {
+        aos-base-extn:nickname "scsl";
+        aos-base-extn:identity-num 1;
+        base "ssl-cipher-strength-identity";
+        description
+            "Low SSL cipher strength.";
+    }
+
+    identity ssl-cipher-strength-medium {
+        aos-base-extn:nickname "scsm";
+        aos-base-extn:identity-num 2;
+        base "ssl-cipher-strength-identity";
+        description
+            "Medium SSL cipher strength.";
+    }
+
+    identity ssl-cipher-strength-high {
+        aos-base-extn:nickname "scsh";
+        aos-base-extn:identity-num 3;
+        base "ssl-cipher-strength-identity";
+        description
+            "High SSL cipher strength.";
+    }
+
+    /* TACACS default privilege level */
+    identity tacacs-default-privilege-level-identity {
+        aos-base-extn:nickname "tdpli";
+        description "Base idenitty for TACACS+ default privilege levels.";
+    }
+
+    typedef tacacs-default-privilege-level-type {
+        aos-base-extn:nickname "tdplt";
+        type identityref {
+            base "tacacs-default-privilege-level-identity";
+        }
+        description
+            "Data type for TACACS+ default privilege levels.";
+    }
+
+    identity tacacs-default-privilege-level-administrator {
+        aos-base-extn:nickname "tdpla";
+        aos-base-extn:identity-num 1;
+        base "tacacs-default-privilege-level-identity";
+        description
+            "TACACS+ default privilege - administrator.";
+    }
+
+    identity tacacs-default-privilege-level-provisioning {
+        aos-base-extn:nickname "tdplp";
+        aos-base-extn:identity-num 2;
+        base "tacacs-default-privilege-level-identity";
+        description
+            "TACACS+ default privilege - provisioning.";
+    }
+
+    identity tacacs-default-privilege-level-maintenance {
+        aos-base-extn:nickname "tdplmt";
+        aos-base-extn:identity-num 3;
+        base "tacacs-default-privilege-level-identity";
+        description
+            "TACACS+ default privilege - maintenance.";
+    }
+
+    identity tacacs-default-privilege-level-monitoring {
+        aos-base-extn:nickname "tdplmn";
+        aos-base-extn:identity-num 4;
+        base "tacacs-default-privilege-level-identity";
+        description
+            "TACACS+ default privilege - monitoring.";
+    }
+
+    /* Local port */
+    identity local-port-identity {
+        aos-base-extn:nickname "lpi";
+        description "Base identity for local port type.";
+    }
+
+    identity serial {
+        aos-base-extn:nickname "srl";
+        aos-base-extn:identity-num 1;
+        base "local-port-identity";
+        description
+            "Serial port.";
+    }
+
+    identity network {
+        aos-base-extn:nickname "ntw";
+        aos-base-extn:identity-num 2;
+        base "local-port-identity";
+        description
+            "Nework (non-serial) port.";
+    }
+
+    typedef local-port-type {
+        aos-base-extn:nickname "lprt";
+        type identityref {
+            base "local-port-identity";
+        }
+        description
+            "Data type for local port.";
+    }
+
+    identity login-failure-reason-identity {
+        aos-base-extn:nickname "lfri";
+        description "AOS base for extending different login failure reasons.";
+    }
+
+    typedef login-failure-reason-type {
+        type identityref {
+            base "login-failure-reason-identity";
+        }
+        description
+            "This enumeration data type defines possible login failure reasons.";
+        aos-base-extn:nickname "lfrt";
+    }
+
+    identity login-failure-reason-user-unknown {
+        aos-base-extn:nickname "usrunk";
+        aos-base-extn:identity-num 1;
+        base "login-failure-reason-identity";
+        description
+            "The login failed because the user name was unknown.";
+    }
+
+    identity login-failure-reason-invalid-credentials {
+        aos-base-extn:nickname "invcrd";
+        aos-base-extn:identity-num 2;
+        base "login-failure-reason-identity";
+        description
+            "The login failed because the user's credentials were invalid.";
+    }
+
+    identity login-failure-reason-user-locked-out {
+        aos-base-extn:nickname "usrlck";
+        aos-base-extn:identity-num 3;
+        base "login-failure-reason-identity";
+        description
+            "The login failed because the user was locked out.";
+    }
+
+    identity login-failure-reason-max-number-sessions {
+        aos-base-extn:nickname "usrmns";
+        aos-base-extn:identity-num 4;
+        base "login-failure-reason-identity";
+        description
+            "The login failed because the user has reached the maximum number of sessions allowed.";
+    }
+
+    identity login-failure-reason-remote-server {
+        aos-base-extn:nickname "rmtsrv";
+        aos-base-extn:identity-num 5;
+        base "login-failure-reason-identity";
+        description
+            "The remote server failed to authenticate the user.";
+    }
+
+    identity login-failure-reason-user-disabled {
+        aos-base-extn:nickname "usrdsb";
+        aos-base-extn:identity-num 6;
+        base "login-failure-reason-identity";
+        description
+            "The login failed because the user was disabled by the administrator.";
+    }
+
+    identity login-failure-reason-user-time-access-disabled {
+        aos-base-extn:nickname "usrtmad";
+        aos-base-extn:identity-num 7;
+        base "login-failure-reason-identity";
+        description
+            "The login failed because the user's time-based access-window is not open.";
+    }
+
+    identity logout-reason-identity {
+        aos-base-extn:nickname "lgori";
+        description "AOS base for extending different logout reasons.";
+    }
+
+    typedef logout-reason-type {
+        type identityref {
+            base "logout-reason-identity";
+        }
+        description
+            "This enumeration data type defines possible logout reasons.";
+        aos-base-extn:nickname "lgort";
+    }
+
+    identity logout-reason-self-inititated {
+        aos-base-extn:nickname "slfi";
+        aos-base-extn:identity-num 1;
+        base "logout-reason-identity";
+        description
+            "The logout was initiated by the user himself or herself.";
+    }
+
+    identity logout-reason-forced {
+        aos-base-extn:nickname "frcd";
+        aos-base-extn:identity-num 2;
+        base "logout-reason-identity";
+        description
+            "The logout was initiated by an administrator who forced the user off.";
+    }
+
+    identity logout-reason-inactivity-timeout {
+        aos-base-extn:nickname "inact";
+        aos-base-extn:identity-num 3;
+        base "logout-reason-identity";
+        description
+            "The logout was caused by user's inactivity.";
+    }
+
+    identity expected-user-name-format-identity {
+        aos-base-extn:nickname "expunfi";
+        description "Base identity for expected user name types.";
+    }
+
+    typedef expected-user-name-format-type {
+        aos-base-extn:nickname "expunft";
+        type identityref {
+            base "expected-user-name-format-identity";
+        }
+        description "Data type for expected user name types.";
+    }
+
+    identity expected-user-name-format-user-name-only {
+        aos-base-extn:nickname "unonly";
+        aos-base-extn:identity-num 1;
+        base "expected-user-name-format-identity";
+        description "Only user name portion is sent to a remote authentication server.";
+    }
+
+    identity expected-user-name-format-user-name-and-domain {
+        aos-base-extn:nickname "unanddm";
+        aos-base-extn:identity-num 2;
+        base "expected-user-name-format-identity";
+        description "Both user name and domain is sent to a remote authentication server.";
+    }
+
+    /* accounting-user-interface-type */
+    typedef accounting-user-interface-type {
+       aos-base-extn:nickname "actuif";
+       type enumeration {
+           enum cli       { aos-base-extn:nickname cli;value 1;}
+           enum rest      { aos-base-extn:nickname rest;value 2;}
+           enum netconf   { aos-base-extn:nickname netconf;value 3;}
+           enum gui       { aos-base-extn:nickname gui;value 4;}
+       }
+    }
+
+    /* pca-user-interface-type */
+    typedef pca-user-interface-type {
+       aos-base-extn:nickname "pcauif";
+       type enumeration {
+           enum cli       { aos-base-extn:nickname cli;value 1;}
+           //enum rest      { aos-base-extn:nickname rest;value 2;}
+           //enum netconf   { aos-base-extn:nickname netconf;value 3;}
+           //enum gui       { aos-base-extn:nickname gui;value 4;}
+       }
+    }
+
+
+    /* extensible enum for fm entity types */
+    identity remote-server {
+        aos-base-extn:nickname "rmts";
+        aos-base-extn:identity-num 6005;
+        base "fm-type:fm-entity-identity";
+        description "remote-server fm entity.";
+    }
+
+    /* extensible enum for fm condition types */
+    identity remote-server-unreachable {
+        aos-base-extn:nickname "rmtsunv";
+        aos-base-extn:identity-num 5122;
+        base "fm-type:fm-condition-identity";
+        description "remote auth server unreachable.";
+    }
+
+    identity insecure-protocol-enabled {
+        aos-base-extn:nickname "insecpe";
+        aos-base-extn:identity-num 5329;
+        base "fm-type:fm-condition-identity";
+        description "The alarm raised for every insecure protocol enabled on the system. The description field of the alarm should contain the protcol details
+                     like telnet, ftp, http, snmp etc. The alarm is raised when the protocol is enabled and cleared when the protocol is disabled.";
+    }
+
+    /* extensible enum for fm entity types */
+    identity ftp {
+        aos-base-extn:nickname "ftp";
+        aos-base-extn:identity-num 6044;
+        base "fm-type:fm-entity-identity";
+        description "FTP security protocol fm entity.";
+    }
+
+    identity tftp {
+        aos-base-extn:nickname "tftp";
+        aos-base-extn:identity-num 6045;
+        base "fm-type:fm-entity-identity";
+        description "TFTP security protocol fm entity.";
+    }
+
+    identity telnet {
+        aos-base-extn:nickname "tln";
+        aos-base-extn:identity-num 6046;
+        base "fm-type:fm-entity-identity";
+        description "TELNET security protocol fm entity.";
+    }
+
+    identity http {
+        aos-base-extn:nickname "http";
+        aos-base-extn:identity-num 6047;
+        base "fm-type:fm-entity-identity";
+        description "HTTP security protocol fm entity.";
+    }
+
+    /* cipher-mgmt related data type */
+    /* ssl key-exchange-type */
+    typedef ssl-key-exchange-type {
+       aos-base-extn:nickname "sslkx";
+       type enumeration {
+           enum rsa            { aos-base-extn:nickname rsa;value 1;}
+           enum dh             { aos-base-extn:nickname dh;value 2;}
+           enum ecdh           { aos-base-extn:nickname ecdh;value 3;}
+           enum ecdhe          { aos-base-extn:nickname ecdhe;value 4;}
+           enum psk            { aos-base-extn:nickname psk;value 5;}
+           enum rsapsk         { aos-base-extn:nickname rsapsk;value 6;}
+           enum dhepsk         { aos-base-extn:nickname dhepsk;value 7;}
+           enum ecdhepsk       { aos-base-extn:nickname ecdhpsk;value 8;}
+           enum any            { aos-base-extn:nickname any;value 9;}
+       }
+    }
+
+    /* ssl authentication-type */
+    typedef ssl-auth-type {
+       aos-base-extn:nickname "sslauth";
+       type enumeration {
+           enum rsa            { aos-base-extn:nickname rsa;value 1;}
+           enum ecdsa          { aos-base-extn:nickname ecdsa;value 2;}
+           enum psk            { aos-base-extn:nickname psk;value 3;}
+           enum any            { aos-base-extn:nickname any;value 4;}
+       }
+    }
+
+    /* ssl encryption-type */
+    typedef ssl-encryption-type {
+       aos-base-extn:nickname "sslenc";
+       type enumeration {
+           enum aes-128            { aos-base-extn:nickname aes128;value 1;}
+           enum aes-256            { aos-base-extn:nickname aes256;value 2;}
+           enum aes-ccm-128        { aos-base-extn:nickname aesccm1;value 3;}
+           enum aes-ccm-256        { aos-base-extn:nickname aesccm2;value 4;}
+           enum aes-ccm8-128       { aos-base-extn:nickname aesc81;value 5;}
+           enum aes-ccm8-256       { aos-base-extn:nickname aesc82;value 6;}
+           enum aes-gcm-128        { aos-base-extn:nickname aesgcm1;value 7;}
+           enum aes-gcm-256        { aos-base-extn:nickname aesgcm2;value 8;}
+           enum chacha20-256       { aos-base-extn:nickname chacha2;value 9;}
+           enum aria-gcm-128       { aos-base-extn:nickname ariagcm1;value 10;}
+           enum aria-gcm-256       { aos-base-extn:nickname ariagcm2;value 11;}
+           enum camellia-128       { aos-base-extn:nickname cam128;value 12;}
+           enum camellia-256       { aos-base-extn:nickname cam256;value 13;}
+       }
+    }
+
+    /*  ssl message-athentication-type */
+    typedef ssl-message-authentication-type {
+       aos-base-extn:nickname "sslmac";
+       type enumeration {
+           enum sha256           { aos-base-extn:nickname sha256;value 1;}
+           enum sha384           { aos-base-extn:nickname sha384;value 2;}
+           enum aead             { aos-base-extn:nickname aead;value 3;}
+       }
+    }
+
+    /* ssh key-exchange-type */
+    typedef ssh-key-exchange-type {
+       aos-base-extn:nickname "sshkx";
+       type enumeration {
+           enum curve25519-sha256                  { aos-base-extn:nickname csha256;value 1;}
+           enum curve25519-sha256-libssh           { aos-base-extn:nickname cshalib;value 2;}
+           enum dh-group1-sha1                     { aos-base-extn:nickname dgs1;value 3;}
+           enum dh-group14-sha1                    { aos-base-extn:nickname dg14s1;value 4;}
+           enum dh-group14-sha256                  { aos-base-extn:nickname dg14256;value 5;}
+           enum dh-group16-sha512                  { aos-base-extn:nickname dg16512;value 6;}
+           enum dh-group18-sha512                  { aos-base-extn:nickname dg18512;value 7;}
+           enum dh-group-exchange-sha1             { aos-base-extn:nickname dges1;value 8;}
+           enum dh-group-exchange-sha256           { aos-base-extn:nickname dges256;value 9;}
+           enum ecdh-sha2-nistp256                 { aos-base-extn:nickname es2n256;value 10;}
+           enum ecdh-sha2-nistp384                 { aos-base-extn:nickname es2n384;value 11;}
+           enum ecdh-sha2-nistp521                 { aos-base-extn:nickname es2n521;value 12;}
+           enum sntrup761x25519-sha512-openssh     { aos-base-extn:nickname sntrup;value 13;}
+       }
+    }
+
+    /* ssh cipher-type */
+    typedef ssh-cipher-type {
+       aos-base-extn:nickname "sshchpr";
+       type enumeration {
+           enum 3des-cbc                  { aos-base-extn:nickname des3cbc;value 1;}
+           enum aes128-cbc                { aos-base-extn:nickname a128cbc;value 2;}
+           enum aes192-cbc                { aos-base-extn:nickname a192cbc;value 3;}
+           enum aes256-cbc                { aos-base-extn:nickname a256cbc;value 4;}
+           enum rijndael-cbc-lysator      { aos-base-extn:nickname rijcbc;value 5;}
+           enum aes128-ctr                { aos-base-extn:nickname a128ctr;value 6;}
+           enum aes192-ctr                { aos-base-extn:nickname a192ctr;value 7;}
+           enum aes256-ctr                { aos-base-extn:nickname a256ctr;value 8;}
+           enum aes128-gcm-openssh        { aos-base-extn:nickname a128gcm;value 9;}
+           enum aes256-gcm-openssh        { aos-base-extn:nickname a256gcm;value 10;}
+           enum chacha20-poly1305-openssh { aos-base-extn:nickname chacha20;value 11;}
+       }
+    }
+
+
+    /*  ssh message-athentication-type */
+    typedef ssh-message-authentication-type {
+       aos-base-extn:nickname "sshmac";
+       type enumeration {
+           enum hmac-md5                  { aos-base-extn:nickname hmd5;value 1;}
+           enum hmac-md5-96               { aos-base-extn:nickname hmd5p96;value 2;}
+           enum hmac-sha1                 { aos-base-extn:nickname hs1;value 3;}
+           enum hmac-sha1-96              { aos-base-extn:nickname hs196;value 4;}
+           enum hmac-sha2-256             { aos-base-extn:nickname hs2256;value 5;}
+           enum hmac-sha2-512             { aos-base-extn:nickname hs2512;value 6;}
+           enum umac-64-openssh           { aos-base-extn:nickname u64os;value 7;}
+           enum umac-128-openssh          { aos-base-extn:nickname u128os;value 8;}
+           enum hmac-md5-etm-openssh      { aos-base-extn:nickname hmd5eos;value 9;}
+           enum hmac-md5-96-etm-openssh   { aos-base-extn:nickname hmd596e;value 10;}
+           enum hmac-sha1-etm-openssh     { aos-base-extn:nickname hs1eos;value 11;}
+           enum hmac-sha1-96-etm-openssh  { aos-base-extn:nickname hs196eo;value 12;}
+           enum hmac-sha2-256-etm-openssh { aos-base-extn:nickname hs2256e;value 13;}
+           enum hmac-sha2-512-etm-openssh { aos-base-extn:nickname hs2512e;value 14;}
+           enum umac-64-etm-openssh       { aos-base-extn:nickname u64eos;value 15;}
+           enum umac-128-etm-openssh      { aos-base-extn:nickname u128eos;value 16;}
+       }
+    }
+
+
+    /*  cipher-install-state-type */
+    typedef cipher-install-state-type {
+       aos-base-extn:nickname "ciphinst";
+       type enumeration {
+           enum installed   { aos-base-extn:nickname instld;value 1;}
+           enum updated     { aos-base-extn:nickname chginprg;value 2;}
+       }
+    }
+
+    /* tls-version-type */
+    typedef tls-version-type {
+        aos-base-extn:nickname "tlsver";
+        type enumeration {
+            enum tls1p1 {aos-base-extn:nickname tls1p1;value 1;}
+            enum tls1p2 {aos-base-extn:nickname tls1p2;value 2;}
+            enum tls1p3 {aos-base-extn:nickname tls1p3;value 3;}
+        }
+    }
+
+    //enum for key type: host-key, client-auth
+    typedef ssh-key-type {
+        aos-base-extn:nickname "keytype";
+        type enumeration {
+            enum host-key     {aos-base-extn:nickname host;value 1;}
+            enum client-auth  {aos-base-extn:nickname client;value 2;}
+        }
+    }
+
+    /* ssh-key generation algorithms */
+    typedef ssh-key-algorithm-type {
+        aos-base-extn:nickname "sshkalg";
+        type enumeration {
+            enum ecdsa-sha2-nistp256   {aos-base-extn:nickname ecp256 ;value 1;}
+            enum ecdsa-sha2-nistp384 {aos-base-extn:nickname ecp384;value 2;}
+            enum ecdsa-sha2-nistp521 {aos-base-extn:nickname ecp521;value 3;}
+            enum rsa   {aos-base-extn:nickname rsa;value 4;}
+            enum ed25519  {aos-base-extn:nickname ed25519;value 5;}
+        }
+    }
+
+    /* ssh-key generation algorithms */
+    //deprecated
+    typedef keygen-algorithm-type {
+        aos-base-extn:nickname "keyalg";
+    type enumeration {
+            enum rsa   {aos-base-extn:nickname rsa;value 1;}
+            enum dsa   {aos-base-extn:nickname dsa;value 2;}
+            enum ecdsa {aos-base-extn:nickname ecdsa;value 3;}
+            enum eddsa {aos-base-extn:nickname eddsa;value 4;}
+            enum sha-1-rsa {aos-base-extn:nickname sha1;value 5;}
+    }
+    }
+    //deprecated
+    typedef  curve-to-use-generating-key-type {
+        aos-base-extn:nickname "curvkey";
+        type enumeration {
+            enum nistp256 {aos-base-extn:nickname nist256;value 1;}
+            enum nistp384 {aos-base-extn:nickname nist384;value 2;}
+            enum nistp521 {aos-base-extn:nickname nist521;value 3;}
+            enum ed25519  {aos-base-extn:nickname ed25519;value 4;}
+            enum ed448    {aos-base-extn:nickname ed448;value 5;}
+        }
+    }
+
+    /* node level security typedef */
+    typedef  node-level-security-mode-type {
+        aos-base-extn:nickname "secmod";
+        type enumeration {
+            enum normal   {aos-base-extn:nickname norm;value 1;}
+            enum enhanced {aos-base-extn:nickname enh;value 2;}
+        }
+    }
+
+    /* tacscs accouting record types */
+    typedef accouting-record-type {
+        aos-base-extn:nickname "actrec";
+        type enumeration {
+            enum session {aos-base-extn:nickname ses;value 1;}
+            enum config  {aos-base-extn:nickname cfg;value 2;}
+            enum action  {aos-base-extn:nickname actn;value 3;}
+            enum show    {aos-base-extn:nickname show;value 4;}
+        }
+    }
+
+    /* cert mgr integration with security app to use certificate
+       for passwordless login */
+    identity ssh-certificate {
+        aos-base-extn:nickname "sshcert";
+        aos-base-extn:identity-num 4;
+        base aos-core-common:certificate-application-identity;
+        description "User certificate for passwordless login";
+    }
+    
+
+    grouping remote-auth-server-group {
+
+        leaf id {
+            aos-base-extn:nickname "id";
+            type string;
+            description "Internal id of the remote authentication server.";
+        }
+
+        leaf address {
+            aos-base-extn:nickname "adrs";
+            type inet:host;
+            mandatory true;
+            description "Remote authentication server's address - either
+                IP or domain name that is resolvable to an IP.";
+        }
+
+        leaf port {
+            aos-base-extn:nickname "port";
+            type inet:port-number;
+            description "Port number for authentication requests.";
+        }
+
+        leaf num-retries {
+            aos-base-extn:nickname "rtrs";
+            type uint16 {
+                range "1..5";
+            }
+            default 5;
+            description "Max number of retries before the server is considered
+                unaccessible.";
+        }
+
+        leaf timeout {
+            aos-base-extn:nickname "tmt";
+            type uint16 {
+                range "2..10";
+            }
+            units "second";
+            default 3;
+            description "Time to wait for a valid response from the server,
+                before trying to send the request again.";
+        }
+
+        leaf secret {
+            aos-base-extn:nickname "scrt";
+            type string {
+                length "1..48";
+            }
+            description "A secret password known only to the remote server
+                and this system.";
+        }
+
+        leaf accounting-port {
+            aos-base-extn:nickname "accnt";
+            type inet:port-number;
+            description "Port number for accounting requests
+                 (applicable for supporting protocols only,namely - RADIUS
+                 and TACACS+)";
+        }
+
+        leaf priority {
+            aos-base-extn:nickname "pri";
+            type uint16 {
+                range "1..3";
+            }
+            mandatory true;
+            description "The priority of this remote server, 1 being
+                 heighest priority.";
+        }
+    }
+
+    grouping auth-tacacs-plus-group {
+
+        // Support for TACACS+ accounting is not implemented in R1.
+        /*
+        leaf accounting-enabled {
+            aos-base-extn:nickname "ae";
+            type boolean;
+            default false;
+            description "Flag indicating whether accouting is enabled for this server.";
+        }
+        */
+
+        leaf privilege-level-control-enabled {
+            aos-base-extn:nickname "plce";
+            type boolean;
+            default true;
+            description "Flag indicating whether privilege level control is enabled.";
+        }
+
+        leaf default-privilege-level {
+            aos-base-extn:nickname "dp";
+            type tacacs-default-privilege-level-type;
+            // TODO: Check what this should be set to (in EC code it's
+	    // currently set to admin)
+            description "Default privilege level assigned to the user if
+	         privilege level control is disabled.";
+        }
+
+        leaf auth-type {
+            aos-base-extn:nickname "type";
+            type authentication-type;
+            default auth-type-pap;
+            description "Authentication type (e.g. PAP, CHAP).";
+        }
+
+        leaf-list accounting-record {
+            aos-base-extn:nickname "actrec";
+            type accouting-record-type;
+	        min-elements 0;
+            description "Enabled accounting record types.";
+        }
+
+        leaf-list accounting-user-interface {
+            aos-base-extn:nickname "actuif";
+            type accounting-user-interface-type;
+            description "Enabled accounting user-interface types.";
+        }
+
+        leaf-list pca-user-interface {
+            aos-base-extn:nickname "pcauif";
+            type pca-user-interface-type;
+            description "Enabled per-command-authorization user-interface types.";
+        }
+    }
+
+    grouping auth-radius-group {
+
+        leaf nas-ip-address {
+            aos-base-extn:nickname "nas";
+            type inet:ip-address;
+            description "Local system's IP address.";
+        }
+
+        leaf nas-identifier {
+            aos-base-extn:nickname "nasid";
+            type string {
+                length "0..253";
+            }
+            default "";
+            description "The NAS-Identifier a unique string identifying the NAS originating
+            the Access-Request.";
+        }
+
+        leaf auth-type {
+            aos-base-extn:nickname "type";
+            type authentication-type;
+            description "Authentication type (e.g. PAP, CHAP, ASCII)";
+        }
+
+        leaf expected-user-name-format {
+            aos-base-extn:nickname "expunf";
+            type expected-user-name-format-type;
+            default expected-user-name-format-user-name-only;
+            description "Expected user name format for the security realm";
+	}
+
+	leaf send-vendor-avp {
+            aos-base-extn:nickname "svavp";
+            type boolean;
+	    default false;
+            description "Configuration parameter to send vendor-id in Access-Request";
+	}
+
+	leaf realm {
+            aos-base-extn:nickname "realm";
+            type string {
+                length "0..127";
+            }
+	    default "";
+            description "If configured, username in Access-Request is modified to username@realm";
+	}
+
+        leaf accounting-record {
+            aos-base-extn:nickname "actrec";
+            type boolean;
+	    default false;
+            description "Radius accounting - true/false.";
+        }
+
+        leaf-list accounting-user-interface {
+            aos-base-extn:nickname "actuif";
+            type accounting-user-interface-type;
+            min-elements 0;
+            description "Enabled accounting user-interface types.";
+        }
+    }
+
+    grouping key-pair-public-group {
+
+        leaf public-key {
+            aos-base-extn:nickname "pub";
+            type string;
+            description "The public key of this pair.";
+        }
+
+        leaf fingerprint {
+            aos-base-extn:nickname "fp";
+            type string;
+            description "Fingerprint of the public key.";
+        }
+    }
+
+    grouping key-pair-id-group {
+
+        leaf id {
+            aos-base-extn:nickname "id";
+            type aos-core-common:key-string-pattern-type;
+            description "Key pair identifier.";
+        }
+
+        leaf algorithm {
+            aos-base-extn:nickname "sshkalg";
+            type ssh-key-algorithm-type;
+            description "Algorithm used to generate the SSH key.";
+        }
+    }
+
+    grouping x509-key-pair-group {
+        uses key-pair-id-group;
+    }
+
+    /* x509-certificate-group */
+    grouping x509-certificate-group {
+
+        leaf version {
+            aos-base-extn:nickname "ver";
+            type certificate-version-type;
+            default certv3;
+            description "X509 version (e.g. v1, v2, v3).";
+        }
+
+        leaf serial-number {
+            aos-base-extn:nickname "srl";
+            type string;
+            description "Certificate's serial number that uniquely identifies
+                the certificate.";
+        }
+
+        leaf subject-country {
+            aos-base-extn:nickname "cntr";
+            type string;
+            description "Country of certificate's owner.";
+        }
+
+        leaf subject-state {
+            aos-base-extn:nickname "stt";
+            type string;
+            description "State (or province) of certificate's owner.";
+        }
+
+        leaf subject-locality {
+            aos-base-extn:nickname "lcl";
+            type string;
+            description "City of certificate's owner.";
+        }
+
+        leaf subject-org {
+            aos-base-extn:nickname "org";
+            type string;
+            description "Organization that owns the certificate.";
+        }
+
+        leaf subject-org-unit {
+            aos-base-extn:nickname "unt";
+            type string;
+            description "Owner's organizational unit (e.g. Finance).";
+        }
+
+        leaf subject-name {
+            aos-base-extn:nickname "name";
+            type string;
+            description "Owner's name.";
+        }
+
+        leaf subject-email {
+            aos-base-extn:nickname "email";
+            type string;
+            description "Owner's email address.";
+        }
+
+        leaf valid-from {
+            aos-base-extn:nickname "from";
+            type yang:date-and-time;
+            description "Date from which the certificate is valid.";
+        }
+
+        leaf valid-until {
+            aos-base-extn:nickname "until";
+            type yang:date-and-time;
+            description "Date until which the certificate is valid.";
+        }
+
+        leaf self-signed {
+            aos-base-extn:nickname "ssgn";
+            type boolean;
+            default false;
+            description "Indicates whether the certificate is self-signed.";
+        }
+
+        leaf role {
+            aos-base-extn:nickname "role";
+            type cert-role-type;
+            status deprecated;
+            description "Certificate role. It is used to control where the
+                certificate is used and on which servers it is installed.";
+        }
+
+        leaf md5-fingerprint {
+            aos-base-extn:nickname "md5fp";
+            type string;
+            description "MD5 fingerprint for the certificate.";
+	}
+
+	leaf sha1-fingerprint {
+            aos-base-extn:nickname "sha1fp";
+            type string;
+            description "SHA-1 fingerprint for the certificate";
+	}
+
+	leaf active {
+            aos-base-extn:nickname "act";
+            type boolean;
+            default false;
+            description "Boolean flag that indicates whether the certificate
+                 is active.";
+        }
+    }
+
+    /* grouping remote-host */
+    grouping remote-host-group {
+        uses aos-core-common:remote-host-grouping;
+    }
+
+    grouping remote-session-group {
+        leaf remote-server-identification {
+            aos-base-extn:nickname "rmtsidnt";
+            type string;
+            config false;
+        }
+    }
+
+    grouping tacacs-plus-session-group {
+        leaf privilege-level {
+            aos-base-extn:nickname "pl";
+            type uint16;
+            default 0;
+            config false;
+        }
+        uses remote-session-group;
+    }
+
+    grouping radius-session-group {
+        leaf privilege-level {
+            aos-base-extn:nickname "pl";
+            type uint16;
+            default 0;
+        }
+        uses remote-session-group;
+    }
+
+    /* session-group */
+    grouping session-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type string;
+            description "Session identifier.";
+        }
+        leaf user-name {
+            aos-base-extn:nickname "un";
+            type string;
+            description "User name of the user associated with the session.";
+        }
+        leaf session-client-id {
+            aos-base-extn:nickname "clnt";
+            type string;
+	    status "obsolete";
+            description "Client identification - a system-wide unique string.";
+        }
+        leaf  last-access-time {
+            aos-base-extn:nickname "lst";
+            type yang:date-and-time;
+            description "Time of last request (more-or-less)";
+        }
+        leaf idle-timeout {
+            aos-base-extn:nickname "it";
+            type uint32;
+            units "minute";
+            description "Number of minutes the session can be idle before
+                it expires. 0 - infinity";
+        }
+        leaf remote-user {
+            aos-base-extn:nickname "rmt";
+            type boolean;
+            default false;
+            description "Indicates whether the user session is a remote.";
+        }
+        leaf authenticated {
+            aos-base-extn:nickname "auth";
+            type boolean;
+            description "Indicates remote session is authenticated.";
+        }
+
+    }/* session-group */
+
+    /* user-group */
+    grouping user-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type string;
+            description "Identifier of the user";
+        }
+        leaf user-name {
+            aos-base-extn:nickname "un";
+            type string;
+            mandatory true;
+            description "User name.";
+        }
+        leaf first-name {
+            aos-base-extn:nickname "fn";
+            type string {
+                length "0..48";
+            }
+            description "User's first name.";
+        }
+        leaf last-name {
+            aos-base-extn:nickname "ln";
+            type string {
+                length "0..48";
+            }
+            description "User's last name";
+        }
+        leaf contact-phone {
+            aos-base-extn:nickname "cnph";
+            type string {
+                length "0..24";
+            }
+            description "User's contact phone number.";
+        }
+        leaf password {
+            aos-base-extn:nickname "pw";
+            // The password field can carry both user-provided value, as well
+            // as encoded password. For that reason the password field needs
+            // to be long enough to carry the encrypted password.
+            // We may need a separate way to handle maximum allowed password
+            // length that a user enters (e.g.adjunct file, capabilities,
+            // custom extension).
+            // The minimum length is based on the minimum value that is
+            // allowed for the minimum password length in the password policy.
+            type string;
+            mandatory true;
+            description "User's password.";
+        }
+        leaf salt {
+            aos-base-extn:nickname "sl";
+            type string;
+            description "Salt to be used when the user is authenticated.";
+        }
+        leaf password-algorithm-type {
+            aos-base-extn:nickname "pwalg";
+            type password-algorithm-type;
+            default sha256;
+            config false;
+            description "Password Algorithm type";
+	}
+
+        leaf last-login-time {
+            aos-base-extn:nickname "llgt";
+            type yang:date-and-time;
+            config false;
+            description "User's last login time";
+        }
+        leaf num-failed-login-attempts {
+            aos-base-extn:nickname "nfla";
+            type uint16;
+            config false;
+            description "Number of consecutive failed login attempts.";
+        }
+        leaf user-admin-status {
+            aos-base-extn:nickname "admin";
+            type admin-status-type;
+            default admin-status-enabled;
+            description "Adminstrative status of the user account.";
+        }
+        leaf user-last-admin-status-time {
+            aos-base-extn:nickname "alt";
+            type yang:date-and-time;
+            config false;
+            description "Date and time of the user's last admin-status change.";
+        }
+        leaf user-last-logout-time {
+            aos-base-extn:nickname "llogt";
+            type yang:date-and-time;
+            config false;
+            description "Date and time of the user's last logout.";
+        }
+        leaf user-locked-out {
+            aos-base-extn:nickname "lcko";
+            type boolean;
+            default false;
+            description "Indicates whether the user is locked out.";
+        }
+        leaf user-last-locked-out-time {
+            aos-base-extn:nickname "llt";
+            type yang:date-and-time;
+            config false;
+            description "Date and time of the user's last lockout.";
+        }
+        leaf user-lockout-until {
+            aos-base-extn:nickname "ulu";
+            type yang:date-and-time;
+            config false;
+            description "Date and time when the user's locked out status
+                expires.";
+        }
+        leaf last-password-change-time {
+            aos-base-extn:nickname "lpct";
+            type yang:date-and-time;
+            config false;
+            description "Date and time of the user's last password change.";
+        }
+        leaf force-password-change-next-login {
+            aos-base-extn:nickname "fpcnl";
+            type boolean;
+            default false;
+            description "Indicates whether the user should be forced to change
+                password when he or she logs in next time.";
+        }
+        leaf remote-user {
+            aos-base-extn:nickname "rmt";
+            type boolean;
+            default false;
+            config false;
+            status deprecated;
+            description "Indicates whether the user is considered a remote
+                user.";
+        }
+        // TODO: EC and NC security applications need to be updated to use
+        // user settings for the attributes.
+        leaf session-idle-timeout {
+            aos-base-extn:nickname "sit";
+            type uint32;
+            units "minute";
+            default 15;
+            description "Number of minutes the session can be idle before
+                it expires.Setting the value to 0 means that the session will
+                never expire.";
+        }
+        leaf password-age-interval {
+            aos-base-extn:nickname "pwagintv";
+            type uint16 {
+	        range 0..730;
+	    }
+	    default 0;
+            units "day";
+            description "The interval after which user password is aged.Interval
+            restarts after user changes its password";
+        }
+        leaf password-aged {
+            aos-base-extn:nickname "pwaged";
+	    config false;
+            type boolean;
+            description "Indicates user password is aged. Once user changes
+	        its password , flag shall be set to false";
+        }
+        leaf password-age-remaining {
+            aos-base-extn:nickname "pwagerem";
+            config false;
+            type uint16;
+            units "hour";
+            description "Indicates remaining days and hour till password
+	       expires for the user.";
+	}
+        leaf one-time-user {
+            aos-base-extn:nickname "onetm";
+            type boolean;
+            default false;
+            description "Admin users set this flag to true while creating
+	        the user. Once user is created, flag can not toggled.
+	        If admin wants to re-active one-time user, it sets account-status back to enabled.";
+	}
+        leaf time-restricted-user {
+            aos-base-extn:nickname "tmrusr";
+            type boolean;
+            default false;
+            description "Admin user set this flag to true to enable time-restriced user.
+            Other 'access' attributes define the time-restircted behavior.";
+	}
+        leaf access-end-date {
+            aos-base-extn:nickname "endat";
+            type aos-core-common:year-month-date-format-type;
+            description "Time restricted user end date in YYYY-MM-DD format.
+	       At midnight of the end-date user shall be locked out.";
+	}
+        leaf-list access-days {
+            aos-base-extn:nickname "accd";
+            type aos-core-common:week-days-type;
+            description "Time restricted user access days in the week.";
+	}
+        leaf access-start-time {
+            aos-base-extn:nickname "accstm";
+            type aos-core-common:hour-minute-format-type;
+            description "Time restricted user access start time in <HH-MM> format.";
+	}
+        leaf access-end-time {
+            aos-base-extn:nickname "accetm";
+            type aos-core-common:hour-minute-format-type;
+            description "Time restricted user access end time in <HH-MM> format.";
+	}
+        leaf remaining-debug-time {
+            aos-base-extn:nickname "rdbgt";
+            config false;
+            type uint16;
+            units "minute";
+            description "Displays the remaining time
+               (in minutes) for the current debug-role session.";
+        }
+    } /* user-group */
+
+    grouping user-public-key-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint16;
+            description "User Public key Identifification.";
+        }
+        leaf public-key {
+            aos-base-extn:nickname "pkey";
+            type string;
+            mandatory true;
+            description "User public key string.";
+        }
+        leaf algorithm {
+            aos-base-extn:nickname "alg";
+            type keygen-algorithm-type;
+            config false;
+            description "Algorithm used to create public key";
+        }
+        leaf number-of-bits-in-generated-key {
+            aos-base-extn:nickname "klen";
+            type uint32;
+           config false;
+            description "Number of bits used while generating public key";
+        }
+        leaf curve-used-in-generated-key {
+            aos-base-extn:nickname "curve";
+            type curve-to-use-generating-key-type;
+            config false;
+            description "Curvey type use to generated key using ECDSA algorithm.";
+        }
+        leaf comment {
+            aos-base-extn:nickname "comment";
+            type string;
+            config false;
+            description "It is user@host comment information in pubic key.";
+        }
+    }
+
+    grouping user-setting-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type string;
+            description "Identifier of the user setting";
+        }
+        leaf user-name {
+            aos-base-extn:nickname "nm";
+            type string;
+            config false;
+            description "User name.";
+        }
+        leaf user-remote {
+            aos-base-extn:nickname "rmt";
+            type boolean;
+            config false;
+            description "True means remote user.";
+        }
+    }
+
+    grouping role-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type string;
+            description "Identifier of the role";
+        }
+        leaf name {
+            aos-base-extn:nickname "nm";
+            type string;
+            status deprecated;
+            description "Role name.";
+        }
+        leaf role-type {
+            aos-base-extn:nickname "rt";
+            type role-type-type;
+            mandatory true;
+            description   "Role type.";
+        }
+    }
+
+    /* security-attr-group */
+    grouping security-attr-group {
+
+        leaf-list authentication-order {
+            aos-base-extn:nickname "author";
+            type authentication-order-type;
+            ordered-by user;
+            description "The authentication order.";
+        }
+
+        leaf security-banner {
+            aos-base-extn:nickname "bnr";
+            type string {
+                length "0..2048";
+            }
+            description "The text printed before login prompt";
+        }
+
+        leaf access-banner {
+            aos-base-extn:nickname "abnr";
+            type string {
+                length "0..2048";
+            }
+            description "The text string that you define for users
+                         to see after a successful login.";
+        }
+
+	leaf max-num-of-sessions {
+            aos-base-extn:nickname "mns";
+            type uint16 {
+                range "1..30";
+            }
+            default 12;
+            description "The maximum number of concurrent sessions that the entire
+                         security system will allow. Max sessions shall be
+                         configurable between 1..30 range.";
+        }
+
+
+        /* not supported */
+        leaf user-lockout-threshold {
+            aos-base-extn:nickname "ult";
+            type uint16 {
+                range "3..10";
+            }
+            default 3;
+            description "The number of consecutive failed login attempts that
+                result in the lockout of a user's account.";
+        }
+
+        leaf stop-log-failed-login-threshold {
+            aos-base-extn:nickname "slflt";
+            type uint16 {
+                range "10..25";
+            }
+            default 10;
+            description "The number of consecutive failed login attempts for a
+                user, after which failed login attempts are not logged. This
+                mechanism prevents a rogue user from overflowing the security log.";
+        }
+
+        leaf security-mode {
+            aos-base-extn:nickname "secmod";
+            type node-level-security-mode-type;
+            default normal;
+            description "Node Level Security type - Normal/Enhanced.";
+        }
+
+        leaf debug-role-duration {
+           aos-base-extn:nickname "dbgrld";
+           type uint16 {
+               range "1..1440";
+           }
+           units "minute";
+           default 120;
+           description "Defines the maximum time (in minutes)
+               that a user can hold the debug role.";
+       }
+    } /* security-attr-group */
+
+    grouping user-name-policy-group {
+
+        leaf min-length {
+            aos-base-extn:nickname "mnl";
+            type uint16 {
+                range "4..64";
+            }
+            default 4;
+            description "Minimum allowed user name length.";
+
+        }
+        leaf max-length {
+            aos-base-extn:nickname "mxl";
+            type uint16 {
+                range "4..64";
+            }
+            default 64;
+            description "Maximum allowed user name length.";
+        }
+        leaf min-digits {
+            aos-base-extn:nickname "mnd";
+            type uint16 {
+                range "0..64";
+            }
+            default 0;
+            description "Minimum number of digits required in user name.";
+        }
+        leaf min-letters {
+            aos-base-extn:nickname "mnlt";
+            type uint16 {
+                range "0..64";
+            }
+            default 2;
+            description "Minimum number of letters required in user name.";
+        }
+        leaf min-special-characters {
+            aos-base-extn:nickname "mnsc";
+            type uint16 {
+                range "0..64";
+            }
+            default 0;
+            description "Minimum number of special characters  required in
+                user name. The following characters are considered special:
+                ! # $ % & ' * + - / = ? ^ _ ` { | } ~ .";
+        }
+    }
+
+    grouping password-policy-group {
+
+        leaf min-length {
+            aos-base-extn:nickname "mnl";
+            type uint16 {
+                range "4..32";
+            }
+            default 8;
+            description "Minimum password length in characters.";
+        }
+
+        leaf max-length {
+            aos-base-extn:nickname "mxl";
+            type uint16 {
+                range "4..128";
+            }
+            default 32;
+            description "Maximum password length in characters.";
+        }
+
+        leaf min-upper-case {
+            aos-base-extn:nickname "mnuc";
+            type uint16 {
+                range "0..32";
+            }
+            default 1;
+            description "Minimum number of upper-case characters in the
+                password.";
+        }
+
+        leaf min-lower-case {
+            aos-base-extn:nickname "mnlc";
+            type uint16 {
+                range "0..32";
+            }
+            default 1;
+            description "Minimum number of lower-case characters in the
+                password.";
+        }
+
+        leaf min-digits {
+            aos-base-extn:nickname "mnd";
+            type uint16 {
+                range "0..32";
+            }
+            default 1;
+            description "Minimum number of digits in the password.";
+        }
+
+        leaf min-special-chars {
+            aos-base-extn:nickname "mnsc";
+            type uint16 {
+                range "0..32";
+            }
+            default 1;
+            description "Minimum number of special characters in the password.";
+        }
+
+        leaf deny-username-prefix {
+            aos-base-extn:nickname "dnup";
+            type uint8 {
+                range "4";
+            }
+            default 4;
+            description "Rejects passwords that contain the first N characters of the user
+               name, ignoring case, anywhere in the password. If the configured value exceeds the length of
+               the user name, the entire user name is treated as the prefix for
+               matching purposes.";
+        }
+
+        leaf password-history-size {
+            aos-base-extn:nickname "phs";
+            type uint8 {
+                range "0..10";
+            }
+            default 0;
+            description
+            "Number of previous (historical) passwords that cannot be reused.
+               Note: The current active password can never be reused, regardless
+               of this setting.";
+        }
+    }
+    //enumeration for lockout-duration-type
+    typedef lockout-duration-type {
+        aos-base-extn:nickname "lckdtp";
+        type enumeration {
+            enum exponential {aos-base-extn:nickname exp;value 1;}
+            enum fixed {aos-base-extn:nickname fixed;value 2;}
+        }
+    }
+
+    // Lockout Policy
+    // Exponential-duration (base x 2^number of failed attempts),
+    // Fixed-duration (e.g. 30 min - configurable by the user)
+    grouping lockout-policy-group {
+
+        leaf duration-type {
+            aos-base-extn:nickname "lckdtp";
+            type lockout-duration-type;
+            default exponential;
+            description "The type of lockout duration - exponential or fixed.";
+        }
+
+        leaf base-duration {
+            aos-base-extn:nickname "bsdur";
+            type uint16 {
+                range "1..60";
+            }
+            units "second";
+            default 5;
+            description "The base lockout duration in seconds. Applicable only if
+                lockout-duration-type is set to exponential.
+                Calculated delay is base x 2^(number of failed attempts).";
+        }
+
+        leaf max-duration {
+            aos-base-extn:nickname "mxdur";
+            type uint16 {
+                range "1..1440";
+            }
+            units "minute";
+            default 60;
+            description "The maximum lockout duration in minutes. Applicable only if
+                lockout-duration-type is set to exponential.";
+        }
+
+        leaf fixed-duration {
+            aos-base-extn:nickname "fxdur";
+            type uint16 {
+                range "1..1440";
+            }
+            units "minute";
+            default 30;
+            description "The fixed lockout duration in minutes. Applicable only if
+                lockout-duration-type is set to fixed.";
+        }
+    }
+
+
+    grouping security-protocol-control-group {
+
+        leaf enabled {
+            aos-base-extn:nickname "enbl";
+            type boolean;
+            default true;
+            description "Indicates whether security protocol is enabled.";
+        }
+    }
+
+    grouping scp-server-port-contol-group {
+        leaf scp-server-port {
+            aos-base-extn:nickname "scpsp";
+            type uint32 {
+                range "1024..65535";
+            }
+            default "9022";
+            description "SCP server port";
+        }
+    }
+
+    grouping sftp-server-port-contol-group {
+        leaf sftp-server-port {
+            aos-base-extn:nickname "sftpsp";
+            type uint32 {
+                range "1024..65535";
+            }
+            default "2222";
+            description "SFTP server port";
+        }
+    }
+
+    grouping http-redirect-control-group {
+        leaf http-redirect {
+            aos-base-extn:nickname "httpred";
+            type boolean;
+            default true;
+            description "To redirect to https in case http is disabled.";
+        }
+    }
+
+    grouping serial-port-control-group {
+	uses security-protocol-control-group;
+    }
+
+    grouping ssl-cipher-group {
+
+        leaf ssl-cipher-strength {
+            aos-base-extn:nickname "scs";
+            type ssl-cipher-strength-type;
+            description   "SSL cipher strength.";
+        }
+    }
+
+
+    /* grouping related to cipher mgmt */
+
+    /* ssl-conf-group */
+    grouping ssl-conf-group {
+       list installed-ssl-cipher-suite {
+            aos-base-extn:nickname "isslcph";
+            config false;
+            leaf  suite {
+                aos-base-extn:nickname "suite";
+                type string;
+            }
+            leaf  tls-version {
+                aos-base-extn:nickname "tlsver";
+                type tls-version-type;
+            }
+            key "suite tls-version";
+       }
+
+       list resultant-ssl-cipher-suite {
+            aos-base-extn:nickname "rsslcph";
+            config false;
+            leaf  tls-version {
+                aos-base-extn:nickname "tlsver";
+                type tls-version-type;
+            }
+            leaf  suite {
+                aos-base-extn:nickname "suite";
+                type string;
+            }
+            key "tls-version suite";
+       }
+       list added-ssl-cipher-suite {
+            aos-base-extn:nickname "asslcph";
+            config false;
+            leaf  tls-version {
+                aos-base-extn:nickname "tlsver";
+                type tls-version-type;
+            }
+            leaf  suite {
+                aos-base-extn:nickname "suite";
+                type string;
+            }
+            key "tls-version suite";
+       }
+       list deleted-ssl-cipher-suite {
+            aos-base-extn:nickname "dsslcph";
+            config false;
+            leaf  tls-version {
+                aos-base-extn:nickname "tlsver";
+                type tls-version-type;
+            }
+            leaf  suite {
+                aos-base-extn:nickname "suite";
+                type string;
+            }
+            key "tls-version suite";
+       }
+       leaf cipherlist {
+           aos-base-extn:nickname "cphlist";
+           type string;
+           config false;
+       }
+    }
+
+    /* ssl-cipher-suite-group */
+    grouping ssl-cipher-suite-group {
+        leaf index {
+            aos-base-extn:nickname "idx";
+            type uint16;
+        }
+        leaf tls-version {
+            aos-base-extn:nickname "tlsv";
+            type tls-version-type;
+            mandatory true;
+        }
+        leaf key-exchange {
+            aos-base-extn:nickname "sslkx";
+            type ssl-key-exchange-type;
+            mandatory true;
+        }
+        leaf authentication {
+            aos-base-extn:nickname "sslauth";
+            type ssl-auth-type;
+            mandatory true;
+        }
+        leaf encryption {
+            aos-base-extn:nickname "sslenc";
+            type ssl-encryption-type;
+            mandatory true;
+        }
+        leaf message-authentication {
+            aos-base-extn:nickname "sslmac";
+            type ssl-message-authentication-type;
+            mandatory true;
+        }
+
+        leaf cipher-name {
+           aos-base-extn:nickname "cphnm";
+           type string;
+           config false;
+        }
+    }
+
+    /* ssh-cipher-management-group */
+    grouping ssh-conf-group {
+        leaf-list key-exchange-list {
+            aos-base-extn:nickname "sshkx";
+            type ssh-key-exchange-type;
+        }
+        leaf-list cipher-list {
+            aos-base-extn:nickname "sshchpr";
+            type ssh-cipher-type;
+        }
+        leaf-list authentication-list {
+            aos-base-extn:nickname "sshamac";
+            type ssh-message-authentication-type;
+        }
+        leaf-list installed-cipher-list {
+            aos-base-extn:nickname "instcph";
+            type string;
+	    config false;
+        }
+        leaf-list resultant-cipher-list {
+            aos-base-extn:nickname "rsltcph";
+            type string;
+	    config false;
+        }
+        leaf-list installed-key-exchange-list {
+            aos-base-extn:nickname "instkex";
+            type string;
+	    config false;
+        }
+        leaf-list resultant-key-exchange-list {
+            aos-base-extn:nickname "rsltkex";
+            type string;
+	    config false;
+        }
+        leaf-list installed-message-authentication-list {
+            aos-base-extn:nickname "instmac";
+            type string;
+	    config false;
+        }
+        leaf-list resultant-message-authentication-list {
+            aos-base-extn:nickname "rsltmac";
+            type string;
+	    config false;
+        }
+    }
+
+    /* cipher-state-group */
+    grouping cipher-state-group {
+        leaf state {
+            aos-base-extn:nickname "state";
+            type cipher-install-state-type;
+	    config false;
+        }
+    }
+
+    /* violation-report-group */
+    grouping violation-report-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint16;
+            description "Key attribute of violation-report collection";
+        }
+        leaf entity {
+            aos-base-extn:nickname "ent";
+            type instance-identifier;
+            description "URI/Xpath/Display name of entity in violation";
+        }
+        leaf-list attribute {
+            aos-base-extn:nickname "attr";
+            type string;
+            description "Attribute(s) name in violation";
+        }
+    }
+} /* end of module aos-core-security-types */

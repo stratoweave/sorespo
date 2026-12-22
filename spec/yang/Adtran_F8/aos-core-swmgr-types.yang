@@ -1,0 +1,496 @@
+module aos-core-swmgr-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-swmgr-types";
+    prefix "acor-swmt";
+    aos-base-extn:nickname swmtype;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types { prefix "yang"; }
+    import aos-base-extensions { prefix "aos-base-extn"; }
+    import aos-core-eq-types { prefix "eq-type"; }
+    import aos-core-fm-types { prefix "fm-types"; }
+    import aos-core-common-types { prefix "aos-core-common"; }
+    import ietf-inet-types { prefix "inet"; }
+
+    organization "Adva Optical Networking";
+    description "Core Software Manager Model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2017-05-03 {
+        description "Swmgr common types definition";
+        reference "Manish Sinha";
+    }
+
+    identity sw-pkg-fm-entity {
+        aos-base-extn:nickname "swpkg";
+        aos-base-extn:identity-num 101;
+        base "fm-types:fm-entity-identity";
+        description "SW Mgr raises conditions against sw-pkg-fm-entity.";
+    }
+
+    identity swmgt-fm-entity {
+        aos-base-extn:nickname "swmgt";
+        aos-base-extn:identity-num 102;
+        base "fm-types:fm-entity-identity";
+        description "SW Mgr raises conditions against manifest file.";
+    }
+
+    identity auto-upgrade-fm-entity {
+        aos-base-extn:nickname "autoupg";
+        aos-base-extn:identity-num 6034;
+        base "fm-types:fm-entity-identity";
+        description "SW Mgr raises conditions against auto-upgrade fm entity.";
+    }
+
+    identity release-card-manifest-fm-entity {
+        aos-base-extn:nickname "relcardf";
+        aos-base-extn:identity-num 6035;
+        base "fm-types:fm-entity-identity";
+        description "SW Mgr raises conditions against manifest file.";
+    }
+
+    identity svm {
+        aos-base-extn:nickname "svm";
+        aos-base-extn:identity-num 101;
+        base "fm-types:fm-condition-identity";
+        status "obsolete";
+        description "Software Version Mismatch between EC and CC.";
+    }
+
+    identity lotfw {
+        aos-base-extn:nickname "ltf";
+        aos-base-extn:identity-num 102;
+        base "fm-types:fm-condition-identity";
+        description "Loss of Traffic After Firmware Activation.";
+    }
+
+    identity manifest-incomplete {
+        aos-base-extn:nickname "mfinc";
+        aos-base-extn:identity-num 103;
+        base "fm-types:fm-condition-identity";
+        description "Manifest incomplete minor condition - indicating there
+         is card in the system Manifest file does not contain the manifest
+         for the card.";
+    }
+
+    identity manifest-mismatch {
+        aos-base-extn:nickname "mfm";
+        aos-base-extn:identity-num 104;
+        base "fm-types:fm-condition-identity";
+        description "Alarm is raised against the card if there is mismatch of
+            manifest file between card manifest and Manifest for that card
+            installed on EC.";
+    }
+
+    identity standby-invalid {
+        aos-base-extn:nickname "stbinv";
+        aos-base-extn:identity-num 5189;
+        base "fm-types:fm-condition-identity";
+        description "Alarm is raised against card if software package on
+            standy bank is not usable - reasons can be -
+            - missing contents (files or directory)
+            - content is there but hash is incorrect
+            - public key to verify standby has been revoked.
+            Such cases image of standby can not be trusted and
+            S/w denies switch to the standby bank and raises
+            standing condition to provide the reason.";
+    }
+
+    identity server-connectivity-failure {
+        aos-base-extn:nickname "srvconfl";
+        aos-base-extn:identity-num 5260;
+        base "fm-types:fm-condition-identity";
+        description "Raised during auto-upgrade while fetching the software package from server.";
+    }
+
+    identity software-package-missing {
+        aos-base-extn:nickname "swpkgmis";
+        aos-base-extn:identity-num 5261;
+        base "fm-types:fm-condition-identity";
+        description "Raised in active bank when unable to auto-fetch a software package of a specific card type.";
+    }
+
+    /* Typedef for banks */
+    typedef bank-type {
+        aos-base-extn:nickname "bank";
+        type enumeration {
+            enum active  { aos-base-extn:nickname active; value 1; }
+            enum standby { aos-base-extn:nickname standby; value 2; }
+            enum staging { aos-base-extn:nickname staging; value 3; }
+        }
+        description "installation banks.
+            active  : active bank;
+            standby : standby bank;
+            staging : staging bank";
+    }
+
+    /* Typedef for manifest file location source */
+    typedef source-type {
+        aos-base-extn:nickname "src";
+        type enumeration {
+            enum staging { aos-base-extn:nickname staging; value 1; }
+            enum active  { aos-base-extn:nickname active; value 2; }
+        }
+        description "Manifest file on staging or active";
+    }
+
+    /* Typedef for state machine */
+    typedef sw-state-type {
+        aos-base-extn:nickname "state";
+        type enumeration {
+            enum activated    { aos-base-extn:nickname activatd; value 1; }
+            enum normal       { aos-base-extn:nickname normal; value 2; }
+            enum transfer     { aos-base-extn:nickname transfer; value 3; }
+            enum installed    { aos-base-extn:nickname installd; value 4; }
+            enum activate     { aos-base-extn:nickname activate; value 5; }
+            enum validate     { aos-base-extn:nickname validate; value 6; }
+            enum install      { aos-base-extn:nickname install; value 7; }
+            enum auto-upgrade { aos-base-extn:nickname autoupg; value 8; }
+            enum plug-upgrade { aos-base-extn:nickname plgupg; value 9; }
+        }
+        description "sofware upgrade state machine various states.";
+    }
+
+    /* Typedef for device update status */
+    typedef device-update-status-type {
+        aos-base-extn:nickname "sts";
+        type enumeration {
+            enum upgrade-initiated  { aos-base-extn:nickname upginit; value 1; }
+            enum upgrade-failed     { aos-base-extn:nickname upgfail; value 2; }
+            enum normal             { aos-base-extn:nickname normal; value 3; }
+            enum revert-initiated   { aos-base-extn:nickname rvrtinit; value 4; }
+            enum revert-failed      { aos-base-extn:nickname rvrtfail; value 5; }
+            enum revert-not-implemented  { aos-base-extn:nickname norvrt; value 6; }
+            enum upgrade-not-implemented { aos-base-extn:nickname noupg; value 7; }
+        }
+        description "device upgrade status.";
+    }
+
+    /* Typedef for device update request */
+    typedef device-update-request-type {
+        aos-base-extn:nickname "devreq";
+        type enumeration {
+            enum install        { aos-base-extn:nickname install ; value 1; }
+            enum install-cancel { aos-base-extn:nickname instcanc; value 2; }
+            enum activate       { aos-base-extn:nickname actv; value 3; }
+            enum revert         { aos-base-extn:nickname rvrt; value 4; }
+        }
+        description "device update request type used b/w host and guest module.";
+    }
+
+    /* Typedef for device categories */
+    typedef device-category-type {
+        aos-base-extn:nickname "devctg";
+        type enumeration {
+            enum bootloader     { aos-base-extn:nickname boot; value 1; }
+            enum cpld           { aos-base-extn:nickname cpld; value 2; }
+            enum fpga           { aos-base-extn:nickname fpga; value 3; }
+            enum powermon       { aos-base-extn:nickname pwrmon; value 4; }
+            enum generic-device { aos-base-extn:nickname gendev; value 5; }
+        }
+        description "Possible device types (categories) : bootloader, pld (cpld),
+            fpga,pwrmon (used on EA devices), generic-device (broad category -
+            covers everything else)
+            Guidelines for device names :
+            Bootloader device name: Bootloader
+            PLD device type : Pld_1, Pld_2…
+            FPGA device type : Fpga_1, Fpga_2…
+            Generic device type (third party vendor – catch all category) : Device_1, Device_2… ";
+    }
+
+    /* Typedef for push file process */
+    typedef push-file-state-type {
+        aos-base-extn:nickname "pushst";
+        type enumeration {
+            enum none        { aos-base-extn:nickname none; value 1; }
+            enum finished    { aos-base-extn:nickname finished; value 2; }
+            enum failed      { aos-base-extn:nickname failed; value 3; }
+            enum in-progress { aos-base-extn:nickname inprg; value 4; }
+        }
+        description "State represents push file transfer and validation.
+            Initial state is none, push transfer is not initiated.
+            Once transfer starts, state transition to in-progress.
+            When transfer completes, the file is validated. In case of a tarball,
+            then each package is extracted and validated. When validation
+            completes, state transition to either finished to indicate a
+            successful operation or failed to indicate a unsuccessful operation.
+            The final state is kept for a maximum of 300 seconds until it
+            transitions back to none. If transfer/validation is successful,
+            valid-pkg notification is being sent, otherwise - invalid-pkg is raised.";
+    }
+
+    /* Typedef for activation scheme of software packages */
+    typedef allowed-service-impact-type {
+        aos-base-extn:nickname "alwsa";
+        type enumeration {
+            enum sa {
+                aos-base-extn:nickname sa;
+                value 1;
+                description "Activate cards regardless of service impact (default).";
+            }
+            enum nsa {
+                aos-base-extn:nickname nsa;
+                value 2;
+                description "Perform only not service-affecting activations.";
+            }
+        }
+        description "Defines the activation strategy of software packages based on their service impact.";
+    }
+
+    /* Grouping for release package manifest */
+    grouping release-package-manifest-group {
+        leaf pkg-type {
+            aos-base-extn:nickname "pkgtype";
+            type string;
+        }
+        leaf pkg-name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..128";
+            }
+            config false;
+        }
+        leaf sw-version {
+            aos-base-extn:nickname "version";
+            type string {
+                length "1..16";
+            }
+            config false;
+        }
+    } /* End of grouping release-package-manifest-group */
+
+    /* Grouping for software package */
+    grouping package-group {
+        leaf pkg-name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..128";
+            }
+        }
+        leaf sw-version {
+            aos-base-extn:nickname "version";
+            type string {
+                length "1..16";
+            }
+        }
+        leaf size {
+            aos-base-extn:nickname "siz";
+            type uint64;
+            units "Byte";
+        }
+        leaf build-id {
+            aos-base-extn:nickname "id";
+            type string {
+                length "1..32";
+            }
+        }
+        leaf fingerprint {
+            aos-base-extn:nickname "fingpr";
+            type string;
+        }
+    } /* End of grouping package-group */
+
+    /* Grouping for software bank */
+    grouping sw-group {
+        leaf type {
+            aos-base-extn:nickname "type";
+            type bank-type;
+        }
+        leaf size {
+            aos-base-extn:nickname "siz";
+            type uint64;
+            units "Megabyte";
+        }
+        leaf used {
+            aos-base-extn:nickname "use";
+            type uint64;
+            units "Megabyte";
+        }
+        leaf available {
+            aos-base-extn:nickname "avail";
+            type uint64;
+            units "Megabyte";
+        }
+    } /* End of grouping sw-group */
+
+    /* Grouping for software management */
+    grouping swmgmt-group {
+        leaf validation-expiration-time {
+            aos-base-extn:nickname "exptm";
+            type yang:date-and-time;
+            config false;
+        }
+        leaf remaining-validation-timer {
+            aos-base-extn:nickname "revaltmr";
+            type uint32;
+            units "minute";
+            config false;
+        }
+        leaf scheduled-activation-time {
+            aos-base-extn:nickname "schdtm";
+            type yang:date-and-time;
+            config false;
+        }
+        leaf validation-time-enabled {
+            aos-base-extn:nickname "valenbl";
+            type boolean;
+            config false;
+        }
+        leaf state {
+            aos-base-extn:nickname "state";
+            type sw-state-type;
+            config false;
+        }
+        leaf push-file-state {
+            aos-base-extn:nickname "pushst";
+            type push-file-state-type;
+            config false;
+        }
+        leaf push-file-name {
+            aos-base-extn:nickname "pushname";
+            type string;
+            config false;
+        }
+    } /* End of grouping swmgmt-group */
+
+    /* Grouping for manifest information */
+    grouping manifest-group {
+        leaf type {
+            aos-base-extn:nickname "type";
+            type bank-type;
+        }
+        leaf release-name {
+            aos-base-extn:nickname "name";
+            type string;
+            config false;
+        }
+    } /* End of grouping manifest-group */
+
+    /* Grouping for release manifest */
+    grouping release-manifest-group {
+        leaf release-name {
+            aos-base-extn:nickname "name";
+            type string;
+            config false;
+        }
+    } /* End of grouping release-manifest-group */
+
+    /* Grouping for release-card-manifest */
+    grouping release-card-manifest-group {
+        leaf card-type {
+            aos-base-extn:nickname "type";
+            type eq-type:card-type;
+        }
+    } /* End of grouping release-card-manifest-group */
+
+    /* Grouping for card software management */
+    grouping card-swmgmt-group {
+        leaf state {
+            aos-base-extn:nickname "state";
+            type sw-state-type;
+        }
+        leaf last-installation-time {
+            aos-base-extn:nickname "lstinstm";
+            type yang:date-and-time;
+        }
+        leaf last-activation-time {
+            aos-base-extn:nickname "lstacttm";
+            type yang:date-and-time;
+        }
+    } /* End of grouping card-swmgmt-group */
+
+    /* Grouping for firmware revision information */
+    grouping version-info-group {
+        leaf active-version {
+            aos-base-extn:nickname "actver";
+            type string;
+            config false;
+            description "Represents the active firmware revision in format x.y
+               with x being the firmware major revision and y the firmware
+               minor revision.";
+        }
+        leaf standby-version {
+            aos-base-extn:nickname "stdbver";
+            type string;
+            config false;
+            description "Represents the standby firmware revision in format x.y
+               with x being the firmware major revision and y the firmware
+               minor revision.";
+        }
+        leaf available-version {
+            aos-base-extn:nickname "availver";
+            type string;
+            config false;
+            description "Represents the available firmware revision in format x.y
+               with x being the firmware major revision and y the firmware
+               minor revision.";
+        }
+    } /* End of grouping version-info-group */
+
+    /* Grouping for update-status */
+    grouping update-status-group {
+        leaf update-status {
+            aos-base-extn:nickname "sts";
+            type device-update-status-type;
+            config false;
+            description "Indicates the current firmware upgrade status.";
+        }
+    } /* End of grouping update-status-group */
+
+    /* Grouping for device information */
+    grouping device-group {
+        uses version-info-group;
+        uses update-status-group;
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string;
+        }
+        leaf device-type {
+            aos-base-extn:nickname "type";
+            type device-category-type;
+        }
+        leaf active-fingerprint {
+            aos-base-extn:nickname "actfpr";
+            type string;
+        }
+        leaf standby-fingerprint {
+            aos-base-extn:nickname "stdbfpr";
+            type string;
+        }
+        leaf available-fingerprint {
+            aos-base-extn:nickname "availfpr";
+            type string;
+        }
+    } /* End of grouping device-group */
+
+    /* Grouping for auto-upgrade parameters */
+    grouping auto-upgrade-group {
+        leaf copy-pkg-from-remote-enabled {
+            aos-base-extn:nickname "cpfrmten";
+            type boolean;
+            default false;
+        }
+        leaf install-and-activate-enabled {
+            aos-base-extn:nickname "instacen";
+            type boolean;
+            default false;
+        }
+        leaf path {
+            aos-base-extn:nickname "path";
+            type string {
+                length "0..128";
+            }
+            description "Path to directory where all s/w images are located on server.";
+        }
+        leaf port {
+            aos-base-extn:nickname "port";
+            type inet:port-number;
+            description "Remote host port number.";
+        }
+        uses aos-core-common:file-transfer-params;
+    } /* End of grouping auto-upgrade-group */
+
+} /* End of aos-core-swmgr-types */

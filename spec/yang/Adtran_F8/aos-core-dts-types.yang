@@ -1,0 +1,117 @@
+module aos-core-dts-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-dts-types";
+    prefix  "aos-core-dts-types";
+    aos-base-extn:nickname dtstype;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {prefix "aos-base-extn";}
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Debug and Test model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+
+    typedef cmd-payload-type {
+        aos-base-extn:nickname "cmdpld"; 
+        type enumeration {
+            enum generic-value       {aos-base-extn:nickname value;  value 2;}
+            enum generic-list        {aos-base-extn:nickname list;   value 3;}
+            enum generic-array       {aos-base-extn:nickname array;  value 4;}
+            enum any-json            {aos-base-extn:nickname json;   value 5;}
+            enum generic-hex-dump8   {aos-base-extn:nickname hexd8;  value 6;}
+            enum generic-hex-dump16  {aos-base-extn:nickname hexd16; value 7;}
+            enum generic-hex-dump32  {aos-base-extn:nickname hexd32; value 8;}
+        }
+    }
+
+    typedef cmd-result-type {
+        aos-base-extn:nickname "cmdrslt"; 
+        type enumeration {
+            enum success   {aos-base-extn:nickname success; value 1;}
+            enum error     {aos-base-extn:nickname error;   value 2;}
+        }
+    }
+
+    /* Debug Command Output Meta Data */
+    grouping debug-cmd-output-metadata-group {
+        leaf command {
+            aos-base-extn:nickname "cmd";
+            type string;
+            description "This is the debugging command.";
+        }
+        leaf revision {
+            aos-base-extn:nickname "rev";
+            type string;
+            description "This is the command revision of the command.";
+        }
+        leaf brief {
+            aos-base-extn:nickname "brief";
+            type string;
+            description "This is the brief description of the command.";
+        }
+        leaf description {
+            aos-base-extn:nickname "descr";
+            type string;
+            description "This is the full description of the command.";
+        }
+    }/* end of debug-cmd-output-metadata */
+
+    /* Debug Command Payload */
+    grouping debug-cmd-output-payload-group {
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string;
+            description "This is the name (tag) of the payload.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type cmd-payload-type;
+            description "Command Payload Type";
+        }
+        anyxml value {
+            aos-base-extn:nickname "value";
+            description "This is the contents of the payload based on type.";
+        }
+        leaf unit {
+            aos-base-extn:nickname "unit";
+            type string;
+            description "Units of the associated value.";
+        }
+        leaf brief {
+            aos-base-extn:nickname "brief";
+            type string;
+            description "This is the brief description of the payload.";
+        }
+        leaf description {
+            aos-base-extn:nickname "descr";
+            type string;
+            description "This is the full description of the payload.";
+        }
+    }/* end of debug-cmd-output-payload */
+
+    /* Debug Command Result */
+    grouping debug-cmd-output-result-group {
+        leaf result {
+            aos-base-extn:nickname "res";
+            type cmd-result-type;
+            description "Command Result Type";
+        }
+        leaf code {
+            aos-base-extn:nickname "code";
+            type string;
+            description "This is the error code.";
+        }
+        leaf description {
+            aos-base-extn:nickname "descr";
+            type string;
+            description "This is the error description.";
+        }
+    }/* end of debug-cmd-output-result */
+
+}/*** module aos-core-dts-types ***/ 

@@ -1,0 +1,22 @@
+module aos-core-bulk-data {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-bulk-data";
+    prefix "acor-bulk-data";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2021-07-28 {
+        description "Initial draft";
+    }
+
+    /* bulk-data container definition */
+    container bulk-data {
+       description "It is root node for all large data such as log,current pm,
+            history pm, large mac-forarding-entry, large traffic plain ip routes
+	    etc.";
+       config false;
+    }
+} /* end of aos-core-bulk-data module */

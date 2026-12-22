@@ -1,0 +1,148 @@
+module adva-f8-card-family {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-family";
+    prefix "f8-card-family";
+    aos-base-extn:nickname f8crdfm;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";    
+    description       "AOS model for F8 Card Family.";
+
+    identity other {
+        aos-base-extn:nickname "other";
+        aos-base-extn:identity-num 1;
+        base "eq-type:card-family-identity";
+        description "Transpondere/Muxpoder card family identity type";
+    }
+    identity linecard {
+        aos-base-extn:nickname "linecrd";
+        aos-base-extn:identity-num 2;
+        base "eq-type:card-family-identity";
+        description "Transpondere/Muxpoder card family identity type";
+    }
+    identity amplifier {
+        aos-base-extn:nickname "amplfr";
+        aos-base-extn:identity-num 3;
+        base "eq-type:card-family-identity";
+        description "Amplifier card family identity type";
+    }
+    identity roadm {
+        aos-base-extn:nickname "roadm";
+        aos-base-extn:identity-num 4;
+        base "eq-type:card-family-identity";
+        description "ROADM card family identity type";
+    }
+    identity filter {
+        aos-base-extn:nickname "filter";
+        aos-base-extn:identity-num 5;
+        base "eq-type:card-family-identity";
+        description "Filter,Splitter/Combiner card family identity type";
+    }
+    identity carrier-module {
+        aos-base-extn:nickname "carrier";
+        aos-base-extn:identity-num 6;
+        base "eq-type:card-family-identity";
+        description "Plug carrier card family identity type";
+    }
+    identity infra-structure {
+        aos-base-extn:nickname "infra";
+        aos-base-extn:identity-num 7;
+        base "eq-type:card-family-identity";
+        description "Infra structure card family includes 
+	   ecm/cem/scm/fan/psu";
+    }
+    identity test-function {
+        aos-base-extn:nickname "test";
+        aos-base-extn:identity-num 8;
+        base "eq-type:card-family-identity";
+        description "Test Function cards like ocm4p";
+    }
+    identity splitter-combiner-module {
+        aos-base-extn:nickname "spm";
+        aos-base-extn:identity-num 9;
+        base "eq-type:card-family-identity";
+        description 
+          "Splitter/combiner modues, may be managed or purely passive";
+    }
+    identity shuffle-module {
+        aos-base-extn:nickname "shm";
+        aos-base-extn:identity-num 10;
+        base "eq-type:card-family-identity";
+        description "All shuffle modules";
+    }
+    identity optical-path-protection-module {
+        aos-base-extn:nickname "oppm";
+        aos-base-extn:identity-num 11;
+        base "eq-type:card-family-identity";
+        description "Optical Path Protection Modules";
+    }
+    identity path-splitter-module {
+        aos-base-extn:nickname "psm";
+        aos-base-extn:identity-num 12;
+        base "eq-type:card-family-identity";
+        description "Path Splitter Modules";
+    } 
+    identity broadcast-filter-module {
+        aos-base-extn:nickname "bdfltr";
+        aos-base-extn:identity-num 13;
+        base "eq-type:card-family-identity";
+        description "Passive wideband broadcast & add-drop filter Modules";
+    }
+    identity wideband-filter-module {
+        aos-base-extn:nickname "wfltr";
+        aos-base-extn:identity-num 14;
+        base "eq-type:card-family-identity";
+        description "Passive wideband add-drop filter Modules";
+    }
+    identity band-splitter-combiner-module {
+        aos-base-extn:nickname "bsplrcmb";
+        aos-base-extn:identity-num 15;
+        base "eq-type:card-family-identity";
+        description "Band splitter/combiner filter Modules";
+    }
+    identity broadcast-splitter-module {
+        aos-base-extn:nickname "bdspm";
+        aos-base-extn:identity-num 16;
+        base "eq-type:card-family-identity";
+        description "Broadcast add/drop splitter Modules";
+    }
+    identity wideband-filter-amplifier-module {
+        aos-base-extn:nickname "wfdamp";
+        aos-base-extn:identity-num 20;
+        base "eq-type:card-family-identity";
+        description "Wideband Filter + Amplifier Module";
+    }
+    identity dispersion-compensation-fiber-module {
+        aos-base-extn:nickname "dcfm";
+        aos-base-extn:identity-num 21;
+        base "eq-type:card-family-identity";
+        description "Dispersion Compensation Module";
+    }
+    identity cdc-roadm {
+        aos-base-extn:nickname "cdcroadm";
+        aos-base-extn:identity-num 22;
+        base "eq-type:card-family-identity";
+        description "CDC ROADM card family identity type";
+    }
+
+/* ******************************************************** */
+/* test-function sub-category of family                     */  
+
+    identity optical-channel-monitor {
+        aos-base-extn:nickname "ocm";
+        aos-base-extn:identity-num 80;
+        base "f8-card-family:test-function";
+        description "All ocm modules are a kind of test function";
+    }
+
+/* ******************************************************** *
+ * the following family identities are defined elsewhere    *
+ * **** DO NOT USE THESE IDENTITY VALUES IN THIS FILE ***   *
+ 1000  anycfam              any-card-family-identity
+ 1001  alienfam             alien-card-family-identity
+ * **********************************************************/
+
+} /*** module adva-f8-card-family ***/ 

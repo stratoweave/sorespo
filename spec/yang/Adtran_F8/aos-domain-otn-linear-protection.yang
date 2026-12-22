@@ -1,0 +1,41 @@
+module aos-domain-otn-linear-protection {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn-linear-protection";
+    prefix  "dom-otn-lpg";
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-core-managed-element  { prefix "core-me"; }
+    import aos-core-equipment        { prefix "eq"; }
+    import aos-core-protection       { prefix "prot"; }
+    import aos-core-linear-protection { prefix "linear-prot"; }
+    import aos-domain-otn-linear-prot-types  { prefix "otn-lpg-types"; }
+    
+    organization      "Adva Optical Networking";      
+
+    description 
+        "This YANG module contains the management data definitions of 
+         core domain otn linear protection.";
+
+    revision "2018-08-04" {
+        description
+            "new revision according new model";
+        reference
+            "";
+    }
+
+    // augment domain-otn-linear-protection with linear-protection-group 
+    augment /core-me:managed-element/prot:protection-group/linear-prot:linear-protection-group {              
+        container otn-linear-protection {
+	    presence "OTN linear protection.";
+            uses otn-lpg-types:otn-linear-protection-group;
+        }
+    }
+
+    // augment domain-otn-linear-protection with linear-protection-group 
+    augment /core-me:managed-element/eq:card/prot:protection-group/linear-prot:linear-protection-group {              
+        container otn-linear-protection {
+	    presence "OTN linear protection.";
+            uses otn-lpg-types:otn-linear-protection-group;
+        }
+    }
+} /* end of aos-domain-otn-linear-protection */

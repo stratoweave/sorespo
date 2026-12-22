@@ -1,0 +1,25 @@
+module aos-core-ethernet-mrport {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ethernet-mrport";
+    prefix "netconf-mrport";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-inet-types                { prefix "inet";         }
+    import aos-core-managed-element       { prefix "me";           }
+    import aos-core-facility              { prefix "fac";          }
+    import aos-core-ethernet              { prefix "eth";          }
+    import aos-core-ethernet-lldp         { prefix "lldp";         }
+	import aos-core-ethernet-mrport-types { prefix "mrport-types"; }
+
+    organization  "Adva Optical Networking";
+    description   "AOS core ethernet mac relay port model ";
+
+    revision 2018-09-25 { description "first edition"; }
+	
+    augment /me:managed-element/fac:interface/fac:logical-interface/eth:eth-mac/lldp:lldp-port {
+        container mac-relay-port {
+            uses mrport-types:mac-relay-port-group;
+        }/* end of container netconf-mrport:mac-relay-port */
+    }/* end of augment lldp:lldp-port */
+
+} /* end module aos-core-ethernet-mrport */ 

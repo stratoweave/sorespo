@@ -1,0 +1,43 @@
+module openconfig-platform-dev {
+
+  // namespace
+  namespace "http://www.advaoptical.com/openconfig/platform-dev";
+
+  prefix "oc-platform-dev";
+
+  import openconfig-platform { prefix oc-platform; }
+
+  revision "2019-02-28";
+
+  deviation /oc-platform:components/oc-platform:component/oc-platform:state/oc-platform:temperature/oc-platform:min-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-platform:state/oc-platform:temperature/oc-platform:max-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-platform:state/oc-platform:temperature/oc-platform:alarm-status {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-platform:state/oc-platform:temperature/oc-platform:alarm-threshold {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-platform:state/oc-platform:temperature/oc-platform:alarm-severity {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-platform:state/oc-platform:allocated-power {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-platform:state/oc-platform:mfg-date {
+    deviate replace {
+      type string {
+        pattern '[0-9]{4}\-[0-9]{2}\-[0-9]{2}';
+      }
+    }
+  }
+}

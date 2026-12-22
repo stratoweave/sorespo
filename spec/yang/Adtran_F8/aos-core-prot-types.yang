@@ -1,0 +1,529 @@
+module aos-core-prot-types {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-prot-types";
+   prefix "aos-core-prot-types";
+   aos-base-extn:nickname prttype;
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-fm-types   { prefix "fm-types"; }    
+    import aos-core-common-types { prefix "common-types"; }
+
+    organization      "Adva Optical Networking";      
+
+    description 
+        "This YANG module contains the management data definitions of 
+         core protection.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision "2016-08-31" {
+        description
+            "new revision according new model";
+        reference
+            "";
+    }
+
+    /* protection-group-state extensible enums */
+    identity protection-group-state-identity {
+       aos-base-extn:nickname "prtgrpst";
+       description 
+          "This base identity type is to store protection state, which
+           will be persistent to satisfy req# AOSS-11762 and
+           to avoid blind switch after me/card warm rerestart";
+    }
+
+    identity lockout-state-identity {
+       aos-base-extn:nickname "lockout";
+       aos-base-extn:identity-num 101;
+       base "protection-group-state-identity";
+    }
+    identity sf-p-state-identity {
+       aos-base-extn:nickname "sfp";
+       aos-base-extn:identity-num 102;
+       base "protection-group-state-identity";
+    }
+    identity force-switch-state-identity {
+       aos-base-extn:nickname "frce";
+       aos-base-extn:identity-num 103;
+       base "protection-group-state-identity";
+    }
+    identity sf-w-state-identity {
+       aos-base-extn:nickname "sfw";
+       aos-base-extn:identity-num 104;
+       base "protection-group-state-identity";
+    }
+    identity sd-state-identity {
+       aos-base-extn:nickname "sd";
+       aos-base-extn:identity-num 105;
+       base "protection-group-state-identity";
+    }
+    identity wtr-state-identity {
+       aos-base-extn:nickname "wtr";
+       aos-base-extn:identity-num 106;
+       base "protection-group-state-identity";
+    }
+    identity no-request-state-identity {
+       aos-base-extn:nickname "nr";
+       aos-base-extn:identity-num 107;
+       base "protection-group-state-identity";
+    }
+    identity do-not-revert-state-identity {
+       aos-base-extn:nickname "dnr";
+       aos-base-extn:identity-num 108;
+       base "protection-group-state-identity";
+    }
+    identity reverse-request-state-identity {
+       aos-base-extn:nickname "rreq";
+       aos-base-extn:identity-num 109;
+       base "protection-group-state-identity";
+    }
+    identity exercise-state-identity {
+       aos-base-extn:nickname "exer";
+       aos-base-extn:identity-num 110;
+       base "protection-group-state-identity";
+    }
+    identity manual-switch-state-identity {
+       aos-base-extn:nickname "man";
+       aos-base-extn:identity-num 111;
+       base "protection-group-state-identity";
+    }
+    identity unknow-switch-state-identity {
+       aos-base-extn:nickname "unkwn";
+       aos-base-extn:identity-num 112;
+       base "protection-group-state-identity";
+    }
+
+    typedef protection-group-state-type {
+        aos-base-extn:nickname "pgstty";
+        type identityref {
+            base "protection-group-state-identity";
+        }
+        description
+            "This type defines core protection group state type.";
+    }
+    
+    identity protection-architecture-identity {
+       aos-base-extn:nickname "prtarch";   
+       description
+           "This type defines common protection architecture that can
+	    extended by domain that uses core protection state machine.";
+    }
+    identity one-plus-one {
+       aos-base-extn:nickname "1plus1";
+       aos-base-extn:identity-num 110;
+       base "protection-architecture-identity";
+       description
+           "It is 1+1 linear protection architecture.";
+    }
+
+    identity one-for-one {
+       aos-base-extn:nickname "1for1";
+       aos-base-extn:identity-num 111;
+       base "protection-architecture-identity";
+       description
+           "It is 1:1 protection architecture.";
+    }
+
+    identity one-for-N {
+       aos-base-extn:nickname "1forn";
+       aos-base-extn:identity-num 112;
+       base "protection-architecture-identity";
+       description
+           "It is 1:N protection architecture.";
+    }
+
+    typedef protection-architecture-type {
+        aos-base-extn:nickname "prtarch";   
+        type identityref {
+            base "protection-architecture-identity";
+        }
+        description
+            "This type defines core protection architecture type.";
+    }
+
+    /* Not needed for OTN and Ethernet Protection */
+    /*
+    typedef protection-bridge-type {
+        aos-base-extn:nickname "bridgety";   
+        type enumeration {
+            enum not-applicable { value 0; aos-base-extn:nickname "na";}
+            enum permanent { value 1; aos-base-extn:nickname "pmnt"; } // supports 1+1 
+            enum selector  { value 2; aos-base-extn:nickname "select";}  // supports 1:1
+            enum broadcast  { value 3; aos-base-extn:nickname "brdcast";}// supports 1:1
+            enum extra-traffic  { value 4; aos-base-extn:nickname "extra";}
+        }
+
+        description "";
+    }
+    */
+    
+    identity protection-unit-state-identity {
+        aos-base-extn:nickname "pustate";
+        description
+         "This base identity type is the shell enumeration to various
+          enumeration extensions for Erp/Elp unit state types.";
+    }
+
+    identity protection-unit-active {
+        aos-base-extn:nickname "puact";
+        aos-base-extn:identity-num 1;
+        base "protection-unit-state-identity";
+        description "active protection unit that carries traffic.";
+    }    
+
+    identity protection-unit-standby {
+        aos-base-extn:nickname "pustby";
+        aos-base-extn:identity-num 2;
+        base "protection-unit-state-identity";
+        description "standby protection unit that carries traffic.";
+    }
+
+    typedef protection-unit-state-type {
+        aos-base-extn:nickname "pustate";
+        type identityref {
+            base "protection-unit-state-identity";
+       }
+    }        
+
+    identity protection-unit-type-identity {
+        aos-base-extn:nickname "putype";     
+        description
+         "This base identity type is the shell enumeration to various
+          enumeration extensions for Erp/Elp unit types.";
+    }
+    
+    identity protection-unit-working {
+        aos-base-extn:nickname "puwkg";
+        aos-base-extn:identity-num 1;
+        base "protection-unit-type-identity";
+        description "working unit.";
+    }
+
+    identity protection-unit-protecting {
+        aos-base-extn:nickname "puprot";
+        aos-base-extn:identity-num 2;
+        base "protection-unit-type-identity";
+        description "protection unit.";
+    }
+
+    typedef protection-unit-type {
+        aos-base-extn:nickname "putype";
+        type identityref {
+           base "protection-unit-type-identity";
+       }
+    }        
+
+    typedef protection-switch-direction-type {
+        aos-base-extn:nickname "prtswdir";   
+        type enumeration {
+            enum unidirectional { value 1; aos-base-extn:nickname "unidir";}
+            enum bidirectional  { value 2; aos-base-extn:nickname "bidir";}
+            enum not-appliable  { value 3; aos-base-extn:nickname "na";}
+        }
+
+        description "";
+    }
+
+    identity protection-switch-action-identity {
+    aos-base-extn:nickname "prtswact";
+        description
+         "This base identity is the shell enumeration to various
+         enumeration extensions for for Erp/Elp switch action types.";
+    }
+    
+    identity lockout{
+        aos-base-extn:nickname "lockout";
+        aos-base-extn:identity-num 101;
+        base "protection-switch-action-identity";
+        description "protection switch action type.";
+    }        
+    identity forced-switch{
+        aos-base-extn:nickname "fs";
+        aos-base-extn:identity-num 102;
+        base "protection-switch-action-identity";
+        description "protection switch action type.";
+    }    
+    identity manual-switch{
+        aos-base-extn:nickname "ms";
+        aos-base-extn:identity-num 103;
+        base "protection-switch-action-identity";
+        description "protection switch action type.";
+    }    
+    identity exercise-switch{
+        aos-base-extn:nickname "exer";
+        aos-base-extn:identity-num 104;
+        base "protection-switch-action-identity";
+        description "protection switch action type.";
+    }    
+    identity clear{
+        aos-base-extn:nickname "clear";
+        aos-base-extn:identity-num 105;
+        base "protection-switch-action-identity";
+        description "protection switch action type.";
+    }
+    identity no-action{
+        aos-base-extn:nickname "noaction";
+        aos-base-extn:identity-num 106;
+        base "protection-switch-action-identity";
+        description "erp protection switch action type.";
+    }    
+
+    typedef protection-switch-action-type {
+        aos-base-extn:nickname "prtswact";
+        type identityref {
+        base "protection-switch-action-identity";
+       }
+    }
+
+    /* pg-fm-entity */
+    identity pg-fm-entity-identity {
+        aos-base-extn:nickname "pg";
+        aos-base-extn:identity-num 910;
+        base "fm-types:fm-entity-identity";
+        description "Protection group FM entity on which standing condition or
+	     transient notification is raised.";
+    }
+
+    /* punit-fm-entity */
+    identity punit-fm-entity-identity {
+        aos-base-extn:nickname "punit";
+        aos-base-extn:identity-num 911;
+        base "fm-types:fm-entity-identity";
+        description "Protection Unit FM entity on which standing condition or
+	     transient notification is raised.";
+    }
+
+    /* punit-fm-condition-identity */
+    identity lockout-condition-identity {
+        aos-base-extn:nickname "lockout";
+        aos-base-extn:identity-num 911;
+        base "fm-types:fm-condition-identity";
+        description "Lockout condition.";
+    }
+
+    identity force-switch-condition-identity {
+        aos-base-extn:nickname "frswtch";
+        aos-base-extn:identity-num 912;
+        base "fm-types:fm-condition-identity";
+        description "Force-switch condition.";
+    }
+
+    identity manual-switch-condition-identity {
+        aos-base-extn:nickname "manswtch";
+        aos-base-extn:identity-num 913;
+        base "fm-types:fm-condition-identity";
+        description "Manual-switch condition.";
+    }
+
+    identity wait-to-restore-condition-identity {
+        aos-base-extn:nickname "wtr";
+        aos-base-extn:identity-num 914;
+        base "fm-types:fm-condition-identity";
+        description "Wait-to-restore switch condition.";
+    }
+
+    /* APS related condition for ERP/1+1/1:1 are defined here */
+    identity failure-of-protocol-provision-mismatch {
+        aos-base-extn:nickname "foppm";
+        aos-base-extn:identity-num 1201;
+        base "fm-types:fm-condition-identity";
+        description "FOP raised due to provisoning mismatch based
+            on B bit in rx APS bytes indicating protection architecture 1+1 or 1:1 
+            mismtach b/w near end and far end. On ERP, when RPL owner node 
+            receives one or more No request R-APS message(s) with the RPL blocked 
+            status flag set (NR, RB) and a node ID that differs from its own";
+    }
+    identity failure-of-protocol-timeout {
+        aos-base-extn:nickname "fopto";
+        aos-base-extn:identity-num 1202;
+        base "fm-types:fm-condition-identity";
+        description "In case no APS frames are received for 3.5x the APS frame 
+            interval, a protocol time out defect dFOP-TO will be raised 
+            internally - Raised after 17.5s for packet based services or 4 frame 
+            periods of frame based services. On ERP, defect is raised when ring 
+            port fails to receive any R-APS messages for a period exceeding K 
+            message cycles";
+    }
+    identity failure-of-protocol-no-response {
+        aos-base-extn:nickname "fopnr";
+        aos-base-extn:identity-num 5107;
+        base "fm-types:fm-condition-identity";
+        description "In case transmitted and received Requested Signal of a 
+            protection configured for bidirectional switching do not match for >50ms,
+            a no response defect dFOP-NR will be raised for 1+1 or 1:1 protection 
+            architectures - Harmonized >50ms requirement; Based on ITU-T G.8031 
+            (06/2011) Clause 11.15 c) being most stringent requirement 
+            (compared to e.g. ITU-T G.798 (12/2012) Clause 6.2.7.1.2 
+            requiring >1s).";
+    }
+    identity failure-of-protocol-configuration-mismatch {
+        aos-base-extn:nickname "fopcm";
+        aos-base-extn:identity-num 5108;
+        base "fm-types:fm-condition-identity";
+        description "In case an APS channel is received at the working transport 
+            entity, a protocol configuration mismatch defect dFOP-CM will be 
+            raised internally - Whether or not the condition is forwarded to the 
+            management depends on the service.";
+    }
+    identity failure-of-protocol-aps-enable-mismatch {
+        aos-base-extn:nickname "fopam";
+        aos-base-extn:identity-num 5110;
+        base "fm-types:fm-condition-identity";
+        description "In case transmitted and received ‘A’ bit do not match, 
+            an APS channel configuration mismatch defect dFOP-AM will be raised 
+            - Not exactly redundant to dFOP-TO as it includes a valid operating 
+            APS channel simply signaling that one end does not use the APS channel 
+            whereas dFOP-TO is raised only upon one end not providing an APS 
+            channel.";
+    }
+    identity failure-of-protocol-dirn-mismatch {
+        aos-base-extn:nickname "fopsm";
+        aos-base-extn:identity-num 5111;
+        base "fm-types:fm-condition-identity";
+        description "In case the transmitted and received ‘D’ bit do not match, 
+            a switching type configuration (uni or bi) mismatch defect dFOP-SM 
+            will be raised.";
+    }
+    identity failure-of-protocol-bridge-type-mismatch {
+        aos-base-extn:nickname "fopbm";
+        aos-base-extn:identity-num 5112;
+        base "fm-types:fm-condition-identity";
+        description "In case the transmitted and received ‘T’ bit do not match, 
+            in 1:1 selector-bridge or broadcast-bridge mismatch defect dFOP-BM 
+            will be raised.";
+    }
+    identity failure-of-protocol-switch-revertive-mismatch {
+        aos-base-extn:nickname "fopom";
+        aos-base-extn:identity-num 5113;
+        base "fm-types:fm-condition-identity";
+        description "In case transmitted and received ‘R’ bit do not match, 
+            an operation type configuration mismatch (revertive or non-revertive) 
+            defect dFOP-OM will be raised.";
+    }
+
+    identity protection-command-applied {
+        aos-base-extn:nickname "pca";
+        aos-base-extn:identity-num 5121;
+        base "fm-types:fm-condition-identity";
+        description "In case highest priority local request is determined to be highest priority 
+	    global request and highest priority local request is LO, FS, MS or EXER, 
+	    a fop-ca condition will be raised. It is cleared when if highest priority local 
+	    request is determined to be highest priority global request and highest priority 
+	    local request is SF-P, SF-W, SD, WTR, DNR or NR.";
+    }
+
+    /* grouping definitions */
+    /* protection-group */
+    grouping protection-group {
+     
+        description "protection-group is abstract and must be
+                     extended with specific protection scheme, such
+                     as linear-protection, ethernet-ring-protection";
+        
+         leaf entity-name {
+            aos-base-extn:nickname "ent";
+            type string { 
+               length "1..64";
+            }
+            // For linear protection, entname will be same as the snc's entname.
+            //mandatory true;
+        }   
+        leaf user-label {
+            aos-base-extn:nickname "usrlbl";
+            type common-types:user-label-type;
+            default "";
+        }        
+        leaf architecture {
+            aos-base-extn:nickname "arch"; 
+            type protection-architecture-type;
+            mandatory true;
+        }
+	/*
+        leaf bridge-type {
+            aos-base-extn:nickname "bridge"; 
+            type protection-bridge-type;
+            default permanent; 
+        }
+	*/
+        leaf aps-enabled {
+            aos-base-extn:nickname "apsenbl"; 
+            type boolean;
+            default false;
+        }
+        leaf direction {
+            aos-base-extn:nickname "dir"; 
+            type protection-switch-direction-type;
+            default unidirectional;
+        }        
+        leaf revertive {
+            aos-base-extn:nickname "rtr";    
+            type boolean;
+            default false;
+        }
+        leaf wait-to-restore {
+            aos-base-extn:nickname "wtr"; 
+            type uint32{
+                range "1..12";
+            }
+            default 5;
+            units "minute";
+        }
+        leaf state {
+            aos-base-extn:nickname "prtst"; 
+            type protection-group-state-type;
+            config false;
+            description "The system-controlled persistent protection group state.";
+        }
+        leaf hold-off-timer {
+            aos-base-extn:nickname "hdoff"; 
+            type uint16{
+                range "0..10000";
+            }
+            default 0;
+            units "millisecond";
+        }
+        leaf freeze-enabled {
+            aos-base-extn:nickname "freeze"; 
+            type boolean;
+            default false;
+        }
+        leaf freeze-state {
+            aos-base-extn:nickname "frzst"; 
+            type protection-group-state-type;
+        }
+    }
+
+    /* protection-unit-group */
+    grouping protection-unit-group {
+        
+        leaf entity-name {
+            aos-base-extn:nickname "ent"; 
+            type string; // key attr,its value is set by application
+        }
+
+        leaf state {
+            aos-base-extn:nickname "state"; 
+            type protection-unit-state-type;
+        }
+
+        leaf type {
+            aos-base-extn:nickname "type"; 
+            type protection-unit-type;
+            config false;
+        }
+    }
+
+    grouping trigger-config-group {
+        leaf-list suppressed-trigger {
+            aos-base-extn:nickname "supprtrg";
+            type fm-types:fm-condition-type;
+            description
+                "List of defects to be ignored as protection trigger on
+                 working and protection path.";
+        }
+    }
+} /* end of aos-core-prot-types module */
+  

@@ -1,0 +1,27 @@
+module adva-f8-card-csm24 {
+
+    namespace "http://www.advaoptical.com/aos/adva-f8-card-csm24";
+    prefix "f8-card-csm24";
+    aos-base-extn:nickname eqcsm24;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn"; }
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization "Adva Optical Networking";
+    description  "AOS model for F7-based 24CSM AWG SFW filter cards";
+
+    identity csm24-upgrade-1hu-sfa {
+        aos-base-extn:nickname "csm24usa";
+        aos-base-extn:identity-num 610;
+        base "eq-type:card-type-identity";
+        description "AWG filter 24CSM/P+1HU/19600-19130/SFA-IO Card identity type";
+    }
+
+    identity csm24-upgrade-1hu-sfb {
+        aos-base-extn:nickname "csm24usb";
+        aos-base-extn:identity-num 611;
+        base "eq-type:card-type-identity";
+        description "AWG filter 24CSM/P+1HU/19600-19130/SFB-IO Card identity type";
+    }
+}

@@ -1,0 +1,132 @@
+module aos-core-stream-telemetry {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-stream-telemetry";
+    prefix  "acor-stream-telemetry";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-stream-telemetry-types { prefix "stream-types"; }
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Stream Telemetry Management Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+
+    /*** gnmi augment managed-element ***/
+    augment /me:managed-element {
+        container gnmi {
+           presence "Streaming telemetry subsystem.";
+           uses stream-types:gnmi-group; 
+           /* acion to copy server certificate */
+           action copy-gnmi-certificate-from {
+	     description "Only one gnmi certificate file exists in the system.
+	        New file transferred overwrites the one in system";
+             input {
+               leaf certificate-file {
+	            type string;
+	            mandatory true;
+	            description "mandatory certificate file.";
+	       }
+               leaf private-key {
+	            type string;
+	            mandatory true;
+	            description "mandatory private-key file.";
+	       }
+               leaf root-certificate-file {
+	            type string;
+	            description "optional root certificate file.";
+	       }
+               container gnmi-cert-transfer-params {
+                  uses aos-core-common:file-transfer-params;
+               }
+             }
+             output {
+               uses aos-core-common:async-action-result-group;
+             }
+           }
+           action activate-gnmi-certificate {
+	      description "Activate certifcate.";
+              output {
+                uses aos-core-common:async-action-result-group;
+              }
+           }
+
+            action export-supported-pm {
+              description "Export the list of the supported PM subscribtion path.";
+              input {
+                leaf server-directory {
+                  type string;
+                  mandatory true;
+                  description "Name of directory on the server where to copy data to.";
+                }
+                container export-pm-transfer-params {
+                  uses aos-core-common:file-transfer-params;
+                }
+              }/* end of input */
+              output {
+                uses aos-core-common:async-action-result-group;
+              }
+            }
+
+           list subscription-list {
+               uses stream-types:subscription-list-group; 
+               key "id";
+               config false;
+               list subscription {
+                   uses stream-types:subscription-group; 
+                   key "id";
+                   config false;
+               }
+           }
+        }
+    }
+
+    /* RPC to copy server certificate */
+    rpc copy-gnmi-certificate-from {
+        status deprecated;
+       input {
+            leaf target-entity {
+	       type instance-identifier;
+	       mandatory true;
+	       description "xpath to gnmi entity.";
+	    }
+            leaf certificate-file {
+	       type string;
+	       mandatory true;
+	       description "mandatory certificate file.";
+	    }
+            leaf private-key {
+	       type string;
+	       mandatory true;
+	       description "mandatory private-key file.";
+	    }
+            leaf root-certificate-file {
+	       type string;
+	       description "optional root certificate file.";
+	    }
+            container gnmi-cert-transfer-params {
+                uses aos-core-common:file-transfer-params;
+            }
+       }/* end of input */
+       output {
+          uses aos-core-common:async-action-result-group;
+       }
+   }
+
+   rpc activate-gnmi-certificate {
+       status deprecated;
+       input {
+            leaf target-entity {
+	       type instance-identifier;
+	       mandatory true;
+	       description "xpath to gnmi entity.";
+	  }
+     }
+  }
+
+}/*** module aos-core-stream-telemetry ***/ 

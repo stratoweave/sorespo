@@ -1,0 +1,38 @@
+module adva-f8-card-cem {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-cem";
+    prefix "f8-card-cem";
+    aos-base-extn:nickname eqcem;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+  import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types        { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for CEM-x Cards.";
+
+    identity cem-card {
+        aos-base-extn:nickname "cem";
+        aos-base-extn:identity-num 8;
+        base "eq-type:card-type-identity";
+        description "CEM-2 Card identity type";
+    }
+
+    identity cem-4-card {
+        aos-base-extn:nickname "cem4";
+        aos-base-extn:identity-num 18;
+        base "eq-type:card-type-identity";
+        description "CEM-4 Card identity type";
+    }
+
+    identity cem-3-card {
+        aos-base-extn:nickname "cem3";
+        aos-base-extn:identity-num 32;
+        base "eq-type:card-type-identity";
+        description "CEM-3 Card identity type";
+    }
+
+}/* module adva-f8-card-cem */ 

@@ -1,0 +1,79 @@
+module adva-f8-shelf-card-lgx {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-shelf-card-lgx";
+   prefix "adva-shelf-card-lgx";
+   aos-base-extn:nickname shlgx;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions {prefix "aos-base-extn";}
+   import aos-core-eq-types   {prefix "eq-type";}
+
+   organization "Adva Optical Networking";
+   description  "AOS model for F8 shelf and card types for LGX passive fixture";
+
+   identity shelf-sh1-lgx {
+      aos-base-extn:nickname "sh1lgx";
+      aos-base-extn:identity-num 251;
+      base "eq-type:shelf-eq-type-identity";
+      description
+         "SH1HU/LGX-xx/PASSIVE 1HU passive shelf/fixture for LGX modules.
+          Includes different mounting brackets for xx=19/21/23 inches (not
+          differentiated).";
+   }
+
+   identity csm8-upgrade-lgx-sfa {
+      aos-base-extn:nickname "csm8ulsa";
+      aos-base-extn:identity-num 604;
+      base "eq-type:card-type-identity";
+      description
+         "8CSM/P+19600-19290/1LGX/SFA-IO filter module for sigle-fiber working
+          with upgrade port for LGX shelf/fixture.
+          Client Tx/Fx frequencies swapped compared to SFB module.";
+   }
+
+   identity csm8-upgrade-lgx-sfb {
+      aos-base-extn:nickname "csm8ulsb";
+      aos-base-extn:identity-num 605;
+      base "eq-type:card-type-identity";
+      description
+         "8CSM/P+19600-19290/1LGX/SFB-IO filter module for sigle-fiber working
+          with upgrade port for LGX shelf/fixture.
+          Client Tx/Fx frequencies swapped compared to SFA module.";
+   }
+
+   identity fsm-om3-2mpo12-16lc-1lgx{
+      aos-base-extn:nickname "om2m16lc";
+      aos-base-extn:identity-num 665;
+      base "eq-type:card-type-identity";
+      description
+         "Passive  breakout fiber splitter module. Provides two instances 
+         to break out 1 MPO12 network port into 8 LC ports.";
+   }
+
+   identity fsm-sm-12lc-12lc-1lgx {
+      aos-base-extn:nickname "sm12l12l";
+      aos-base-extn:identity-num 667;
+      base "eq-type:card-type-identity";
+      description
+         "Passive  breakout fiber splitter module. Provides six instances 
+         to bread out one LC duplex network ports into two LC simplex client ports.";
+   }
+
+   identity fsm-sm-2mpo12-16lc-1lgx{
+      aos-base-extn:nickname "sm2m16lc";
+      aos-base-extn:identity-num 666;
+      base "eq-type:card-type-identity";
+      description
+         "Passive  breakout fiber splitter module for multimode fiber. 
+         Provides two instances to break ou 1 MPO12 network port into 8 LC ports.";
+   }
+
+   identity fsm-sm-2mpo12-8lc-3db-1lgx{
+      aos-base-extn:nickname "smy2m8lc";
+      aos-base-extn:identity-num 668;
+      base "eq-type:card-type-identity";
+      description
+         "Passive  breakout fiber splitter module for fiber. 
+         Provides Y-Module with break out MPO12 network port into 4 LC ports.";
+   }
+}

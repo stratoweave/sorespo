@@ -1,0 +1,274 @@
+module aos-core-ip-ospf-bulk {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ip-ospf-bulk";
+    prefix  "aos-ospf-bulk";
+
+    import ietf-yang-types     { prefix "yang"; }
+    import ietf-inet-types     { prefix "inet"; }
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-ip-ospf-types    { prefix "aos-ospf-types"; }
+    import aos-core-dcnpm-data       { prefix "dcn-bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-svcpm-data          { prefix "svcpm-data"; }
+    import aos-core-ippm-data          { prefix "ippm-data"; }
+
+    organization "ADVA Optical Networking Sp. z o.o.";
+
+    contact
+        "Web:   <http://www.advaoptical.com>
+
+        Editors:  Maciej Lipski (mlipski@advaoptical.com)";
+
+    description
+        "This module contains the YANG definition for OSPF protocol's bulk data.";
+
+    revision "2021-11-30" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2021-10-16 {
+        description "Add the key expiration alarms";
+    }
+
+    grouping display-name-group {
+        leaf name {  
+            type string; 
+            description "it expresses the display name of different dcn interfaces.";
+        }
+    }
+
+    grouping lsa-group {
+        uses aos-ospf-types:lsa-key;
+         description
+            "OSPF LSA.";
+        choice lsa-version {
+            description
+                "OSPFv2 or OSPFv3 LSA body.";
+            case ospfv2-lsa {
+                description "OSPFv2 LSA";
+                container ospfv2-lsa {
+                    config false;
+                    description
+                        "OSPFv2 LSA - LSAs are uniquely identified by
+                        the <LSA Type, Link-State ID, Advertising Router>
+                        tuple with the sequence number differentiating
+                        LSA instances.";
+                    uses aos-ospf-types:lsa-header-group;
+                    uses aos-ospf-types:ospfv2-lsa-header-group;
+                    container ospfv2-router {
+                        description
+                            "Router LSA.";
+                        uses aos-ospf-types:lsa-router-group;
+                        list ospfv2-router-link {
+                            description
+                                "Router LSA link.";
+                            uses aos-ospf-types:lsa-router-link-group;
+                        }
+                    }
+                    container ospfv2-network {
+                        description
+                            "Network LSA.";
+                        uses aos-ospf-types:lsa-network-group;
+                    }
+                    container ospfv2-opaque {
+                        description
+                            "Opaque LSA.";
+
+                        container ri-opaque {
+                            description "OSPF Router Information (RI) opaque LSA.";
+                            reference "RFC 7770: OSPF Router Capabilities";
+                        }
+
+                        container extended-link-opaque {
+                            description "All extended link TLVs in the LSA.";
+                            container extended-link-tlv {
+                                description "Extended link TLV.";
+                                uses aos-ospf-types:lsa-extended-link-group;
+                            }
+                        }
+
+                        container extended-prefix-opaque {
+                            description "All extended prefix TLVs in the LSA.";
+                            list extended-prefix-tlv {
+                                description "Extended prefix TLV.";
+                                uses aos-ospf-types:lsa-extended-prefix-group;
+                            }
+                            list extended-prefix-range-tlvs {
+                                description "The list of range of prefixes.";
+                                uses aos-ospf-types:lsa-extended-prefix-range-group;
+                            }
+                        }
+                    }
+                    container ospfv2-summary {
+                        description
+                            "Summary LSA.";
+                        uses aos-ospf-types:lsa-summary-group;
+                    }
+                    container ospfv2-external {
+                        description
+                            "External LSA.";
+                        uses aos-ospf-types:lsa-external-group;
+                    }
+                }
+            }
+            case ospfv3-lsa {
+                description "OSPFv3 LSA";
+                container ospfv3-lsa {
+                    config false;
+                    description
+                        "Decoded OSPFv3 LSA.";
+                    uses aos-ospf-types:lsa-header-group;
+                    container ospfv3-router {
+                        description
+                            "Router LSA.";
+                        uses aos-ospf-types:lsa-ospfv3-router-group;
+
+                        list ospfv3-router-link {
+                            description
+                                "Router LSA link.";
+                            uses aos-ospf-types:lsa-ospfv3-router-link-group;
+                        }
+                    }
+                    container ospfv3-network {
+                        description
+                            "Network LSA.";
+                        uses aos-ospf-types:lsa-ospfv3-network-group;
+                    }
+                    container ospfv3-inter-area-prefix {
+                        description
+                            "Inter-Area Prefix LSA.";
+                        uses aos-ospf-types:lsa-ospfv3-inter-area-prefix-group;
+                    }
+                    container ospfv3-inter-area-router {
+                        description
+                            "Inter-Area Router LSA.";
+                        uses aos-ospf-types:lsa-ospfv3-inter-area-router-group;
+                    }
+                    container ospfv3-as-external {
+                        description
+                            "AS-External LSA.";
+                        uses aos-ospf-types:lsa-ospfv3-external-group;
+                    }
+                    container ospfv3-nssa {
+                        description
+                            "NSSA LSA.";
+                        uses aos-ospf-types:lsa-ospfv3-external-group;
+                    }
+                    container ospfv3-link {
+                        description
+                            "Link LSA.";
+                        uses aos-ospf-types:lsa-ospfv3-link-group;
+                    }
+                    container ospfv3-intra-area-prefix {
+                        description
+                            "Intra-Area Prefix LSA.";
+                        uses aos-ospf-types:lsa-ospfv3-intra-area-prefix-group;
+                    }
+                }
+            }
+        }
+    } /* lsa-group */
+
+    grouping ospf-instance-group {
+        container ospf-instance {
+            list local-rib-entry {
+                uses aos-ospf-types:local-rib-entry-group;
+                key "prefix";
+                config false;
+            }
+            list as-scope-lsa-type {
+                uses aos-ospf-types:scope-lsa-type-group;
+                key "lsa-type";
+                config false;
+                description "List OSPF AS-scope LSAs.";
+                list as-scope-lsa {
+                    uses lsa-group;
+                    key "lsa-id adv-router";
+                    config false;
+                    description "List of OSPF AS-scope LSAs";
+                }
+            }
+            list area {
+                key "area-id";
+                leaf area-id {
+                    type yang:dotted-quad;
+                    description "OSPF Area identifier";
+                }
+                list area-scope-lsa-type {
+                    uses aos-ospf-types:scope-lsa-type-group;
+                    key "lsa-type";
+                    config false;
+                    description "List OSPF Area-scope LSAs.";
+                    list area-scope-lsa {
+                        uses lsa-group;
+                        key "lsa-id adv-router";
+                        config false;
+                        description "List of OSPF Area-scope LSAs";
+                    }
+                }
+                list interface {
+                    key "if-name";
+                    leaf if-name {
+                        type string {
+                            length "1..32";
+                        }
+                        description "OSPF Interface name";
+                    }
+                    list link-scope-lsa-type {
+                        uses aos-ospf-types:scope-lsa-type-group;
+                        key "lsa-type";
+                        config false;
+                        description "List OSPF Link-scope LSAs.";
+                        list link-scope-lsa {
+                            uses lsa-group;
+                            key "lsa-id adv-router";
+                            description "List of OSPF Link-scope LSAs";
+                        }
+                    }
+                }
+
+                list sham-links {
+                    key "local-id remote-id";
+                    leaf local-id {
+                        type inet:ip-address;
+                        description
+                            "Address of the local sham Link endpoint.";
+                    }
+
+                    leaf remote-id {
+                        type inet:ip-address;
+                        description
+                            "Address of the remote sham Link endpoint.";
+                    }
+
+                    list link-scope-lsa-type {
+                        uses aos-ospf-types:scope-lsa-type-group;
+                        key "lsa-type";
+                        config false;
+                        description "List OSPF Link-scope LSAs.";
+                        list link-scope-lsa {
+                            uses lsa-group;
+                            key "lsa-id adv-router";
+                            description "List of OSPF Link-scope LSAs";
+                        }
+                    }
+                }
+            }
+        }
+     }
+
+    augment "/bulk:bulk-data/me-bulk:managed-element/dcn-bulk:system-router/dcn-bulk:control-plane-protocols" {
+        description
+                    "This augmentation is only valid for a routing protocol
+                    instance of OSPF (type 'ospfv2' or 'ospfv3').";
+        uses ospf-instance-group;
+    }
+
+     augment "/bulk:bulk-data/me-bulk:managed-element/svcpm-data:subnetwork/svcpm-data:snc/ippm-data:virtual-router-function/ippm-data:control-plane-protocols" {
+         description
+                     "This augmentation is only valid for a routing protocol
+                     instance of OSPF (type 'ospfv2' or 'ospfv3').";
+         uses ospf-instance-group;
+     }
+}

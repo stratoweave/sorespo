@@ -1,0 +1,717 @@
+module aos-core-eth-lldp-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-eth-lldp-types";
+    prefix  "aos-core-eth-lldp-types";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types           { prefix "yang"; }
+    import ietf-inet-types           { prefix "inet"; }
+    import aos-base-extensions       { prefix "aos-base-extn";}
+
+    aos-base-extn:nickname lldptyp;
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Ethernet LLDP Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /*** Type definitions - BEGIN ***/
+    typedef lldp-too-many-neighbors-action-type {
+        aos-base-extn:nickname "tmnact";
+        type enumeration {
+            enum delete-old    {value 1; aos-base-extn:nickname "dltold";}
+            enum discard-new   {value 2; aos-base-extn:nickname "discnew";}
+        }
+    }
+
+    typedef lldp-tlv-type {
+        aos-base-extn:nickname "tlvtyp";
+        type enumeration {
+            enum port-descr         {value 1; aos-base-extn:nickname "portdes"; }
+            enum sysname            {value 2; aos-base-extn:nickname "sysname";}
+            enum sys-descr          {value 3; aos-base-extn:nickname "sysdes";}
+            enum sys-cap            {value 4; aos-base-extn:nickname "syscap";}
+            enum org-specific       {value 5; aos-base-extn:nickname "orgspec";}
+        }
+    }
+
+    typedef lldp-admin-state-type {
+        aos-base-extn:nickname "admintyp";
+        type enumeration {
+            enum tx-only      {value 1; aos-base-extn:nickname "tx";}
+            enum rx-only      {value 2; aos-base-extn:nickname "rx";}
+            enum tx-and-rx    {value 3; aos-base-extn:nickname "txrx";}
+            enum disabled     {value 4; aos-base-extn:nickname "dsbld";}
+        }
+    }
+
+    typedef lldp-sys-capability-type {    /* IDENTITY ?  TODO */
+        aos-base-extn:nickname "captyp";
+        type enumeration {
+            enum other               {value 1; aos-base-extn:nickname "oth";}
+            enum repeater            {value 2; aos-base-extn:nickname "rpter";}
+            enum bridge              {value 3; aos-base-extn:nickname "brdg";}
+            enum wlan-access-point   {value 4; aos-base-extn:nickname "wap";}
+            enum router              {value 5; aos-base-extn:nickname "rtr";}
+            enum telephone           {value 6; aos-base-extn:nickname "tele";}
+            enum docsis-cable-device {value 7; aos-base-extn:nickname "docsis";}
+            enum station-only        {value 8; aos-base-extn:nickname "stion";}
+            enum c-vlan              {value 9; aos-base-extn:nickname "cvlan";}
+            enum s-vlan              {value 10;aos-base-extn:nickname "svlan";}
+            enum tpmr                {value 11;aos-base-extn:nickname "tpmr";}
+        }
+    }
+
+    typedef lldp-mgmt-addr-subtype {
+        aos-base-extn:nickname "mstyp";
+        type enumeration {
+            enum ipv4         {value 1; aos-base-extn:nickname "ipv4";}
+            enum ipv6         {value 2; aos-base-extn:nickname "ipv6";}
+            enum other        {value 3; aos-base-extn:nickname "other";}
+        }
+    }
+
+    typedef lldp-mgmt-addr-ifsubtype {
+        aos-base-extn:nickname "mifstyp";
+        type enumeration {
+            enum unknown              {value 1; aos-base-extn:nickname "unkwn";}
+            enum ifindex              {value 2; aos-base-extn:nickname "ifind";}
+            enum system-port-number   {value 3; aos-base-extn:nickname "sport";}
+        }
+    }
+
+    typedef lldp-chassis-id-subtype {
+        aos-base-extn:nickname "chidtyp";
+        type enumeration {
+            enum chassis-component    {value 1; aos-base-extn:nickname "chcomp";}
+            enum interface-alias      {value 2; aos-base-extn:nickname "intalias";}
+            enum port-component       {value 3; aos-base-extn:nickname "portcomp";}
+            enum mac-address          {value 4; aos-base-extn:nickname "macaddr";}
+            enum network-address      {value 5; aos-base-extn:nickname "netaddr";}
+            enum interface-name       {value 6; aos-base-extn:nickname "intname";}
+            enum local                {value 7; aos-base-extn:nickname "local";}
+        }
+    }
+
+    typedef lldp-port-id-subtype {
+        aos-base-extn:nickname "prtidtyp";
+        type enumeration {
+            enum interface-alias      {value 1; aos-base-extn:nickname "intalias";}
+            enum port-component       {value 2; aos-base-extn:nickname "portcomp";}
+            enum mac-address          {value 3; aos-base-extn:nickname "macaddr";}
+            enum network-address      {value 4; aos-base-extn:nickname "netaddr";}
+            enum interface-name       {value 5; aos-base-extn:nickname "intname";}
+            enum agent-circuitid      {value 6; aos-base-extn:nickname "agcktid";}
+            enum local                {value 7; aos-base-extn:nickname "local";}
+        }
+    }
+
+    typedef lldp-bridge-type {
+        aos-base-extn:nickname "brtyp";
+        type enumeration {
+            enum nearest            {value 1; aos-base-extn:nickname "nearest"; }
+            enum non-tpmr           {value 2; aos-base-extn:nickname "nontpmr";}
+            enum customer           {value 4; aos-base-extn:nickname "cust";}
+        }
+    }
+    typedef lldp-frame-control-type {
+        aos-base-extn:nickname "lldpctrl";
+        type enumeration {
+            enum sniff-passthrough  {value 1; aos-base-extn:nickname "sniffpt"; }
+            enum sniff-discard      {value 2; aos-base-extn:nickname "sniffdsc";}
+        }
+    }
+
+    /* lldp-system grouping */
+    grouping lldp-system-group {
+
+	leaf-list destination-addresses {
+            aos-base-extn:nickname "dstaddrs";
+	    type yang:mac-address; 
+            min-elements 0;
+            max-elements 3;
+            config false;
+	}
+
+	leaf chassis-id-subtype {
+            aos-base-extn:nickname "chsubtyp";
+	    type lldp-chassis-id-subtype;
+            config false;
+	}
+
+	leaf chassis-id {
+            aos-base-extn:nickname "chid";
+	    type union {
+                type yang:mac-address;
+	        type string {
+                    length "1..255";
+                }
+	        type yang:hex-string {
+                    length "1..255";
+                }
+            }
+            config false;
+	}
+
+	leaf sys-name {
+            aos-base-extn:nickname "sname";
+	    type string {
+                length "0..255";
+            }
+            config false;
+	}
+
+	leaf sys-description {
+            aos-base-extn:nickname "sdescr";
+	    type string {
+                length "0..255";
+            }
+            config false;
+	}
+
+	leaf-list sys-cap-supported {
+            aos-base-extn:nickname "scapsup";
+	    type lldp-sys-capability-type; 
+            config false;
+	}
+
+	leaf-list sys-cap-enabled {
+            aos-base-extn:nickname "scapen";
+	    type lldp-sys-capability-type; 
+            config false;
+	}
+    }/* end of grouping definition - lldp-system */
+
+    /* grouping lldp-card */
+    grouping lldp-card-group {
+
+	leaf max-neighbors {
+            aos-base-extn:nickname "maxnbrs";
+	    type uint32; 
+	}
+
+	leaf msg-tx-interval {
+            aos-base-extn:nickname "txint";
+	    type uint32 {
+                range "5..3600";
+            }
+            default 30;
+            units   "second";
+	}
+
+	leaf msg-tx-hold-multiplier {
+            aos-base-extn:nickname "txhmult";
+	    type uint32 {
+                range "2..10";
+            }
+            default 4;
+	}
+
+	leaf re-initialization-delay {
+            aos-base-extn:nickname "reindel";
+	    type uint32 {
+                range "1..10";
+            }
+            default 2;
+            units   "second";
+	}
+
+	leaf notification-interval {
+            aos-base-extn:nickname "notint";
+	    type uint32 {
+                range "5..3600";
+            }
+            default 30;
+            units   "second";
+	}
+
+	leaf max-tx-credit {
+            aos-base-extn:nickname "maxtxcdt";
+	    type uint32 {
+                range "1..10";
+            }
+            default 5;
+	}
+
+	leaf msg-fast-tx {
+            aos-base-extn:nickname "msgfsttx";
+	    type uint32 {
+                range "1..3600";
+            }
+            default 1;
+            units   "second";
+	}
+
+	leaf tx-fast-init {
+            aos-base-extn:nickname "tfstinit";
+	    type uint32 {
+                range "1..8";
+            }
+            default 4;
+	}
+
+	leaf too-many-neighbors-action {
+            aos-base-extn:nickname "tmnbract";
+	    type lldp-too-many-neighbors-action-type;
+            default delete-old;
+	}
+
+	leaf override-port-admin-state {
+        aos-base-extn:nickname "ovrpas";
+        type boolean;
+        default false;
+	}
+
+	leaf admin-state {
+        aos-base-extn:nickname "astyp";
+        type lldp-admin-state-type;
+        default disabled;
+	}
+    }/* end of grouping - lldp-card */
+
+    /* grouping lldp-port */
+    grouping lldp-port-group {
+
+	leaf port-id {
+            aos-base-extn:nickname "portid";
+	    type string; 
+            config false;
+	}
+
+	leaf port-description {
+            aos-base-extn:nickname "descr";
+	    type string;
+            config false;
+	}
+
+	leaf port-id-subtype {
+            aos-base-extn:nickname "pidstype";
+	    type lldp-port-id-subtype;
+            config false;
+	}
+    }/* end of grouping - lldp-port */
+
+    /* grouping  Port Tx Stats */
+    grouping bridge-tx-stats-group {
+
+	leaf frames-tx {
+            aos-base-extn:nickname "frtx";
+	    type yang:counter32; 
+	}
+
+	leaf pdu-length-errors {
+            aos-base-extn:nickname "pduerrs";
+	    type yang:counter32;
+	}
+    }/* end of grouping - bridge-tx-stats */
+
+    grouping bridge-rx-stats-group {
+
+	leaf frames-discarded {
+            aos-base-extn:nickname "frmdis";
+	    type yang:counter32; 
+	}
+
+	leaf frames-errors {
+            aos-base-extn:nickname "frmerrs";
+	    type yang:counter32;
+	}
+
+	leaf frames-rx {
+            aos-base-extn:nickname "frmrx";
+	    type yang:counter32;
+	}
+
+	leaf tlvs-discarded {
+            aos-base-extn:nickname "tlvsdis";
+	    type yang:counter32;
+	}
+
+	leaf tlvs-unrecognized {
+            aos-base-extn:nickname "tlvunrec";
+	    type yang:counter32;
+	}
+
+	leaf ageouts {
+            aos-base-extn:nickname "ageouts";
+	    type yang:counter32;
+	}
+    }/* end of group - bridge-rx-stats */
+
+    /* grouping lldp-bridge */
+    grouping lldp-bridge-group {
+
+	leaf bridge-type {
+            aos-base-extn:nickname "brtype";
+	    type lldp-bridge-type;
+	}
+
+	leaf destination {
+            aos-base-extn:nickname "dest";
+	    type yang:mac-address;
+            config false;
+	}
+
+	leaf admin-state {
+            aos-base-extn:nickname "astyp";
+	    type lldp-admin-state-type;
+            mandatory true;
+	}
+
+	leaf notifications-enabled {
+            aos-base-extn:nickname "notenb";
+	    type boolean;
+            default false;
+	}
+
+	leaf-list tlvs-tx-enabled {
+            aos-base-extn:nickname "tlvstxen";
+	    type lldp-tlv-type;
+	}
+    }/* end of grouping - lldp-bridge */
+
+    /* grouping management-address */
+    grouping management-address-common-group {
+
+	leaf addr-tx-enabled {
+            aos-base-extn:nickname "addrtxen";
+	    type boolean;
+	}
+    leaf vid-tx-enabled {
+        aos-base-extn:nickname "vidtxen";
+        type boolean;
+        default false;
+    }
+
+    }/* end of moclass definition - management-address */
+
+    /* grouping remote-node */
+    grouping remote-node-group {
+
+	leaf index {
+            aos-base-extn:nickname "ind";
+	    type uint32;
+	}
+
+	leaf chassis-id-sub-type {
+            aos-base-extn:nickname "chstyp";
+	    type lldp-chassis-id-subtype;
+	}
+
+	leaf chassis-id {
+            aos-base-extn:nickname "chid";
+	    type union {
+                type yang:mac-address;
+	        type string {
+                    length "1..255";
+                }
+	        type yang:hex-string {
+                    length "1..255";
+                }
+            }
+	}
+
+	leaf port-id-sub-type {
+            aos-base-extn:nickname "pidstyp";
+	    type lldp-port-id-subtype;
+	}
+
+	leaf port-id {
+            aos-base-extn:nickname "pid";
+	    type union {
+                type yang:mac-address;
+	        type string {
+                    length "1..255";
+                }
+	        type yang:hex-string {
+                    length "1..255";
+                }
+            }
+	}
+
+	leaf port-description {
+            aos-base-extn:nickname "pdesc";
+	    type string {
+                length "0..255";
+            }
+	}
+
+	leaf sys-name {
+            aos-base-extn:nickname "snam";
+	    type string {
+                length "0..255";
+            }
+	}
+
+	leaf sys-description {
+            aos-base-extn:nickname "sdesc";
+	    type string {
+                length "0..255";
+            }
+	}
+
+	leaf-list sys-cap-supported {
+            aos-base-extn:nickname "scapsup";
+	    type lldp-sys-capability-type;
+	}
+
+	leaf-list sys-cap-enabled {
+            aos-base-extn:nickname "scapenb";
+	    type lldp-sys-capability-type;
+	}
+
+	leaf remote-changes {
+            aos-base-extn:nickname "rmtchgs";
+	    type boolean;
+	}
+
+	leaf too-many-neighbors {
+            aos-base-extn:nickname "tmnbrs";
+	    type boolean;
+	}
+
+	leaf time-to-live {
+            aos-base-extn:nickname "ttl";
+	    type uint32;
+	}
+
+	leaf time-stamp {
+            aos-base-extn:nickname "tstamp";
+	    type yang:timeticks;
+	}
+    }/* end of grouping - remote-node */
+
+    /* grouping remote-management-address */
+    grouping remote-management-address-group {
+
+        leaf address-sub-type {
+            aos-base-extn:nickname "astyp";
+            type lldp-mgmt-addr-subtype;
+        }
+
+        leaf address {
+            aos-base-extn:nickname "addr";
+            type union {
+                type inet:ipv4-address;
+                type inet:ipv6-address;
+                type yang:hex-string {
+                        length "1..31";
+                }
+            }
+        }
+
+        leaf address-if-sub-type {
+            aos-base-extn:nickname "aifstyp";
+            type lldp-mgmt-addr-ifsubtype;
+        }
+
+        leaf address-if-id {
+            aos-base-extn:nickname "addrifid";
+            type uint32;
+        }
+
+        leaf time-stamp {
+            aos-base-extn:nickname "tstamp";
+            type yang:timeticks;
+        }
+        leaf addr-oid {
+            aos-base-extn:nickname "addroid";
+            type string;
+        }
+    }/* end of grouping - remote-management-address */
+
+    /* grouping remote-unknown-tlv */
+    grouping remote-unknown-tlv-group {
+
+	leaf unknown-tlv-type {
+            aos-base-extn:nickname "untlvtyp";
+	    type uint32;
+	}
+
+	leaf unknown-tlv-info {
+            aos-base-extn:nickname "untlvinf";
+	    type yang:hex-string {
+                length "0..511";
+            }
+	}
+
+	leaf time-stamp {
+            aos-base-extn:nickname "tstamp";
+	    type yang:timeticks;
+	}
+
+    }/* end of grouping - remote-unknown-tlv */
+
+    /* grouping remote-org-info */
+    grouping remote-org-info-group {
+
+	leaf tlv-oui {
+            aos-base-extn:nickname "tlvoui";
+	    type yang:hex-string {
+                length 8;
+            }
+	}
+
+	leaf tlv-subtype {
+            aos-base-extn:nickname "tlvstyp";
+	    type uint32;
+	}
+
+	leaf info-id {
+            aos-base-extn:nickname "infoid";
+	    type uint32;
+	}
+
+	leaf info {
+            aos-base-extn:nickname "info";
+	    type yang:hex-string {
+                length "0..507";
+            }
+	}
+
+	leaf time-stamp {
+            aos-base-extn:nickname "tstamp";
+	    type yang:timeticks;
+	}
+
+    }/* end of grouping  - remote-org-info */
+
+    /* grouping tx-org-tlv */
+    grouping tx-org-tlv-group {
+
+	leaf tlv-oui {
+            aos-base-extn:nickname "tlvoui";
+	    type yang:hex-string {
+                length 8;
+            }
+            description 
+                "The OUI is the Organizationally Unique Identifier and is carried
+                 in the TLV value area.";
+	}
+
+	leaf tlv-subtype {
+            aos-base-extn:nickname "tlvstyp";
+	    type uint32;
+            description 
+                "The tlv-subtype is defined within the organization and carried
+                 in the TLV value area.";
+	}
+
+	leaf info {
+            aos-base-extn:nickname "info";
+	    type yang:hex-string {
+                length "0..507";
+            }
+            description
+                "The info field provides subtype specific information and is
+                 carried in the TLV value area.";
+	}
+
+    }/* end of grouping  - tx-org-tlv-group */
+
+    /* control sniff-passthrough or sniff-discard lldp frames */
+    grouping lldp-frame-control-group {
+	leaf mode {
+            aos-base-extn:nickname "mode";
+	    type lldp-frame-control-type;
+	}
+    }
+
+    /* lldp-stats group */
+    grouping lldp-stats-group {
+         leaf remote-table-last-changed-time {
+             aos-base-extn:nickname "rtblct";
+             aos-base-extn:transpose "event-info";
+             type yang:timeticks;
+             config false;
+             description
+                "The value of sysUpTime object (defined in IETF RFC 3418)
+                 at the time an entry is created, modified, or deleted in the
+                 in tables associated with the lldpV2RemoteSystemsData objects
+                 and all LLDP extension objects associated with remote systems.
+                 An NMS can use this object to reduce polling of the
+                 lldpV2RemoteSystemsData objects.";
+         }
+
+         leaf remote-table-inserts {
+             aos-base-extn:nickname "rtblins";
+             aos-base-extn:transpose "event-info";
+             type uint32;
+             config false;
+             description
+                "The number of times the complete set of information
+                 advertised by a particular MSAP has been inserted into tables
+                 contained in lldpV2RemoteSystemsData and lldpV2Extensions objects.
+
+                 The complete set of information received from a particular
+                 MSAP should be inserted into related tables. If partial
+                 information cannot be inserted for a reason such as lack
+                 of resources, all of the complete set of information should
+                 be removed.
+
+                 This counter should be incremented only once after the
+                 complete set of information is successfully recorded
+                 in all related tables. Any failures during inserting
+                 information set which result in deletion of previously
+                 inserted information should not trigger any changes in
+                 lldpV2StatsRemTablesInserts since the insert is not completed
+                 yet or in lldpStatsRemTablesDeletes, since the deletion
+                 would only be a partial deletion. If the failure was the
+                 result of lack of resources, the lldpStatsRemTablesDrops
+                 counter should be incremented once.";
+         }
+
+         leaf remote-table-deletes {
+             aos-base-extn:nickname "rtbldlt";
+             aos-base-extn:transpose "event-info";
+             type uint32;
+             config false;
+             description
+                 "The number of times the complete set of information
+                  advertised by a particular MSAP has been deleted from
+                  tables contained in lldpV2RemoteSystemsData and lldpV2Extensions
+                  objects.
+
+                  This counter should be incremented only once when the
+                  complete set of information is completely deleted from all
+                  related tables. Partial deletions, such as deletion of
+                  rows associated with a particular MSAP from some tables,
+                  but not from all tables are not allowed, thus should not
+                  change the value of this counter.";
+         }
+
+         leaf remote-table-drops {
+             aos-base-extn:nickname "rtbldrop";
+             aos-base-extn:transpose "event-info";
+             type uint32;
+             config false;
+             description
+                "The number of times the complete set of information
+                 advertised by a particular MSAP could not be entered into
+                 tables contained in lldpV2RemoteSystemsData and lldpV2Extensions
+                 objects because of insufficient resources.";
+        }
+
+        leaf remote-table-ageouts {
+            aos-base-extn:nickname "rtblagot";
+            aos-base-extn:transpose "event-info";
+            type uint32;
+            config false;
+            description
+               "The number of times the complete set of information
+                advertised by a particular MSAP has been deleted from tables
+                contained in lldpV2RemoteSystemsData and lldpV2Extensions objects
+                because the information timeliness interval has expired.
+
+                This counter should be incremented only once when the complete
+                set of information is completely invalidated (aged out)
+                from all related tables. Partial ageing, similar to deletion
+                case, is not allowed, and thus, should not change the value
+                of this counter.";
+        }
+    }
+
+}/* module aos-core-eth-lldp-types */ 

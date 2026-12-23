@@ -1,0 +1,58 @@
+module adva-f8-card-ocm4p {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-ocm4p";
+    prefix "f8-card-ocm4p";
+    aos-base-extn:nickname ocm4p;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";  
+    description       "AOS model for OCM-4P card.";
+
+    identity ocm-4p {
+        aos-base-extn:nickname "ocm4p";
+        aos-base-extn:identity-num 75; //extensible enum
+        base "eq-type:card-type-identity";
+        description "OCM-4P Card identity type";
+    }
+
+    /* ***************************************** */
+    /* Card modes added for OCM2 model           */
+    /* ***************************************** */
+    identity manual-profile {
+        aos-base-extn:nickname "manual";
+        aos-base-extn:identity-num 22;
+        base "eq-type:card-mode-identity";
+        description 
+            "OCM-4P card mode to selected legacy manual operation
+             All of the V1.0 OCM-4P features are enabled and visible 
+             on the user interface. With the exception of having to 
+             select the card mode, the manual-profile mode is operationally
+             identical to the early release of the OCM-4P.";
+    }
+
+    identity auto-croma {
+        aos-base-extn:nickname "croma";
+        aos-base-extn:identity-num 23;
+        base "eq-type:card-mode-identity";
+        description 
+            "OCM-4P mode selects V2.0 automatic operation. All features are
+            accessable with the exception that certain configuration options
+            are only for control by CROMA. Note that the V1.0 OCM-4P features
+            and functions are not available when this card mode is selected.";
+    }   
+
+    identity auto-user {
+        aos-base-extn:nickname "autou";
+        aos-base-extn:identity-num 24;
+        base "eq-type:card-mode-identity";
+        description 
+            "OCM-4P mode selects V2.0 automatic operation. All features are
+            accessable with the exception that all configuration operations
+            are manual. CROMA configuration is not supported with this
+            card mode.";
+    }    
+
+}/*** module adva-f8-card-ocm4p-card ***/ 

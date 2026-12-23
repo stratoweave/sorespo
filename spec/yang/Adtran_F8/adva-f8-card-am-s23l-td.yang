@@ -1,0 +1,23 @@
+module adva-f8-card-am-s23l-td {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-am-s23l-td";
+    prefix "f8-card-am-s23l-td";
+    aos-base-extn:nickname ams23ltd;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model : AM-S23L-TD Booster amplifier with integrated tunable dispersion compensation and OSC function.";
+
+    identity am-s23l-td-card {
+        aos-base-extn:nickname "ams23ltd";
+        aos-base-extn:identity-num 22; //extensible enum
+        base "eq-type:card-type-identity";
+        description "Optical Amplifier AM-S23L-TD Card identity type";
+    }
+
+}/*** module adva-f8-card-am-s23l-td ***/ 

@@ -1,0 +1,47 @@
+module aos-core-stp {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-stp";
+    prefix  "acor-stp";
+
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-equipment        { prefix "eq"; }
+    import aos-core-facility         { prefix "fac"; }
+    import aos-core-ethernet         { prefix "eth"; }
+    import aos-core-stp-types        { prefix "stp-types"; }
+
+    organization      "Adva Optical Networking";
+    description       "AOS Core (Rapid/Multiple) Spanning Tree Protocol - STP/RSTP/MSTP model.";
+
+    augment /me:managed-element/eq:card {
+
+        container stp {
+            uses stp-types:stp-group;
+
+            container rstp {
+                uses stp-types:rstp-group;
+
+                list rstp-instance {
+                    uses stp-types:rstp-instance-group;
+                    key "id";
+                }
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface/eth:eth-mac {
+
+        container stp-port {
+            uses stp-types:stp-port-group;
+
+            list stp-interface {
+                uses stp-types:stp-interface-configuration-group;
+                uses stp-types:stp-interface-state-group;
+                key "instance";
+
+                container counters {
+                    uses stp-types:bpdu-counters-group;
+                }
+            }
+        }
+    }
+}

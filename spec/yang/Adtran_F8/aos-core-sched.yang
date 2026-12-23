@@ -1,0 +1,43 @@
+module aos-core-sched {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-sched";
+    prefix  "aos-core-sched";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-sched-types      { prefix "sched-types"; }
+    import aos-core-profile          { prefix "aos-profile"; }
+    //import aos-core-profile-system   { prefix "prof-sys"; }
+    import aos-core-managed-element  { prefix "me"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Schedule Operation Model.";
+
+    revision "2022-12-20" {
+       description "Added yang-version 1.1";
+       reference "";
+    }
+
+    /*** sched-profile augments profile-system ***/
+    augment /me:managed-element/me:profile-system {
+       list sched-profile {
+          uses aos-profile:profile-group;
+          uses sched-types:sched-profile-group;
+          key "sched-op name";
+       }
+    }
+
+    grouping sched-entity-group {
+      container sched-entity {
+         leaf linked-profile {
+             type instance-identifier;
+         }
+         uses sched-types:sched-entity-group;
+      }
+    }
+
+    grouping sched-profile-helper-group {
+	uses sched-types:sched-profile-group;
+    }    
+
+}/*** module aos-core-sched ***/ 

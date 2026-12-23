@@ -1,0 +1,336 @@
+module aos-core-equipment {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-equipment";
+    prefix "acor-eq";
+    
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-core-eq-types          { prefix "eq-type"; }
+    import aos-core-managed-element   { prefix "me"; }    
+    import aos-core-pm                { prefix "pm"; }    
+    import aos-core-fm                { prefix "fm"; }    
+    import aos-core-state             { prefix "state"; }    
+    import aos-core-event-types       { prefix "evt-type"; }    
+    import aos-core-fm-types          { prefix "fm-types"; }    
+    import aos-core-snmp              { prefix "snmp"; }    
+
+    organization      "Adva Optical Networking";
+    
+    description       "Core CIM Equipment and Equipment Holder Model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2016-12-20 {
+      description "Initial draft";
+    }
+
+   grouping display-name-group {
+        leaf name {  
+            type string; 
+            description "it expresses the display name of different types
+                 of eqh category such as card (1/1), plug(1/1/c1).";
+        }
+   }
+        
+   /* augment and container statements */
+   /* ME contains equipment-holder */
+   augment /me:managed-element {
+      list rack {
+         key "id";
+
+         uses eq-type:rack-group;
+      }
+      list shelf {
+         uses display-name-group;
+         key "name";
+         uses eq-type:equipment-holder-group;
+	 uses eq-type:shelf-group;
+	 uses eq-type:inventory-group;
+	 uses state:state-attribute-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-equipment-group;
+	 action initiate-lamp-test {
+	    description "Initiate Lamptest on shelf.";
+	 }
+         container alm-summary {
+             presence "shelf alarm summary.";
+             uses fm-types:alm-summary-group;
+	     config false;
+         }
+         container fan-filter {
+             presence "shelf fan filter replacement and clean up reminder.";
+             uses eq-type:fan-filter-group;
+	     action reset-filter-alarm {
+	        description "Reset Fan filters on the shelf.";
+	     }
+         }
+         container unmanaged-equipment-provisioning {
+             presence "For pure-passive shelf with user-controlled presence.";
+             uses eq-type:unmanaged-eqpt-provisioning-group;
+         }
+         container shelf-info {
+             presence "Shelf information on rack.";
+             leaf rack {
+                type instance-identifier;
+                description
+                    "Reference to rack hosting shelf.";
+             }
+             uses eq-type:shelf-info-group;
+         }
+         container deployment {
+            presence "Shelf requiring control depending on deployment environment.";
+            uses eq-type:deployment-group;
+         }
+      }
+      list slot {
+         uses display-name-group;
+         key "name";
+         uses eq-type:equipment-holder-group;
+	 uses eq-type:slot-group;
+	 uses eq-type:inventory-group;
+	 uses state:state-attribute-group;
+         uses snmp:snmp-equipment-group;
+      }
+      list card {
+          uses display-name-group;
+          key "name";
+          uses eq-type:equipment-group;
+	  uses eq-type:card-group;
+	  uses eq-type:inventory-group;
+	  uses state:state-attribute-group;
+          uses pm:aos-core-pm-group;
+          uses fm:alarms-and-conditions-group;
+          uses snmp:snmp-equipment-group;
+	  action initiate-lamp-test {
+	    description "Initiate Lamptest on a module.";
+	  }
+          action equipment-restart {
+	    description "Warm or cold restart a module.";
+            input {
+              leaf restart-type {
+                  type eq-type:restart-type;
+                  mandatory true;
+                  description "restart option: cold or warm.";
+              }
+            }
+          }
+          container component-lifetime {
+             presence "For card that supports component lifetime query";
+             uses eq-type:component-lifetime-group;
+          }
+          container card-mode {
+             presence "For card that supports different modes";
+             uses eq-type:card-mode-group;
+             container auto-card-mode-detection {
+                presence "For card that supports automatic detection of card mode";
+                uses eq-type:auto-card-mode-detection-group;
+             }
+          }
+          container unmanaged-equipment-provisioning {
+             presence "For pure-passive card with user-controlled presence.";
+             uses eq-type:unmanaged-eqpt-provisioning-group;
+          }
+          container shelf-info {
+             presence "For card that is (passive) shelf, information on rack.";
+             leaf rack {
+                type instance-identifier;
+                description
+                   "Reference to rack hosting shelf.";
+             }
+             uses eq-type:shelf-info-group;
+          }
+      }
+      list plug-slot {
+          uses display-name-group;
+          key "name";
+          uses eq-type:equipment-holder-group;
+          uses eq-type:plug-holder-group;
+	  uses eq-type:plug-inventory-group;
+	  uses state:state-attribute-group;
+          uses snmp:snmp-equipment-group;
+      }
+      list plug {
+           uses display-name-group;
+           key "name";
+           uses eq-type:equipment-group;
+           uses eq-type:plug-group;
+	   uses eq-type:inventory-group;
+	   uses eq-type:plug-inventory-group;
+	   uses state:state-attribute-group;
+           uses pm:aos-core-pm-group;
+           uses fm:alarms-and-conditions-group;
+           uses snmp:snmp-equipment-group;
+	   container gmetro {
+	     presence "G.Metro plug management";
+	     uses eq-type:gmetro-plug-management-group;
+             container tail-end-plug-inventory {
+                presence "G.Metro tail-end plug inventory at head-end.";
+	        uses eq-type:inventory-group;
+	        uses eq-type:plug-inventory-group;
+	     }
+	   }
+      }
+      list usb-device {
+           uses display-name-group;
+           key "name";
+           uses eq-type:usb-device-group;
+      }
+      container psu-swap {
+           presence "PSU Swap feature";
+           uses eq-type:psu-swap-group;
+      }
+   }/* ME contains equipment-holder */
+
+   augment /me:managed-element/acor-eq:card {
+      container psu {
+         presence "PSU card";
+	 uses eq-type:psu-card-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+      }
+   }
+
+   /* add plug management to management-element */
+   augment /me:managed-element {
+      container plug-management {
+	 uses eq-type:plug-management-group;
+      }
+   }
+
+   rpc initiate-lamp-test {
+       status deprecated;
+     input {
+       /* XPATH of shelf instance */
+       leaf target-entity {
+          type instance-identifier;
+          mandatory true;
+          description "Pointer to shelf instance.";
+       }
+     }
+   }
+
+   rpc equipment-restart {
+       status deprecated;
+     input {
+       /* XPATH of card instance */
+       leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Pointer to card instance.";
+       }
+       leaf restart-type {
+         type eq-type:restart-type;
+         mandatory true;
+         description "Describes card restart option: cold or warm.";
+       }
+     }
+   }
+
+   rpc reset-filter-alarm {
+       status deprecated;
+     input {
+       /* XPATH of shelf instance */
+       leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Pointer to shelf instance.";
+       }
+     }
+   }
+
+   /* Notification section */ 
+    /* indicates ec/cc communication link is up and
+       physical inventory is available */
+    notification card-inventory-available {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Xpath of card instance.";
+        }
+        uses evt-type:common-event-grouping;
+        description "Card inventory is available.";
+    }
+
+    notification equipment-reboot {
+        status obsolete;
+        leaf target-entity {
+           type instance-identifier;
+	   mandatory true;
+           description "Pointer to card instance.";
+        }
+        uses evt-type:common-event-grouping;
+        leaf restart-info {
+           type eq-type:restart-type;
+	   mandatory true;
+           description "Describes how the equipment was started: 
+                coldstart, warmstart etc.";
+        }
+    }
+
+   /* indicates card (ec/cc) is up! */
+    notification equipment-reboot-complete {
+        status obsolete;
+        leaf target-entity {
+           type instance-identifier;
+	   mandatory true;
+           description "Pointer to card instance.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+   notification sys-shutdown-initiated {   
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Pointer to card instance.";
+      }
+      leaf reason {
+         type string;
+         mandatory true;
+         description "System shutdown reason";
+      }
+
+      leaf ectime {
+         type string;
+         description "EC time (make sense only for notif from card)";
+      }
+
+      uses evt-type:common-event-grouping;
+   }
+
+   notification sys-boot-completed {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Pointer to card instance.";
+      }
+
+      leaf uptime {
+         type string;
+         description "Uptime at time of boot completion";
+      }
+
+      leaf swversion {
+         type string;
+         description "SW version";
+      }
+
+      leaf ectime {
+         type string;
+         description "EC time (make sense only for notif from card)";
+      }
+      uses evt-type:common-event-grouping;
+   }
+
+   notification automode-status-change {
+      leaf new-status {
+         type eq-type:auto-detection-status-type;
+         description "New state of the auto card-mode detection state machine.";
+      }
+
+      uses evt-type:common-event-grouping;
+   }
+} /* end of aos-core-equipent module */

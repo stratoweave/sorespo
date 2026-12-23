@@ -1,0 +1,75 @@
+module aos-core-card-cluster {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-card-cluster";
+   prefix "acor-cclst";
+
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-core-managed-element    { prefix "me"; }
+   import aos-core-equipment          { prefix "eq"; }
+   import aos-core-service-types      { prefix "svc-type"; }
+   import aos-core-card-cluster-types { prefix "cclst-type"; }
+   import aos-core-state              { prefix "state"; }
+
+   organization      "Adva Optical Networking";
+
+   description       "Core CIM Card-Cluster Model.";
+
+   revision 2022-02-11 {
+      description "Model for (connectivity) cluster of cards.";
+      reference "";
+   }
+
+   /* card-cluster augments ME */
+   augment /me:managed-element {
+      list card-cluster {
+         leaf-list card-cluster-card {
+            type instance-identifier;
+         }
+         uses cclst-type:card-cluster-key-group;
+         uses cclst-type:card-cluster-group;
+
+         list subnetwork {
+            uses svc-type:subnetwork-group;
+            key  id;
+            list snc {
+               uses svc-type:subnetwork-connection-group;
+               leaf-list aend-tp-list {
+                  type instance-identifier;
+                  description "List of TPs participating in SNC for A End";
+               }
+
+               leaf-list zend-tp-list {
+                  type instance-identifier;
+                  description "List of TPs participating in SNC for Z End.
+                      In case of SNC type elan Z-end list is empty. In case
+                      of snc type etree, z-end is the list of tp";
+               }
+               leaf-list tp-list {
+                  type instance-identifier;
+                  description "List of TPs participating in SNC. For p2p-flow, tplist shall have
+                      2 TPs.In case of mp-flow, tp-list can have 0 or more than 2 TPs";
+               }
+               key  entity-name;
+               uses state:state-attribute-group;
+               container route {
+                  leaf-list route-component {
+                     type instance-identifier;
+                     description "List of sub-SNCs or -CCs building composed SNC.";
+                  }
+               }
+            }
+         }
+         key "cluster-type cluster-name";
+      }
+   }
+
+   /* Card trait contains cluster-card-info */
+   augment /me:managed-element/eq:card {
+      container card-cluster-info {
+         leaf-list partner-card {
+            type instance-identifier;
+         }
+         uses cclst-type:card-cluster-key-group;
+      }
+   }
+}

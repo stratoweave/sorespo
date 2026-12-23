@@ -1,0 +1,92 @@
+module aos-domain-sami-types {
+
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-sami-types";
+   prefix "aos-sami-types";
+   aos-base-extn:nickname "samity";
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions     { prefix "aos-base-extn"; }
+   import aos-core-facility-types { prefix "fac-type";      }
+  
+   organization  "Adva Optical Networking";
+   description   "Spectrum Allocation Management Interface aka SAMI
+                   types module defines common data types
+                   for cim and netconf models.";
+
+   revision 2022-08-24 { description "first edition"; }
+
+   /*******************************************/
+   /** Enumerations & type definitions       **/
+   /*******************************************/
+   /* start - fac-type:layer-identity extensible identity */
+   identity lr-media-layer {
+      aos-base-extn:nickname "media";
+      aos-base-extn:identity-num 100;
+      base "fac-type:layer-identity";
+      description 
+        "The Media Layer (media) is defined as a layer rate to 
+         identify the location of spectrum slot group entities";
+   }  
+   /* end - fac-type:layer-identity extensible identity */
+
+   /* ********************************************************************** */
+   /* The slot-resource group is used by the spectrum-slot entity. It        */
+   /* defines a unit of continuous spectrum described as a central frequency */
+   /* and slot-width that allocates equipment resources.                     */
+   /* Spectrum Slots may be unidirectional or bidirectional.                 */
+   /* Each SpSl is a member of a single Spectrum Slot Group.                 */
+   /* ********************************************************************** */
+   grouping slot-resource-group {
+      leaf id {
+         aos-base-extn:nickname "id";
+         type uint32;
+         description
+            "The spsl index.";
+      }
+     leaf slot-center-frequency {
+         aos-base-extn:nickname "slotfrq";
+         type uint32;
+         units "MHz";
+         mandatory true;
+         description
+            "The center frequency of a slot in MHz.";
+      }
+      leaf slot-width {
+         aos-base-extn:nickname "slotwdth";
+         type uint32;
+         units "MHz";
+         mandatory true;
+         description
+            "The width of the spectrum assigned to the slot.";
+      }
+   }
+
+   /* ********************************************************************** */
+   /* Spectrum Reservation (SpRv) identifies a unit of continuous spectrum   */
+   /* defined within a single Network Element degree. It is defined as a     */
+   /* start-frequency and end-frequency. A Spectrum Reservation may be       */
+   /* unidirectional or bidirectional. Each SpRv contains an optional        */
+   /* ownership identifier specified by the parent CTP user-lable attribute. */
+   /* SpRv entities may contain zero or more non-overlapping                 */
+   /* Spectrum Slot entities, and all must fit entirely within the SpRv      */
+   /* start to end spectrum boundaries.                                      */
+   /* ********************************************************************** */
+   grouping spectrum-reservation-group {
+     leaf start-frequency {
+         aos-base-extn:nickname "strtfreq";
+         type uint32;
+         units "MHz";
+         description
+            "The start (lowest) frequency of a reservation in MHz.";
+     }
+     leaf end-frequency {
+         aos-base-extn:nickname "endfreq";
+         type uint32;
+         units "MHz";
+         description
+            "The end (highest) frequency of a reservation in MHz.";
+      }
+   }
+ 
+
+} /* end module aos-domain-sami-types */

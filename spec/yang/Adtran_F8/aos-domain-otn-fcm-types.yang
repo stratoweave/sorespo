@@ -1,0 +1,134 @@
+module aos-domain-otn-fcm-types {
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn-fcm-types";
+   prefix "adom-fcmtypes";
+   aos-base-extn:nickname otnfcmty;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions     { prefix "aos-base-extn";}
+   import aos-core-fm-types       { prefix "fm-types";     }
+   import aos-core-pm-types       { prefix "pm-types";     }
+
+   organization      "Adva Optical Networking";
+   description       "AOS generic model - fiber connection monitor for
+                      optical amplifiers and filters.";
+
+   revision 2021-03-25 {
+      description
+         "[WDMDEV-163854] fiber connection monitor for filter and twin amp";
+   }
+
+   /* start - pm-types:pm-monitored-entity-identity-type extensions fcm */
+   identity pm-fcm  {
+      aos-base-extn:nickname "fcm";
+      aos-base-extn:identity-num 829;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "pm entity fiber connection monitor (fcm)";
+   }
+   /* end - pm-types:pm-monitored-entity-identity-type extensions fcm */
+
+   // FM Monitored Entity types
+   /* start - fm-types:fm-entity-identity extensible identity */
+   identity fm-fcm  {
+      aos-base-extn:nickname "fcm";
+      aos-base-extn:identity-num 829;
+      base "fm-types:fm-entity-identity";
+      description "fcm FM entity for reporting TCAs";
+   }
+   /* end - fm-types:fm-entity-identity extensible identity */
+
+   /* start - pm-types:pm-monitored-identity-type extensions for fcm */
+   identity optical-back-reflection  {
+      aos-base-extn:nickname "obr";
+      aos-base-extn:identity-num 645;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC 1510nm back reflection gauge on demand only.";
+   }
+   identity fiber-loss-rcv  {
+      aos-base-extn:nickname "flrcv";
+      aos-base-extn:identity-num 888;
+      base "pm-types:pm-monitored-identity-type";
+      description "Fiber-loss on fiber connected to receive port.";
+   }
+   identity fiber-loss-tmt  {
+      aos-base-extn:nickname "fltmt";
+      aos-base-extn:identity-num 889;
+      base "pm-types:pm-monitored-identity-type";
+      description "Fiber-loss on fiber connected to transmit port.";
+   }
+   identity optical-back-reflection-low  {
+      aos-base-extn:nickname "obrl";
+      aos-base-extn:identity-num 10253;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC 1510nm back reflection gauge on demand only.";
+   }
+   identity optical-back-reflection-mean  {
+      aos-base-extn:nickname "obrm";
+      aos-base-extn:identity-num 10254;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC 1510nm back reflection gauge on demand only.";
+   }
+   identity optical-back-reflection-high  {
+      aos-base-extn:nickname "obrh";
+      aos-base-extn:identity-num 10255;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC 1510nm back reflection gauge on demand only.";
+   }
+   identity fiber-loss-rcv-low  {
+      aos-base-extn:nickname "flrcvl";
+      aos-base-extn:identity-num 10256;
+      base "pm-types:pm-monitored-identity-type";
+      description "Fiber-loss on fiber connected to receive port.";
+   }
+   identity fiber-loss-rcv-mean  {
+      aos-base-extn:nickname "flrcvm";
+      aos-base-extn:identity-num 10257;
+      base "pm-types:pm-monitored-identity-type";
+      description "Fiber-loss on fiber connected to receive port.";
+   }
+   identity fiber-loss-rcv-high  {
+      aos-base-extn:nickname "flrcvh";
+      aos-base-extn:identity-num 10258;
+      base "pm-types:pm-monitored-identity-type";
+      description "Fiber-loss on fiber connected to receive port.";
+   }
+   identity fiber-loss-tmt-low  {
+      aos-base-extn:nickname "fltmtl";
+      aos-base-extn:identity-num 10259;
+      base "pm-types:pm-monitored-identity-type";
+      description "Fiber-loss on fiber connected to transmit port.";
+   }
+   identity fiber-loss-tmt-mean  {
+      aos-base-extn:nickname "fltmtm";
+      aos-base-extn:identity-num 10260;
+      base "pm-types:pm-monitored-identity-type";
+      description "Fiber-loss on fiber connected to transmit port.";
+   }
+   identity fiber-loss-tmt-high  {
+      aos-base-extn:nickname "fltmth";
+      aos-base-extn:identity-num 10261;
+      base "pm-types:pm-monitored-identity-type";
+      description "Fiber-loss on fiber connected to transmit port.";
+   }
+   /* end -pm-types:pm-monitored-identity-type extensions for fcm */
+
+   /* start - fm-types:fm-condition-identity extensible identity */
+   identity tca-optical-back-reflection-high {
+      aos-base-extn:nickname "tobrh";
+      aos-base-extn:identity-num 5186;
+      base "fm-types:fm-condition-identity";
+      description "TCA for optical-back-reflection.";
+   }
+   identity tca-fiber-loss-rcv-high {
+      aos-base-extn:nickname "tflrcvh";
+      aos-base-extn:identity-num 5271;
+      base "fm-types:fm-condition-identity";
+      description "TCA for fiber-loss-rcv.";
+   }
+   identity tca-fiber-loss-tmt-high {
+      aos-base-extn:nickname "tfltmth";
+      aos-base-extn:identity-num 5272;
+      base "fm-types:fm-condition-identity";
+      description "TCA for fiber-loss-tmt.";
+   }
+   /* end - fm-types:fm-condition-identity extensible identity */
+}/* end of module aos-domain-otn-fcm-types */

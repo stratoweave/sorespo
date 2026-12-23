@@ -1,0 +1,21 @@
+module adva-f8-card-bd-2-2b {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-bd-2-2b";
+   prefix "f8-card-bd-2-2b";
+   aos-base-extn:nickname 2bd2b;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+   description       "AOS model for BD-2-2B passive card.";
+
+    identity bd-2-2b {
+        aos-base-extn:nickname "2bd2b";
+        aos-base-extn:identity-num 653;
+        base "eq-type:card-type-identity";
+        description "Dual BD add/drop filter (BD-2-2B) Card identity type";
+    }
+}

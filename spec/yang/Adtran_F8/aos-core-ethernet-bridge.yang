@@ -1,0 +1,71 @@
+module aos-core-ethernet-bridge {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ethernet-bridge";
+    prefix "acor-eth-bridge";
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-core-ethernet-bridge-types { prefix "eth-bridge-types";}
+    import aos-core-managed-element { prefix "me";}
+    import aos-core-facility        { prefix "fac";}
+    import aos-core-state           { prefix "state";}
+    import aos-core-ethernet        { prefix "eth";}
+
+    organization      "Adva Optical Networking";
+
+    description
+        "This YANG module defines Ethernet Bridges";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision "2018-07-23" {
+        description
+            "Initial version.";
+        reference
+            "https://polarion.advaoptical.com/polarion/#/project/AOS_Features/wiki/NE_SFS/SFS_AOS_LAYER_2_BRIDGING_80000049616";
+    }
+
+    /* augment statements */
+    augment /me:managed-element {
+        container bridge-mgmt {
+            presence "Layer 2 bridge management system";
+            list eth-bridge {
+               uses eth-bridge-types:eth-bridge-group;
+               uses state:state-attribute-group;
+               key bridge-name;
+               container fdb {
+                    uses eth-bridge-types:eth-bridge-fdb-group;
+               }
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface/eth:eth-mac {
+        container bridge-interface {
+            presence "Layer 2 bridge interface";
+            leaf bridge-type {
+                type eth-bridge-types:eth-bridge-type;
+            }
+            leaf bridge-interface {
+                type instance-identifier;
+            }
+        }
+    }
+
+    /* bridge-if augment mgmt-tunnel ***/
+    augment /me:managed-element/fac:interface/fac:logical-interface/eth:flow-point/eth:mgmt-tunnel {
+        container bridge-interface {
+            presence "Management Tunnel bridge interface";
+            leaf bridge-type {
+                type eth-bridge-types:eth-bridge-type;
+            }
+            leaf bridge-interface {
+                type instance-identifier;
+            }
+	}
+    }
+
+} /* end of module aos-core-ethernet-bridge */
+

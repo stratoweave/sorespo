@@ -1,0 +1,33 @@
+module adva-f8-card-cc3 {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-cc3";
+    prefix "f8-card-cc3";
+    aos-base-extn:nickname cc3;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    //import aos-extensions      {  prefix "aos-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for internal CC3 common module.";
+
+    identity cc3-card {
+        aos-base-extn:nickname "cc3";
+        aos-base-extn:identity-num 30;
+	//aos-extn:internal;
+        base "eq-type:card-type-identity";
+        description "CC3 identity type";
+    }
+
+    identity cc3-ans-card {
+        aos-base-extn:nickname "cc3ans";
+        aos-base-extn:identity-num 84;
+        //aos-extn:internal;
+        base "eq-type:card-type-identity";
+        description "CC3 (ADVA Network Security) identity type";
+    }
+}/*** module adva-f8-card-cc3 ***/ 

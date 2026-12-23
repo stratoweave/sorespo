@@ -1,0 +1,33 @@
+module adva-f8-shelf-sh2 {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-shelf-sh2";
+   prefix "adva-f8-shelf-sh2";
+   aos-base-extn:nickname f8sh2;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+    
+   organization      "Adva Optical Networking";
+    
+   description       "AOS model for F8 shelf types sh2/sh2r.";
+
+   identity shelf-sh2 {
+      aos-base-extn:nickname "sh2";
+      aos-base-extn:identity-num 24;
+      base "eq-type:shelf-eq-type-identity";
+      description
+         "2HU midsize shelf.
+          Used both for SH2 (ETSI 300mm) and SH2R variants";
+   }
+
+   identity connector-module-2 {
+      aos-base-extn:nickname "cm2";
+      aos-base-extn:identity-num 73;
+      base "eq-type:card-type-identity";
+      description
+         "CM-2 module is integral part of SH2(R).
+          But modeled as a (non-replaceable) card.";
+   }
+}

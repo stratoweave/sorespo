@@ -1,0 +1,492 @@
+module iana-routing-types {
+  namespace "urn:ietf:params:xml:ns:yang:iana-routing-types";
+  prefix iana-rt-types;
+  import aos-base-extensions 	     { prefix "aos-base-extn";}
+  aos-base-extn:nickname ianartty;
+
+  organization
+    "IANA";
+  contact
+    "        Internet Assigned Numbers Authority
+
+    Postal: ICANN
+            4676 Admiralty Way, Suite 330
+            Marina del Rey, CA 90292
+
+    Tel:    +1 310 823 9358
+    <mailto:iana@iana.org>";
+  description
+    "This module contains a collection of YANG data types
+    considered defined by IANA and used for routing
+    protocols.
+
+    Copyright (c) 2017 IETF Trust and the persons
+    identified as authors of the code.  All rights reserved.
+
+    Redistribution and use in source and binary forms, with or
+    without modification, is permitted pursuant to, and subject
+    to the license terms contained in, the Simplified BSD License
+    set forth in Section 4.c of the IETF Trust's Legal Provisions
+    Relating to IETF Documents
+    (http://trustee.ietf.org/license-info).
+
+    This version of this YANG module is part of RFC XXXX; see
+    the RFC itself for full legal notices.";
+  reference "RFC XXXX";
+
+  revision 2017-09-19 {
+    description "Initial revision.";
+    reference "RFC TBD: IANA Routing YANG Data Types";
+  }
+
+  /*** Collection of IANA types related to routing ***/
+  /*** IANA address family enumeration ***/
+
+  typedef address-family {
+    aos-base-extn:nickname addrfmly;
+    type enumeration {
+      enum ipv4 {
+        aos-base-extn:nickname ipv4;
+        value 1;
+        description "IPv4 Address Family";
+      }
+
+      enum ipv6 {
+        aos-base-extn:nickname ipv6;
+        value 2;
+        description "IPv6 Address Family";
+      }
+
+      enum nsap {
+        aos-base-extn:nickname nsap;
+        value 3;
+        description "OSI Network Service Access Point (NSAP)
+                    Address Family";
+      }
+
+      enum hdlc {
+        aos-base-extn:nickname hdlc;
+        value 4;
+        description "High-Level Data Link Control (HDLC)
+                    Address Family";
+
+      }
+
+      enum bbn1822 {
+        aos-base-extn:nickname bbn1822;
+        value 5;
+        description "Bolt, Beranek, and Newman Report
+                    1822 (BBN 1822) Address Family";
+      }
+
+      enum ieee802 {
+        aos-base-extn:nickname ieee802;
+        value 6;
+        description "IEEE 802 Committee Address Family (aka,
+                    MAC address)";
+      }
+
+      enum e163 {
+        aos-base-extn:nickname e163;
+        value 7;
+        description "ITU-T E.163 Address Family";
+      }
+
+      enum e164 {
+        aos-base-extn:nickname e164;
+        value 8;
+        description "ITU-T E.164 (SMDS, Frame Relay, ATM)
+                    Address Family";
+      }
+
+      enum f69 {
+        aos-base-extn:nickname f69;
+        value 9;
+        description "ITU-T F.69 (Telex) Address Family";
+      }
+
+      enum x121 {
+        aos-base-extn:nickname x121;
+        value 10;
+        description  "ITU-T X.121 (X.25, Frame Relay)
+                      Address Family";
+      }
+
+      enum ipx {
+        aos-base-extn:nickname ipx;
+        value 11;
+        description "Novell Internetwork Packet Exchange (IPX)
+                    Address Family";
+      }
+
+      enum appletalk {
+        aos-base-extn:nickname appltalk;
+        value 12;
+        description  "Apple AppleTalk Address Family";
+      }
+
+      enum decnet-iv {
+        aos-base-extn:nickname decnet;
+        value 13;
+        description "Digital Equipment DECnet Phase IV
+                    Address Family";
+      }
+
+      enum vines {
+        aos-base-extn:nickname vines;
+        value 14;
+        description "Banyan Vines Address Family";
+      }
+
+      enum e164-nsap {
+        aos-base-extn:nickname e164nsap;
+        value 15;
+        description "ITU-T E.164 with NSAP sub-address
+                    Address Family";
+      }
+
+      enum dns {
+        aos-base-extn:nickname dns;
+        value 16;
+        description "Domain Name System (DNS) Address
+                    Family";
+      }
+
+      enum distinguished-name {
+        aos-base-extn:nickname distname;
+        value 17;
+        description "Distinguished Name Address Family";
+      }
+
+      enum as-num {
+        aos-base-extn:nickname asnum;
+        value 18;
+        description "AS Number Address Family";
+      }
+
+      enum xtp-v4 {
+        aos-base-extn:nickname xtpv4;
+        value 19;
+        description "Xpress Transport Protocol (XTP) over IPv4
+                    Address Family";
+      }
+
+      enum xtp-v6 {
+        aos-base-extn:nickname xtpv6;
+        value 20;
+        description "Xpress Transport Protocol (XTP) over IPv6
+                    Address Family";
+      }
+
+      enum xtp-native {
+        aos-base-extn:nickname xtpnatv;
+        value 21;
+        description "Xpress Transport Protocol (XTP) native mode
+                    Address Family";
+      }
+
+      enum fc-port {
+        aos-base-extn:nickname fcport;
+        value 22;
+        description "Fibre Channel (FC) World-Wide Port Name
+                      Address Family";
+      }
+
+      enum fc-node {
+        aos-base-extn:nickname fcnode;
+        value 23;
+        description "Fibre Channel (FC) World-Wide Node Name
+                    Address Family";
+      }
+
+      enum gwid {
+        aos-base-extn:nickname gwid;
+        value 24;
+        description
+          "ATM Gateway Identifier (GWID) Number Address Family";
+      }
+
+      enum l2vpn {
+        aos-base-extn:nickname l2vpn;
+        value 25;
+        description "Layer-2 VPN (L2VPN) Address Family";
+      }
+
+      enum mpls-tp-section-eid {
+        aos-base-extn:nickname mplsseid;
+        value 26;
+        description "MPLS-TP Section Endpoint Identifier
+                    Address Family";
+      }
+
+      enum mpls-tp-lsp-eid {
+        aos-base-extn:nickname mplsleid;
+        value 27;
+        description "MPLS-TP LSP Endpoint Identifier
+                    Address Family";
+      }
+
+      enum mpls-tp-pwe-eid {
+        aos-base-extn:nickname mplspeid;
+        value 28;
+        description "MPLS-TP Pseudowire Endpoint Identifier
+                    Address Family";
+      }
+
+      enum mt-v4 {
+        aos-base-extn:nickname mtv4;
+        value 29;
+        description "Multi-Topology IPv4 Address Family";
+      }
+
+      enum mt-v6 {
+        aos-base-extn:nickname mtv6;
+        value 30;
+        description "Multi-Topology IPv6 Address Family";
+      }
+
+      enum eigrp-common-sf {
+        aos-base-extn:nickname eigrpcmn;
+        value 16384;
+        description "Enhanced Interior Gateway Routing Protocol
+                    (EIGRP) Common Service Family Address
+                    Family";
+      }
+
+      enum eigrp-v4-sf {
+        aos-base-extn:nickname eigrpv4;
+        value 16385;
+        description "Enhanced Interior Gateway Routing Protocol
+                    (EIGRP) IPv4 Service Family Address Family";
+      }
+
+      enum eigrp-v6-sf {
+        aos-base-extn:nickname eigrpv6;
+        value 16386;
+        description "Enhanced Interior Gateway Routing Protocol
+                    (EIGRP) IPv6 Service Family Address Family";
+      }
+
+      enum lcaf {
+        aos-base-extn:nickname lcaf;
+        value 16387;
+        description "LISP Canonical Address Format (LCAF)
+                    Address Family";
+      }
+
+      enum bgp-ls {
+        aos-base-extn:nickname bgpls;
+        value 16388;
+        description "Border Gateway Protocol - Link State (BGP-LS)
+                    Address Family";
+      }
+
+      enum mac-48 {
+        aos-base-extn:nickname mac48;
+        value 16389;
+        description  "IEEE 48-bit Media Access Control (MAC)
+                      Address Family";
+      }
+
+      enum mac-64 {
+        aos-base-extn:nickname mac64;
+        value 16390;
+        description "IEEE 64-bit Media Access Control (MAC)
+                    Address Family";
+      }
+
+      enum trill-oui {
+        aos-base-extn:nickname triloui;
+        value 16391;
+        description "TRILL IEEE Organizationally Unique
+                    Identifier (OUI) Address Family";
+      }
+
+      enum trill-mac-24 {
+        aos-base-extn:nickname trilmac2;
+        value 16392;
+        description "TRILL Final 3 octets of 48-bit MAC
+                    address Address Family";
+      }
+
+      enum trill-mac-40 {
+        aos-base-extn:nickname trilmac4;
+        value 16393;
+        description "TRILL Final 5 octets of 64-bit MAC
+                    address Address Family";
+      }
+
+      enum ipv6-64 {
+        aos-base-extn:nickname ipv664;
+        value 16394;
+        description "First 8 octets (64-bits) of an IPv6
+                    address Address Family";
+      }
+
+      enum trill-rbridge-port-id {
+        aos-base-extn:nickname trilrbrg;
+        value 16395;
+        description "TRILL Remote Bridge (RBridge) Port ID
+                    Address Family";
+      }
+
+      enum trill-nickname {
+        aos-base-extn:nickname trilnnam;
+        value 16396;
+        description "TRILL Nickname Address Family";
+      }
+    }
+    description "Enumeration containing all the IANA
+                  defined address families.";
+
+  }
+
+  /*** SAFIs for Multi-Protocol BGP enumeration ***/
+
+  typedef bgp-safi {
+    aos-base-extn:nickname bgpsafi;
+    type enumeration {
+      enum unicast-safi {
+        aos-base-extn:nickname ucsafi;
+        value 1;
+        description "Unicast SAFI";
+      }
+
+      enum multicast-safi {
+        aos-base-extn:nickname mcsafi;
+        value 2;
+        description "Multicast SAFI";
+      }
+
+      enum labeled-unicast-safi {
+        aos-base-extn:nickname lucsafi;
+        value 4;
+        description "Labeled Unicast SAFI";
+      }
+
+      enum multicast-vpn-safi {
+        aos-base-extn:nickname mvpnsafi;
+        value 5;
+        description "Multicast VPN SAFI";
+      }
+
+      enum pseudowire-safi {
+        aos-base-extn:nickname psdosafi;
+        value 6;
+        description "Multi-segment Pseudowire VPN SAFI";
+      }
+
+      enum tunnel-encap-safi {
+        aos-base-extn:nickname encpsafi;
+        value 7;
+        description "Tunnel Encap SAFI";
+      }
+
+      enum mcast-vpls-safi {
+        aos-base-extn:nickname mvplsafi;
+        value 8;
+        description "Multicast Virtual Private LAN Service
+                    (VPLS) SAFI";
+      }
+
+      enum tunnel-safi {
+        aos-base-extn:nickname tunlsafi;
+        value 64;
+        description "Tunnel SAFI";
+      }
+
+      enum vpls-safi {
+        aos-base-extn:nickname vplssafi;
+        value 65;
+        description "Virtual Private LAN Service (VPLS) SAFI";
+      }
+
+      enum mdt-safi {
+        aos-base-extn:nickname mdtsafi;
+        value 66;
+        description "Multicast Distribution Tree (MDT) SAFI";
+      }
+
+      enum v4-over-v6-safi {
+        aos-base-extn:nickname v4v6safi;
+        value 67;
+        description "IPv4 over IPv6 SAFI";
+      }
+
+      enum v6-over-v4-safi {
+        aos-base-extn:nickname v6v4safi;
+        value 68;
+        description "IPv6 over IPv4 SAFI";
+      }
+
+      enum l1-vpn-auto-discovery-safi {
+        aos-base-extn:nickname vpndsafi;
+        value 69;
+        description "Layer-1 VPN Auto Discovery SAFI";
+      }
+
+      enum evpn-safi {
+        aos-base-extn:nickname evpnsafi;
+        value 70;
+        description "Ethernet VPN (EVPN) SAFI";
+      }
+
+      enum bgp-ls-safi {
+        aos-base-extn:nickname bgplsafi;
+        value 71;
+        description "BGP Link-State (BGP-LS) SAFI";
+      }
+
+      enum bgp-ls-vpn-safi {
+        aos-base-extn:nickname bgpvsafi;
+        value 72;
+        description "BGP Link-State (BGP-LS) VPN SAFI";
+      }
+
+      enum sr-te-safi {
+        aos-base-extn:nickname srtesafi;
+        value 73;
+        description "Segment Routing - Traffic Engineering
+                    (SR-TE) SAFI";
+      }
+
+      enum labeled-vpn-safi {
+        aos-base-extn:nickname lvpnsafi;
+        value 128;
+        description "MPLS Labeled VPN SAFI";
+      }
+
+      enum multicast-mpls-vpn-safi {
+        aos-base-extn:nickname mmvnsafi;
+        value 129;
+        description "Multicast for BGP/MPLS IP VPN SAFI";
+      }
+
+      enum route-target-safi {
+        aos-base-extn:nickname rtsafi;
+        value 132;
+        description "Route Target SAFI";
+      }
+
+      enum ipv4-flow-spec-safi {
+        aos-base-extn:nickname iv4fsafi;
+        value 133;
+        description "IPv4 Flow Specification SAFI";
+      }
+
+      enum vpnv4-flow-spec-safi {
+        aos-base-extn:nickname v4flsafi;
+        value 134;
+        description "IPv4 VPN Flow Specification SAFI";
+      }
+
+      enum vpn-auto-discovery-safi {
+        aos-base-extn:nickname vadisafi;
+        value 140;
+        description "VPN Auto-Discovery SAFI";
+      }
+    }
+    description "Enumeration for BGP Subsequent Address
+                Family Identifier (SAFI) - RFC 4760.";
+  }
+}

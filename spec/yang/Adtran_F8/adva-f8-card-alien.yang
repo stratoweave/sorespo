@@ -1,0 +1,23 @@
+module adva-f8-card-alien {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-alien";
+    prefix "f8-card-alien";
+    aos-base-extn:nickname alien;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type";      }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for alien wavelenght container.";
+
+    identity alien-card {
+        aos-base-extn:nickname "alien";
+        aos-base-extn:identity-num 2;
+        base "eq-type:card-type-identity";
+        description "Alien wavelength container Card identity type";
+    }
+}/*** module adva-f8-card-alien ***/ 

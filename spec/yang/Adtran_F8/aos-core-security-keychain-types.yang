@@ -1,0 +1,284 @@
+module aos-core-security-keychain-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-security-keychain-types";
+    prefix "aos-keychain-types";
+    aos-base-extn:nickname keychnty;
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import ietf-yang-types     { prefix "yang"; }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-fm-types   { prefix "fm-types"; }
+
+    organization "ADVA Optical Networking Sp. z o.o.";
+
+    contact
+        "Web:   <http://www.advaoptical.com>
+
+        Editors:  Maciej Lipski (mlipski@advaoptical.com)";
+
+    description     "data type definition used in AOS Core IP OSPF CIM Model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2020-11-16 {
+        description "Add the key expiration alarms";
+    }
+    revision 2020-01-29 {
+        description "Fix the crypto-algorithm-type";
+    }
+    revision 2020-01-17 {
+        description "Initial release of the Keychain management model";
+    }
+
+    identity crypto-algorithm-identity {
+        aos-base-extn:nickname "crptalg";
+        description
+            "Base identity of cryptographic algorithm options.";
+    }
+
+    identity md5 {
+        aos-base-extn:nickname "md5";
+        aos-base-extn:identity-num  1;
+        base crypto-algorithm-identity;
+        description
+            "The MD5 algorithm.";
+    }
+
+    identity cleartext {
+        aos-base-extn:nickname "clrtext";
+        aos-base-extn:identity-num  2;
+        base crypto-algorithm-identity;
+        description
+            "cleartext.";
+    }
+
+    // fm-condition-identity identities
+    identity last-key-in-use {
+        aos-base-extn:nickname "lastkey";
+        aos-base-extn:identity-num 5180;
+        base "fm-types:fm-condition-identity";
+        description "Last key in the key-chain is in use.";
+    }
+
+    identity last-key-expired {
+        aos-base-extn:nickname "keyexprd";
+        aos-base-extn:identity-num 5181;
+        base "fm-types:fm-condition-identity";
+        description "Last key in the key-chain has expired.";
+    }
+
+    identity auth-fm-entity {
+        aos-base-extn:nickname "auth";
+        aos-base-extn:identity-num 6018;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for authentication entity.";
+    }
+
+    typedef crypto-algorithm-type {
+        aos-base-extn:nickname "crptalgt";
+        type identityref {
+            base "crypto-algorithm-identity";
+        }
+    }
+
+    typedef hex-string-or-star-type {
+        aos-base-extn:nickname "hexstrst";
+        type string {
+            pattern '(([0-9a-fA-F]{2}(:[0-9a-fA-F]{2})*)?|\*)';
+        }
+        description "Extension of yang:hex-string.
+            Star is required for netconf-get operation to hide sensitive information.
+            It shall be prohibited in software to use star in configuration.";
+    }
+
+   grouping lifetime {
+      description
+        "Key lifetime specification.";
+      choice lifetime {
+         default "always";
+         description
+            "Options for specifying key accept or send lifetimes";
+         case always {
+            leaf always {
+               aos-base-extn:nickname "always";
+               type empty;
+               description
+               "Indicates key lifetime is always valid.";
+            }
+         }
+         case start-end-time {
+            leaf start-date-time {
+               aos-base-extn:nickname "sttime";
+               type yang:date-and-time;
+               description
+               "Start time.";
+            }
+            choice end-time {
+               default "infinite";
+               description
+               "End-time setting.";
+               case infinite {
+                  leaf no-end-time {
+                     aos-base-extn:nickname "nendtime";
+                     type empty;
+                     description
+                        "Indicates key lifetime end-time is infinite.";
+                  }
+               }
+               case duration {
+                  leaf duration {
+                    aos-base-extn:nickname "duration";
+                     type uint32 {
+                        range "1..2147483646";
+                     }
+                     units "second";
+                     description
+                        "Key lifetime duration, in seconds";
+                  }
+               }
+               case end-date-time {
+                  leaf end-date-time {
+                     aos-base-extn:nickname "endtime";
+                     type yang:date-and-time;
+                     description
+                        "End time.";
+                  }
+               }
+            }
+         }
+      }
+   }
+
+    grouping keychain-group {
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string{
+                length "1..32";
+            }
+            description
+                "Name of the key-chain.";
+        }
+        leaf description {
+            aos-base-extn:nickname "desc";
+            type string;
+            description
+                "A description of the key-chain";
+        }
+        leaf last-modified-timestamp {
+            aos-base-extn:nickname "lstmodtm";
+            type yang:date-and-time;
+            description
+                "Timestamp of the most recent update to the key-chain";
+        }
+        leaf accept-tolerance-duration {
+            aos-base-extn:nickname "duration";
+            type uint32;
+            units "second";
+            default "0";
+            description
+            "Tolerance range, in seconds.";
+        }
+    }
+
+    grouping key-group {
+        leaf key-id {
+            aos-base-extn:nickname "keyid";
+            type uint64{
+                range 0..255;
+            }
+            description
+            "Numeric value uniquely identifying the key";
+        }
+        choice key-lifetime {
+            description
+            "Specify a key's lifetime.";
+            default independent-send-accept-lifetime;
+            case send-and-accept-lifetime {
+                description
+                    "Send and accept key have the same lifetime.";
+                container send-accept-lifetime {
+                    aos-base-extn:nickname "sndalftm";
+                    description
+                    "Single lifetime specification for both
+                        send and accept lifetimes.";
+                    uses lifetime;
+                }
+            }
+            case independent-send-accept-lifetime {
+                description
+                    "Independent send and accept key lifetimes.";
+                container send-lifetime {
+                    aos-base-extn:nickname "sndlftm";
+                    description
+                    "Separate lifetime specification for send
+                        lifetime.";
+                    uses lifetime;
+                }
+                container accept-lifetime {
+                    aos-base-extn:nickname "acptlftm";
+                    description
+                    "Separate lifetime specification for accept
+                        lifetime.";
+                    uses lifetime;
+                }
+            }
+        }
+        leaf crypto-algorithm {
+            aos-base-extn:nickname "crptalgo";
+            type crypto-algorithm-type;
+            mandatory true;
+            description
+                "Cryptographic algorithm associated with key.";
+        }
+        container key-string {
+            aos-base-extn:nickname "keystrtp";
+            description
+                "The key string.";
+            choice key-string-style {
+                description
+                "Key string styles";
+                default keystring;
+                case keystring {
+                    leaf keystring {
+                        aos-base-extn:nickname "keystrng";
+                        type string;
+                        description
+                        "Key string in ASCII format.";
+                    }
+                }
+                case hexadecimal {
+                    leaf hexadecimal-string {
+                        aos-base-extn:nickname "hexstrng";
+                        type hex-string-or-star-type;
+                        description
+                        "Key in hexadecimal string format.  When compared
+                            to ASCII, specification in hexadecimal affords
+                            greater key entropy with the same number of
+                            internal key-string octets.  Additionally, it
+                            discourages usage of well-known words or
+                            numbers.";
+                    }
+                }
+            }
+        }
+        leaf send-lifetime-active {
+            aos-base-extn:nickname "sndlfact";
+            type boolean;
+            config false;
+            description
+            "Indicates if the send lifetime of the
+                key-chain key is currently active.";
+        }
+        leaf accept-lifetime-active {
+            aos-base-extn:nickname "actlfact";
+            type boolean;
+            config false;
+            description
+            "Indicates if the accept lifetime of the
+                key-chain key is currently active.";
+        }
+    }
+
+}/* module aos-core-security-keychain-types */

@@ -1,0 +1,52 @@
+module aos-core-smdmpm-data {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-smdmpm-data";
+    prefix "acor-smdmpm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-eqpm-data        { prefix "eqpm-data"; }
+    import aos-core-pm-data          { prefix "pm-data"; }
+
+    revision 2019-05-28 {
+        description "Initial draft";
+    }
+
+    /* augment */
+    augment /bulk:bulk-data/me-bulk:managed-element/eqpm-data:card {
+        container smdm {
+           presence "PM SMDM node.";
+           list process {
+	       key pid;
+               leaf pid {
+                   type uint32;
+               }
+               uses pm-data:aos-core-pm-data-group;
+           }
+           list cpu {
+	       key index;
+               leaf index {
+                   type uint32;
+               }
+               uses pm-data:aos-core-pm-data-group;
+           }
+           container memory {
+               uses pm-data:aos-core-pm-data-group;
+           }       
+           list disk {
+	       key id;
+               leaf id {
+                   type string;
+               }
+               uses pm-data:aos-core-pm-data-group;
+           }
+           list network-if {
+	       key interface;
+               leaf interface {
+                   type string;
+               }
+               uses pm-data:aos-core-pm-data-group;
+           }
+        }
+    }
+
+} /* end of aos-core-smdmpm-data module */

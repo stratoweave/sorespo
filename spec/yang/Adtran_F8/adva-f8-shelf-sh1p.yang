@@ -1,0 +1,39 @@
+module adva-f8-shelf-sh1p {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-shelf-sh1p";
+   prefix "adva-f8-shelf-sh1p";
+   aos-base-extn:nickname f8sh1p;
+
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+   description       "AOS model for F8 shelf types sh1p.";
+
+   identity shelf-sh1p {
+      aos-base-extn:nickname "sh1p";
+      aos-base-extn:identity-num 26;
+      base "eq-type:shelf-eq-type-identity";
+      description
+         "1HU passive shelf.";
+   }
+
+   identity shelf-sh1p-unmanaged {
+      aos-base-extn:nickname "sh1punm";
+      aos-base-extn:identity-num 28;
+      base "eq-type:shelf-eq-type-identity";
+      description
+         "1HU passive shelf handled as unmanaged shelf.";
+   }
+
+   identity connector-module-9 {
+      aos-base-extn:nickname "cm9";
+      aos-base-extn:identity-num 628;
+      base "eq-type:card-type-identity";
+      description
+         "CM-9 module is integral part of SH1P.
+          But modeled as a (non-replaceable) card.";
+   }
+}

@@ -1,0 +1,463 @@
+module aos-core-cert-mgr {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-cert-mgr";
+    prefix acor-certmgr;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+
+    import aos-core-cert-mgr-types {
+        prefix cert-mgr-types;
+    }
+    import aos-core-common-types {
+        prefix aos-core-common;
+    }
+    import aos-core-managed-element {
+        prefix me;
+    }
+    import aos-core-fm {
+        prefix fm;
+    }
+    import aos-core-event-types {
+        prefix evt-types;
+    }
+
+    organization
+        "Adva Optical Networking";
+    description
+        "AOS Native Yang Core Certificate Management System Model.";
+
+    revision 2022-07-16 {
+        description
+            "Draft model for Certficate Management.";
+        reference
+            "";
+    }
+
+    augment "/me:managed-element/me:security" {
+        container certificate-mgmt {
+            presence "Certificate Management sub-system";
+            action copy-certificate-from {
+                input {
+                    leaf cert-name {
+                        type aos-core-common:key-string-pattern-type;
+                        mandatory false;
+                        description "Base name for imported certificates";
+                    }
+
+                    leaf pkcs-password {
+	                    type string;
+	                    description "It is PKCS #12 envelope password. The password 
+        			                 can be empty.";
+	                }
+
+                    choice file-source {
+                        case remote {
+                            leaf name {
+                                type string;
+                                mandatory true;
+                                description
+                                    "Mandatory PKCS #12 certificate and private key file";
+                            }
+                    
+                            container cert-transfer-params {
+                                uses aos-core-common:file-transfer-params;
+                            }
+                        }
+                        case local {
+                            leaf local-file {
+                                type aos-core-common:file-name-type;
+                                description "Path to a local X509 certificate in PEM or PKCS#12 package file ";
+                            }
+                        }
+                    }
+
+                } /* end of input */
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            action copy-to {
+                input {
+                    leaf certificate-name {
+                        type string;
+                        description "Name of existing certificate";
+                    }
+                    leaf local-file {
+                        type aos-core-common:file-name-type;
+                        description "Name of the destination local file";
+                    }
+
+                } /* end of input */
+            }
+            action generate-self-signed-certificate {
+                input {
+                    leaf name {
+                        type string;
+                        mandatory true;
+                        description
+                            "Generate Self Signed certificate";
+                    }
+                    leaf key-pair {
+                        mandatory true;
+                        type instance-identifier;
+                    }
+		            leaf validity-period {
+                        type cert-mgr-types:key-validity-period-type;
+                        default "1-year";
+                    }
+                    uses cert-mgr-types:certificate-request-group;
+                } /* end of input */
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            action generate-csr-key-pair {
+                input {
+                    leaf id {
+                        type string;
+                        mandatory true;
+                        description
+                            "Key pair id";
+                    }
+                    leaf algorithm {
+                        type cert-mgr-types:key-algorithm-type;
+                        default "rsa";
+                        description
+                            "Key algorithm used to generate key pair";
+                    }
+                    leaf length {
+                        type cert-mgr-types:key-length-type;
+                        default "length-2048";
+                        description
+                            "Key pair id";
+                    }
+                } /* end of input */
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            action remove-csr-key-pair {
+                input {
+                    leaf id {
+                        type string;
+                        mandatory true;
+                        description
+                            "Removes local certificate that was downloaded.";
+                    }
+                } /* end of input */
+            }
+            action remove-certificate {
+                input {
+                    leaf name {
+                        type string;
+                        mandatory true;
+                        description
+                            "Removes local certificate that was downloaded.";
+                    }
+                } /* end of input */
+            }
+            action create-certificate-from-pem {
+                input {
+                    leaf cert-name {
+                        type aos-core-common:key-string-pattern-type;
+                        mandatory false;
+                        description "Name for the imported certificate";
+                    }
+                    leaf certificate {
+                        type string;
+                        mandatory true;
+                        description "Certificate PEM string";
+                    }
+                }
+            }
+            action set-certificate-trust {
+                input {
+                    leaf name {
+                        type string;
+                        mandatory true;
+                        description
+                            "Removes local certificate that was downloaded.";
+                    }
+                    leaf trusted {
+                        type cert-mgr-types:trust-type;
+                        mandatory true;
+                        description
+                            "Set certificate trust.";
+                    }
+                }
+            }
+            action rename-certificate {
+                input {
+                    leaf name {
+                        type string;
+                        mandatory true;
+                        description
+                            "Certificate name";
+                    }
+                    leaf rename {
+                        type string;
+                        description
+                            "New Certificate name.";
+                    }
+                } /* end of input */
+            }
+            action set-pkey-extractable {
+                input {
+                    leaf priv-key {
+                        type string;
+                        mandatory true;
+                        description
+                            "Private key name";
+                    }
+                } /* end of input */
+            }
+            action remove-local-file {
+                input {
+                    leaf source
+                    {
+                        type enumeration {
+                            enum imported{
+                                description "Select to remove local file from imported location";
+                                value 1;
+                            }
+                            enum exported {
+                                description "Select to remove local file from exported location";
+                                value 2;
+                            }
+                        }
+                    }
+                    
+                    choice single-many {
+                        case single {
+                            leaf file-name 
+                            {
+                                type string;
+                                description "Name of the local file to remove";
+                            }
+                        }
+                        case all {
+                            leaf remove-all {
+                                type boolean;
+                                description "Chose to delete all local files";
+                            }
+                        }
+                    }
+                }
+            }
+
+            uses cert-mgr-types:certificate-mgmt-settings-group;
+
+            list certificate {
+                uses cert-mgr-types:certificate-group;
+                uses fm:alarms-and-conditions-group;
+                config false;
+                key "name";
+            }
+            list csr-key-pair {
+                uses cert-mgr-types:csr-key-pair-group;
+                leaf private-key {
+                    type instance-identifier;
+                }
+                config false;
+                key "id";
+            }
+            list certificate-authority {
+                uses cert-mgr-types:certificate-authority-group;
+                key "id";
+                list certificate-signing-request {
+                    uses cert-mgr-types:certificate-signing-request-group;
+                    leaf key-pair {
+                        mandatory true;
+                        type instance-identifier;
+                    }
+                    leaf certificate {
+                        type instance-identifier;
+                        config false;
+                    }
+                    key "id";
+                    container auto-cert-renewal {
+                        presence "Auto certificate renewal.";
+                        uses cert-mgr-types:certificate-auto-renewal-group;
+                        action manual-renewal {
+                            description "Issue certificate renewal certificate request immediately";
+                            output {
+                                uses aos-core-common:async-action-result-group;
+                            }
+                        }
+                    }
+                    action export-csr-to {
+                       input {
+                            choice destination
+                            {
+                                case remote {
+                                    container csr-transfer-params {
+                                        uses aos-core-common:file-transfer-params;
+                                    }
+                                }
+                                case local {
+                                    leaf local-file {
+                                        type aos-core-common:file-name-type;
+                                        description "Name of the destination local file";
+                                    }
+                                }
+                            }
+                       } /* end of input */
+                       output {
+                          uses aos-core-common:async-action-result-group;
+                       }
+                    }
+                    action activate-csr {
+                        description "Activate CSR";
+                        output {
+                            uses aos-core-common:async-action-result-group;
+                        }
+                    }
+		        }
+                container auto-revocation {
+                    presence "Auto certificate revocation.";
+                    uses cert-mgr-types:auto-revocation-group;
+                }
+                container scep {
+                    presence "Auto certificate Enrollment.";
+                    uses cert-mgr-types:scep-group;
+                }
+                action get-ca-cert {
+                    description "Get CA certificate(s)";
+                    output {
+                        uses aos-core-common:async-action-result-group;
+                    }
+                }
+            }
+            list certificate-application {
+                uses cert-mgr-types:certificate-application-group;
+                leaf associated-certificate {
+                    type instance-identifier;
+                }
+                leaf-list certificate-chain {
+                    type instance-identifier;
+                }
+                leaf certificate-signing-request {
+                    type instance-identifier;
+                    config false;
+                }
+                key "application id";
+            }
+            container settings {
+                presence "Certificate Manager settings";
+                uses cert-mgr-types:certificate-mgmt-settings-group;
+            }
+        }
+    }
+
+    /* certificate notifications */
+
+    notification copy-certificate-completed {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification certificate-removed {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification self-signed-certificate-generated {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification csr-key-pair-generated {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification certificate-signing-request-completed {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification certificate-from-pem-created {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification csr-key-pair-removed {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification certificate-trust-changed {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification pkey-set-extractable {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification certificate-renewal-succeed {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+
+    notification certificate-renewal-failed {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description
+                "XPATH of certificate-mgmt";
+        }
+        uses evt-types:common-event-grouping;
+    }
+}

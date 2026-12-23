@@ -1,0 +1,99 @@
+module aos-fsp3000c-dev {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-fsp3000c-dev";
+    yang-version 1.1;
+    prefix aos-fsp3000c-dev;
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-core-facility   { prefix "acor-fac"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-license    { prefix "license"; }
+    //import aos-core-security-keychain    { prefix "security-keychain"; }
+
+  organization " ADVA Optical Networking SE ";
+  contact
+     "Web URL: http://adva.com/
+      E-mail:  msinha@adva.com
+      Postal:  ADVA Optical Networking SE
+        Campus Martinsried
+        Fraunhoferstrasse 9a
+        82152 Martinsried/Munich
+        Germany
+      Phone:   +49 089 89 06 65 0
+      Fax:     +49 089 89 06 65 199 ";
+
+
+    description
+          "This module defines the deviations from the AOS native YANG
+          definitions used by the FSP3000c(F8) product lines.";
+
+    revision "2023-06-02" {
+        description
+            "Initial revision.";
+    }
+
+    // F8 does not allow user configure layer-rate and terminaiton-mode.
+    deviation /me:managed-element/acor-fac:interface/acor-fac:physical-interface/acor-fac:layer-rate
+    {
+        deviate replace {
+          config false;
+        }
+    }
+    deviation /me:managed-element/acor-fac:interface/acor-fac:floating-interface/acor-fac:layer-rate
+    {
+        deviate replace {
+          config false;
+        }
+    }
+    deviation /me:managed-element/acor-fac:interface/acor-fac:logical-interface/acor-fac:layer-rate
+    {
+        deviate replace {
+          config false;
+        }
+    }
+    deviation /me:managed-element/acor-fac:interface/acor-fac:grouped-interface/acor-fac:layer-rate
+    {
+        deviate replace {
+          config false;
+        }
+    }
+    deviation /me:managed-element/acor-fac:interface/acor-fac:physical-interface/acor-fac:termination-mode
+    {
+        deviate replace {
+          config false;
+        }
+    }
+    deviation /me:managed-element/acor-fac:interface/acor-fac:floating-interface/acor-fac:termination-mode
+    {
+        deviate replace {
+          config false;
+        }
+    }
+    deviation /me:managed-element/acor-fac:interface/acor-fac:grouped-interface/acor-fac:termination-mode
+    {
+        deviate replace {
+          config false;
+        }
+    }
+
+    /*
+    deviation "/me:managed-element/me:security/security-keychain:key-chains/security-keychain:keys/security-keychain:key-string/security-keychain:key-string-style/security-keychain:hexadecimal/security-keychain:hexadecimal-string" {
+        deviate replace {
+            type string;
+        }
+    }
+    */
+
+    /** devaiate a couple of licence manager attribtue to config-false **/
+    deviation /me:managed-element/license:lm-system/license:license/license:type
+    {
+        deviate replace {
+            config false;
+        }
+    }
+    deviation /me:managed-element/license:lm-system/license:license/license:granted
+    {
+        deviate replace {
+            config false;
+        }
+    } 
+}

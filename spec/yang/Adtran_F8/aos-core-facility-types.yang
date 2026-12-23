@@ -1,0 +1,2586 @@
+module aos-core-facility-types {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-facility-types";
+   prefix "acor-factt";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import ietf-inet-types      {prefix "inet";}
+   import aos-core-eq-types    {prefix "eq-types";}
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-fm-types   { prefix "fm-types"; }
+   import aos-core-pm-types   { prefix "pm-types"; }
+   import aos-core-common-types { prefix "common-types"; }
+
+
+   aos-base-extn:nickname factypes;
+
+   organization      "Adva Optical Networking";
+
+   description       "AOS Generic physical optical type definitions.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+   revision 2017-01-29 {
+      description
+         "Initial revision.";
+   }
+
+   /* Type Definitions */
+
+   /* Directionality */
+   identity directionality-identity {
+      aos-base-extn:nickname "tpdir";
+      description "AOS base for extending facility directions.";
+      reference "MTNM 3.5";
+   }
+
+   identity direction-na {
+      aos-base-extn:nickname "na";
+      aos-base-extn:identity-num 1;
+      base "directionality-identity";
+      description "Direction is not necessary.";
+      reference "MTNM 3.5";
+   }
+
+   identity direction-bidirectional {
+      aos-base-extn:nickname "bi";
+      aos-base-extn:identity-num 2;
+      base "directionality-identity";
+      description
+      "Source and sink (transmit and receive).";
+      reference "MTNM 3.5";
+   }
+
+   identity direction-source {
+      aos-base-extn:nickname "unitx";
+      aos-base-extn:identity-num 3;
+      base "directionality-identity";
+      description
+      "Source (transmit).";
+      reference "MTNM 3.5";
+   }
+
+   identity direction-sink {
+      aos-base-extn:nickname "unirx";
+      aos-base-extn:identity-num 4;
+      base "directionality-identity";
+      description
+      "Sink (receive)";
+      reference "MTNM 3.5";
+   }
+
+   /*** typedefs of extensible enums  (identityref) ***/
+   typedef directionality-type {
+      aos-base-extn:nickname "tpdir";
+      type identityref {
+         base "directionality-identity";
+      }
+      description
+      "This enumeration data type defines the directionality
+            of an entity.";
+      reference "MTNM 3.5";
+   }
+
+   /* Define extensible enum for layer-identity. It is extended by common
+      facility for PTP layer rates, core ethernet and OTN for CTP layer rates.
+   */
+
+   identity layer-identity {
+      aos-base-extn:nickname "layer";
+      description "AOS base for extending different layers.";
+   }
+
+   identity layer-physical-electrical {
+      aos-base-extn:nickname "elect";
+      aos-base-extn:identity-num 201;
+      base "layer-identity";
+   }
+
+   identity layer-physical-optical {
+      aos-base-extn:nickname "opt";
+      aos-base-extn:identity-num 202;
+      base "layer-identity";
+   }
+
+   identity layer-physical-optical-multilane {
+      aos-base-extn:nickname "optm";
+      aos-base-extn:identity-num 203;
+      base "layer-identity";
+   }
+
+   identity layer-constant-bit-rate {
+      aos-base-extn:nickname "cbr";
+      aos-base-extn:identity-num 204;
+      base "layer-identity";
+   }
+
+   identity layer-rs232 {
+      aos-base-extn:nickname "rs232";
+      aos-base-extn:identity-num 205;
+      base "layer-identity";
+   }
+
+   identity layer-test-interface {
+      aos-base-extn:nickname "tstif";
+      aos-base-extn:identity-num 206;
+      base "layer-identity";
+   }
+
+   identity lr-media-port {
+      aos-base-extn:nickname "mp";
+      aos-base-extn:identity-num 207;
+      base "layer-identity";
+      description "G.807 Media Port layer rate";
+   }
+
+   identity lr-bundle-opt {
+      aos-base-extn:nickname "bundlopt";
+      aos-base-extn:identity-num 208;
+      base "layer-identity";
+      description "Layer rate for bundle entity with opt children";
+   }
+
+   /*** typedefs of extensible enums  (identityref) ***/
+   typedef layer-type {
+      aos-base-extn:nickname "layer";
+      type identityref {
+         base "layer-identity";
+      }
+
+      description "This enumeration data type defines the layer of an entity.";
+   }
+
+   typedef action-ctrl-type {
+       aos-base-extn:nickname "actctl";
+       type enumeration {
+           enum disabled { aos-base-extn:nickname "dsbld"; value 1;}
+           enum enabled  { aos-base-extn:nickname "enbld"; value 2;}
+       }
+       description "enable or disable action.";
+   }
+
+   /* rs232 related typedefs */
+   typedef parity-type {
+       aos-base-extn:nickname "parity";
+        type enumeration {
+            enum nopar {aos-base-extn:nickname nopar;value 1;}
+            enum even  {aos-base-extn:nickname even; value 2;}
+            enum odd   {aos-base-extn:nickname odd;  value 3;}
+            enum mark  {aos-base-extn:nickname mark; value 4;}
+            enum space {aos-base-extn:nickname space;value 5;}
+        }
+        description "check parity used in the data transmitted via serial port.";
+   }
+
+   /* management-access-protection typedefs */
+   typedef access-protection-type {
+      aos-base-extn:nickname "accprott";
+      type enumeration {
+         enum none {
+            aos-base-extn:nickname none;
+            value 1;
+            description "No NE management protection";
+         }
+         enum oos-delete-ctp {
+            aos-base-extn:nickname ctp;
+            value 2;
+            description "NE management protection from deletion/disabling the CTP";
+         }
+         enum oos-delete-associated {
+            aos-base-extn:nickname associat;
+            value 3;
+            description "NE management protection from deletion/disabling the associated terminations";
+         }
+      }
+      description "Protection type used to prevent the NE management cutoff";
+   }
+
+   typedef flow-control-type {
+       aos-base-extn:nickname "flowctrl";
+        type enumeration {
+            enum no       {aos-base-extn:nickname no; value 1;}
+            enum hardware {aos-base-extn:nickname hw; value 2;}
+        }
+        description "specify the process of managing the rate of data
+              transmission on serial port.";
+   }
+
+   /* Port type identity */
+   identity port-identity {
+      aos-base-extn:nickname "portlbl";
+      description "AOS base for extending different port type.";
+   }
+
+   identity client-port {
+      aos-base-extn:nickname "cl";
+      aos-base-extn:identity-num 1;
+      base "port-identity";
+      description "Client Port.";
+   }
+
+   identity network-port {
+      aos-base-extn:nickname "nw";
+      aos-base-extn:identity-num 2;
+      base "port-identity";
+      description "Network Port.";
+   }
+
+   identity generic-port {
+      aos-base-extn:nickname "port";
+      aos-base-extn:identity-num 3;
+      base "port-identity";
+      description "Generic port";
+   }
+
+   identity management-port {
+      aos-base-extn:nickname "mgmt";
+      aos-base-extn:identity-num 4;
+      base "port-identity";
+      description "Management port.";
+   }
+
+   identity serial-port {
+      aos-base-extn:nickname "serial";
+      aos-base-extn:identity-num 6;
+      base "port-identity";
+      description "Serial port.";
+   }
+
+   identity receive-port {
+      aos-base-extn:nickname "prx";
+      aos-base-extn:identity-num 7;
+      base "port-identity";
+      description "Unidirectional receive port";
+   }
+
+   identity transmit-port {
+      aos-base-extn:nickname "ptx";
+      aos-base-extn:identity-num 8;
+      base "port-identity";
+      description "Unidirectional transmit port";
+   }
+
+   identity pilot-signal-port {
+      aos-base-extn:nickname "pilot";
+      aos-base-extn:identity-num 9;
+      base "port-identity";
+      description "Pilot signal port";
+   }
+
+   identity generic-traffic-port {
+      aos-base-extn:nickname "ptrf";
+      aos-base-extn:identity-num 14;
+      base "port-identity";
+      description "Generic port carrying transmission traffic";
+   }
+
+   identity auxiliary-port {
+      aos-base-extn:nickname "aux";
+      aos-base-extn:identity-num 16;
+      base "port-identity";
+      description "Auxiliary port add a signal to an assiciated port";
+   }
+
+   identity monitor-port {
+      aos-base-extn:nickname "mon";
+      aos-base-extn:identity-num 17;
+      base "port-identity";
+      description "Monitor signals from an assiciated port";
+   }
+
+   /*** typedefs of extensible enums  (identityref) ***/
+   typedef port-type {
+      aos-base-extn:nickname "portlbl";
+      type identityref {
+         base "port-identity";
+      }
+
+      description "This enumeration data type defines the port type entity.";
+   }
+
+   /* FEC identity which is used in ethernet and OTN model */
+   identity fec-type-identity {
+      aos-base-extn:nickname "fectid";
+      description "This extensible identity allows for enumerations for
+           fec types.";
+   }
+
+   identity nofec {
+      aos-base-extn:nickname "nofec";
+      aos-base-extn:identity-num 1;
+      base "fec-type-identity";
+      description "FEC is disabled";
+   }
+
+   identity gfec {
+      aos-base-extn:nickname "gfec";
+      aos-base-extn:identity-num 2;
+      base "fec-type-identity";
+      description "FEC as defined by G.709";
+   }
+
+   identity ofec {
+      aos-base-extn:nickname "ofec";
+      aos-base-extn:identity-num 6;
+      base "fec-type-identity";
+      description "OpenROADM open SD-FEC";
+   }
+
+   identity scfec {
+      aos-base-extn:nickname "scfec";
+      aos-base-extn:identity-num 7;
+      base "fec-type-identity";
+      description "Staircase FEC as defined by G.709.2 and IEEE 802.3";
+   }
+
+   identity cfec {
+      aos-base-extn:nickname "cfec";
+      aos-base-extn:identity-num 8;
+      base "fec-type-identity";
+      description "Concatenated FEC: Outer HD SCFEC + Inner SD Hamming code as in OIF 400ZR";
+   }
+
+   typedef fec-type {
+      aos-base-extn:nickname "fectype";
+      type identityref {
+         base "fec-type-identity";
+      }
+      description "This type provides the extensible enumerations for
+           fec-type-identity types.";
+   }
+
+   /* termination-identity */
+   identity termination-identity {
+      aos-base-extn:nickname "termid";
+      description "Enumeration for termination type describing
+           termination, multiplexing, direction and connection
+           status/capabilities.";
+   }
+   identity ni-same-snc {
+      aos-base-extn:nickname "nss";
+      aos-base-extn:identity-num 1;
+      base "termination-identity";
+      description "Non-intrusive monitor, same orientation client containment,
+                   (means that the ctp monitor function reports the adapted
+                    signal terminated by the parent ptp/ctp),
+                    capable of supporting SNC connections." ;
+   }
+   identity term-reverse-snc {
+      aos-base-extn:nickname "trs";
+      aos-base-extn:identity-num 2;
+      base "termination-identity";
+      description "Terminated (means a trail termination function),
+                   reverse orientation client containment, (means
+                   that the monitor function reports the results of the
+                   trail termination facing the SNC),
+                   capable of supporting SNC connections.";
+   }
+   identity ni-same-none {
+      aos-base-extn:nickname "nsn";
+      aos-base-extn:identity-num 3;
+      base "termination-identity";
+      description "Non-intrusive monitor, same orientation client containment,
+                   SNC not supported.";
+   }
+   identity term-same-none {
+      aos-base-extn:nickname "tsn";
+      aos-base-extn:identity-num 4;
+      base "termination-identity";
+      description "Terminated and mapped, (indicate that the signal is the
+                   after a mux/demux function or a low order signal), same
+                   orientation client containment, SNC not supported.";
+   }
+   identity ni-mux-same-snc {
+      aos-base-extn:nickname "nmss";
+      aos-base-extn:identity-num 5;
+      base "termination-identity";
+      description "Non-intrusive monitor, multiplexed (indicates a high order
+                   signal), same orientation client containment,
+                   capable of supporting SNC connections.";
+   }
+
+   identity term-mux-same-none {
+      aos-base-extn:nickname "tmsn";
+      aos-base-extn:identity-num 6;
+      base "termination-identity";
+      description "Terminated, multiplexed, same orientation client
+                   containment, SNC not supported.";
+   }
+
+   identity term-same-snc {
+      aos-base-extn:nickname "tss";
+      aos-base-extn:identity-num 7;
+      base "termination-identity";
+      description "Terminated, same orientation client containment,
+                   capable of supporting SNC connections.";
+   }
+
+   identity term-mux-same-snc {
+      aos-base-extn:nickname "tmss";
+      aos-base-extn:identity-num 8;
+      base "termination-identity";
+      description "Terminated, multiplexed, same orientation client
+                   containment, capable of supporting SNC connections.";
+   }
+
+   typedef termination-type {
+      aos-base-extn:nickname "termtyp";
+      type identityref {
+         base "termination-identity";
+      }
+      description "Termination type, see termination-identity";
+   }
+
+   /* PRBS pattern identity */
+   identity prbs-pattern-identity {
+      aos-base-extn:nickname "prbsptid";
+      description "This extensible identity allows for enumerations for
+           PRBS pattern types.";
+   }
+
+   identity prbs31-inverted {
+      aos-base-extn:nickname "prbs31i";
+      aos-base-extn:identity-num 1;
+      base "prbs-pattern-identity";
+      description "PRBS-31 inverted pattern (ITU-T O.150 5.8)";
+   }
+
+   identity prbs31 {
+      aos-base-extn:nickname "prbs31";
+      aos-base-extn:identity-num 2;
+      base "prbs-pattern-identity";
+      description "PRBS-31 (non-inverted) pattern";
+   }
+
+   typedef prbs-pattern-type {
+      aos-base-extn:nickname "prbspatt";
+      type identityref {
+         base "prbs-pattern-identity";
+      }
+      description "This typedef defines PRBS pattern types.";
+   }
+
+   /* loopback-type identity */
+   identity loopback-type-identity {
+      aos-base-extn:nickname "lpbktid";
+      description "This extensible identity allows for enumerations for
+           loopback types.";
+   }
+
+   identity none {
+      aos-base-extn:nickname "none";
+      aos-base-extn:identity-num 1;
+      base "loopback-type-identity";
+      description "no loopback activate";
+   }
+
+   identity terminal {
+      aos-base-extn:nickname "term";
+      aos-base-extn:identity-num 2;
+      base "loopback-type-identity";
+      description "Terminal loopback";
+   }
+
+   identity facility {
+      aos-base-extn:nickname "fac";
+      aos-base-extn:identity-num 3;
+      base "loopback-type-identity";
+      description "Facility loopback";
+   }
+
+   typedef loopback-type {
+      aos-base-extn:nickname "lpbktype";
+      type identityref {
+         base "loopback-type-identity";
+      }
+      description "This typedef defines Loopback types.";
+   }
+   /* Data type for Forward Transmit Shutdown control feature */
+   typedef fts-ctrl-type {
+       aos-base-extn:nickname "ftstyp";
+       type enumeration {
+           // Turns off the FTS feature (disabled)
+           enum disabled  { aos-base-extn:nickname "dsbld"; value 1;}
+           // FTS action is accomplished immediately when the AI_FTS signal is detected
+           enum immediate { aos-base-extn:nickname "imdt";  value 2;}
+           // Arrival of the AI_FTS signal starts a specified delay, the FTS action is
+           // accomplished after the delay expires
+           enum delay     { aos-base-extn:nickname "delay"; value 3;}
+       }
+       description "Control behavior for the Forward Transmit Shutdown (FTS) feature.";
+   }
+
+   /* media-type definition */
+   typedef media-type {
+       aos-base-extn:nickname "media";
+       type enumeration {
+           enum none       { aos-base-extn:nickname "none"; value 1;}
+           enum auto-media { aos-base-extn:nickname "auto";  value 2;}
+           enum fiber      { aos-base-extn:nickname "fiber"; value 3;}
+           enum copper-sfp { aos-base-extn:nickname "copersfp"; value 4;}
+           enum copper     { aos-base-extn:nickname "copper"; value 5;}
+       }
+       description "Physical media type definition.";
+   }
+
+   /* phy-rate-type definition */
+   typedef phy-rate-type {
+       aos-base-extn:nickname "phyrate";
+       type enumeration {
+           enum none             { aos-base-extn:nickname "none"; value 1;}
+           enum 10gbe-fiber      { aos-base-extn:nickname "fiber"; value 2;}
+           enum 10gbe-copper-sfp { aos-base-extn:nickname "10gsfp";  value 3;}
+           enum 10gbe-copper     { aos-base-extn:nickname "10gcoper";  value 4;}
+       }
+       description "Rate supported on detected Physical media.";
+   }
+
+   /* FEC types */
+   grouping  fec-configuration-group {
+      leaf fec-type {
+         aos-base-extn:nickname "fec";
+         type fec-type;
+         default nofec;/* equipment capability may provide an alternate value */
+         description "Defines the transmit or receive FEC type or both.";
+      }
+   }/* end of fec-configuration-group */
+
+   grouping opt-lane-power-spec-group {
+      leaf opt-power-rx-min {
+         aos-base-extn:nickname "oprmin";
+         type int32;
+         units "dBm/10";
+         description "Opt. power receive min specified for port.";
+      }
+      leaf opt-power-rx-max {
+         aos-base-extn:nickname "oprmax";
+         type int32;
+         units "dBm/10";
+         description "Opt. power receive max specified for port.";
+      }
+      leaf opt-power-tx-min {
+         aos-base-extn:nickname "optmin";
+         type int32;
+         units "dBm/10";
+         description "Opt. power transmit min specified for port.";
+      }
+      leaf opt-power-tx-max {
+         aos-base-extn:nickname "optmax";
+         type int32;
+         units "dBm/10";
+         description "Opt. power transmit max specified for port.";
+      }
+   }
+
+   identity comm-channel-usage-identity {
+      aos-base-extn:nickname "cmchusid";
+   }
+
+   identity dcn {
+      aos-base-extn:nickname "dcn";
+      aos-base-extn:identity-num 1;
+      base "comm-channel-usage-identity";
+      description "Comm channel used for DCN.";
+   }
+
+   identity crypto {
+      aos-base-extn:nickname "crypto";
+      aos-base-extn:identity-num 2;
+      base "comm-channel-usage-identity";
+      description
+         "Comm channel used for encryption engine communication
+          (e.g. key exchange).";
+   }
+
+   typedef comm-channel-usage-type {
+      aos-base-extn:nickname "cmchust";
+      type identityref {
+         base "comm-channel-usage-identity";
+      }
+      description
+         "For definition of a usage for a communication channel like GCC.";
+   }
+
+
+   /*
+      The cbr-signal-type defines different signals that can
+      be handled agnostically as cbr.
+   */
+   typedef cbr-signal-type {
+      aos-base-extn:nickname "cbrclt";
+      type enumeration {
+         // Unknown type of cbr
+         enum unknown           { aos-base-extn:nickname unknown; value 1;}
+         // 4GFC, data rate 4,250,000,000 bits/sec
+         enum fibrechannel-4g   { aos-base-extn:nickname fc4g;    value 2;}
+         // 8GFC, data rate 8,500,000,000 bits/sec
+         enum fibrechannel-8g   { aos-base-extn:nickname fc8g;    value 3;}
+         // 16GFC, data rate 14,025,000,000 bits/sec
+         enum fibrechannel-16g  { aos-base-extn:nickname fc16g;   value 4;}
+         // 32GFC, data rate 28,050,000,000 bits/sec
+         enum fibrechannel-32g  { aos-base-extn:nickname fc32g;   value 5;}
+         // 64GFC, data rate 56,100,000,000 bits/sec
+         enum fibrechannel-64g  { aos-base-extn:nickname fc64g;   value 12;}
+         // 128GFC, data rate 112,200,000,000 bits/sec
+         enum fibrechannel-128g { aos-base-extn:nickname fc128g;  value 6;}
+         // 25GE, data rate 25,781,250,000 bits/sec
+         enum ethernet-25g      { aos-base-extn:nickname eth25g;  value 7;}
+         // 40GE, data rate 41,250,000,000 bits/sec
+         enum ethernet-40g      { aos-base-extn:nickname eth40g;  value 8;}
+         // 50GE, data rate for ODUflex mapping (G.709, 17.13): 51,562,500,000 bits/sec
+         enum ethernet-50g      { aos-base-extn:nickname eth50g; value 10;}
+         // 200GE, data rate for ODUflex mapping (G.709, 17.13): 206,250,000,000 bits/sec
+         enum ethernet-200g     { aos-base-extn:nickname eth200g; value 11;}
+         // 400GE, data rate for ODUflex mapping (G.709, 17.13): 412,500,000,000 bits/sec
+         enum ethernet-400g     { aos-base-extn:nickname eth400g; value 9;}
+         // ethernet 1G, data rate 1,250,000,000 bits/sec
+         enum ethernet-1g       { aos-base-extn:nickname eth1g; value 13;}
+         // ethernet 10G, data rate 10,312,500,000 bits/sec
+         enum ethernet-10g       { aos-base-extn:nickname eth10g; value 14;}
+         // ethernet 10groce, data rate 10,312,500,000 bits/sec
+         enum ethernet-10groce   { aos-base-extn:nickname 10groce; value 15;}
+         // ethernet 10gcelr, data rate 10,312,500,000 bits/sec
+         enum ethernet-10gcelr   { aos-base-extn:nickname 10gcelr; value 16;}
+         // ethernet 25groce, data rate 25,781,250,000 bits/sec
+         enum ethernet-25groce   { aos-base-extn:nickname 25groce; value 17;}
+         // ethernet 25gcelr, data rate 25,781,250,000 bits/sec
+         enum ethernet-25gcelr   { aos-base-extn:nickname 25gcelr; value 18;}
+      }
+      description
+         "Types of CBR signals.";
+   }
+
+   /* connection-state-type  for ctp and gtp */
+   typedef connection-state-type {
+       aos-base-extn:nickname "constat";
+        type enumeration {
+            enum connectable    {aos-base-extn:nickname contbl; value 1;}
+            enum connected      {aos-base-extn:nickname conctd; value 2;}
+            enum unconnectable  {aos-base-extn:nickname uncontb; value 3;}
+            enum gtpconnectable {aos-base-extn:nickname gtpcontb; value 4;}
+            enum gtpconnected   {aos-base-extn:nickname gtpcontd; value 5;}
+        }
+        description "adding ctp to a or z-end of snc is allowed only if
+              connection state of ctp is connectable.
+              Changing termination-mode from ni-same-snc to term-mux-same-none
+              requires it to be connectable and will change it to unconnectable.
+              In order words, this operation is not allowed when ctp is already
+              in connected or part of gtp. For bundled SNCs, SNC end-points
+              must be gtp.";
+   }
+
+   // fm-condition-identity identities
+   identity loss-of-sync {
+      aos-base-extn:nickname "losync";
+      aos-base-extn:identity-num 308;
+      base "fm-types:fm-condition-identity";
+      description "detection of a loss of character synchronization.";
+   }
+
+   identity rx-server-signal-fail {
+      aos-base-extn:nickname "rxssf";
+      aos-base-extn:identity-num 319;
+      base "fm-types:fm-condition-identity";
+      description "detection of SSF in rx direction.";
+   }
+
+   identity tx-server-signal-fail {
+      aos-base-extn:nickname "txssf";
+      aos-base-extn:identity-num 320;
+      base "fm-types:fm-condition-identity";
+      description "detection of SSF in tx direction.";
+   }
+
+   identity degraded-signal {
+      aos-base-extn:nickname "deg";
+      aos-base-extn:identity-num 805;
+      base "fm-types:fm-condition-identity";
+      description
+         "A degraded signal condition (cDEG) shall be detected if the
+          equivalent BER exceeds a preset threshold. The degraded
+          signal defect shall be cleared when the equivalent BER is
+          better than a preset hysterisis threshold.";
+   }
+
+   identity loss-of-frame {
+      aos-base-extn:nickname "lof";
+      aos-base-extn:identity-num 810;
+      base "fm-types:fm-condition-identity";
+      description
+         "If the frame alignment process is in the out-of-frame (OOF)
+          state for 3 ms, dLOF shall be declared. To provide for the
+          case of intermittent OOFs, the integrating timer shall not
+          be reset to zero until an in-frame (IF) condition persists
+          continuously for 3 ms. dLOF shall be cleared when the IF
+          state persists continuously for 3 ms.";
+   }
+
+   identity remote-defect-indication {
+      aos-base-extn:nickname "rdi";
+      aos-base-extn:identity-num 553;
+      base "fm-types:fm-condition-identity";
+      description
+         "RDI is used to return an indication to the transmit end
+          that the receive end has detected an incoming defect.";
+   }
+
+   identity server-signal-fail {
+      aos-base-extn:nickname "ssf";
+      aos-base-extn:identity-num 820;
+      base "fm-types:fm-condition-identity";
+      description
+         "The Server Signal Fail (cSSF) condition is received by the
+          sink function at each layer from its server layer. Each
+          server generates SSF to its client layers as a result of
+          signal supervision that reports a signal failure at the
+          server layer.";
+   }
+
+   identity server-signal-fail-payload {
+      aos-base-extn:nickname "ssfp";
+      aos-base-extn:identity-num 821;
+      base "fm-types:fm-condition-identity";
+      description
+         "The Server Signal Fail payload (cSSF-P) condition is received
+          by the sink function at each layer from its server layer.
+          A server generates SSF-P to its client layers as a result
+          of payload signal supervision that reports a signal failure
+          at the server layer.
+          The cSSF-P condition is reported when the server payload
+          signal has failed and overhead signal continues to be present.";
+   }
+
+   identity server-signal-fail-overhead {
+      aos-base-extn:nickname "ssfo";
+      aos-base-extn:identity-num 822;
+      base "fm-types:fm-condition-identity";
+      description
+         "The Server Signal Fail overhead (cSSF-O) condition is received
+          by the sink function at each layer from its server layer.
+          A server generates SSF-O to its client layers as a result
+          of overhead signal supervision that reports a signal failure
+          at the server layer.
+          The cSSF-O condition is reported when the server overhead
+          signal has failed and payload signal continues to be present.";
+   }
+
+   identity trail-signal-fail { //depreciated should not be used
+      aos-base-extn:nickname "tsf";
+      aos-base-extn:identity-num 823;
+      base "fm-types:fm-condition-identity";
+      description
+         "The cTSF condition is raised in response to defects in the
+          adaptation function. The AOS model merges the trail termination
+          and adaptation functions into singular entities.";
+   }
+
+   identity trail-signal-fail-payload { //depreciated, should not be used
+      aos-base-extn:nickname "tsfp";
+      aos-base-extn:identity-num 824;
+      base "fm-types:fm-condition-identity";
+      description
+         "The cTSF-P condition is raised in response to defects related to
+          the payload in the adaptation function. The AOS model merges the
+          trail termination and adaptation functions into singular entities.";
+   }
+
+   identity trail-signal-fail-overhead {  //depreciated, should not be used
+      aos-base-extn:nickname "tsfo";
+      aos-base-extn:identity-num 825;
+      base "fm-types:fm-condition-identity";
+      description
+         "The cTSF-O condition is raised in response to defects related to
+          the overhead in the adaptation function. The AOS model merges the
+          trail termination and adaptation functions into singular entities.";
+   }
+
+   identity trail-trace-identifier-mismatch {
+      aos-base-extn:nickname "tim";
+      aos-base-extn:identity-num 826;
+      base "fm-types:fm-condition-identity";
+      description
+         "Trail trace Identifier Mismatch (cTIM) condition reports
+          connectivity supervision failure when the expected TTI string
+          does not match the acquired TTI string. The TIM defect detection
+          might be conttrolled via a TIM detection mode attribute.";
+   }
+
+   identity tx-alarm-indication-signal {
+      aos-base-extn:nickname "txais";
+      aos-base-extn:identity-num 827;
+      base "fm-types:fm-condition-identity";
+      description
+         "Tx-AIS condition reports detection of some type of AIS within a
+          constant bit rate signal in transmit direction.";
+   }
+
+   identity local-oscillator-fail {
+      aos-base-extn:nickname "lofail";
+      aos-base-extn:identity-num 226;
+      base "fm-types:fm-condition-identity";
+      description "Local Oscillator failure.";
+   }
+
+   identity optical-input-power-too-high {
+      aos-base-extn:nickname "oiptohi";
+      aos-base-extn:identity-num 248;
+      base "fm-types:fm-condition-identity";
+      description "Optical input power is too high.";
+   }
+
+   // fm-condition-identity identities for PM TCAs as standing conditions
+   // Nickname convention is 't' + montypename + 'h'/'l' for high or low
+   // threshold crossing conditions
+   identity local-oscillator-temperature-hi {
+      aos-base-extn:nickname "lotmph";
+      aos-base-extn:identity-num 227;
+      base "fm-types:fm-condition-identity";
+      description
+          "Defect raised when local oscillator laser temperature is too high.
+           Note: If local oscillator laser temperature is monitored via PM
+           there is a condition tca-lo-temperature-hi with pratically the same
+           meaning.";
+   }
+
+   identity local-oscillator-temperature-lo {
+      aos-base-extn:nickname "lotmpl";
+      aos-base-extn:identity-num 228;
+      base "fm-types:fm-condition-identity";
+      description
+          "Defect raised when local oscillator laser temperature is too low.
+           Note: If local oscillator laser temperature is monitored via PM
+           there is a condition tca-lo-temperature-ho with pratically the same
+           meaning.";
+   }
+
+   identity local-oscillator-bias-cur-abnormal {
+      aos-base-extn:nickname "locanr";
+      aos-base-extn:identity-num 229;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported for receiver laser coherent optics";
+   }
+
+   identity tca-opt-local-oscillator-bias-cur-hi {
+      aos-base-extn:nickname "tlobch";
+      aos-base-extn:identity-num 232;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-local-oscillator-temperature-lo {
+      aos-base-extn:nickname "tlotmpl";
+      aos-base-extn:identity-num 233;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-local-oscillator-temperature-hi {
+      aos-base-extn:nickname "tlotmph";
+      aos-base-extn:identity-num 234;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-background-block-errors-hi {
+      aos-base-extn:nickname "tbbeh";
+      aos-base-extn:identity-num 2806;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-errored-second-hi {
+      aos-base-extn:nickname "tesh";
+      aos-base-extn:identity-num 2804;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-severely-errored-second-hi {
+      aos-base-extn:nickname "tsesh";
+      aos-base-extn:identity-num 2805;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-unavailable-seconds-hi {
+      aos-base-extn:nickname "tuash";
+      aos-base-extn:identity-num 2803;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-ses-payload-hi {
+      aos-base-extn:nickname "tsesph";
+      aos-base-extn:identity-num 2836;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-ses-overhead-hi {
+      aos-base-extn:nickname "tsesoh";
+      aos-base-extn:identity-num 2837;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-uas-payload-hi {
+      aos-base-extn:nickname "tuasph";
+      aos-base-extn:identity-num 2838;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-uas-overhead-hi {
+      aos-base-extn:nickname "tuasoh";
+      aos-base-extn:identity-num 2839;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-fec-corrected-errors-hi {
+      aos-base-extn:nickname "tcorrerh";
+      aos-base-extn:identity-num 5335;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity all-lanes-summary-outage {
+      aos-base-extn:nickname "also";
+      aos-base-extn:identity-num 5257;
+      base "fm-types:fm-condition-identity";
+      description
+         "Individual lane defects for los, lol, loc and lsrfail are reported as
+          a summary alarm by the optm. The “also” alarm is a not reported (nr)
+          condition for the lane entities (optl) that drive the proper
+          operation state (oper) and secondary service state (sst) values
+          to out/sgeo. Each lane supports the optm and the other lanes as well.
+          When one lane is reporting an operation state of out, all are
+          out/sgeo. The individual conditions for the lanes are not relevant
+          because the repair operation is the same for all: either clean the
+          MPO connector to the plug or replace the plug.";
+   }
+
+   // pm-monitored-identity-type identities
+   identity coding-violation {
+      aos-base-extn:nickname "cv";
+      aos-base-extn:identity-num 301;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Coding violation count e.g. in Ethernet PCS layer.";
+   }
+
+   identity disparity-error {
+      aos-base-extn:nickname "diserr";
+      aos-base-extn:identity-num 302;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Disparity error count e.g. in Ethernet PCS layer.";
+   }
+
+   identity rx-errored-second {
+      aos-base-extn:nickname "rxes";
+      aos-base-extn:identity-num 339;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Number of errored seconds detected in Rx/Ingress direction.";
+   }
+
+   identity tx-errored-second {
+      aos-base-extn:nickname "txes";
+      aos-base-extn:identity-num 340;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Number of errored seconds detected in Tx/Egress direction.";
+   }
+
+   identity unavailable-seconds {
+      aos-base-extn:nickname "uas";
+      aos-base-extn:identity-num 803;
+      base "pm-types:pm-monitored-identity-type";
+      description "Unavailable seconds.";
+   }
+
+   identity errored-second {
+      aos-base-extn:nickname "es";
+      aos-base-extn:identity-num 804;
+      base "pm-types:pm-monitored-identity-type";
+      description "Count of the number of defect seconds.";
+   }
+
+   identity severely-errored-second {
+      aos-base-extn:nickname "ses";
+      aos-base-extn:identity-num 805;
+      base "pm-types:pm-monitored-identity-type";
+      description "Count of the number of severely defect seconds.";
+   }
+
+   identity background-block-errors {
+      aos-base-extn:nickname "bbe";
+      aos-base-extn:identity-num 806;
+      base "pm-types:pm-monitored-identity-type";
+      description "Count of the number of background block errors.";
+   }
+
+   identity severely-errored-second-payload {
+      aos-base-extn:nickname "sesp";
+      aos-base-extn:identity-num 836;
+      base "pm-types:pm-monitored-identity-type";
+      description "Count of the number of ses in payload.";
+   }
+
+   identity severely-errored-second-overhead {
+      aos-base-extn:nickname "seso";
+      aos-base-extn:identity-num 837;
+      base "pm-types:pm-monitored-identity-type";
+      description "Count of the number of ses in overhead.";
+   }
+
+   identity unavailable-seconds-payload {
+      aos-base-extn:nickname "uasp";
+      aos-base-extn:identity-num 838;
+      base "pm-types:pm-monitored-identity-type";
+      description "Unavailable seconds is payload";
+   }
+
+   identity unavailable-seconds-overhead {
+      aos-base-extn:nickname "uaso";
+      aos-base-extn:identity-num 839;
+      base "pm-types:pm-monitored-identity-type";
+      description "Unavailable seconds in overhead";
+   }
+
+   identity opt-local-oscillator-bias-cur {
+        aos-base-extn:nickname "lobc";
+        aos-base-extn:identity-num 221;
+        base "pm-types:pm-monitored-identity-type";
+        description "Optical Laser Bias current.";
+    }
+
+   identity local-oscillator-temperature {
+        aos-base-extn:nickname "lotmp";
+        aos-base-extn:identity-num 222;
+        base "pm-types:pm-monitored-identity-type";
+        description "Local oscillator laser temperature too high.";
+    }
+
+   // The following identities are not exposed in pm-profiles but
+   // just used to retrieve raw data to compute other montypes
+   identity errored-blocks {
+      aos-base-extn:nickname "eb";
+      aos-base-extn:identity-num 823;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Internal counter used to compute other montypes:
+          number of errored blocks.";
+   }
+
+   identity defect-second {
+      aos-base-extn:nickname "ds";
+      aos-base-extn:identity-num 824;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Internal counter used to compute other montypes bbe, es, ses:
+          1 if last second had defect, otherwise 0.";
+   }
+
+   identity defect-second-payload  {
+      aos-base-extn:nickname "dsp";
+      aos-base-extn:identity-num 801;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Internal montype to derive e.g. sesp (SES-P) on payload signal.
+          1 if last second had defect, otherwise 0.";
+   }
+
+   identity defect-second-overhead  {
+      aos-base-extn:nickname "dso";
+      aos-base-extn:identity-num 802;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Internal montype to derive e.g. seso (SES-O) on overhead signal.
+          1 if last second had defect, otherwise 0.";
+   }
+
+   identity ses-threshold {
+      aos-base-extn:nickname "sesthr";
+      aos-base-extn:identity-num 825;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Internal threshold used to compute other montypes: used to
+          retrieve information from other app (e.g. otn or sdh-sonet).";
+   }
+
+   identity server-signal-adjustment  {
+      aos-base-extn:nickname "ssa";
+      aos-base-extn:identity-num 18681;
+      base "fm-types:fm-condition-identity";
+      description "adjust-process (nsa, na) condition is raised on both the OMS
+         and the OTSiA in RD32RS, depending on which entity the power
+         adjustment request was issued. However, if the power adjustment is
+         initiated at the oms, the adjust-process standing condition should be
+         raised only on the OMS.  To prevent raising of the same condition at
+         otsia an internal signal assa is sent from the OMS to the upper layer
+         OTSiA. At the OTSiA layer, when assa is received, there would be a
+         correlation rule to generate ssa condition(s) on otsia that is NR.";
+   }
+
+   // PM monitored entity extensible enum
+   /* phys-pm-monitored-entity PM entity type identity */
+   identity phys-pm-monitored-entity {
+        aos-base-extn:nickname "opt";
+        aos-base-extn:identity-num 211;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "Extending base enum defined in Core PM for single Lane
+             Optical Phy PM entity.";
+   }
+
+   /* physm-pm-monitored-entity PM entity type identity */
+   identity physm-pm-monitored-entity {
+        aos-base-extn:nickname "optm";
+        aos-base-extn:identity-num 212;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "Extending base enum defined in Core PM for Multi-Lane
+             Optical Phy PM entity.";
+   }
+
+   /* optl-pm-monitored-entity PM entity type per lane */
+   identity optl-pm-monitored-entity {
+        aos-base-extn:nickname "optl";
+        aos-base-extn:identity-num 213;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "Extending base enum defined in Core PM for each lane
+             Optical Phy PM entity.";
+   }
+
+   identity prbs-mon-pm-monitored-entity {
+        aos-base-extn:nickname "prbsmn";
+        aos-base-extn:identity-num 214;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "Extending base enum defined in Core PM for PRBS.";
+   }
+
+   identity bundle-pm-monitored-entity {
+        aos-base-extn:nickname "bundle";
+        aos-base-extn:identity-num 830;
+        base "pm-types:pm-monitored-entity-identity-type";
+        description "Extending base enum defined in Core PM for bundle entity.";
+   }
+
+   /* phys-pm-monitored-entity/optl-pm-monitored-entity -
+        supports same mon-type. The only different is physm-opt MOT supports
+        below PM montype per lane as well aggregate
+   */
+    identity opt-rcv-pwr {
+        aos-base-extn:nickname "opr";
+        aos-base-extn:identity-num 211;
+        base "pm-types:pm-monitored-identity-type";
+        description "Receive Optical Power.";
+    }
+
+    identity opt-rcv-pwr-lo {
+        aos-base-extn:nickname "oprl";
+        aos-base-extn:identity-num 212;
+        base "pm-types:pm-monitored-identity-type";
+        description "Lowest opr in mon interval.";
+    }
+
+    identity opt-rcv-pwr-mean {
+        aos-base-extn:nickname "oprm";
+        aos-base-extn:identity-num 216;
+        base "pm-types:pm-monitored-identity-type";
+        description "Mean opr in mon interval.";
+    }
+
+    identity opt-rcv-pwr-hi {
+        aos-base-extn:nickname "oprh";
+        aos-base-extn:identity-num 213;
+        base "pm-types:pm-monitored-identity-type";
+        description "Highest opr in mon interval.";
+    }
+
+    identity opt-rcv-pwr-lo-timestamp {
+        aos-base-extn:nickname "oprlts";
+        aos-base-extn:identity-num 10225;
+        base "pm-types:pm-monitored-identity-type";
+        description "Timestamp of the lowest opr in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-rcv-pwr-hi-timestamp {
+        aos-base-extn:nickname "oprhts";
+        aos-base-extn:identity-num 10226;
+        base "pm-types:pm-monitored-identity-type";
+        description "Timestamp of the highest opr in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-rcv-pwr-lo-fine-grain {
+        aos-base-extn:nickname "oprlf";
+        aos-base-extn:identity-num 10215;
+        base "pm-types:pm-monitored-identity-type";
+        description "Lowest opr in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-rcv-pwr-hi-fine-grain {
+        aos-base-extn:nickname "oprhf";
+        aos-base-extn:identity-num 10216;
+        base "pm-types:pm-monitored-identity-type";
+        description "Highest opr in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-rcv-pwr-lo-fine-grain-timestamp {
+        aos-base-extn:nickname "oprlfts";
+        aos-base-extn:identity-num 10181;
+        base "pm-types:pm-monitored-identity-type";
+        description "Timestamp of the lowest opr in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-rcv-pwr-hi-fine-grain-timestamp {
+        aos-base-extn:nickname "oprhfts";
+        aos-base-extn:identity-num 10182;
+        base "pm-types:pm-monitored-identity-type";
+        description "Timestamp of the highest opr in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-trmt-pwr {
+        aos-base-extn:nickname "opt";
+        aos-base-extn:identity-num 214;
+        base "pm-types:pm-monitored-identity-type";
+        description "Transmit Optical Power.";
+    }
+
+    identity opt-trmt-pwr-lo {
+        aos-base-extn:nickname "optl";
+        aos-base-extn:identity-num 217;
+        base "pm-types:pm-monitored-identity-type";
+        description "Lowest opt in mon interval.";
+    }
+
+    identity opt-trmt-pwr-mean {
+        aos-base-extn:nickname "optm";
+        aos-base-extn:identity-num 218;
+        base "pm-types:pm-monitored-identity-type";
+        description "Mean opt in mon interval.";
+    }
+
+    identity opt-trmt-pwr-hi {
+        aos-base-extn:nickname "opth";
+        aos-base-extn:identity-num 219;
+        base "pm-types:pm-monitored-identity-type";
+        description "Highest opt in mon interval.";
+    }
+
+    identity opt-trmt-pwr-lo-timestamp {
+        aos-base-extn:nickname "optlts";
+        aos-base-extn:identity-num 10227;
+        base "pm-types:pm-monitored-identity-type";
+        description "Timestamp of the lowest opt in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-trmt-pwr-hi-timestamp {
+        aos-base-extn:nickname "opthts";
+        aos-base-extn:identity-num 10228;
+        base "pm-types:pm-monitored-identity-type";
+        description "Timestamp of the highest opt in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-trmt-pwr-lo-fine-grain {
+        aos-base-extn:nickname "optlf";
+        aos-base-extn:identity-num 10213;
+        base "pm-types:pm-monitored-identity-type";
+        description "Lowest opt in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-trmt-pwr-hi-fine-grain {
+        aos-base-extn:nickname "opthf";
+        aos-base-extn:identity-num 10214;
+        base "pm-types:pm-monitored-identity-type";
+        description "Highest opt in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-trmt-pwr-lo-fine-grain-timestamp {
+        aos-base-extn:nickname "optlfts";
+        aos-base-extn:identity-num 10183;
+        base "pm-types:pm-monitored-identity-type";
+        description "Timestamp of the lowest opt in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-trmt-pwr-hi-fine-grain-timestamp {
+        aos-base-extn:nickname "opthfts";
+        aos-base-extn:identity-num 10184;
+        base "pm-types:pm-monitored-identity-type";
+        description "Timestamp of the highest opt in mon interval based on sub-second sampling rate.";
+    }
+
+    identity opt-laser-bias-cur {
+        aos-base-extn:nickname "lbc";
+        aos-base-extn:identity-num 215;
+        base "pm-types:pm-monitored-identity-type";
+        description "Optical Laser Bias current.";
+    }
+
+    identity optical-amplifier-pump-bias-too-high {
+        aos-base-extn:nickname "oapbth";
+        aos-base-extn:identity-num 249;
+        base "pm-types:pm-monitored-identity-type";
+        description "Optical amplifier pump bias is too high.";
+    }
+
+    identity optical-amplifier-pump-bias-too-low {
+        aos-base-extn:nickname "oapbtl";
+        aos-base-extn:identity-num 250;
+        base "pm-types:pm-monitored-identity-type";
+        description "Optical amplifier pump bias is too low.";
+    }
+
+    identity laser-temperature {
+        aos-base-extn:nickname "lsrtmp";
+        aos-base-extn:identity-num 220;
+        base "pm-types:pm-monitored-identity-type";
+        description "Laser temperature too high.";
+    }
+
+    identity fec-corrected-errors {
+        aos-base-extn:nickname "correrr";
+        aos-base-extn:identity-num 807;
+        base "pm-types:pm-monitored-identity-type";
+        description "Count of the number of errors that were corrected
+           by the FEC process";
+    }
+
+    identity fec-uncorrected-blocks {
+        aos-base-extn:nickname "fecucb";
+        aos-base-extn:identity-num 808;
+        base "pm-types:pm-monitored-identity-type";
+        description "Count of the number of blocks containing uncorrected
+           errors.";
+    }
+
+    identity fec-ber {
+        aos-base-extn:nickname "fecber";
+        aos-base-extn:identity-num 809;
+        base "pm-types:pm-monitored-identity-type";
+        description "FEC BER is calculated based on corrected FEC error.
+           The fecber gauge PM value should return the FEC BER calculated
+           over the last second.";
+    }
+
+    identity fec-ber-mean {
+        aos-base-extn:nickname "fecberm";
+        aos-base-extn:identity-num 819;
+        base "pm-types:pm-monitored-identity-type";
+        description "FEC BER mean in mon interval.";
+    }
+
+    identity prbs-ber {
+        aos-base-extn:nickname "prbsber";
+        aos-base-extn:identity-num 810;
+        base "pm-types:pm-monitored-identity-type";
+        description "PRBS BER is calculated based on detected bit errors
+           on the expected PRBS pattern.";
+    }
+
+    identity prbs-ber-mean {
+        aos-base-extn:nickname "prbsberm";
+        aos-base-extn:identity-num 811;
+        base "pm-types:pm-monitored-identity-type";
+        description "Mean prbs-ber in mon interval. Set to 1 when pattern
+            acquisition fails, reset after re-acquisition.";
+    }
+
+    identity prbs-ber-hi {
+        aos-base-extn:nickname "prbsberh";
+        aos-base-extn:identity-num 812;
+        base "pm-types:pm-monitored-identity-type";
+        description "Highest prbs-ber in mon interval. When pattern
+            acquisition fails, prbs-ber-hi is not changed (freezes).";
+    }
+
+    identity test-seq-error {
+        aos-base-extn:nickname "tstsqerr";
+        aos-base-extn:identity-num 813;
+        base "pm-types:pm-monitored-identity-type";
+        description "Count of bit errors in the received pattern.";
+    }
+
+    identity start-time {
+        aos-base-extn:nickname "starttm";
+        aos-base-extn:identity-num 814;
+        base "pm-types:pm-monitored-identity-type";
+        description "Time when test started or was reset by user.";
+    }
+
+    identity elapsed-time {
+        aos-base-extn:nickname "elapstm";
+        aos-base-extn:identity-num 815;
+        base "pm-types:pm-monitored-identity-type";
+        description "Time elapsed since start-time in seconds.";
+    }
+
+    identity err-free-time {
+        aos-base-extn:nickname "errfrtm";
+        aos-base-extn:identity-num 816;
+        base "pm-types:pm-monitored-identity-type";
+        description "Count of seconds since pattern was acquired and
+            last pattern bit error was detected.
+            Reset when on loss of pattern or pattern bit error.";
+    }
+
+    identity prbs-detection-enabled {
+        aos-base-extn:nickname "prbdeten";
+        aos-base-extn:identity-num 817;
+        base "pm-types:pm-monitored-identity-type";
+        description "Internal counter: 1 if prbs-detection is enabled,
+            otherwise 0.";
+    }
+
+   // FM monitored entity extensible enum
+   identity bundle-fm-entity {
+        aos-base-extn:nickname "bundle";
+        aos-base-extn:identity-num 210;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM bundle entity.";
+   }
+   /* ptp traits FM entity type identities */
+   identity phys-fm-entity {
+        aos-base-extn:nickname "opt";
+        aos-base-extn:identity-num 211;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for single Lane
+             Optical Phy entity.";
+   }
+
+   identity optl-fm-entity {
+        aos-base-extn:nickname "optl";
+        aos-base-extn:identity-num 212;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for each lane
+             in Optical Lane entity.";
+   }
+
+   identity physm-fm-entity {
+        aos-base-extn:nickname "optm";
+        aos-base-extn:identity-num 213;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for aggregate
+             condition of all lanes reported at in Optical Physm entity.";
+   }
+
+   identity elect-fm-entity {
+        aos-base-extn:nickname "elect";
+        aos-base-extn:identity-num 217;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for aggregate
+             condition of all lanes reported at in Optical Physm entity.";
+   }
+
+   identity cbr-fm-entity {
+        aos-base-extn:nickname "cbr";
+        aos-base-extn:identity-num 218;
+        base "fm-types:fm-entity-identity";
+        description
+           "Fault management entity for constant-bit-rate trait.";
+   }
+
+   /* alarm raised on prbs-monitoring MOC - per lane */
+   identity prbs-mon-fm-entity {
+        aos-base-extn:nickname "prbsmn";
+        aos-base-extn:identity-num 214;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for
+             prbs-monitoring MOC.";
+   }
+
+   /* standing conditions raised on PRBS MOT to indicate prbs-gen or prbs-det
+      is active. */
+   identity prbs-fm-entity {
+        aos-base-extn:nickname "prbs";
+        aos-base-extn:identity-num 215;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for PRBS MOT.";
+   }
+
+   /* standing conditions raised on Loopback MOT to indicate a loopback type
+      is active. */
+   identity loopback-fm-entity {
+        aos-base-extn:nickname "lpbk";
+        aos-base-extn:identity-num 216;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for Loopback MOT.";
+   }
+
+   identity intrn-if-mon-fm-entity {
+        aos-base-extn:nickname "iifmon";
+        aos-base-extn:identity-num 219;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for iifmon MOT.";
+   }
+
+   identity media-detect {
+        aos-base-extn:nickname "meddet";
+        aos-base-extn:identity-num 229;
+        base "fm-types:fm-entity-identity";
+        description "Extending base FM enum defined in Core FM for media-detect MOT.";
+   }
+
+
+   /* aggregate Alarm (combined in s/w) for physm-fm-entity and reported on
+      physm-opt trait level
+   */
+   identity loss-of-signal {
+      aos-base-extn:nickname "los";
+      aos-base-extn:identity-num 211;
+      base "fm-types:fm-condition-identity";
+      description "
+           The Loss of Signal supervision is used at the physical layer and
+           indicates that the signal is below acceptable performance levels.
+           After correlation, the cLOS condition takes the value of *incoming
+           signal absent*. Correlation rules identify the root cause of the
+           condition which will suppress any conditions not preset at the
+           root cause defect. cLOS refers to a loss of continuity and is
+           returned when both the overhead and payload signals are absent
+           at the root cause entity.";
+   }
+
+   identity loss-of-signal-payload {
+      aos-base-extn:nickname "losp";
+      aos-base-extn:identity-num 828;
+      base "fm-types:fm-condition-identity";
+      description "The Loss of Signal payload (cLOS-P) supervision is used at the physical layer
+                       and indicates that the payload signal is below acceptable performance levels.
+                                   After correlation, the cLOS-P condition takes the value of
+                                   *incoming payload signal absent*. Correlation rules identify the root cause
+                                   of the condition which will suppress any conditions not preset at the root cause
+                   defect. cLOS-P refers to a loss of payload continuity and is returned when the
+                                   payload signal is absent at the root cause entity while the overhead signal is present.
+      ";
+   }
+
+   identity payload-missing-indication {
+      aos-base-extn:nickname "pmi";
+      aos-base-extn:identity-num 819;
+      base "fm-types:fm-condition-identity";
+      description "The payload misssing indicaiton is an non associated overhead signal used at
+                   the optical layers to signal between the trail source and sinnk functions.
+                                   PMI is used by the trail source function to indicate that the optical signal
+                                   is missing at the trail source. The reception of PMI identifies that
+                                   fault localization has been accomplished upstream.
+      ";
+   }
+
+   identity laser-fail {
+      aos-base-extn:nickname "lsrfail";
+      aos-base-extn:identity-num 212;
+      base "fm-types:fm-condition-identity";
+      description "Laser failure.";
+   }
+
+   identity force-laser-on {
+      aos-base-extn:nickname "flsron";
+      aos-base-extn:identity-num 213;
+      base "fm-types:fm-condition-identity";
+      description "Laser forced on by user.";
+   }
+
+   identity force-transmit-shutdown {
+      aos-base-extn:nickname "fts";
+      aos-base-extn:identity-num 214;
+      base "fm-types:fm-condition-identity";
+      description "Laser shutdown autonomously by the system
+         (e.g. as error forwarding action).";
+   }
+
+   identity loss-of-clock {
+      aos-base-extn:nickname "loc";
+      aos-base-extn:identity-num 215;
+      base "fm-types:fm-condition-identity";
+      description "Loss of clock.";
+   }
+
+   identity loss-of-overhead {
+      aos-base-extn:nickname "looh";
+      aos-base-extn:identity-num 216;
+      base "fm-types:fm-condition-identity";
+      description "Loss of non-associated overhead communication over the phy.";
+   }
+
+   identity loss-of-prbs-pattern {
+      aos-base-extn:nickname "lss";
+      aos-base-extn:identity-num 217;
+      base "fm-types:fm-condition-identity";
+      description "
+          This condition (loss of PRBS sequence sync) is reported when
+          PRBS detection is enabled but the configured pattern is not
+          being detected.";
+   }
+
+   identity laser-on-delay {
+      aos-base-extn:nickname "lsrdly";
+      aos-base-extn:identity-num 218;
+      base "fm-types:fm-condition-identity";
+      description "
+                This condition is reported while the laser is off after it is commanded on
+                and no errors are yet present. The condition is not alarmed and is an
+                *in progress* indication meaning that the equipment is sequencing the
+                steps necessary to conclude a laser-on operation but the operation
+                is currentlyincomplete.";
+   }
+
+   identity auto-power-reduction {
+      aos-base-extn:nickname "apr";
+      aos-base-extn:identity-num 219;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported when output power is automatically reduced
+           due to laser safety issues.";
+   }
+
+  identity auto-power-reduction-shutdown{
+      aos-base-extn:nickname "aprsa";
+      aos-base-extn:identity-num 5276;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported when output power is automatically shutdown
+           due to laser safety issues.";
+   }
+
+   identity laser-temperature-hi {
+      aos-base-extn:nickname "lsrtmph";
+      aos-base-extn:identity-num 220;
+      base "fm-types:fm-condition-identity";
+      description
+          "Defect raised when laser temperature is too high.
+           Note: If laser temperature is monitored via PM there is a
+           condition tca-laser-temperature-hi with pratically the same
+           meaning.";
+   }
+
+   identity laser-temperature-lo {
+      aos-base-extn:nickname "lsrtmpl";
+      aos-base-extn:identity-num 225;
+      base "fm-types:fm-condition-identity";
+      description
+          "Defect raised when laser temperature is too low.
+           Note: If laser temperature is monitored via PM there is a
+           condition tca-laser-temperature-hi with pratically the same
+           meaning.";
+   }
+
+   identity optical-amplifier-pump-bias-hi {
+      aos-base-extn:nickname "oapmpbh";
+      aos-base-extn:identity-num 250;
+      base "fm-types:fm-condition-identity";
+      description
+          "Standing condition raised amplifier pump laser bias is too high.";
+   }
+
+   identity optical-amplifier-pump-bias-lo {
+      aos-base-extn:nickname "oapmpbl";
+      aos-base-extn:identity-num 251;
+      base "fm-types:fm-condition-identity";
+      description
+          "Standing condition raised amplifier pump laser bias is too low.";
+   }
+
+   identity oa-pump-bias-cur-abn-warning {
+      aos-base-extn:nickname "oapbcwrn";
+      aos-base-extn:identity-num 252;
+      base "fm-types:fm-condition-identity";
+      description
+          "Optical amplifier pump bias current abormal warning";
+   }
+
+   identity supporting-equipment-failure {
+      aos-base-extn:nickname "sgef";
+      aos-base-extn:identity-num 221;
+      base "fm-types:fm-condition-identity";
+      description
+          "Supporting equipment failure.";
+   }
+
+   identity tuned-freq-mismatch {
+      aos-base-extn:nickname "meafreq";
+      aos-base-extn:identity-num 222;
+      base "fm-types:fm-condition-identity";
+      description
+          "MEAFREQ is raised by the opt entity when the tuned-frequency leaf
+           value is not within the capability defined range for the
+           slected equipment.";
+   }
+
+   identity auto-tuning-inprogress {
+      aos-base-extn:nickname "autotun";
+      aos-base-extn:identity-num 5328;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported as a standing condition to indicate frequency auto-tuning
+           is in progress.";
+   }
+
+   identity optical-bandwidth-mismatch {
+      aos-base-extn:nickname "meabw";
+      aos-base-extn:identity-num 5239;
+      base "fm-types:fm-condition-identity";
+      description
+          "MEABW is raised by the opt entity when the optical-bandwidth leaf
+           value is not within the capability defined range for the
+           selected equipment.";
+   }
+
+   identity loss-of-lane {
+      aos-base-extn:nickname "loln";
+      aos-base-extn:identity-num 223;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported as a summary condition for multilane optics when at
+          least one of the contained lanes is beyond it skew recovery limits";
+   }
+
+   identity laser-bias-cur-abnormal {
+      aos-base-extn:nickname "lbcanr";
+      aos-base-extn:identity-num 224;
+      base "fm-types:fm-condition-identity";
+      description
+          "Laser bias current abormal";
+   }
+
+   identity transmit-signal-fail {
+      aos-base-extn:nickname "txsf";
+      aos-base-extn:identity-num 235;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reports a signal fail at the physical layer (e.g. an optical
+           loss of signal) in transmit (tx) direction.";
+   }
+
+   identity loss-of-light {
+      aos-base-extn:nickname "lol";
+      aos-base-extn:identity-num 236;
+      base "fm-types:fm-condition-identity";
+      description
+         "Generic loss of light/signal for unspecified optical signal.";
+   }
+
+   /* FM condition types associated with PRBS MOT */
+   identity prbs-generation-inprogress {
+      aos-base-extn:nickname "gen";
+      aos-base-extn:identity-num 110;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported as a standing condition to indicate PRBS generation is
+           active.";
+   }
+
+   identity prbs-detection-inprogress {
+      aos-base-extn:nickname "det";
+      aos-base-extn:identity-num 111;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported as a standing condition to indicate PRBS detection is
+           active.";
+   }
+
+   /* FM condition types associated with Loopback MOT */
+   identity terminal-loopback-inprogress {
+      aos-base-extn:nickname "term";
+      aos-base-extn:identity-num 120;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported as a standing condition to indicate Terminal loopback is
+           active.";
+   }
+
+   identity facility-loopback-inprogress {
+      aos-base-extn:nickname "fac";
+      aos-base-extn:identity-num 121;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported as a standing condition to indicate Facility loopback is
+           active.";
+   }
+
+   identity bundle-power-sum-alert {
+      aos-base-extn:nickname "pwrsum";
+      aos-base-extn:identity-num 100;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported as a standing condition to identify possible laser safety
+           violation when any input to an MPO connector exceeds 13.5dBm.";
+   }
+
+   /* FM condition types associated with media-detect MOT */
+   identity media-mismatch {
+      aos-base-extn:nickname "mediamis";
+      aos-base-extn:identity-num 65;
+      base "fm-types:fm-condition-identity";
+      description
+          "Reported as a standing condition to indicate media mismatch is active.";
+   }
+
+   /* FM condition identities for PM TCAs */
+   identity tca-opt-rcv-pwr-lo {
+      aos-base-extn:nickname "toprl";
+      aos-base-extn:identity-num 4211;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-opt-rcv-pwr-hi {
+      aos-base-extn:nickname "toprh";
+      aos-base-extn:identity-num 2211;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-opt-trmt-pwr-lo {
+      aos-base-extn:nickname "toptl";
+      aos-base-extn:identity-num 4214;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-opt-trmt-pwr-hi {
+      aos-base-extn:nickname "topth";
+      aos-base-extn:identity-num 2214;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-opt-laser-bias-cur-hi {
+      aos-base-extn:nickname "tlbch";
+      aos-base-extn:identity-num 2215;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-laser-temperature-lo {
+      aos-base-extn:nickname "tlsrtmpl";
+      aos-base-extn:identity-num 4220;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-laser-temperature-hi {
+      aos-base-extn:nickname "tlsrtmph";
+      aos-base-extn:identity-num 2220;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity accessible-emission-limit {
+      aos-base-extn:nickname "ael";
+      aos-base-extn:identity-num 5148;
+      base "fm-types:fm-condition-identity";
+      description
+         "Raised when amplifier client output power exceeds the 1M limit";
+   }
+
+   /* define grouping for connection-state attr */
+   grouping connection-state-group {
+
+     leaf connection-state {
+        aos-base-extn:nickname "constat";
+        config false;
+        type connection-state-type;
+     }
+   }
+
+   /* Termination-point attribute group */
+   grouping termination-point-group {
+
+      leaf-list layer-rate {
+          aos-base-extn:nickname "layer";
+          type layer-type;
+          config true;
+          description "List of layer rates addressed by the termination point.";
+      }
+
+      leaf direction {
+         aos-base-extn:nickname "tpdir";
+         type directionality-type;
+         description "The direction";
+      }
+
+      leaf termination-mode {
+         aos-base-extn:nickname "termmode";
+         type termination-type;
+         config true;
+         description "Termination type of the termination point.";
+      }
+
+      leaf user-label {
+         aos-base-extn:nickname "usrlbl";
+         type common-types:user-label-type;
+         default "";
+         description "Name for the interface as specified by a user or an operator.";
+      }
+
+   }/* end of termination-point-group */
+
+   /* optical config attribute group */
+   grouping optical-config-group {
+
+      leaf tuned-frequency {
+         aos-base-extn:nickname "freq";
+         type uint32;
+         units "MHz";
+         description
+            "The frequency of a PTP or lane in MHz.
+             Use this field to specify frequency for tunable interfaces.";
+      }
+
+      leaf tuned-wavelength {
+         aos-base-extn:nickname "wl";
+         type uint16;
+         units "nanometer";
+         description
+            "The wavelength of a PTP or lane in nm.
+             Use this field to specify wavelength for tunable interfaces.";
+      }
+
+      leaf optical-bandwidth {
+         aos-base-extn:nickname "optbw";
+         type uint32;
+         units "MHz";
+         description
+            "The optical bandwidth in MHz that the PTP or a lane either
+             occupies (e.g. PTP with laser transmitter) or supports
+             (e.g. PTP for a filter port).";
+      }
+   }
+
+   /* remote-system-group attribute group */
+   grouping remote-system-group {
+
+      leaf remote-me-address {
+         aos-base-extn:nickname "meaddr";
+         type inet:ip-address;
+         mandatory true;
+         description "The IP V4 or V6 address of the remote ME.";
+      }
+
+      leaf interface-name {
+         aos-base-extn:nickname "ifnm";
+         type string {
+             length "1..128";
+         }
+         mandatory true;
+         description "Interface name of a remote termination point.";
+      }
+
+      leaf user-label {
+         aos-base-extn:nickname "usrlbl";
+         type common-types:user-label-type;
+         default "";
+         description "The user- or operator-specified name for
+                      a remote interface that is saved in database.";
+      }
+   }
+
+   /* attributes for layer-selection mot */
+   grouping layer-selection-group {
+      description "layer-selection MOT attributes";
+
+      leaf signal-type {
+         aos-base-extn:nickname "sigtyp";
+         type layer-type;
+         mandatory true;
+         description "Layer that drives the ctp content/capabilities.";
+      }
+   }
+
+   /* configurable attributes for rs232 mot */
+   grouping rs232-config-group {
+      description "rs232 configuration parameters";
+
+      leaf baud-rate {
+         aos-base-extn:nickname "baud";
+         type uint32;
+         config false;
+         units "bps";
+         description "The inbound or outbound baud rate in bps.";
+      }
+
+      leaf data-bits {
+         aos-base-extn:nickname "dbits";
+         type uint32 {
+           range "5..8";
+         }
+         units "bit";
+         config false;
+         description "The number of data bits that will transmit over the serial interface.";
+      }
+
+      leaf stop-bits {
+         aos-base-extn:nickname "stop";
+         type uint32;
+         units "bit";
+         config false;
+         description "The number of bits that indicate the end of a byte.";
+      }
+
+      leaf parity {
+         aos-base-extn:nickname "parity";
+         type parity-type;
+         config false;
+         description "The parity control setting.";
+      }
+
+      leaf flow-control {
+         aos-base-extn:nickname "flowctrl";
+         type flow-control-type;
+         config false;
+         description "This attribute indicates the data transmission rate management.";
+      }
+
+   }/* end of rs232-config-group */
+
+   /* Used to prevent the NE management cutoff */
+   grouping management-access-protection-group {
+      leaf protection-type {
+         aos-base-extn:nickname "prottype";
+         type access-protection-type;
+         description "The management-access protection type.";
+      }
+      leaf-list associated-management-terminations {
+         aos-base-extn:nickname "assoterm";
+         type instance-identifier;
+         description "A reference to the associated management access terminations.";
+      }
+   }/* end of management-access-protection-group */
+
+   /* PTP MOC definition */
+   grouping ptp-group {
+       description   "Physical Termination Point (PTP) MOC";
+
+       leaf port-type {
+           aos-base-extn:nickname "type";
+           type port-type;
+           description "Port type of the PTP (key attribute).";
+       }
+
+       leaf port-id {
+           aos-base-extn:nickname "id";
+           type string;
+           description
+               "The port-id that together with the port-type identifies
+                the PTP (key attribute).
+                The port-id is often a numeric value but can be structured
+                e.g. as '2-5' to express some port-subport numbering scheme
+                (e.g. for several PTPs on the same plug).";
+       }
+
+       leaf auto-media-detect-enabled {
+            aos-base-extn:nickname "amden";
+            type boolean;
+            description
+                "When enabled, PTP automatically determines the
+                 physical media - electrical or optical";
+       }
+
+       leaf is-pluggable {
+          aos-base-extn:nickname "plgbl";
+          type boolean;
+          config false;
+       }
+
+       leaf-list supp-signal-rates {
+          aos-base-extn:nickname "suppsigr";
+          type eq-types:rate-type;
+          config false;
+          description
+              "The signal-rates that the interface supports, which are
+               derived from the HW capabilities (card or plug).
+               This list is used to limit the type of CTPs that can be created
+               beneath the ptp, as some might require a not listed signal-rate.";
+       }
+
+       // Basic TP attributes
+       uses termination-point-group;
+
+   }/* end of ptp-group definition */
+
+   /* ptp-bundle-group definition */
+   grouping ptp-bundle-group {
+       description "Bundle mot, representing MPO PTP with multi-fiber counts";
+
+      leaf number-of-fiber {
+           aos-base-extn:nickname "fbrcnt";
+           type uint8;
+           description "The number of fibers in an MPO connector.";
+      }
+    }/* end of grouping ptp-bundle-group */
+
+   /* ctp-group definition */
+   grouping ctp-group {
+      description   "Connection Termination Point";
+
+      leaf entity-name {
+           aos-base-extn:nickname "ent";
+           type string;
+           description "The entity name (identifier) of the CTP.";
+      }
+      uses termination-point-group;
+      uses connection-state-group;
+
+   }/* end of grouping ctp-group */
+
+   /* fltp-group definition */
+   grouping fltp-group {
+        description   "Floating Termination Point (FLTP)";
+
+        leaf entity-name {
+           aos-base-extn:nickname "ent";
+           type string;
+           description "The entity name (identifier) of the FLTP.";
+        }
+        uses termination-point-group;
+
+   }/* end of grouping floating-termination-point */
+
+   /*gtp-group definition */
+   grouping gtp-group {
+        description   "Group Termination Point";
+
+        leaf entity-name {
+           aos-base-extn:nickname "ent";
+           type string;
+           description "The entity name (identifier) of the GTP.";
+        }
+        uses termination-point-group;
+        uses connection-state-group;
+
+   }/* end of gtp-group */
+
+
+   /* RTP (Remote Termination Point definition */
+   grouping rtp-group {
+        description
+            "Remote Termination Point (RTP).
+             Represents a termination point on another ME. Used e.g.
+             in topological links between the ME and a different ME.";
+
+        leaf entity-name {
+           aos-base-extn:nickname "ent";
+           type string;
+           description "The entity name (identifier) of the RTP.";
+        }
+        leaf-list layer-rate {
+           aos-base-extn:nickname "layer";
+           type layer-type;
+           description "The Layers that this RTP belongs to.";
+        }
+
+        // Remote TP identification
+        uses remote-system-group;
+   }
+
+   /* re-usable moc representing per lane proprties */
+   grouping opt-lane-group {
+
+        description
+            "Optical Lane Trait represent physical characteristics of
+             each Optical lane";
+
+        leaf lane-id {
+           aos-base-extn:nickname "id";
+           type uint8;
+           description
+               "The number of the optical lane within the multi-lane interface.";
+        }
+
+       /* uses optical-config-group with frequency, etc. */
+       uses optical-config-group;
+
+    } /* end of opt-lane MOT */
+
+   /* Common physical optical group */
+   grouping common-phys-opt-attr-group {
+        leaf laser-state {
+           aos-base-extn:nickname "lsrst";
+           type boolean;
+           config false;
+           description
+               "This attribute exposes the state (on/off) of the laser.";
+        }
+
+        leaf non-assoc-oh-support {
+           aos-base-extn:nickname "ohsupp";
+           type boolean;
+           description "Defines whether some non-associated overhead
+                        communication through this PTP is in process.
+                        If true, this communication will be monitored
+                        and a loss of overhead (looh) alarm is supported.";
+        }
+
+        leaf fts-control {
+            aos-base-extn:nickname "ftsctl";
+            type fts-ctrl-type;
+            description "The Forward Transmit Shutdown (FTS) feature operates
+                 at the optical physical layer in conjuction with a trigger
+                 signal (AI_FTS) from layers above. The AI_FTS input signal
+                 indicates that the protocol layer above the physical layer
+                 has detected a valid replacement signal in the path toward
+                 the source physical interface. The FTS feature provides a way
+                 to translate the replacement signal to a laser-off state.
+                 The FTS condition indicates that the requested signal
+                 transformation was accomplished.
+                 The fts-control selects the operational behavior of the
+                 forward transmit shutdown feature providing the options:
+                 1. Disabled: the system does not perform laser control after
+                 it detects the AI_FTS signal, i.e. the replacement signal is
+                 transmitted at the phy source function without change.
+                 2. Immediate: the system immediately shuts off the laser after
+                 it detects the AI_FTS signal (and raises the FTS defect).
+                 3. Delay: When the software detects the AI_FTS signal, the software
+                 initiates an internal timer by using the fts-delay attribute
+                 timeout value. After the delay timer expires, the system shuts off
+                 the laser (and raises the FTS defect). If the AI_FTS signal
+                 clears before the FTS-delay timer expires, the software takes
+                 no action.";
+        }
+
+        leaf opt-setpoint {
+            aos-base-extn:nickname "optset";
+            type int32;
+            units "dBm/10";
+            description "The opt-setpoint sets the operating power level of
+                         the transmit laser. The interface capabilities establish
+                         the supported range and the default value.";
+        }
+
+        /*
+        leaf force-laser-active {
+            aos-base-extn:nickname "lsract";
+            type uint32 {
+                range "0..1440";
+            }
+            units "minute";
+            config false;
+            description "Indicates remaining time left while laser is forced on.";
+        }
+        */
+
+        leaf remaining-time {
+            aos-base-extn:nickname "remtim";
+            config false;
+            type uint16 {
+                range "0..1440";
+            }
+            units "minute";
+            description
+                "Indicates remaining time left while laser is forced on (minutes part).";
+        }
+
+        leaf remaining-seconds {
+            aos-base-extn:nickname "remsec";
+            config false;
+            type uint16 {
+                range "0..60";
+            }
+            units "second";
+            description
+                "Indicates remaining time left while laser is forced on (seconds part).";
+        }
+
+   }/* end of common-phys-opt-attr-group */
+
+   typedef optical-channel-function-type {
+      aos-base-extn:nickname "optfunct";
+      type enumeration {
+         enum single-signal { aos-base-extn:nickname snglsgnl;value 1;}
+         enum multiplex-signal { aos-base-extn:nickname muxsgnl;value 2;}
+         enum single-spectrum { aos-base-extn:nickname snglspct;value 3;}
+         enum multiplex-spectrum { aos-base-extn:nickname muxspct;value 4;}
+         enum restricted-multiplex-spectrum { aos-base-extn:nickname rstmspct;value 5;}
+         enum not-applicable { aos-base-extn:nickname notappl;value 6;}
+      }
+      description  "Provides spectral capability for:
+         1) Transponders with single laser source and/or sink.
+         2) Transponders with multiplexed laser source and/or sink.
+         3) Fixed filters'client ports.
+         4) Full band multiplex (e.g. ROADM ports and Filters' network port).
+         5) Restricted pass band multiplex (e.g. EdgeOLS FD/BD).
+         6) Not-Applicable (default), used for the cards that the attribute not applied.";
+   }
+  /** Defining attributes for optical-channel-function-group **/
+   grouping optical-channel-function-group {
+      leaf optical-channel-function {
+         aos-base-extn:nickname "optfunc";
+         type optical-channel-function-type;
+         config false;
+         default not-applicable;
+         description
+            "providing implicit logic to guid:
+            1) Transponders' spectral tuning operation/capability.
+            2) Spectral capability of the end-points (aend & zend) of a Toplogical Links (TL).";
+      }
+   }
+
+    /* lr-phys-opt mo trait defition */
+    grouping lr-phys-opt {
+      description  "Single lane Optical PTP Trait Usage.";
+
+      uses optical-config-group;
+      uses optical-channel-function-group;
+           uses common-phys-opt-attr-group;
+    }/* lr-phys-opt def */
+
+    /* PTP augment to lr-physm-opt trait */
+    grouping lr-physm-opt {
+
+        description  "Multi-lane Optical PTP Trait Usage.";
+
+        leaf number-lane {
+           aos-base-extn:nickname "numlane";
+           type uint8;
+           config false;
+        }
+
+        uses common-phys-opt-attr-group;
+    } /* end grouping lr-physm-opt */
+
+    grouping frequency-auto-tuning-group {
+       description "frequency-auto-tuning attributes.";
+       leaf enabled {
+           aos-base-extn:nickname "enabled";
+           type boolean;
+           default true;
+           description
+              "Enable (true) or disable (false) frequency auto-tuning.";
+       }
+    }
+
+    /* te-remote-opt port attribute at tail-end */
+    grouping te-remote-opt-group {
+        description  "Represents tail-end trait.";
+
+        leaf tx-frequency {
+           aos-base-extn:nickname "txfreq";
+           type uint32;
+        }
+
+    } /* end grouping te-remote-opt-group */
+
+    /* read-only tuned-freq on auto-tune-opt - used for auto g.metro
+       tuning mode
+    */
+    grouping auto-tune-opt-group {
+        description  "Represents auto tuned freq tuned by auto tuning.";
+
+        leaf tuned-frequency {
+           aos-base-extn:nickname "tunfreq";
+           type uint32;
+           config false;
+        }
+
+    } /* end grouping auto-tune-opt-group */
+
+    /* PRBS group */
+    grouping prbs-attr-group {
+       description "Control of PRBS insertion and detections.";
+
+       leaf prbs-gen-test {
+           aos-base-extn:nickname "prbgen";
+           type action-ctrl-type;
+           default disabled;
+           description
+               "Enables PRBS test signal generation and is a persistent attribute.
+                The generated PRBS signal is transmitted on the interface
+                instead of the regular traffic.";
+       }
+
+       leaf prbs-det-test {
+           aos-base-extn:nickname "prbdet";
+           type action-ctrl-type;
+           default disabled;
+           description "Enables PRBS test signal detection and monitoring.";
+       }
+
+       leaf prbs-pattern {
+           aos-base-extn:nickname "prbspatt";
+           type prbs-pattern-type;
+           description "Configuration of PRBS to use for generation and/or detection.";
+       }
+
+       leaf duration {
+           aos-base-extn:nickname "durn";
+           type uint16 {
+               range "0..1440";
+           }
+           units "minute";
+           default 1440;
+           description "Indicates the PRBS test duration time. A 0 value
+                        indicates an untimed operation. A non-zero value
+                        specifies when the duration will expire. After
+                        the test expires, it clears and the gen-enable
+                        and det-enable attributes change to false to indicate
+                        that the test is complete. The timed PRBS test is not
+                        persistent and clears after a cold or warm restart,
+                        or a card reseat.";
+       }
+
+       leaf remaining-time {
+           aos-base-extn:nickname "remtim";
+           type uint16;
+           units "minute";
+           config false;
+           description
+               "Indicates remaining time left of a timed PRBS test (minutes part).";
+       }
+
+       leaf remaining-seconds {
+           aos-base-extn:nickname "remsec";
+           config false;
+           type uint16 {
+               range "0..60";
+           }
+           units "second";
+           description
+               "Indicates remaining time left of a timed PRBS test (seconds part).";
+       }
+    }
+
+    grouping prbs-monitoring-group {
+       description
+          "Used as a list to PRBS trait to monitor PRBS detection.
+           List will have several elements if monitoring is done per
+           lane, otherwise only one.";
+
+       leaf lane-id {
+          aos-base-extn:nickname "id";
+          type uint8;
+          description
+             "Identifies the lane within the opt-lane list for which
+              the monitoring data applies. For a non-lane based PRBS
+              test, 0 is used.";
+       }
+    }
+
+    /* Loopback grouping */
+    grouping loopback-attr-group {
+       description "Motrait for Loopback operation.";
+
+       leaf type {
+           aos-base-extn:nickname "typ";
+           type loopback-type;
+           default none;
+           description "Indicates the provisioned loopback type that persists
+                        in the database. After the loopback duration expires,
+                        or a user executes the rls-lpbk command, the loopback
+                        will clear. The value then changes to none.";
+       }
+
+       leaf lpbk-duration {
+           aos-base-extn:nickname "durn";
+           type uint16 {
+               range "0..1440";
+           }
+           units "minute";
+           default 1440;
+           description "This attribute determines the loopback duration. A 0 value
+                        means that the loopback is untimed. A non-zero value indicates
+                        a timed loopback. After the configured duration expires,
+                        the loopback clears, and the software changes the loopback type
+                        attribute and the lpbk-status to none. A timed loopback is not
+                        persistent and does not survive a cold or warm restart or
+                        a card reseat.";
+       }
+
+       leaf lpbk-status {
+           aos-base-extn:nickname "lpbksts";
+           type loopback-type;
+           config false;
+           description "The loopback status, with possible values of facility,
+                         terminal, or none. None indicates no loopback. The loopback
+                         attribute is read-only and updates after the timed loopback
+                         completes, or after a user explicitly releases the loopback.";
+       }
+
+       leaf remaining-time {
+           aos-base-extn:nickname "remtim";
+           type uint16;
+           units "minute";
+           config false;
+           description
+               "Indicates remaining time left of a timed loopback test (minutes part).";
+       }
+
+       leaf remaining-seconds {
+           aos-base-extn:nickname "remsec";
+           config false;
+           type uint16 {
+               range "0..60";
+           }
+           units "second";
+           description
+               "Indicates remaining time left of a timed loopback test (seconds part).";
+       }
+
+       leaf loopback-test {
+           aos-base-extn:nickname "lptst";
+           type action-ctrl-type;
+           default disabled;
+           description
+               "An enabled setting initiates a loopback and disabled releases a loopback.
+                The disabled state is autonomously set when a timed loopback expires.";
+       }
+
+    }
+
+    /*
+       grouping used for ctp representing constant bitrate client signals
+       which are handled agnostically, i.e. w/o any technology-specific
+       management or monitoring.
+    */
+    grouping constant-bit-rate-signal-group {
+       description
+          "Constant-bit-rate signal: handled agnostically, i.e. w/o any
+           technology-specific management or monitoring.";
+
+       leaf cbr-rate {
+          aos-base-extn:nickname "cbrrate";
+          type uint64;
+          description
+             "The data rate of the CBR in bps. The value can be supplied
+              directly or derived from the cbr-client-signal.";
+       }
+
+       leaf cbr-client-signal {
+          aos-base-extn:nickname "cbrcl";
+          type cbr-signal-type;
+          description
+             "Identifies the CBR client signal.
+              The system derives the cbr-rate value when this attribute
+              is set to a value other than <unknown>.
+              See the definition of the cbr-signal-type.";
+       }
+    }
+  /* grouping used for dual media port */
+    grouping media-detect-group {
+       description
+          "media-detect-group: allows users to select media type, show detected media
+           type.";
+
+       leaf select-media-type {
+          aos-base-extn:nickname "selectmd";
+          type media-type;
+          description
+             "Media type configured by user.";
+       }
+
+       leaf detected-media-type {
+          aos-base-extn:nickname "detctmd";
+          type media-type;
+          config false;
+          description
+             "Detected media type.";
+       }
+    }
+    /* grouping used notification for detected media */
+    grouping detected-media-info-group {
+       description
+          "Notification contains detected media type and media rate.";
+
+       leaf detected-media-type {
+          aos-base-extn:nickname "detctmd";
+          type media-type;
+          config false;
+          description "Detected media type.";
+       }
+       leaf detected-phy-rate {
+          aos-base-extn:nickname "rate";
+          type phy-rate-type;
+          config false;
+          description "Detected phy rate.";
+       }
+       leaf select-media-type {
+          aos-base-extn:nickname "selectmd";
+          type media-type;
+          description
+             "Media type configured by user.";
+       }
+    }
+}/* aos-core-facility-types */

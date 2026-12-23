@@ -1,0 +1,412 @@
+module aos-core-log-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-log-types";
+    prefix  "acor-logt";
+    aos-base-extn:nickname logtyp;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-inet-types           { prefix "inet"; }
+    import ietf-yang-types           { prefix "yang"; }
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-event-types      { prefix "evt-type"; }
+    import aos-base-extensions       { prefix "aos-base-extn";}
+    import aos-core-fm-types         { prefix "fm-type"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Log model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* Log status type definition*/
+    typedef log-status-type {
+        aos-base-extn:nickname "status";
+        type enumeration {
+            enum stopped { value 1;}
+            enum active  { value 2;}
+        }
+        description "Log status type.";
+    }
+
+    identity log-full-action-identity-type {
+        aos-base-extn:nickname "lfait";
+        description "Action to take when the log is full";
+    }
+
+    identity stop-logging {
+        aos-base-extn:nickname "sl";
+        aos-base-extn:identity-num 1;
+        base "log-full-action-identity-type";
+        description "There will be no more logs.";
+    }
+
+    identity roll-over {
+        aos-base-extn:nickname "ro";
+        aos-base-extn:identity-num 2;
+        base "log-full-action-identity-type";
+        description "New log records will be created and persisted, the 
+                    oldest ones will be deleted.";
+    }
+
+    typedef log-full-action-type {
+        aos-base-extn:nickname "lfat";
+        type identityref {
+            base "log-full-action-identity-type";
+        }
+    }
+
+    /* syslog-tls integration with cert mgr */
+    identity syslog-tls {
+        aos-base-extn:nickname "syslog";
+        aos-base-extn:identity-num 2;
+	base aos-core-common:certificate-application-identity;
+        description "Syslog TLS.";
+    }
+
+    /* syslog-mtls-ca integration with cert mgr */
+    identity syslog-mtls-server-ca {
+        aos-base-extn:nickname "slogca";
+        aos-base-extn:identity-num 8;
+        base aos-core-common:certificate-application-identity;
+        description "Syslog mTLS CA certificate.";
+    }
+
+    /* syslog-mtls-client integration with cert mgr */
+    identity syslog-mtls-client {
+        aos-base-extn:nickname "slogcl";
+        aos-base-extn:identity-num 9;
+        base aos-core-common:certificate-application-identity;
+        description "Syslog mTLS Client identity.";
+    }
+
+    /* extensible enum for fm entity types */
+    identity system-log {
+        aos-base-extn:nickname "systlog";
+        aos-base-extn:identity-num 6009;
+        base "fm-type:fm-entity-identity";
+        description "system-log fm entity.";
+    }
+
+    identity syslog-server {
+        aos-base-extn:nickname "slogsrv";
+        aos-base-extn:identity-num 6038;
+        base "fm-type:fm-entity-identity";
+        description "syslog fm entity.";
+    }
+
+    /* extensible enum for fm condition types */
+    identity syslog-server-unreachable {
+        aos-base-extn:nickname "logsunv";
+        aos-base-extn:identity-num 5128;
+        base "fm-type:fm-condition-identity";
+        description "Syslog server unreachable alarm codition type.Since there 
+	    can more than one syslog provisioned and learned server, additional-info
+	    shall be populated to list server ip address. As and when 
+	    log-server-unavaible alarm is cleared on a server, additional
+	    info shall be updated to exclude the ip address. Once all
+	    configured and learned servers are reachable, log server
+	    unavailable alarm shall be cleared";
+    }
+
+    /* extensible enum for fm condition types supported on slog-server entity */
+    identity root-certificate-missing {
+        aos-base-extn:nickname "rcertmis";
+        aos-base-extn:identity-num 31;
+        base "fm-type:fm-condition-identity";
+        description "Root certificate used for TLS Syslog server is missing.";
+    }
+
+    identity certificate-mismatch {
+        aos-base-extn:nickname "crtmism";
+        aos-base-extn:identity-num 32;
+        base "fm-type:fm-condition-identity";
+        description "Root certificate used for TLS Syslog server is missing.";
+    }
+
+    identity server-ca-certificate-missing {
+        aos-base-extn:nickname "camiss";
+        aos-base-extn:identity-num 5347;
+        base "fm-type:fm-condition-identity";
+        description "Server CA certificate is not configured.";
+    }
+
+    identity client-certificate-missing {
+        aos-base-extn:nickname "cmiss";
+        aos-base-extn:identity-num 5348;
+        base "fm-type:fm-condition-identity";
+        description "Client certificate is not configured.";
+    }
+
+    identity certificate-invalid {
+        aos-base-extn:nickname "crtinv";
+        aos-base-extn:identity-num 5349;
+        base "fm-type:fm-condition-identity";
+        description "Certificate is invalid. Alarm's additional info should be populated with the reason.";
+    }
+
+    /* syslog format type definition*/
+    typedef syslog-format-type {
+	aos-base-extn:nickname "slogfmt";
+        type enumeration {
+            enum rfc5424 { aos-base-extn:nickname "rfc5424";value 1;}
+            enum rfc3164 { aos-base-extn:nickname "rfc3164";value 2;}
+        }
+        description "SysLog format type.";
+    }
+
+    /* syslog transport type definition*/
+    typedef syslog-transport-type {
+	aos-base-extn:nickname "strtype";
+        type enumeration {
+            enum udp { aos-base-extn:nickname "udp";value 1;}
+            enum tls { aos-base-extn:nickname "tls";value 2;}
+            enum mtls { aos-base-extn:nickname "mtls";value 3;}
+        }
+        description "SysLog Transport type.";
+    }
+
+    /* syslog transport type definition*/
+    typedef syslog-message-framing-type {
+        aos-base-extn:nickname "slogmsgf";
+        type enumeration {
+            enum octet-counting { aos-base-extn:nickname "oct";value 1;}
+            enum non-transparent { aos-base-extn:nickname "notr";value 2;}
+        }
+        description "SysLog Message Framing method type.";
+    }
+
+    grouping system-log-group {
+        leaf syslog-format {
+	    aos-base-extn:nickname "slogfmt";
+	    type syslog-format-type;
+	    default rfc5424;
+	}
+        leaf syslog-anonymous {
+            aos-base-extn:nickname "sloganon";
+            type boolean;
+            default false;
+            description "User name removal when sending to external syslog servers"; 
+        }
+        leaf-list syslog-event-category {
+            aos-base-extn:nickname "evctg";
+            type evt-type:event-category-type;
+	    min-elements 0;
+            description "List of event category to be sent to syslog server.It is a
+	       event category filter that user can configure.";
+        }
+    }
+
+    grouping log-group {
+        leaf category {
+            aos-base-extn:nickname "ctg";
+            type evt-type:event-category-type;
+            description "Event category type.";
+        }
+
+        leaf enabled {
+            aos-base-extn:nickname "enbld";
+            type boolean;
+            description "Enable or disable the log.";
+        }
+
+        leaf log-full-action {
+            aos-base-extn:nickname "logfull";
+            type log-full-action-type;
+            description "The type of action the system takes when the log is full.";
+        }
+
+        leaf log-status {
+            aos-base-extn:nickname "sts";
+            config false;
+            type log-status-type;
+            description "Log status type.";
+        }
+        leaf syslog-facility-code {
+            aos-base-extn:nickname "slogfac";
+            type uint16 {
+	        range 0..23;
+	    }
+            description "The Syslog facility code configuration.";
+	}
+        leaf delete-older-than {
+            aos-base-extn:nickname "delold";
+            type uint16 {
+                range "0..365";
+            }
+            units "day";
+            default "0";
+            description
+              "Automatic deletion of log entries older than the specified age.
+
+               When set to a value greater than 0, the system will delete log
+               entries older than the configured number of days. This implements
+               the mandatory deletion requirement for the local event log.
+
+               Note: Because the log uses a fixed-size buffer, entries may be
+               overwritten before reaching this age. The configured value only
+               guarantees that entries older than the specified age will not
+               remain in the log.
+
+               A value of 0 disables age-based deletion.";
+        }
+
+    }/* end of grouping definition - log group */
+
+    typedef syslog-connection-state-type {
+        aos-base-extn:nickname "slogco";
+        type enumeration {
+            enum connected { aos-base-extn:nickname "con";value 1;}
+            enum disconnected { aos-base-extn:nickname "discon";value 2;}
+        }
+        description "SysLog connection state.";
+    }
+
+    /* Syslog server status grouping, it includes operational state and related information of syslog server connection.
+    It is used only by provisioned TLS syslog servers. */
+    grouping tls-syslog-status-group {
+        leaf connection-state {
+            aos-base-extn:nickname "slogco";
+            config false;
+            type syslog-connection-state-type;
+            description "Syslog connection state.";
+        }
+        leaf tls-cipher {
+            aos-base-extn:nickname "tlscip";
+            config false;
+            type string;
+            description "TLS cipher used for syslog connection.";
+        }
+        leaf tls-version {
+            aos-base-extn:nickname "tlsver";
+            config false;
+            type string;
+            description "TLS version used for syslog connection.";
+        }
+        leaf error-description {
+            aos-base-extn:nickname "serr";
+            config false;
+            type string;
+            description "Error description when syslog connection is disconnected.";
+        }
+        leaf last-health-check-time {
+            aos-base-extn:nickname "lst";
+            type yang:date-and-time;
+            config false;
+            description
+                "Timestamp of last health check.";
+        }
+    }/* end of grouping definition - syslog-server-status-group */
+
+    grouping syslog-server-group {
+
+        leaf ip-address {
+            aos-base-extn:nickname "ipaddr";
+            type inet:host;
+            description "System log server IP address or domain name.";
+        }
+
+        leaf port {
+            aos-base-extn:nickname "port";
+            type uint32 {
+		range 0..65535;
+	    }
+            description "System log port number.";
+        }
+        
+        leaf syslog-enabled {
+            aos-base-extn:nickname "slogen";
+            type boolean;
+            description "Enable or disable the system log.";
+        }
+
+        leaf transport-type {
+            aos-base-extn:nickname "tlstype";
+            type syslog-transport-type;
+            description "Transport type - UDP or TLS(TCP).";
+        }
+        leaf accept-server-digital-signature {
+            aos-base-extn:nickname "acptdsig";
+            type boolean;
+            default false;
+            description "Accpept server digital signature - it overrides missing root
+	        certificate or certificate mismatch and establishes TCP connection
+		with syslog server.";
+        }
+	leaf message-framing-type {
+            aos-base-extn:nickname "slogmsgf";
+            type syslog-message-framing-type;
+	    default octet-counting;
+            description "Syslog message framing type - Octet-Counting or Non-Transparent-Framing.";
+        }
+	leaf syslog-server-name {
+            aos-base-extn:nickname "srvrnm";
+	    type aos-core-common:key-string-pattern-type;
+            description "Name is used establish relationship with
+	       certificate manager";
+        }
+    }/* end of definition - syslog-server-group */
+
+    grouping syslog-learned-server-group {
+
+        leaf ip-address {
+            aos-base-extn:nickname "ipaddr";
+            type inet:ip-address;
+            config false;
+            description "System log server IP address.";
+        }
+
+        leaf port {
+            aos-base-extn:nickname "port";
+            type uint32;
+            config false;
+            description "System log port number.";
+        }
+    
+    }/* end of definition - syslog-learned-server-group */
+
+    grouping common-log-group {
+
+        uses evt-type:basic-notification-grouping;
+        uses evt-type:common-event-grouping;
+
+    }/* end of definition - common-log group */
+
+    /* definition used for Network Element Logs for the categories :
+           Audit, Security, Alarm and Event*/
+    grouping ne-category-log-group {
+
+        uses evt-type:basic-notification-grouping;
+        uses evt-type:common-event-grouping;
+        leaf log-id {
+            aos-base-extn:nickname "logid";
+            type string;
+            description "Log ID, unique to the logs.";
+        }
+    }/* end of definition - ne-category-log group */
+    
+    grouping user-log-info-group {
+
+        uses evt-type:user-info-grouping;
+        uses aos-core-common:remote-host-grouping;
+    }/* end of definition - user-log-info group */
+
+    /* Log anonymization grouping */
+    grouping log-anonymization-group {
+         leaf enabled {
+	     aos-base-extn:nickname "enbld";
+	     type boolean;
+	     default false;
+	 }
+         leaf interval {
+	     aos-base-extn:nickname "intv";
+	     type uint32 {
+                 range 1..1096;
+	     }
+	     units "day";
+	     default 100;
+	 }
+    }
+    
+}/*** module aos-core-log-types ***/ 

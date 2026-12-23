@@ -1,0 +1,104 @@
+module aos-core-eq-disp-types {
+   
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-eq-disp-types";
+   prefix "acor-eqdispt";
+   aos-base-extn:nickname eqdsptyp;
+    
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-base-extensions { prefix "aos-base-extn"; }
+
+   organization    "Adva Optical Networking";
+    
+   description     "Data type definition used in AOS Core Equipment Display CIM Model";
+    
+   revision 2017-07-05 {
+      description "First revision";
+   }
+
+   // Identity definition
+   identity display-line-identity {
+      aos-base-extn:nickname "displlni";
+      description
+         "See display-line-type.";
+   }
+
+   identity blank {
+      aos-base-extn:nickname "blank";
+      aos-base-extn:identity-num 1;
+      base "display-line-identity";
+      description
+         "Don't show anything (blank line).";
+   }
+
+   identity user-config-string {
+      aos-base-extn:nickname "usrcfg";
+      aos-base-extn:identity-num 2;
+      base "display-line-identity";
+      description
+         "Show a user-configured string.";
+   }
+
+   identity shelf-id {
+      aos-base-extn:nickname "shid";
+      aos-base-extn:identity-num 3;
+      base "display-line-identity";
+      description
+         "Show the shelf-id.";
+   }
+
+   identity mgmt-dcn-ip-address {
+      aos-base-extn:nickname "ipaddr";
+      aos-base-extn:identity-num 4;
+      base "display-line-identity";
+      description
+         "Show the management IP V4 or V6 address.";
+   }
+
+   identity me-name {
+      aos-base-extn:nickname "mename";
+      aos-base-extn:identity-num 5;
+      base "display-line-identity";
+      description
+         "Show the NE name.";
+   }
+
+   typedef display-line-type {
+      aos-base-extn:nickname "displlnt";
+      type identityref {
+         base "display-line-identity";
+      }
+      description "Type of information to be shown on a display.";
+   }
+
+
+   // Attribute groupings definition
+   grouping display-line-group {
+      description "Attributes for display-line motrait.";
+
+      leaf line-index {
+         aos-base-extn:nickname "idx";
+         type uint8 {
+            range "1..255";
+         }
+         description "Display the line number";
+      }
+
+      leaf display-line-type {
+         aos-base-extn:nickname "type";
+         type display-line-type;
+         description "The information to be displayed.";
+         default blank;
+      }
+
+      leaf line-user-string {
+         aos-base-extn:nickname "linestr";
+         type string {
+            length "0..256";
+	 }
+         description
+            "This string is displayed if you configure the
+             display-line-type to user-config-string.";
+         default "";
+      }
+   }
+}

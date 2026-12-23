@@ -1,0 +1,354 @@
+module aos-core-dcn {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-dcn";
+    prefix  "acor-dcn";
+
+
+    // TODO unify prefixes with main model & unify the import list
+    import ietf-inet-types           { prefix "inet"; }
+    import ietf-yang-types           { prefix "yang"; }
+    import aos-core-state            { prefix "state"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-dcn-types        { prefix "dcn-type"; }
+    import aos-core-dcn-acl-types    { prefix "dcn-acl-types"; }
+    import aos-core-ip-types         { prefix "core-ip-type"; }
+    import aos-core-ip               { prefix "core-ip"; }
+    import aos-core-event-types      { prefix "evt-type"; }
+    import aos-core-pm               { prefix "pm"; }
+    import aos-core-fm               { prefix "fm"; }
+    import aos-core-common-types     { prefix "aos-core-common"; }
+
+    organization      "Adva Optical Networking";
+    description       "AOS Core Data Communications Network (DCN) model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+
+    augment /me:managed-element {
+        list system-router {
+            uses core-ip:routing-function-group;
+            key "name";
+
+            action ping {
+                input {
+                    leaf address {
+                        type union {
+                            type inet:ipv4-address;
+                            type inet:ipv6-address;
+                            type inet:domain-name;
+                        }
+                        mandatory true;
+                        description "IP Address or hostname to which ICMP Echo is sent.";
+                    }
+                    leaf if-name {
+                        type string;
+                        description "Interface name to which ping is sent.";
+                    }
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+
+            action trace-route {
+                input {
+                    leaf address {
+                        type union {
+                            type inet:ipv4-address;
+                            type inet:ipv6-address;
+                            type inet:domain-name;
+                        }
+                        mandatory true;
+                        description "IP Address or hostname to which ICMP Trace Route is sent.";
+                    }
+                    leaf if-name {
+                        type string;
+                        description "Interface name to which ping is sent.";
+                    }
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+        }
+    }
+
+    augment /me:managed-element/acor-dcn:system-router {
+
+            container outgoing-source-addr {
+                presence "Outgoing IP address";
+
+                uses dcn-type:outgoing-source-addr-group;
+            }
+
+            list access-control {
+                key "allowed-address";
+                description "DEPRECATED. Superseded by access-control-list MOC";
+
+                uses dcn-type:access-control-group;
+            }
+
+            list access-control-list {
+                key "name";
+
+                uses dcn-acl-types:access-control-list-group;
+
+                leaf-list ingress-interfaces {
+                    type instance-identifier;
+                }
+
+                // TODO after MVP
+                // leaf-list egress-interfaces {
+                //     type instance-identifier;
+                // }
+
+                list access-control-entry-ipv4 {
+                    key "id";
+
+                    uses dcn-acl-types:access-control-entry-group;
+                    uses dcn-acl-types:access-control-entry-ipv4-group;
+                }
+
+                list access-control-entry-ipv6 {
+                    key "id";
+
+                    uses dcn-acl-types:access-control-entry-group;
+                    uses dcn-acl-types:access-control-entry-ipv6-group;
+                }
+
+            }
+
+            list layer3-eth-interface {
+                key "name";
+
+                uses dcn-type:layer3-eth-interface-group;
+                uses core-ip:ip-interface-group;
+                uses core-ip:ipv4-interface-group;
+                uses core-ip:ipv6-interface-group;
+
+                // Security is not needed here, as it's included implicitly
+                // in the ip-interface-group above.
+                // uses aos-core-ip:ip-security-group;
+                uses pm:aos-core-pm-group;
+
+                action flush-arp-cache {
+                    description "Flush ARP cache.";
+                }
+
+                action flush-ndp-cache {
+                    description "Flush NDP cache.";
+                }
+            }
+
+            list layer3-eth-security-interface {
+                key "name";
+
+                uses dcn-type:layer3-eth-interface-group;
+                uses core-ip:ip-interface-group;
+                uses core-ip:ipv4-interface-group;
+                uses core-ip:ipv6-interface-group;
+
+                // Security is not needed here, as it's included implicitly
+                // in the ip-interface-group above.
+                // uses aos-core-ip:ip-security-group;
+                uses pm:aos-core-pm-group;
+
+                action flush-arp-cache {
+                    description "Flush ARP cache.";
+                }
+
+                action flush-ndp-cache {
+                    description "Flush NDP cache.";
+                }
+            }
+
+
+           list layer3-tunnel-interface {
+               key "name";
+
+               uses dcn-type:layer3-tunnel-interface-group;
+               uses core-ip:ip-security-group;
+
+               uses state:state-attribute-group;
+               uses pm:aos-core-pm-group;
+            }
+
+           list  layer3-ppp-interface {
+               key "name";
+
+               uses dcn-type:layer3-ppp-interface-group;
+               uses state:state-attribute-group;
+
+               uses pm:aos-core-pm-group;
+               uses fm:alarms-and-conditions-group;
+               uses core-ip:ip-security-group;
+            }
+
+            list static-host-mapping {
+                key "hostname";
+
+                uses core-ip-type:static-host-mapping-group;
+            }
+
+            container dscp-override {
+                description "Managed Object Trait enabling the DSCP override feature.";
+
+                uses dcn-type:dscp-override-group;
+            }
+
+    }
+
+
+    rpc ping {
+        status deprecated;
+
+        input {
+
+            leaf target-entity {
+                type instance-identifier {
+                    require-instance false;
+                }
+                mandatory true;
+                description "Pointer to router object.";
+            }
+
+            leaf address {
+                type union {
+                    type union {
+                        type inet:ipv4-address;
+                        type inet:ipv6-address;
+                        type inet:domain-name;
+                    }
+                }
+                mandatory true;
+                description "IP Address or hostname to which ICMP Echo is sent.";
+            }
+
+            leaf if-name {
+                type string;
+                description "Interface name to which ping is sent.";
+            }
+        }
+
+        output {
+            uses aos-core-common:async-action-result-group;
+        }
+
+    }
+
+
+    rpc trace-route {
+        status deprecated;
+
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to router object.";
+            }
+
+            leaf address {
+                type union {
+                    type union {
+                        type inet:ipv4-address;
+                        type inet:ipv6-address;
+                        type inet:domain-name;
+                    }
+                }
+                mandatory true;
+                description "IP Address or hostname to which ICMP Trace Route is sent.";
+            }
+            leaf if-name {
+                type string;
+                description "Interface name to which ping is sent.";
+             }
+        }
+
+        output {
+            uses aos-core-common:async-action-result-group;
+        }
+
+    }
+
+
+    rpc flush-arp-cache {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to layer3-eth moc instance.";
+            }
+        }
+    }
+
+    rpc flush-ndp-cache {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "Pointer to layer3-eth moc instance.";
+            }
+        }
+    }
+
+
+    notification ping-notif {
+
+        uses evt-type:common-event-grouping;
+
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to router instance.";
+        }
+
+        leaf address {
+            type inet:ip-address;
+            description "IP address where the ICMP echo request was initiated.";
+        }
+
+        leaf time-stamp {
+            type yang:date-and-time;
+            description "Time stamp when the ICMP echo request was performed.";
+        }
+
+        leaf result {
+            type string;
+            description "Result from the ping operation.";
+        }
+    }
+
+
+    notification trace-route-notif {
+
+        uses evt-type:common-event-grouping;
+
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to router instance.";
+        }
+
+        leaf address {
+            type inet:ip-address;
+            description "IP address where the ICMP echo request was initiated.";
+        }
+
+        leaf time-stamp {
+            type yang:date-and-time;
+            description "Time stamp when the ICMP echo request was performed.";
+        }
+
+        leaf result {
+            type string;
+            description "Result from the ping operation.";
+        }
+
+    }
+
+}

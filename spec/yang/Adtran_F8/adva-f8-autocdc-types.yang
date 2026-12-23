@@ -1,0 +1,257 @@
+module adva-f8-autocdc-types {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-autocdc-types";
+    prefix "f8-autocdct";
+    aos-base-extn:nickname autocdct;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types     { prefix "yang";         }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-fm-types   { prefix "fm-types";     }
+
+    organization      "Adva Optical Networking";
+    description       "SmartAmp specicific model.";
+
+    revision 2018-11-20 {
+      description
+         "[WDMDEV-10103] add SmartAmp v2 support 
+          and update SmartAmp v1 for NETCONF support";
+    }
+
+    revision 2017-12-04 {
+      description
+         "define data types used by autocdc model";
+    }
+
+    /*******************************************/
+    /** Begin definitions for auto-cdc trait  **/
+    /*******************************************/
+    /* data type reflecting the operation status */
+    typedef acdc-control-type {
+       aos-base-extn:nickname "acdcrl";
+       type enumeration {
+           // acdc operation is not in progress or complete
+           enum idle        { aos-base-extn:nickname "idle"; value 1;}
+           // equipment setup and initializaion process
+           enum initialize  { aos-base-extn:nickname "init"; value 2;}
+           // cd vector accumulation process
+           enum measurement { aos-base-extn:nickname "measure"; value 3;}
+           // validation of measurement against expected values
+           enum validate    { aos-base-extn:nickname "validate"; value 4;}
+       }
+       description 
+          "Status of the automatic cdc measurement and control process.";
+    }
+ 
+    /* data type for reporting acdc completion codes */
+    typedef acdc-result-type {
+       aos-base-extn:nickname "cdcrsl";
+       type enumeration {
+           // Default value at create
+           enum standby   { aos-base-extn:nickname "standby"; value 1;}
+           // no error operation progress
+           enum in-progress  { aos-base-extn:nickname "progress"; value 2;}
+           // equipment setup or initialization fail
+           enum initialize-fail  { aos-base-extn:nickname "initfail"; value 3;}
+           // Timeout waiting for measurement results
+           enum measurement-timeout {aos-base-extn:nickname "mtimeout";value 4;}
+           // Invalid measurement data collected
+           enum validation-error  { aos-base-extn:nickname "verror"; value 5;}
+           // Validation timeout waiting for measured values 
+           enum validation-timeout {aos-base-extn:nickname "vtimeout"; value 6;}
+           // vaildation failed to set proper todc value after measurement 
+           // completion
+           enum validation-set-fail {aos-base-extn:nickname "vsetfail";value 7;}
+           // Operation completed without failure
+           enum success  { aos-base-extn:nickname "success"; value 8;}
+           // operation failed due to osc/och/hw failure.
+           enum autocdc-process-failed {aos-base-extn:nickname "procfail";value 9;}
+           // new error code for communication error, such tllp channel status in autocdc-v2 
+           enum autocdc-comm-failed {aos-base-extn:nickname "commfail";value 10;}
+       }
+       description "results at completion of the automatic cdc measurement and control process.";   
+    }
+
+    /******************************************************/
+    /** Begin definitions for tuneable-cd-control trait  **/
+    /******************************************************/
+
+    /* data type for reporting todc result codes */
+    typedef todc-result-type {
+       aos-base-extn:nickname "todcrsl";
+       type enumeration {
+           // Default value at create
+           enum standby                 { aos-base-extn:nickname "standby"; value 1;}
+           // no error operation progress
+           enum in-progress             { aos-base-extn:nickname "progress"; value 2;}
+           // equipment setup or initialization fail
+           enum initialize-fail         { aos-base-extn:nickname "initfail"; value 3;}
+           // Timeout waiting for measurement results
+           enum timeout                 { aos-base-extn:nickname "timeout"; value 4;}
+           // Invalid measurement data collected
+           enum measurement-range-error { aos-base-extn:nickname "rngerr"; value 5;}
+           // Operation completed without failure
+           enum success                 { aos-base-extn:nickname "success"; value 7;}
+           enum hardware-failure        { aos-base-extn:nickname "hwfail"; value 8;}
+       }
+       description "todc result codes ";    
+    }
+
+    /* define generic process status motrait */
+    /* used by near and far end reporting functions*/
+    grouping generic-acdc-status-group {
+      leaf acdc-status {
+         aos-base-extn:nickname "acdcst";
+         type acdc-control-type;
+         config false;
+         default idle;
+         description "Process sequence status."; 
+      }
+      leaf acdc-result {
+         aos-base-extn:nickname "acdcrslt";
+         type acdc-result-type;
+         config false; 
+         default standby;
+         description "Process result status."; 
+      }
+      leaf acdc-error-desription {
+         aos-base-extn:nickname "acdcerr";
+         type string;
+         config false;          
+         description "Optional AutoCDC error description. It is empty if no error."; 
+      }
+      leaf acdc-percent-complete {
+         aos-base-extn:nickname "acdcpct";
+         type uint8 {
+            range "0..100";
+         }
+         default 0;
+         config false;
+         description "Process completion status. Value starts at zero whenever
+            the acdc-status value changes. acdc-percent-complete is expected to
+            arrive at 100 prior to changes to acdc-status, but this behavior is
+            not enforced. Internal process functions determine the metrics
+            for the acdc-percent-complete ratio.";
+      }
+      leaf last-success {
+         aos-base-extn:nickname "lstsuc";
+         type union {
+            type yang:date-and-time;
+            type string {
+                length "1..16";
+            }
+         }
+         default "N/A";
+         config false;
+         description "Last process completion date and time. If ther are no
+              successful completion then return N/A.";
+      }
+    }
+
+    /*******************************************************/   
+    grouping auto-chromatic-dispersion-control-group {
+       description 
+         "initiate auto-cdc process, monitor and report results";
+
+       leaf  residual-cdc {
+         aos-base-extn:nickname "rcdc";
+         type union {
+            type int32;   // legacy v1 return value
+            type string { // Attribute is unsupported for v2
+               length "0";
+            }
+         }
+         // default 0;
+         config false;
+         description "The cdc measured value after todc value set.
+                       The default of 'na' is applied before first run.
+                       The attribute is not supported for v2 and shall
+                       always display 'na'";
+       }
+    } /*** Reusable trait definition - automatic cd control function ***/ 
+
+    grouping tuneable-cd-control-group {
+      description 
+        "todc control tunable optical dispersion compensation";
+
+      leaf  todc-value {
+         aos-base-extn:nickname "todcv";
+         units "ps/nm";
+         type  int32;
+         default 0;
+         config true;
+         description "manual setting for todc control function.";
+      }
+
+      leaf is-autotodc-set {
+         aos-base-extn:nickname "istodc";
+         type boolean;
+         default false;
+         config false;
+         description "True when the todc-value was set by the auto-cdc process
+                      False when todc-value is administratively written.";
+      }
+
+      leaf todc-result {
+         aos-base-extn:nickname "todcsts";
+         type todc-result-type;
+         default standby;
+         config false;
+         description "display autocdc process flag. Administrative changes
+                      to todc-value are inhibited when inprogress.";
+      }
+
+      leaf todc-control {
+         aos-base-extn:nickname "todctrl";
+         type acdc-control-type;
+         default idle;
+         config false;
+         description "Track progress of the auto-cdc process operation.";
+      }
+
+      leaf  computed-todc-value {
+         aos-base-extn:nickname "cmputodc";
+         units "ps/nm";
+         type union {
+            type int32;
+            type string {
+               length "0";
+            }     
+         }      
+         config false;
+         description "automatic computed todc control value.";
+      }
+    } /*** Reusable group definition - automatic cd control function ***/ 
+
+    /* Definitions for Fault Management */
+    identity fm-todc  {
+      aos-base-extn:nickname "todc";
+      aos-base-extn:identity-num 501;
+      base "fm-types:fm-entity-identity";
+      description "Tunable-CD FM entity";
+    }
+
+    identity fm-atocdc  {
+      aos-base-extn:nickname "atocdc";
+      aos-base-extn:identity-num 502;
+      base "fm-types:fm-entity-identity";
+      description "Auto-CDC FM entity";
+    }
+
+    identity auto-cdc-in-progress {
+      aos-base-extn:nickname "autocdcp";
+      aos-base-extn:identity-num 502;
+      base "fm-types:fm-condition-identity";
+      description "Auto CDC measurement in progress while standing";
+    }
+
+/*
+ *  identity todc-ctrl-abnormal {
+ *     aos-base-extn:nickname "todcanr";
+ *     aos-base-extn:identity-num 501;
+ *     base "fm-types:fm-condition-identity";
+ *     description "Control of tunable dispersion compensation abnormal.";
+ *  }   
+*/
+
+}/*** module adva-f8-autocdc ***/ 

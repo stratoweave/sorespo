@@ -1,0 +1,22 @@
+module adva-f8-card-am-s23h {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-am-s23h";
+    prefix "f8-card-am-s23h";
+    aos-base-extn:nickname ams23h;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model : AM-S23H amplifier";
+
+    identity am-s23h-card {
+        aos-base-extn:nickname "ams23h";
+        aos-base-extn:identity-num 39;
+        base "eq-type:card-type-identity";
+        description "Optical Amplifier AM-S23H Card identity type";
+    }
+}

@@ -1,0 +1,20 @@
+module adva-f8-card-psm8-9 {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-psm9";
+   prefix "f8-card-psm89";
+   aos-base-extn:nickname eqpsm89;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization "Adva Optical Networking";
+   description  "AOS model for PSM-Power Supply Cards PSM-AC8.";
+
+   identity psm-ac8-card {
+      aos-base-extn:nickname "psmac8";
+      aos-base-extn:identity-num 70;
+      base "eq-type:card-type-identity";
+      description "PSM-AC8 PSU card identity type for SH2(R)";
+   }
+}

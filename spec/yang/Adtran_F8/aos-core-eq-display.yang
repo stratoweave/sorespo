@@ -1,0 +1,56 @@
+module aos-core-eq-display {
+   
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-eq-display";
+   prefix "acor-eqdisp";
+    
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-core-eq-disp-types {prefix "eq-disp-types";}
+   import aos-core-managed-element   { prefix "me"; }    
+   import aos-core-equipment     {prefix "aos-core-eq";}
+//   import aos-core-dcn           {prefix "aos-core-dcn";}
+
+   organization      "Adva Optical Networking";
+    
+   description       "Core CIM Equipment Display Model";
+
+   revision 2017-07-05 {
+      description "First revision";
+   }
+
+   augment /me:managed-element/aos-core-eq:shelf {
+      container display {
+         presence "Shelf display";
+         description "Configuration of a display (e.g. LCD).";
+         list display-line {
+             uses eq-disp-types:display-line-group; 
+             leaf dcn-interface {
+                 type instance-identifier;
+                 description "If you configure the display-line-type to ip-address,
+                              this setting refers to the DCN interface from which
+                              the IP address is displayed.";
+             }
+             key line-index; 
+             description "What to show on lines of display.";
+         }
+      }
+   }
+
+   augment /me:managed-element/aos-core-eq:card {
+      container display {
+         presence "Card display";
+         description "Configuration of a display (e.g. LCD).";
+         list display-line {
+             uses eq-disp-types:display-line-group; 
+             leaf dcn-interface {
+                 type instance-identifier;
+                 description "If you configure the display-line-type to ip-address,
+                              this setting refers to the DCN interface from which
+                              the IP address is displayed.";
+             }
+             key line-index; 
+             description "What to show on lines of display.";
+         }
+      }
+   }
+
+}

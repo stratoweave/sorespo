@@ -1,0 +1,78 @@
+module adva-f8-auto-optical-process {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-auto-optical-process";
+    prefix "f8-aop";
+    aos-base-extn:nickname f8aop;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-domain-otn      { prefix "dom-otn"; }
+    import aos-core-facility   { prefix "fac";   }
+    import aos-core-managed-element  { prefix "me";}
+    import adva-f8-auto-optical-process-types  { prefix "aop-type"; }
+
+    organization  "Adva Optical Networking";
+    description   "Automaticl optical control model defines 
+                   auto-optical-control MOT under oms MOT
+                   and auto-span-equalization MOT under phyomssk MOT.";
+
+
+    revision "2022-03-29" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2017-12-04 {
+        description "add SmartAmp v1 Netconf support"; 
+        reference "";
+    }
+
+    rpc initiate-auto-optical-process {
+      status deprecated;
+      output {
+         leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Pointer to auto-optical-control object.";
+         }
+         leaf status {
+            type int32;
+         }
+      }/* end of output */
+    }
+ 
+   /* auto-optical-process MOT augments oms under ctp  */
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:oms {
+      container  auto-optical-control {
+	 presence "Auto optical control subsystem";
+	 uses aop-type:auto-optical-control-group;
+         description "augment phyomssk MOT under ctp. Other augments 
+	      will be added later.";
+         action initiate-auto-optical-process {
+           output {
+             leaf status {
+                 type int32;
+             }
+           }/* end of output */
+         }
+      }
+   }
+
+   // auto-span-control MOT augments otsn-omsa-so, otsn-omsa-sk MOTs under ctp 
+   // It will augment phy-omsa-sk, and phy-omsa-so
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:otsomsso {
+      container auto-span-control {
+	 presence "Auto span pre amp control subsystem";
+	 uses aop-type:auto-span-control-group;
+         description "Augment otsomsso under ctp for booster-amp.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:otsomssk {
+      container auto-span-control {
+	 presence "Auto span post amp control subsystem";
+	 uses aop-type:auto-span-control-group;
+         description "Augment otsomssk MOT under ctp for pre-amp.";
+      }
+   }
+}

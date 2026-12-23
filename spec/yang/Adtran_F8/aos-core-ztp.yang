@@ -1,0 +1,216 @@
+module aos-core-ztp {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ztp";
+    prefix  "acor-ztp";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-common-types     { prefix "aos-core-common";}
+    import aos-core-ztp-types        { prefix "ztp-types"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-fm               { prefix "fm"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Zero Touch Provisioning (ZTP) Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+
+    /* grouping onboarding-information-group */
+    grouping onboarding-information-group {
+        uses ztp-types:onboarding-info-group;
+        list boot-image-list {
+           uses ztp-types:boot-image-group;
+           key "os-name os-version";
+	   config false;
+           list image-verification {
+               uses ztp-types:image-verification-info-group;
+               key "hash-algorithm";
+               config false;
+           }
+        }
+    }
+
+    /*** managed-element augment ***/
+    augment /me:managed-element {
+        container zero-touch-provisioning {
+            uses ztp-types:ztp-group; 
+            uses fm:alarms-and-conditions-group;
+            container ensemble {
+	        presence "Ensemble ZTP";
+                uses ztp-types:ensemble-group; 
+                uses onboarding-information-group;
+		/* actions */
+		action copy-server-certificate-from {
+                  input {
+                    leaf file-name {
+                         type string;
+                         mandatory true;
+                    }
+                    container server-cert-transfer-params {
+                       uses aos-core-common:file-transfer-params;
+                    }
+                  }
+		  output {
+                    uses aos-core-common:async-action-result-group;
+                  }
+                }
+                action copy-client-certificate-from {
+                  input {
+                    leaf file-name {
+                         type string;
+                         mandatory true;
+                    }
+                    container client-cert-transfer-params {
+                       uses aos-core-common:file-transfer-params;
+                    }
+                  }
+		  output {
+                    uses aos-core-common:async-action-result-group;
+                  }
+                }
+                action copy-client-key-from {
+                  input {
+                    leaf file-name {
+                         type string;
+                         mandatory true;
+                    }
+                    container client-key-transfer-params {
+                       uses aos-core-common:file-transfer-params;
+                    }
+                  }
+		  output {
+                    uses aos-core-common:async-action-result-group;
+                  }
+                }
+                action install-server-certificate {
+		  description "Install/activate transferred server certificate.";
+		  output {
+                    uses aos-core-common:async-action-result-group;
+                  }
+                }
+                action install-client-certificate {
+		  description "Install/activate transferred client certificate.";
+		  output {
+                    uses aos-core-common:async-action-result-group;
+                  }
+                }
+                action install-client-key {
+		  description "Install/activate transferred client key pair.";
+		  output {
+                    uses aos-core-common:async-action-result-group;
+                  }
+                }
+            }
+        }
+    }
+
+    /*** managed-element augment ***/
+    augment /me:managed-element {
+        container low-touch-provisioning {
+            presence "Low Touch Provisioning Subsystem.";
+            uses ztp-types:ltp-group; 
+            uses fm:alarms-and-conditions-group;
+       }
+    }
+
+    rpc copy-server-certificate-from {
+        status deprecated;
+       input {
+            leaf target-entity {
+	       type instance-identifier;
+	       mandatory true;
+	    }
+            leaf file-name {
+	       type string;
+	       mandatory true;
+	    }
+            container server-cert-transfer-params {
+                uses aos-core-common:file-transfer-params;
+            }
+       }
+       output {
+         uses aos-core-common:async-action-result-group;
+       }
+    }
+
+    rpc copy-client-certificate-from {
+        status deprecated;
+       input {
+            leaf target-entity {
+	       type instance-identifier;
+	       mandatory true;
+	    }
+            leaf file-name {
+	       type string;
+	       mandatory true;
+	    }
+            container client-cert-transfer-params {
+                uses aos-core-common:file-transfer-params;
+            }
+       }
+       output {
+         uses aos-core-common:async-action-result-group;
+       }
+    }
+
+    rpc copy-client-key-from {
+        status deprecated;
+       input {
+            leaf target-entity {
+	       type instance-identifier;
+	       mandatory true;
+	    }
+            leaf file-name {
+	       type string;
+	       mandatory true;
+	    }
+            container client-key-transfer-params {
+                uses aos-core-common:file-transfer-params;
+            }
+       }
+       output {
+         uses aos-core-common:async-action-result-group;
+       }
+    }
+
+    rpc install-server-certificate {
+        status deprecated;
+       input {
+            leaf target-entity {
+	       type instance-identifier;
+	       mandatory true;
+	    }
+       }
+       output {
+         uses aos-core-common:async-action-result-group;
+       }
+    }
+    rpc install-client-certificate {
+        status deprecated;
+       input {
+            leaf target-entity {
+	       type instance-identifier;
+	       mandatory true;
+	    }
+       }
+       output {
+         uses aos-core-common:async-action-result-group;
+       }
+    }
+    rpc install-client-key {
+        status deprecated;
+       input {
+            leaf target-entity {
+	       type instance-identifier;
+	       mandatory true;
+	    }
+       }
+       output {
+         uses aos-core-common:async-action-result-group;
+       }
+    }
+
+}/*** module aos-core-ztp ***/ 

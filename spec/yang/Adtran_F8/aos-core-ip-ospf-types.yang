@@ -1,0 +1,1986 @@
+module aos-core-ip-ospf-types {
+
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ip-ospf-types";
+    prefix "aos-ospf-types";
+    aos-base-extn:nickname ospfcty;
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import ietf-yang-types     { prefix "yang"; }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-ip-types   { prefix "core-ip-type"; }
+    import ietf-inet-types     { prefix "inet"; }
+    import ietf-routing-types  { prefix "rt-types"; }
+    import iana-routing-types  { prefix "iana-rt-types"; }
+    import aos-core-fm-types    { prefix "fm-type"; }
+
+    organization "ADVA Optical Networking Sp. z o.o.";
+
+    contact
+        "Web:   <http://www.advaoptical.com>
+
+        Editors:  Maciej Lipski (mlipski@advaoptical.com)";
+
+    description     "data type definition used in AOS Core IP OSPF CIM Model.";
+
+    revision 2020-10-05 {
+      description "Change the LSA definition to MOs";
+    }
+
+    revision 2020-09-21 {
+      description "Extend the LSA definition";
+    }
+
+    revision 2018-10-18 {
+      description "Initial draft";
+    }
+
+    // Identities
+
+    identity ospfv2 {
+        aos-base-extn:nickname "ospfv2";
+        aos-base-extn:identity-num  4;
+        base "core-ip-type:control-plane-protocol-identity";
+        description "OSPFv2 protocol";
+    }
+
+    identity ospfv3 {
+        aos-base-extn:nickname "ospfv3";
+        aos-base-extn:identity-num  5;
+        base "core-ip-type:control-plane-protocol-identity";
+        description "OSPFv3 protocol";
+    }
+
+    identity ospfv2-extended-prefix-flag {
+        aos-base-extn:nickname "ospfepfi";
+        description
+            "Base identity for extended prefix TLV flag.";
+    }
+
+    identity a-flag {
+        aos-base-extn:nickname "ospfepfa";
+        aos-base-extn:identity-num  1;
+        base ospfv2-extended-prefix-flag;
+        description
+            "Attach flag, when set it indicates that the prefix
+            corresponds and a route what is directly connected to
+            the advertising router..";
+    }
+
+    identity node-flag {
+        aos-base-extn:nickname "ospfepfn";
+        aos-base-extn:identity-num  2;
+        base ospfv2-extended-prefix-flag;
+        description
+            "Node flag, when set, it indicates that the prefix is
+            used to represent the advertising node, e.g., a loopback
+            address.";
+    }
+
+    identity extended-prefix-range-bit {
+        aos-base-extn:nickname "epfxrgbt";
+        description
+            "Base identity for extended prefix range TLV bits.";
+    }
+
+    identity ia-bit {
+        aos-base-extn:nickname "epfxiabt";
+        aos-base-extn:identity-num  1;
+        base extended-prefix-range-bit;
+        description
+            "Inter-Area flag. If set, advertisement is of inter-area type.";
+    }
+
+    // fault management identities (defects/alarms/conditions)
+
+    identity ospf-defect {
+        aos-base-extn:nickname "ospffm";
+        aos-base-extn:identity-num 6052;
+        base "fm-type:fm-entity-identity";
+        description "OSPF FM Entity Type";
+    }
+
+    identity ospf-high-utilization {
+        aos-base-extn:nickname "ospfhu";
+        aos-base-extn:identity-num 5338;
+        base "fm-type:fm-condition-identity";
+        description "High resource utilization for OSPF";
+    }
+
+    identity ospf-overloaded {
+        aos-base-extn:nickname "ospfover";
+        aos-base-extn:identity-num 5339;
+        base "fm-type:fm-condition-identity";
+        description "Critical resource utilization for OSPF";
+    }
+
+    // Typedefs
+
+    typedef fletcher-checksum16-type {
+        aos-base-extn:nickname "flcksum";
+        type string {
+            pattern '(0x)?[0-9a-fA-F]{4}';
+        }
+        description
+        "Fletcher 16-bit checksum in hex-string format 0xXXXX.";
+        reference "RFC 905 - ISO Transport Protocol specification
+                ISO DP 8073";
+    }
+
+    typedef opaque-id-type {
+        aos-base-extn:nickname "opaqidt";
+        type uint32 {
+            range "0 .. 16777215";
+        }
+        description
+            "Opaque ID - 24-bit unsigned integer.";
+    }
+
+    typedef router-link-type {
+        aos-base-extn:nickname "rtlnktyp";
+        type enumeration {
+            enum point-to-point-link {
+                aos-base-extn:nickname "ptp";
+                value "1";
+                description
+                    "Point-to-Point link to Router";
+            }
+            enum transit-network-link {
+                aos-base-extn:nickname "transit";
+                value "2";
+                description
+                    "Link to transit network identified by
+                    Designated-Router (DR)";
+            }
+            enum stub-network-link {
+                aos-base-extn:nickname "stub";
+                value "3";
+                description
+                    "Link to stub network identified by subnet";
+            }
+            enum virtual-link {
+                aos-base-extn:nickname "virtual";
+                value "4";
+                description
+                    "Virtual link across transit area";
+            }
+        }
+    description
+        "OSPF Router Link Type.";
+    }
+
+    typedef ospf-route-type {
+        aos-base-extn:nickname "ospfrtt";
+        type enumeration {
+            enum intra-area {
+                aos-base-extn:nickname "iaarea";
+                value 0;
+                description "OSPF intra-area route.";
+            }
+            enum inter-area {
+                aos-base-extn:nickname "irarea";
+                value 1;
+                description "OSPF inter-area route.";
+            }
+            enum external-1 {
+                aos-base-extn:nickname "t1ext";
+                value 2;
+                description "OSPF type 1 external route.";
+            }
+            enum external-2 {
+                aos-base-extn:nickname "t2ext";
+                value 3;
+                description "OSPF type 2 external route.";
+            }
+            enum nssa-1 {
+                aos-base-extn:nickname "t1nssa";
+                value 4;
+                description "OSPF type 1 NSSA route.";
+            }
+            enum nssa-2 {
+                aos-base-extn:nickname "t2nssa";
+                value 5;
+                description "OSPF type 2 NSSA route.";
+            }
+        }
+        description "OSPF route type.";
+    }
+
+    typedef ospf-metric-type {
+        aos-base-extn:nickname "ospfmtrc";
+        type uint32 {
+            range "0 .. 16777215";
+        }
+        description
+            "24-bit unsigned integer.";
+    }
+
+    grouping graceful-restart-group {
+
+        leaf enable {
+            aos-base-extn:nickname "enable";
+            type boolean;
+            default false;
+            description
+                "Enable/Disable graceful restart as defined in RFC 3623
+                for OSPFv2 and RFC 5187 for OSPFv3.";
+        }
+
+        leaf helper-enable {
+            aos-base-extn:nickname "henable";
+            type boolean;
+            default true;
+            description
+                "Enable graceful restart helper support for restarting
+                routers (RFC 3623 Section 3).";
+        }
+
+        leaf restart-interval {
+            aos-base-extn:nickname "rstint";
+            type uint16 {
+               range "1..1800";
+            }
+            default "1800";
+            description
+                "Interval to attempt graceful restart prior
+                to failing (RFC 3623 Section B.1) (seconds)";
+        }
+
+        leaf helper-strict-lsa-checking {
+            aos-base-extn:nickname "hlsachk";
+            type boolean;
+            default true;
+            description
+                "Terminate graceful restart when an LSA topology change
+                is detected (RFC 3623 Section B.2).";
+        }
+
+        description
+           "Graceful restart config state.";
+        reference
+            "RFC 3623 - OSPF Graceful Restart
+             RFC 5187 - OSPFv3 Graceful Restart";
+
+    }/* graceful-restart-group */
+
+    grouping ospf-stats-group {
+
+        leaf originate-new-lsa-count {
+            aos-base-extn:nickname "onlsacnt";
+            type yang:counter32;
+            description "The number of new LSAs originated.";
+        }
+        leaf rx-new-lsas-count {
+            aos-base-extn:nickname "rxlsacnt";
+            type yang:counter32;
+            description "The number of LSAs received.";
+        }
+        leaf as-scope-lsa-count {
+            aos-base-extn:nickname "aslsacnt";
+            type yang:gauge32;
+            description "The number of AS-scope LSAs.";
+        }
+        leaf as-scope-lsa-chksum-sum {
+            aos-base-extn:nickname "aslsachk";
+            type uint32;
+            description
+            "The sum of the LSA checksums for AS-scope LSAs.";
+        }
+
+        description
+            "Per-instance statistics";
+    }/* ospf-stats-group */
+
+    grouping next-hop-group {
+        leaf next-hop {
+            aos-base-extn:nickname "nhop";
+            type inet:ip-address;
+            description
+                "Nexthop address.";
+        }
+
+        leaf outgoing-interface {
+            aos-base-extn:nickname "oiface";
+            type string;
+            description
+                "Name of the outgoing interface.";
+        }
+
+        description
+            "Next-hop.";
+    }
+
+    grouping local-rib-entry-group {
+        leaf prefix {
+            aos-base-extn:nickname "prefix";
+            type inet:ip-prefix;
+            description "Destination prefix.";
+        }
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type uint32;
+            description "Metric for this route.";
+        }
+        leaf route-type {
+            aos-base-extn:nickname "rtype";
+            type ospf-route-type;
+            description "Route type for this route.";
+        }
+        leaf route-tag {
+            aos-base-extn:nickname "rtag";
+            type uint32;
+            description "Route tag for this route.";
+        }
+        list next-hops {
+            aos-base-extn:nickname "nhops";
+            uses aos-ospf-types:next-hop-group;
+            key "next-hop";
+            description "Next hops for the route.";
+        }
+
+        description "Local-rib.";
+    }/* local-rib-entry-group */
+
+    typedef ospf-redistribute-metric-type {
+        aos-base-extn:nickname "ospfrmt";
+        type enumeration {
+            enum E1 {
+                aos-base-extn:nickname "e1";
+                value 1;
+                description "External type 1 route - add the cost to reach the ASBR";
+            }
+            enum E2 {
+                aos-base-extn:nickname "e2";
+                value 2;
+                description "External type 2 route - ignore the cost to reach the ASBR";
+            }
+        }
+        description "OSPF metric type used for router redistribution.";
+    }
+
+    grouping redistribute-route-group {
+        leaf route-proto {
+            aos-base-extn:nickname "rproto";
+            type core-ip-type:route-proto-type;
+            //mandatory true;
+            description "The Route-Type to be redistributed to OSPF";
+        }
+
+        leaf metric-type {
+            aos-base-extn:nickname "mettyp";
+            type ospf-redistribute-metric-type;
+            default "E1";
+            description "OSPF metric type used for router redistribution.";
+        }
+
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type uint32{
+               range "0..16777214";
+            }
+            default "20";
+            description "OSPF cost used for the redistributed static routes.";
+        }
+    }
+
+    grouping ospf-spf-control-group {
+        choice spf-throttle {
+            default maximum-spf-delay;
+            case maximum-spf-delay {
+                container  maximum-spf-delay {
+                    aos-base-extn:nickname "maxspfdl";
+                    leaf delay {
+                        aos-base-extn:nickname "delay";
+                        type uint32 {
+                            range "0..600000";
+                        }
+                        units "millisecond";
+                        default 5000;
+                        description "The maximum delay before the Routing Table is recalculated following change 
+                            to the Link State Database (Recalculation is delayed to reduce the frequency of 
+                            recalculations of the Routing Table).";
+                    }
+                }
+            }
+            case incremental-spf-delay {
+                container incremental-spf-delay {
+                    aos-base-extn:nickname "incspfdl";
+                    leaf first-delay {
+                        aos-base-extn:nickname "frstdly";
+                        type uint32 {
+                            range "0..600000";
+                        }
+                        units "millisecond";
+                        default 0;
+                        description "The amount of time to wait before running SPF. 
+                            This delay is used only when SPF is in fast mode.";
+                    }
+                    leaf incremental-delay {
+                        aos-base-extn:nickname "incdly";
+                        type uint32 {
+                            range "0..600000";
+                        }
+                        units "millisecond";
+                        default 50;
+                        description "The amount of time to wait before running SPF.
+                            This delay is used only when SPF is in back-off mode and
+                            increments exponentially at each SPF run.";
+                    }
+                    leaf maximum-delay {
+                        aos-base-extn:nickname "maxdly";
+                        type uint32 {
+                            range "0..600000";
+                        }
+                        units "millisecond";
+                        default 5000;
+                        description "The maximum amount of time to wait before running SPF.";
+                    }
+                }
+            }
+        }
+    }/* ospf-spf-control-group */
+
+    grouping ospf-group {
+
+        leaf address-family {
+            aos-base-extn:nickname "af";
+            type iana-rt-types:address-family;
+            description
+                "Address-family of the instance.";
+        }
+
+        leaf explicit-router-id {
+            aos-base-extn:nickname "exproid";
+            type rt-types:router-id;
+            description
+                "Defined in RFC 2328. A 32-bit number
+                that uniquely identifies the router.";
+            reference
+                "RFC 2328: OSPF Version 2.";
+        }
+
+        leaf router-id {
+            aos-base-extn:nickname "routid";
+            type rt-types:router-id;
+            config false;
+            description
+                "Defined in RFC 2328. A 32-bit number
+                that uniquely identifies the router.";
+            reference
+                "RFC 2328: OSPF Version 2.";
+        }
+
+        leaf description {
+            aos-base-extn:nickname "desc";
+            type string {
+                length "0..256";
+            }
+            default "";
+            description "OSPF Interface name";
+        }
+
+        leaf administrative-distance {
+            aos-base-extn:nickname "admdist";
+            type uint8 {
+               range "1..4 | 6..29 | 31..254";
+            }
+            default "110";
+            description
+                "The priority of the routes from ospf protocol when comparing routes from other source.
+                The value shall not be same as administrative distance of eBGP/iBGP or the values 0, 5,30,
+                which are already used for interface route, static routes and DHCP/DHCP Relay.
+                The lower value means higher priority.";
+        }
+
+        leaf enable {
+            aos-base-extn:nickname "enable";
+            type boolean;
+            default true;
+            description
+                "Enable/Disable the protocol.";
+        }
+
+        list redistribute-routes {
+            aos-base-extn:nickname "rroute";
+            uses aos-ospf-types:redistribute-route-group;
+            key "route-proto";
+            description
+                "List of routes to redistribute originating from other protocols";
+        }
+
+        container default-information {
+            description
+                "Redistribution of the default route";
+            aos-base-extn:nickname "definfo";
+            leaf originate {
+                aos-base-extn:nickname "originat";
+                type boolean;
+                default false;
+                description
+                    "With this enabled the Autonomous System Border Router (ASBR) will inject a default route into the OSPF domain.";
+            }
+            leaf always {
+                aos-base-extn:nickname "always";
+                type boolean;
+                default false;
+                description
+                    "Always advertises the default route. If the NE does not have a default route configured, it will advertise the route as pointing to itself.";
+            }
+        }
+
+    }/* ospf-group */
+
+    typedef area-type {
+        description   "OSPF area type";
+        aos-base-extn:nickname "ospfat";
+        type enumeration {
+            enum normal             {aos-base-extn:nickname normal;     value 0;}
+            enum stub               {aos-base-extn:nickname stub;       value 1;}
+            enum nssa               {aos-base-extn:nickname nssa;       value 2;}
+            enum stub-no-summary    {aos-base-extn:nickname stbnosum;   value 3;}
+        }
+    }/* area-type */
+
+    grouping ranges-group {
+        leaf prefix {
+            aos-base-extn:nickname "prefix";
+            type inet:ip-prefix;
+            //mandatory true;
+            description
+                "IPv4 or IPv6 prefix";
+        }
+        leaf advertise {
+            aos-base-extn:nickname "advrtse";
+            type boolean;
+            description
+                "Advertise or hide.";
+        }
+        leaf cost {
+            aos-base-extn:nickname "cost";
+            type rt-types:uint24 {
+                range "0..16777214";
+            }
+            description
+                "Advertised cost of summary route.";
+        }
+
+        description
+             "Summarize routes matching address/mask -
+              Applicable to Area Border Routers (ABRs) only.";
+    } /* range-group */
+
+    grouping area-group {
+
+        leaf area-id {
+            aos-base-extn:nickname "areaid";
+            type yang:dotted-quad;
+            //mandatory true;
+            description "OSPF Area identifier";
+        }
+
+        leaf area-type {
+            aos-base-extn:nickname "areatype";
+            type area-type;
+            default normal;
+            description "OSPF Area type";
+        }
+
+        leaf default-cost {
+            aos-base-extn:nickname "cost";
+            type uint32 {
+               range "0..16777215";
+            }
+            default 1;
+            description
+                "The cost for LSA default route advertised into the stub or NSSA area.";
+        }
+
+    }/* area-group */
+
+    grouping area-stats-group {
+
+        leaf area-scope-lsa-count {
+            aos-base-extn:nickname "aslsacnt";
+            type yang:gauge32;
+            description
+                "The number of area-scope LSAs in the area.";
+        }
+
+        leaf area-scope-lsa-cksum-sum {
+            aos-base-extn:nickname "aslsacks";
+            type uint32;
+            description
+                "The sum of the area-scope LSAs checksums.";
+        }
+
+    }/* area-stats-group */
+
+    typedef ospf-lsa-type {
+        description   "OSPF LSA types";
+        aos-base-extn:nickname "ospflsat";
+        type enumeration {
+            enum ospfv2-router-lsa {
+                aos-base-extn:nickname v2rtr;
+                value 1;
+                description
+                    "OSPFv2 Router LSA - Type 1";
+            }
+            enum ospfv2-network-lsa {
+                aos-base-extn:nickname v2net;
+                value 2;
+                description
+                    "OSPFv2 Network LSA - Type 2";
+            }
+            enum ospfv2-network-summary-lsa {
+                aos-base-extn:nickname v2netsum;
+                value 3;
+                description
+                    "OSPFv2 Network Summary LSA - Type 3";
+            }
+            enum ospfv2-asbr-summary-lsa {
+                aos-base-extn:nickname v2asbrsm;
+                value 4;
+                description
+                    "OSPFv2 AS Boundary Router (ASBR) Summary LSA - Type 4";
+            }
+            enum ospfv2-as-external-lsa {
+                aos-base-extn:nickname v2asext;
+                value 5;
+                description
+                    "OSPFv2 AS External LSA - Type 5";
+            }
+            enum ospfv2-nssa-lsa {
+                aos-base-extn:nickname v2nssa;
+                value 7;
+                description
+                    "OSPFv2 Not-So-Stubby-Area (NSSA) LSA - Type 7";
+            }
+            enum ospfv2-link-scope-opaque-lsa {
+                aos-base-extn:nickname v2oqlink;
+                value 9;
+                description
+                    "OSPFv2 Link-Scoped Opaque LSA - Type 9";
+            }
+            enum ospfv2-area-scope-opaque-lsa {
+                aos-base-extn:nickname v2oqarea;
+                value 10;
+                description
+                    "OSPFv2 Area-Scoped Opaque LSA - Type 10";
+            }
+            enum ospfv2-as-scope-opaque-lsa {
+                aos-base-extn:nickname v2oqas;
+                value 11;
+                description
+                    "OSPFv2 AS-Scoped Opaque LSA - Type 11";
+            }
+            enum ospfv2-as-scope-segment-router-lsa {
+                aos-base-extn:nickname v2seroas;
+                value 100;
+                description
+                    "OSPFv2 Segment Router";
+            }
+            enum ospfv2-as-scope-segment-prefix-lsa {
+                aos-base-extn:nickname v2sepras;
+                value 101;
+                description
+                    "OSPFv2 Segment Prefix";
+            }
+            enum ospfv2-as-scope-segment-link-lsa {
+                aos-base-extn:nickname v2selias;
+                value 102;
+                description
+                    "OSPFv2 Segment Link";
+            }
+            enum ospfv2-unknown-lsa-type {
+                aos-base-extn:nickname v2unknwn;
+                value 0;
+                description
+                    "OSPFv2 Unknown LSA type";
+            }
+            /* 0x2000 == 8192 */
+            enum ospfv3-router-lsa {
+                aos-base-extn:nickname v3rtr;
+                value 8193;
+                description
+                    "OSPFv3 Router LSA - Type 0x2001";
+            }
+            enum ospfv3-network-lsa {
+                aos-base-extn:nickname v3net;
+                value 8194;
+                description
+                    "OSPFv3 Network LSA - Type 0x2002";
+            }
+            enum ospfv3-inter-area-prefix-lsa {
+                aos-base-extn:nickname v3irapfx;
+                value 8195;
+                description
+                    "OSPFv3 Inter-area Prefix LSA - Type 0x2003";
+            }
+            enum ospfv3-inter-area-router-lsa {
+                aos-base-extn:nickname v3irartr;
+                value 8196;
+                description
+                    "OSPFv3 Inter-area Router LSA - Type 0x2004";
+            }
+            /* 0x4000 == 16384 */
+            enum ospfv3-as-external-lsa {
+                aos-base-extn:nickname v3asext;
+                value 16389;
+                description
+                    "OSPFv3 AS-External LSA - Type 0x4005";
+            }
+            enum ospfv3-nssa-lsa {
+                aos-base-extn:nickname v3nssa;
+                value 8199;
+                description
+                    "OSPFv3 Not-So-Stubby-Area (NSSA) LSA - Type 0x2007";
+            }
+            enum ospfv3-link-lsa {
+                aos-base-extn:nickname v3link;
+                value 8;
+                description
+                    "OSPFv3 Link LSA - Type 0x0008";
+            }
+            enum ospfv3-intra-area-prefix-lsa {
+                aos-base-extn:nickname v3iaapfx;
+                value 8201;
+                description
+                    "OSPFv3 Intra-area Prefix LSA - Type 0x2009";
+            }
+            /* 0x800C == 32780 */
+            enum ospfv3-router-information-lsa {
+                aos-base-extn:nickname v3rtrinf;
+                value 32780;
+                description
+                    "OSPFv3 Router Information LSA - Types 0x800C,
+                    0xA00C, and 0xC00C";
+            }
+            enum ospfv3-unknown-lsa-type {
+                aos-base-extn:nickname v3unknwn;
+                value 8192;
+                description
+                    "OSPFv3 Unknown LSA type";
+            }
+            enum ospfv3-as-scope-segment-router-lsa {
+                aos-base-extn:nickname v3seroas;
+                value 8300;
+                description
+                    "OSPFv3 Segment Router";
+            }
+            enum ospfv3-as-scope-segment-prefix-lsa {
+                aos-base-extn:nickname v3sepras;
+                value 8301;
+                description
+                    "OSPFv3 Segment Prefix";
+            }
+            enum ospfv3-as-scope-segment-link-lsa {
+                aos-base-extn:nickname v3selias;
+                value 8303;
+                description
+                    "OSPFv3 Segment Link";
+            }
+        }
+    }/* area-type */
+
+    grouping scope-lsa-type-group {
+
+        leaf lsa-type {
+            aos-base-extn:nickname "lsatype";
+            type ospf-lsa-type;
+            //mandatory true;
+            description
+                "Area-scope LSA type.";
+        }
+
+        leaf lsa-count {
+            aos-base-extn:nickname "lsacount";
+            type yang:gauge32;
+            description
+                "The number of LSAs of the LSA type.";
+        }
+
+        leaf lsa-cksum-sum {
+            aos-base-extn:nickname "lsacksum";
+            type uint32;
+            description
+                "The sum of the LSA checksums of the LSA type.";
+
+        }
+
+    }/* scope-lsa-type-group */
+
+    grouping lsa-key {
+        description
+            "OSPF LSA key - the database key for each LSA of a given
+            type in the Link State DataBase (LSDB).";
+        leaf lsa-id {
+            aos-base-extn:nickname "lsaid";
+            type union {
+                type yang:dotted-quad;
+                type uint32;
+            }
+            description
+                "Link-State ID.";
+        }
+        leaf adv-router {
+            aos-base-extn:nickname "advrtr";
+            type rt-types:router-id;
+            description
+                "Advertising router.";
+        }
+     } /* lsa-key */
+
+    grouping tlv {
+        description
+            "Type-Length-Value (TLV)";
+        leaf type {
+            aos-base-extn:nickname "type";
+            type uint16;
+            description "TLV type.";
+        }
+        leaf length {
+            aos-base-extn:nickname "length";
+            type uint16;
+            description "TLV length (octets).";
+        }
+        leaf value {
+            aos-base-extn:nickname "value";
+            type yang:hex-string;
+            description "TLV value.";
+        }
+    } /* grouping tlv */
+
+    grouping unknown-tlvs {
+        description
+            "Unknown TLVs grouping - Used for unknown TLVs or
+            unknown sub-TLVs.";
+        list unknown-tlv-list {
+            aos-base-extn:nickname "unkntlv";
+            description "Unknown TLV.";
+            config false;
+            uses tlv;
+        }
+    } /* grouping unknown-tlvs */
+
+    grouping lsa-header-group {
+        description
+            "Common LSA for OSPFv2 and OSPFv3";
+        leaf age {
+            aos-base-extn:nickname "age";
+            type uint16;
+            mandatory true;
+            description "LSA age.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type ospf-lsa-type;
+            mandatory true;
+            description "LSA type";
+        }
+        leaf seq-num {
+            aos-base-extn:nickname "seqnum";
+            type uint32;
+            mandatory true;
+            description "LSA sequence number.";
+        }
+        leaf checksum {
+            aos-base-extn:nickname "chksum";
+            type fletcher-checksum16-type;
+            mandatory true;
+            description "LSA checksum.";
+        }
+        leaf length {
+            aos-base-extn:nickname "length";
+            type uint16;
+            mandatory true;
+            description "LSA length including the header.";
+        }
+    } /* lsa-header-group */
+
+    grouping ospfv2-lsa-header-group {
+        description
+            "Decoded OSPFv2 LSA header data.";
+        leaf option {
+            aos-base-extn:nickname "option";
+            type bits {
+                bit MT {
+                    aos-base-extn:nickname "mt";
+                    position 0;
+                    description
+                        "When set, the router supports multi-topology as
+                        in RFC 4915.";
+                }
+                bit E {
+                    aos-base-extn:nickname "e";
+                    position 1;
+                    description
+                        "This bit describes the way AS-external LSAs
+                        are flooded.";
+                }
+                bit MC {
+                    aos-base-extn:nickname "mc";
+                    position 2;
+                    description
+                        "When set, the router supports MOSPF.";
+                }
+                bit P {
+                    aos-base-extn:nickname "p";
+                    position 3;
+                    description
+                        "Only used in type-7 LSA. When set, an NSSA
+                        border router should translate the type-7 LSA
+                        to a type-5 LSA.";
+                }
+                bit DC {
+                    aos-base-extn:nickname "dc";
+                    position 5;
+                    description
+                        "When set, the router supports demand circuits.";
+                }
+                bit O {
+                    aos-base-extn:nickname "o";
+                    position 6;
+                    description
+                        "When set, the router is opaque-capable as in
+                        RFC 5250.";
+                }
+                bit DN {
+                    aos-base-extn:nickname "dn";
+                    position 7;
+                    description
+                        "When a type 3, 5 or 7 LSA is sent from a PE to a CE,
+                        the DN bit must be set. See RFC 4576.";
+                }
+            }
+            mandatory true;
+            description "LSA options.";
+        }
+
+        leaf opaque-type {
+            aos-base-extn:nickname "opaqtyp";
+            type uint8;
+            description "Opaque type.";
+        }
+
+        leaf opaque-id {
+            aos-base-extn:nickname "opaqid";
+            type opaque-id-type;
+            description "Opaque ID.";
+        }
+    } /* ospfv2-lsa-header-group */
+
+    grouping lsa-router-flags-group {
+        leaf flags {
+            aos-base-extn:nickname "flags";
+            type bits {
+                bit B {
+                    aos-base-extn:nickname "b";
+                    position 0;
+                    description
+                        "When set, the router is an Area Border
+                        Router (ABR).";
+                }
+                bit E {
+                    aos-base-extn:nickname "e";
+                    position 1;
+                    description
+                        "When set, the router is an AS Boundary Router
+                        (ASBR).";
+                }
+                bit V {
+                    aos-base-extn:nickname "v";
+                    position 2;
+                    description
+                        "When set, the router is an endpoint of one or
+                        more virtual links.";
+                }
+                bit Nt {
+                    aos-base-extn:nickname "nt";
+                    position 4;
+                    description
+                        "When set, the router is an NSSA border router
+                        that is unconditionally translating NSSA LSAs
+                        into AS-external LSAs.";
+                }
+            }
+            description "Router LSA Flags.";
+        }
+    } /* lsa-router-flags-group */
+
+    grouping ospfv3-lsa-options-group {
+        description "OSPFv3 LSA options";
+        leaf options {
+            aos-base-extn:nickname "options";
+            type bits {
+                bit V6 {
+                    aos-base-extn:nickname "v6";
+                    position 0;
+                    description
+                        "If clear, the router/link should be excluded
+                        from IPv6 routing calculaton";
+                }
+                bit E {
+                    aos-base-extn:nickname "e";
+                    position 1;
+                    description
+                        "This bit describes the way AS-external LSAs
+                        are flooded";
+                }
+                bit N {
+                    aos-base-extn:nickname "n";
+                    position 3;
+                    description
+                        "If set, the router is attached to an NSSA";
+                }
+                bit R {
+                    aos-base-extn:nickname "r";
+                    position 4;
+                    description
+                        "When set, the originator is an active router.";
+                }
+                bit DC {
+                    aos-base-extn:nickname "dc";
+                    position 5;
+                    description
+                        "When set, the router supports demand circuits.";
+                }
+                bit AF {
+                    aos-base-extn:nickname "af";
+                    position 8;
+                    description
+                        "When set, the router supprts OSPFv3 AFs as in RFC5838.";
+                }
+            }
+            mandatory true;
+            description "OSPFv3 LSA options.";
+        }
+    } /* ospfv3-lsa-options-group */
+
+    grouping ospfv3-lsa-prefix-group {
+        description
+            "OSPFv3 LSA prefix.";
+
+        leaf prefix {
+            aos-base-extn:nickname "prefix";
+            type inet:ip-prefix;
+            description
+                "LSA Prefix.";
+        }
+        leaf prefix-options {
+            aos-base-extn:nickname "pfxopt";
+            type bits {
+                bit NU {
+                    aos-base-extn:nickname "nu";
+                    position 0;
+                    description
+                        "When set, the prefix should be excluded
+                        from IPv6 unicast calculations.";
+                }
+                bit LA {
+                    aos-base-extn:nickname "ka";
+                    position 1;
+                    description
+                        "When set, the prefix is actually an IPv6 interface
+                        address of the Advertising Router.";
+                }
+                bit P {
+                    aos-base-extn:nickname "p";
+                    position 3;
+                    description
+                        "When set, the NSSA area prefix should be
+                        translated to an AS External LSA and readvertised
+                        by the translating NSSA Border Router.";
+                }
+                bit DN {
+                    aos-base-extn:nickname "dn";
+                    position 4;
+                    description
+                        "When set, the inter-area-prefix LSA or
+                        AS-external LSA prefix has been advertised as an
+                        L3VPN prefix.";
+                }
+            }
+            description "Prefix options.";
+        }
+    } /* ospfv3-lsa-prefix-group */
+
+    grouping lsa-router-group {
+        uses lsa-router-flags-group;
+        leaf num-of-links {
+            aos-base-extn:nickname "nmlinks";
+            type uint16;
+            description "Number of links in Router LSA.";
+        }
+    } /* lsa-router-group */
+
+    grouping lsa-ospfv3-router-group {
+        uses lsa-router-flags-group;
+        uses ospfv3-lsa-options-group;
+    } /* lsa-router-group */
+
+    grouping lsa-router-link-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint32;
+            description "Numeric identifier used for the container reference";
+        }
+        leaf link-id {
+            aos-base-extn:nickname "linkid";
+            type union {
+                type inet:ipv4-address;
+                type yang:dotted-quad;
+            }
+            description "Router-LSA Link ID";
+        }
+        leaf link-data {
+            aos-base-extn:nickname "linkdata";
+            type union {
+                type inet:ipv4-address;
+                type uint32;
+            }
+            description "Router-LSA Link data.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type router-link-type;
+            description "Router-LSA Link type.";
+        }
+    } /* lsa-router-link-group */
+
+    grouping lsa-ospfv3-router-link-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint32;
+            description "Numeric identifier used for the container reference";
+        }
+        leaf interface-id {
+            aos-base-extn:nickname "intfid";
+            type uint32;
+            description "Interface ID for link.";
+        }
+        leaf neighbor-interface-id {
+            aos-base-extn:nickname "nbintfid";
+            type uint32;
+            description "Neighbor's Interface ID for link.";
+        }
+        leaf neighbor-router-id {
+            aos-base-extn:nickname "nbrtrid";
+            type rt-types:router-id;
+            description "Neighbor's Router ID for link.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type router-link-type;
+            description "Router-LSA Link type.";
+        }
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type uint16;
+            description "Link Metric.";
+        }
+    } /* lsa-ospfv3-router-link-group */
+
+    grouping lsa-network-group {
+        leaf network-mask {
+            aos-base-extn:nickname "netmask";
+            type inet:ipv4-address;
+            description
+                "The IP address mask for the network.";
+        }
+        leaf-list attached-router {
+            aos-base-extn:nickname "atchdrtr";
+            type yang:dotted-quad;
+            description
+                "List of the routers attached to the network.";
+        }
+    } /* lsa-network-group */
+
+    grouping lsa-ospfv3-network-group {
+        description
+            "Network LSA.";
+        uses ospfv3-lsa-options-group;
+
+        leaf-list attached-router {
+            aos-base-extn:nickname "atchdrtr";
+            type yang:dotted-quad;
+            description
+                "List of the routers attached to the network.";
+        }
+    } /* lsa-ospfv3-network-group */
+
+    grouping lsa-summary-group {
+        leaf network-mask {
+            aos-base-extn:nickname "netmask";
+            type inet:ipv4-address;
+            description
+                "The IP address mask for the network";
+        }
+    } /* lsa-summary-group */
+
+    grouping lsa-external-group {
+        leaf network-mask {
+            aos-base-extn:nickname "netmask";
+            type inet:ipv4-address;
+            description
+                "The IP address mask for the network";
+        }
+    } /* lsa-external-group */
+
+    grouping lsa-extended-prefix-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint32;
+            description "Numeric identifier used for the container reference";
+        }
+        leaf route-type {
+            aos-base-extn:nickname "rttyp";
+            type enumeration {
+                enum unspecified {
+                    aos-base-extn:nickname "unspec";
+                    value "0";
+                    description "Unspecified.";
+                }
+                enum intra-area {
+                    aos-base-extn:nickname "intraar";
+                    value "1";
+                    description "OSPF intra-area route.";
+                }
+                enum inter-area {
+                    aos-base-extn:nickname "interar";
+                    value "3";
+                    description "OSPF inter-area route.";
+                }
+                enum external {
+                    aos-base-extn:nickname "external";
+                    value "5";
+                    description "OSPF External route.";
+                }
+                enum nssa {
+                    aos-base-extn:nickname "nssa";
+                    value "7";
+                    description "OSPF NSSA external route.";
+                }
+            }
+            description "Route type.";
+        }
+        container flags {
+            aos-base-extn:nickname "flags";
+            leaf-list extended-prefix-flags {
+                aos-base-extn:nickname "epflags";
+                type identityref {
+                    base ospfv2-extended-prefix-flag;
+                }
+                description
+                "Extended prefix TLV flags list. This list will
+                contain identities for the prefix flags that
+                are set in the extended prefix flags.";
+            }
+            description "Prefix Flags.";
+        }
+        leaf prefix {
+            aos-base-extn:nickname "prefix";
+            type inet:ip-prefix;
+            description "Address prefix.";
+        }
+        uses unknown-tlvs;
+    } /* lsa-extended-prefix-group */
+
+    grouping lsa-extended-prefix-range-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint32;
+            description "Numeric identifier used for the container reference";
+        }
+        leaf prefix-length {
+            aos-base-extn:nickname "length";
+            type uint8;
+            description "Length of prefix in bits.";
+        }
+        leaf af {
+            aos-base-extn:nickname "af";
+            type uint8;
+            description "Address family for the prefix.";
+        }
+        leaf range-size {
+            aos-base-extn:nickname "rngsize";
+            type uint16;
+            description "The number of prefixes covered by the
+                            advertisement.";
+        }
+        container extended-prefix-range-flags {
+            aos-base-extn:nickname "eprflags";
+            leaf-list bits {
+                aos-base-extn:nickname "bits";
+                type identityref {
+                    base extended-prefix-range-bit;
+                }
+                description "Extended prefix range TLV flags list.";
+            }
+            description "Extended Prefix Range TLV flags.";
+        }
+        leaf prefix {
+            aos-base-extn:nickname "prefix";
+            type inet:ip-prefix;
+            description "Address prefix.";
+        }
+
+        uses unknown-tlvs;
+    } /* lsa-extended-prefix-range-group\ */
+
+    grouping  lsa-extended-link-group {
+        leaf link-id {
+            aos-base-extn:nickname "id";
+            type union {
+                type inet:ipv4-address;
+                type yang:dotted-quad;
+            }
+            description "Router-LSA Link ID";
+        }
+        leaf link-data {
+            aos-base-extn:nickname "data";
+            type union {
+                type inet:ipv4-address;
+                type uint32;
+            }
+            description "Router-LSA Link data.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type router-link-type;
+            description "Router-LSA Link type.";
+        }
+
+        uses unknown-tlvs;
+    } /* lsa-extended-link-group */
+
+    grouping lsa-ospfv3-inter-area-prefix-group {
+        description "Prefix LSA.";
+         uses ospfv3-lsa-prefix-group;
+
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type ospf-metric-type;
+            description "Inter-Area Prefix Metric";
+        }
+    } /* lsa-ospfv3-inter-area-prefix-group */
+
+    grouping lsa-ospfv3-inter-area-router-group {
+        description "Inter-Area-Router LSA.";
+        uses ospfv3-lsa-options-group;
+
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type ospf-metric-type;
+            description "AS Boundary Router (ASBR) Metric.";
+        }
+        leaf destination-router-id {
+            aos-base-extn:nickname "dstrtrid";
+            type rt-types:router-id;
+            description
+                "The Router ID of the ASBR described by the LSA.";
+        }
+    } /* lsa-ospfv3-inter-area-router-group */
+
+    grouping lsa-ospfv3-external-group {
+        description
+            "AS-External and NSSA LSA.";
+        uses ospfv3-lsa-prefix-group;
+
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type ospf-metric-type;
+            description "Metric";
+        }
+        leaf flags {
+            type bits {
+                bit T {
+                    aos-base-extn:nickname "t";
+                    position 0;
+                    description
+                    "When set, an External Route Tag is included
+                        in the LSA.";
+                }
+                bit F {
+                    aos-base-extn:nickname "f";
+                    position 1;
+                    description
+                    "When set, a Forwarding Address is included
+                        in the LSA.";
+                }
+                bit E {
+                    aos-base-extn:nickname "e";
+                    position 2;
+                    description
+                    "When set, the metric specified is a Type 2
+                        external metric.";
+                }
+            }
+            description "Flags.";
+        }
+        leaf referenced-ls-type {
+            aos-base-extn:nickname "reflstyp";
+            type ospf-lsa-type;
+            description "Referenced Link State type.";
+        }
+        leaf unknown-referenced-ls-type {
+            aos-base-extn:nickname "unklstyp";
+            type uint16;
+            description
+                "Value for an unknown Referenced Link State type.";
+        }
+        leaf forwarding-address {
+            aos-base-extn:nickname "fwdaddr";
+            type inet:ipv6-address;
+            description
+            "Forwarding address.";
+        }
+        leaf external-route-tag {
+            aos-base-extn:nickname "extrttag";
+            type uint32;
+            description
+            "Route tag.";
+        }
+        leaf referenced-link-state-id {
+            aos-base-extn:nickname "reflsid";
+            type yang:dotted-quad;
+            description
+            "Referenced Link State ID.";
+        }
+    } /* lsa-ospfv3-external-group */
+
+    grouping lsa-ospfv3-link-group {
+        description "Link LSA.";
+        uses ospfv3-lsa-options-group;
+
+        leaf rtr-priority {
+            aos-base-extn:nickname "rtrprio";
+            type uint8;
+            description "Router Priority for the interface.";
+        }
+        leaf link-local-interface-address {
+            aos-base-extn:nickname "lladdr";
+            type inet:ipv6-address;
+            description
+                "The originating router's link-local
+                interface address for the link.";
+        }
+        leaf num-of-prefixes {
+            aos-base-extn:nickname "numpfx";
+            type uint32;
+            description "Number of prefixes.";
+        }
+        list prefix {
+            aos-base-extn:nickname "irprefix";
+            description
+            "List of prefixes associated with the link.";
+            config false;
+            uses ospfv3-lsa-prefix-group;
+        }
+    } /* lsa-ospfv3-link-group */
+
+    grouping lsa-ospfv3-intra-area-prefix-group {
+        description "Intra-Area-Prefix LSA.";
+
+        leaf referenced-ls-type {
+            aos-base-extn:nickname "reflstyp";
+            type ospf-lsa-type;
+            description "Referenced Link State type.";
+        }
+        leaf unknown-referenced-ls-type {
+            aos-base-extn:nickname "unklstyp";
+            type uint16;
+            description
+                "Value for an unknown Referenced Link State type.";
+        }
+        leaf referenced-link-state-id {
+            aos-base-extn:nickname "reflsid";
+            type yang:dotted-quad;
+            description
+            "Referenced Link State ID.";
+        }
+        leaf referenced-adv-router {
+            aos-base-extn:nickname "refadrtr";
+            type rt-types:router-id;
+            description
+                "Referenced Advertising Router.";
+        }
+        leaf num-of-prefixes {
+            aos-base-extn:nickname "numpfx";
+            type uint16;
+            description "Number of prefixes.";
+        }
+        list prefix {
+            aos-base-extn:nickname "iaprefix";
+            description
+            "List of prefixes associated with the link.";
+            config false;
+            uses ospfv3-lsa-prefix-group;
+        }
+    } /* lsa-ospfv3-intra-area-prefix-group */
+
+    grouping interface-group {
+
+       leaf if-name {
+            aos-base-extn:nickname "if";
+            type string {
+                length "1..32";
+            }
+            //mandatory true;
+            description "OSPF Interface name";
+        }
+
+        leaf if-type {
+            aos-base-extn:nickname "iftype";
+            type rt-types:link-access-type;
+            default broadcast;
+            description "OSPF Interface type";
+        }
+
+        leaf passive {
+            aos-base-extn:nickname "passv";
+            type boolean;
+            default false;
+            description
+                "Enable/Disable passive interface - a passive interface's
+                prefix will be advertised but no neighbor adjacencies
+                will be formed on the interface.";
+        }
+
+        leaf priority {
+            aos-base-extn:nickname "prio";
+            type uint8;
+            default 1;
+            description
+                "Configure OSPF router priority.";
+        }
+
+        leaf cost {
+            aos-base-extn:nickname "cost";
+            type uint16 {
+                range "1..65535";
+            }
+            default 1;
+            description
+                "Configure OSPF Interface cost.";
+        }
+
+    }/* interface--group */
+
+    grouping interface-common-config-group {
+        description
+            "Common configuration for all types of interfaces,
+            including virtual links and sham links.";
+
+       leaf hello-interval {
+            aos-base-extn:nickname "helloint";
+            type uint16 {
+                range "1..65535";
+            }
+            default 10;
+            units "second";
+            description
+                "Interval between hello packets (seconds).";
+        }
+
+       leaf dead-interval {
+            aos-base-extn:nickname "deadint";
+            type uint32 {
+                range "1..65535";
+            }
+            default 40;
+            units "second";
+            must "../dead-interval > ../hello-interval" {
+                error-message
+                    "The dead interval must be "
+                    + "larger than the hello interval";
+                description
+                    "The value MUST be greater than 'hello-internval'.";
+            }
+            description
+                "Interval after which a neighbor is declared down
+                (seconds) if hello packets are not received.";
+        }
+
+       leaf retransmit-interval {
+            aos-base-extn:nickname "retrint";
+            type uint16 {
+                range "1..3600";
+            }
+            default 5;
+            units "second";
+            description
+                "Interval between retransmitting unacknowledged Link
+                State Advertisements (LSAs) (seconds).";
+        }
+
+       leaf transmit-delay {
+            aos-base-extn:nickname "txdly";
+            type uint16 {
+                range "1..3600";
+            }
+            default 1;
+            units "second";
+            description
+                "Estimated time needed to transmit Link State Update
+                (LSU) packets on the interface (seconds).";
+        }
+
+        leaf enable {
+            aos-base-extn:nickname "enable";
+            type boolean;
+            default true;
+            description
+                "Enable/disable OSPF protocol on the interface.";
+        }
+    }
+
+    typedef if-state-type {
+        aos-base-extn:nickname "ifstatet";
+        type enumeration {
+            enum down {
+                aos-base-extn:nickname "down";
+                value "1";
+                description
+                    "Interface down state.";
+            }
+            enum loopback {
+                aos-base-extn:nickname "loopback";
+                value "2";
+                description
+                    "Interface loopback state.";
+            }
+            enum waiting {
+                aos-base-extn:nickname "waiting";
+                value "3";
+                description
+                    "Interface waiting state.";
+            }
+            enum point-to-point {
+                aos-base-extn:nickname "ptp";
+                value "4";
+                description
+                    "Interface point-to-point state.";
+            }
+            enum dr {
+                aos-base-extn:nickname "dr";
+                value "5";
+                description
+                    "Interface Designated Router (DR) state.";
+            }
+            enum bdr {
+                aos-base-extn:nickname "bdr";
+                value "6";
+                description
+                    "Interface Backup Designated Router (BDR) state.";
+            }
+            enum dr-other {
+                aos-base-extn:nickname "drother";
+                value "7";
+                description
+                    "Interface Other Designated Router state.";
+            }
+        }
+        description
+            "OSPF interface state type.";
+    }
+
+    grouping interface-common-state-group {
+        description
+            "OSPF interface common operational state.";
+        reference
+            "RFC2328 Section 9";
+
+        leaf state {
+            aos-base-extn:nickname "state";
+            type if-state-type;
+            config false;
+            description "Interface state.";
+        }
+
+        leaf hello-timer {
+            aos-base-extn:nickname "htimer";
+            type uint32;
+            units "second";
+            config false;
+            description
+                "This timer tracks the remaining time before
+                the next hello packet is sent on the
+                interface.";
+        }
+
+        leaf wait-timer {
+            aos-base-extn:nickname "wtimer";
+            type uint32;
+            units "second";
+            config false;
+            description
+                "This timer tracks the remaining time before
+                the interface exits the Waiting state.";
+        }
+
+        leaf dr-router-id {
+            aos-base-extn:nickname "droutrid";
+            type rt-types:router-id;
+            config false;
+            description "Designated Router (DR) Router ID.";
+        }
+
+        leaf dr-ip-addr {
+            aos-base-extn:nickname "droutrip";
+            type inet:ip-address;
+            config false;
+            description "Designated Router (DR) IP address.";
+        }
+
+        leaf bdr-router-id {
+            aos-base-extn:nickname "broutrid";
+            type rt-types:router-id;
+            config false;
+            description "Backup Designated Router (BDR) Router ID.";
+        }
+
+        leaf bdr-ip-addr {
+            aos-base-extn:nickname "broutrip";
+            type inet:ip-address;
+            config false;
+            description "Backup Designated Router (BDR) IP Address.";
+        }
+    }/* interface-common-state-group */
+
+    typedef nbr-state-type {
+        aos-base-extn:nickname "nbrsttyp";
+        type enumeration {
+            enum down {
+                aos-base-extn:nickname "down";
+                value "1";
+                description
+                    "Neighbor down state.";
+            }
+            enum attempt {
+                aos-base-extn:nickname "attempt";
+                value "2";
+                description
+                    "Neighbor attempt state.";
+            }
+            enum init {
+                aos-base-extn:nickname "init";
+                value "3";
+                description
+                    "Neighbor init state.";
+            }
+            enum 2-way {
+                aos-base-extn:nickname "2way";
+                value "4";
+                description
+                    "Neighbor 2-Way state.";
+            }
+            enum ex-start {
+                aos-base-extn:nickname "exstart";
+                value "5";
+                description
+                    "Neighbor exchange start state.";
+            }
+            enum exchange {
+                aos-base-extn:nickname "exchange";
+                value "6";
+                description
+                    "Neighbor exchange state.";
+            }
+            enum loading {
+                aos-base-extn:nickname "loading";
+                value "7";
+                description
+                    "Neighbor loading state.";
+            }
+            enum full {
+                aos-base-extn:nickname "full";
+                value "8";
+                description
+                    "Neighbor full state.";
+            }
+        }
+        description
+            "OSPF neighbor state type.";
+    }
+
+    grouping neighbor-group {
+
+        description
+            "OSPF neighbor information.";
+
+        leaf neighbor-router-id {
+            aos-base-extn:nickname "nroutrid";
+            type rt-types:router-id;
+            //mandatory true;
+            description
+                "Neighbor Router ID.";
+        }
+
+        leaf address {
+            aos-base-extn:nickname "nroutrip";
+            type inet:ip-address;
+            description
+                "Neighbor address.";
+        }
+        leaf dr-router-id {
+            aos-base-extn:nickname "droutrid";
+            type rt-types:router-id;
+            description
+                "Neighbor's Designated Router (DR) Router ID.";
+        }
+
+        leaf dr-ip-addr {
+            aos-base-extn:nickname "droutrip";
+            type inet:ip-address;
+            description
+                "Neighbor's Designated Router (DR) IP address.";
+        }
+
+        leaf bdr-router-id {
+            aos-base-extn:nickname "broutrid";
+            type rt-types:router-id;
+            description
+                "Neighbor's Backup Designated Router (BDR) Router ID.";
+        }
+
+        leaf bdr-ip-addr {
+            aos-base-extn:nickname "broutrip";
+            type inet:ip-address;
+            description
+                "Neighbor's Backup Designated Router (BDR) IP Address.";
+        }
+        leaf state {
+            aos-base-extn:nickname "nbrstate";
+            type nbr-state-type;
+            description
+                "OSPF neighbor state.";
+        }
+        leaf dead-timer {
+            aos-base-extn:nickname "deadtimr";
+            type uint32;
+            units "second";
+
+            description "This timer tracks the remaining time before
+                        the neighbor is declared dead.";
+        }
+    }
+
+
+    grouping interface-stats-group {
+
+        leaf if-event-count {
+            aos-base-extn:nickname "ifevtcnt";
+            type yang:counter32;
+            description
+                "The number of times this interface has changed its
+                state or an error has occurred.";
+        }
+        leaf link-scope-lsa-count {
+            aos-base-extn:nickname "lslsacnt";
+            type yang:gauge32;
+            description
+                "The number of link-scope LSAs.";
+        }
+        leaf link-scope-lsa-chksum-sum {
+            aos-base-extn:nickname "lslsachk";
+            type uint32;
+            description
+                "The sum of link-scope LSA checksums.";
+        }
+
+        description
+            "Per-instance statistics";
+    }/* interface-stats-group */
+
+    grouping ospfv3-interface-config-group {
+
+        leaf instance-id {
+            aos-base-extn:nickname "instid";
+            type uint8 {
+                range "0 .. 255";
+            }
+            default "0";
+            description
+                "OSPFv3 instance ID.";
+        }
+
+        //TODO: add link-lsa-suppression
+        description
+            "OSPFv3 interface specific configuration state.";
+    }/* ospfv3-interface-config-group */
+
+    grouping ospfv3-interface-state-group {
+
+        leaf interface-id {
+            aos-base-extn:nickname "ifid";
+            type uint32;
+            config false;
+            description
+                "OSPFv3 interface ID.";
+        }
+        description
+            "OSPFv3 interface specific operational state.";
+    }/* ospfv3-interface-state-group */
+
+    grouping neighbor-stats-group {
+
+        leaf nbr-event-count {
+            aos-base-extn:nickname "nbevtcnt";
+            type yang:counter32;
+            description
+                "The number of times this neighbor has changed
+                state or an error has occurred.";
+        }
+        leaf nbr-retrans-qlen {
+            aos-base-extn:nickname "nbretqln";
+            type yang:gauge32;
+            description
+                "The current length of the retransmission queue.";
+        }
+
+        description
+            "Per-neighbor statistics.";
+    }/* neighbor-stats-group */
+
+    grouping sham-link-group {
+        description
+            "OSPF sham link";
+
+        leaf local-id {
+            aos-base-extn:nickname "localid";
+            type inet:ip-address;
+            description
+                "Address of the local sham Link endpoint.";
+        }
+
+        leaf remote-id {
+            aos-base-extn:nickname "remoteid";
+            type inet:ip-address;
+            description
+                "Address of the remote sham Link endpoint.";
+        }
+
+        leaf priority {
+            aos-base-extn:nickname "prio";
+            type uint8;
+            default 1;
+            description
+                "Configure OSPF router priority.";
+        }
+
+        leaf cost {
+            aos-base-extn:nickname "cost";
+            type uint16 {
+                range "1..65535";
+            }
+            default 1;
+            description
+                "Configure OSPF Interface cost.";
+        }
+
+        uses interface-common-config-group;
+        uses interface-common-state-group;
+        uses ospfv3-interface-config-group;
+        uses ospfv3-interface-state-group;
+    }/* sham-link-group */
+
+}/* module aos-core-ip-ospf-types */

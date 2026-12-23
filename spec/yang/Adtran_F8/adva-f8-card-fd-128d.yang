@@ -1,0 +1,30 @@
+module adva-f8-card-fd-128d {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-128d";
+    prefix "f8-card-fd-128d";
+    aos-base-extn:nickname fd128d;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for FD-128D(-2) AWG filter cards.";
+
+    identity fd-128d-card {
+        aos-base-extn:nickname "fd128d";
+        aos-base-extn:identity-num 15;
+        base "eq-type:card-type-identity";
+        description "AWG filter FD-128D Card identity type";
+    }
+
+    identity fd-128d-2-card {
+        aos-base-extn:nickname "fd128d2";
+        aos-base-extn:identity-num 37;
+        base "eq-type:card-type-identity";
+        description "AWG filter FD-128D-2 Card identity type";
+    }
+}/*** module adva-f8-card-fd-128d ***/ 

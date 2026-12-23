@@ -1,0 +1,147 @@
+module adva-f8-auto-optical-process-types {
+
+    namespace "http://www.advaoptical.com/netconf/aos/adva-f8-auto-optical-process-types";
+    prefix "f8-aopt";
+    aos-base-extn:nickname f8aopt;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types     { prefix "yang"; }
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization  "Adva Optical Networking";
+    description   "Automaticl optical control model defines 
+                   auto-optical-control data types.";
+
+    revision 2017-12-04 { }
+
+    /*******************************************/
+    /** Begin definitions for auto-cdc trait  **/
+    /*******************************************/
+    
+    /* data type reflecting the operation status */
+    typedef aop-state-type {
+       aos-base-extn:nickname "aopst";
+       type enumeration {
+           enum idle        { aos-base-extn:nickname "idle"; value 1;}
+           // amplifier's gain and tilt setting is in process
+           enum initialize  { aos-base-extn:nickname "init"; value 2;}
+           enum auto-power-equalization  { aos-base-extn:nickname "autoeq"; value 3;}
+           // cd vector accumulation process
+       }
+       description "Status of the automatic auto-optical-process.";
+    }
+ 
+    /* define manual span eq (agates) result Enum values. */
+    typedef aop-result-type {
+       aos-base-extn:nickname "aoprst";
+       type enumeration {
+           // Default value at create
+           enum standby            { aos-base-extn:nickname "standby";    value 1;}
+           enum span-eq-in-progress { aos-base-extn:nickname "speqinp";   value 2;}
+           enum span-eq-success     { aos-base-extn:nickname "speqsucc";  value 3;}
+           enum span-eq-timeout     { aos-base-extn:nickname "speqtmo";   value 4;}
+           enum span-eq-fail        { aos-base-extn:nickname "speqfail";  value 5;}
+           enum span-eq-oor         { aos-base-extn:nickname "speqoor";   value 6;}
+           enum span-eq-oor-high    { aos-base-extn:nickname "speqoorh";  value 7;}
+           enum span-eq-oor-low     { aos-base-extn:nickname "speqoorl";  value 8;}
+       }
+       description "results at completion of user-initiated 
+            automatic-gain-and-tilt-setting.";
+   }
+
+   /* Define auto-optical-control group */
+   grouping auto-optical-control-group {
+      description "Auto optical control MOT will augment oms MOT for
+           auto set gain and tilt on amplifiers along optical data path."; 
+      
+      leaf number-of-carriers {
+         aos-base-extn:nickname "numc";
+         type uint32 {
+            range "0..80";
+         }
+         mandatory true;
+         description "Number of carriers for number of wavelengths in 
+	      optical-multiplex-section."; 
+      }
+      leaf max-number-of-carriers {
+         aos-base-extn:nickname "maxnumc";
+         type uint32 {
+            range "0..80";
+         }
+         description "Maximum number of wavelengths in the oms ."; 
+      }
+      leaf auto-config {
+         aos-base-extn:nickname "autocfg";
+         type boolean;
+         description "Enable/Disable automatic gain, voa and tilt setting 
+	      based on pre-defined triggers";
+      }
+      leaf auto-optical-control-state {
+        aos-base-extn:nickname "aoptst";
+        type aop-state-type;
+        default "idle";
+        config false; 
+        description "auto-optical-control state";
+      }
+      leaf auto-optical-control-result {
+        aos-base-extn:nickname "aoprst";
+        type aop-result-type;
+        default standby;
+        config false; 
+        description "auto-optical-control result.";
+      }
+      leaf last-success {
+        aos-base-extn:nickname "lstsuc";
+        type union {
+            type yang:date-and-time;
+            type string {
+                length "1..16";
+            }
+        }
+        default "N/A";
+        config false;
+        description "Last process completion date and time. If ther are no
+             successful completion then return N/A.";
+      }
+      
+   } /*** Reusable group definition - automatic cd control function ***/ 
+
+   /* 
+     Define auto-span-control grouping
+   */
+   grouping auto-span-control-group {
+      description "Auto span control MOT defines parameter on source EDFA (booster-amp)";
+
+      leaf network-fiber-type {
+         aos-base-extn:nickname "nwfbrtyp";
+         type eq-type:network-fiber-type;
+         status deprecated;
+         default "eq-type:ssmf";
+         description 
+            "Type of fiber connected to the (network booster) amplifier.
+            This attribute is deprecated in F8 release 3.2.1. Applications
+            that operate with this value are expected to now use the attribute
+            supported by the otn application of the same name.
+            Support for this attribute shall continue for at least two major
+            release cycles.";
+      }
+      leaf max-power-per-carrier {
+         aos-base-extn:nickname "maxppc";
+         type int32 {
+            /* can be overwritten by cat2. */
+            range "-100..100";
+         }
+         units "dBm/10";
+         description "Maximum output power per wavelength from amplifier."; 
+      }
+      leaf auto-optical-control-state {
+        aos-base-extn:nickname "aoptst";
+        type aop-state-type;
+        default idle; 
+        config false; 
+        description "auto-optical-control state";
+      }
+   }
+   
+}

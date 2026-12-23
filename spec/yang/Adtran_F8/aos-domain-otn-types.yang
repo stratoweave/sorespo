@@ -1,0 +1,3813 @@
+module aos-domain-otn-types {
+
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn-types";
+   prefix "adom-otnt";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import ietf-yang-types     { prefix "yang"; }
+   import aos-core-snmp-types { prefix "snmp-types";}
+   import aos-core-facility-types   {prefix "fac-type";}
+   import aos-core-fm-types   {prefix "fm-types";}
+   import aos-core-pm-types   {prefix "pm-types";}
+   import aos-core-eq-types   {prefix "eq-types";}
+
+   aos-base-extn:nickname otntypes;
+
+   organization      "Adva Optical Networking";
+   description       "AOS Generic OTN model type definitions.";
+
+   revision 2019-07-22 {
+      description "add model fragments supporting RAMAN amplifiers WDMDEV-24696";
+   }
+   revision 2018-10-29 {
+       description "NGB-59875 remove description of SAPI
+                    dependancy on me.entity-name";
+   }
+
+   revision 2018-10-19 {
+       description "remove the actual gain, actual tilt and actual voa
+                    from the span-equalization-results-group and
+                    add these attributes to the common-amplifier-status-group
+                    in the aos-domain-otn repo.";
+   }
+   revision 2018-04-12 {
+       description "Acquired TTI is now specified as a binary sequence.
+           Added leaf descriptions for acquired SAPA, DAPI and PAPI.";
+       reference "NGB-54578";
+   }
+
+   revision 2017-02-02 {
+       description "draft otn netconf";
+       reference "";
+   }
+
+   /* start - fac-type:layer-identity extensible identity */
+   identity lr-optical-transmission-section {
+      aos-base-extn:nickname "ots";
+      aos-base-extn:identity-num 10;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-optical-multiplex-section {
+      aos-base-extn:nickname "oms";
+      aos-base-extn:identity-num 11;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-optical-channel {
+      aos-base-extn:nickname "och";
+      aos-base-extn:identity-num 12;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-optical-signal {
+      aos-base-extn:nickname "osig";
+      aos-base-extn:identity-num 31;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-optical-physical-section {
+      aos-base-extn:nickname "ops";
+      aos-base-extn:identity-num 13;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-optical-physical-section-multilane {
+      aos-base-extn:nickname "opsm";
+      aos-base-extn:identity-num 14;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-transport-unit1 {
+      aos-base-extn:nickname "otu1";
+      aos-base-extn:identity-num 15;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-transport-unit2 {
+      aos-base-extn:nickname "otu2";
+      aos-base-extn:identity-num 16;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-transport-unit2e {
+      aos-base-extn:nickname "otu2e";
+      aos-base-extn:identity-num 17;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-transport-unit3 {
+      aos-base-extn:nickname "otu3";
+      aos-base-extn:identity-num 18;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-transport-unit3e1 {
+      aos-base-extn:nickname "otu3e1";
+      aos-base-extn:identity-num 19;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-transport-unit3e2 {
+      aos-base-extn:nickname "otu3e2";
+      aos-base-extn:identity-num 20;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-transport-unit4 {
+      aos-base-extn:nickname "otu4";
+      aos-base-extn:identity-num 21;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unit0 {
+      aos-base-extn:nickname "odu0";
+      aos-base-extn:identity-num 22;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unit1 {
+      aos-base-extn:nickname "odu1";
+      aos-base-extn:identity-num 23;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unit2 {
+      aos-base-extn:nickname "odu2";
+      aos-base-extn:identity-num 24;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unit2e {
+      aos-base-extn:nickname "odu2e";
+      aos-base-extn:identity-num 25;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unit3 {
+      aos-base-extn:nickname "odu3";
+      aos-base-extn:identity-num 26;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unit3e1 {
+      aos-base-extn:nickname "odu3e1";
+      aos-base-extn:identity-num 27;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unit3e2 {
+      aos-base-extn:nickname "odu3e2";
+      aos-base-extn:identity-num 28;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unit4 {
+      aos-base-extn:nickname "odu4";
+      aos-base-extn:identity-num 29;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unit-flex {
+      aos-base-extn:nickname "oduf";
+      aos-base-extn:identity-num 30;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-flexo-1 {
+      aos-base-extn:nickname "flexo1";
+      aos-base-extn:identity-num 32;
+      base "fac-type:layer-identity";
+      description "FlexO-1 layer";
+   }
+   identity lr-flexo-2 {
+      aos-base-extn:nickname "flexo2";
+      aos-base-extn:identity-num 33;
+      base "fac-type:layer-identity";
+      description "FlexO-2 layer";
+   }
+   identity lr-flexo-3 {
+      aos-base-extn:nickname "flexo3";
+      aos-base-extn:identity-num 34;
+      base "fac-type:layer-identity";
+      description "FlexO-3 layer";
+   }
+   identity lr-flexo-4 {
+      aos-base-extn:nickname "flexo4";
+      aos-base-extn:identity-num 35;
+      base "fac-type:layer-identity";
+      description "FlexO-4 layer";
+   }
+   identity lr-flexo-8 {
+      aos-base-extn:nickname "flexo8";
+      aos-base-extn:identity-num 36;
+      base "fac-type:layer-identity";
+      description "FlexO-8 layer";
+   }
+
+   identity lr-flexo-1e {
+      aos-base-extn:nickname "flexo1e";
+      aos-base-extn:identity-num 83;
+      base "fac-type:layer-identity";
+      description "FlexO-1e layer";
+   }
+   identity lr-flexo-2e {
+      aos-base-extn:nickname "flexo2e";
+      aos-base-extn:identity-num 84;
+      base "fac-type:layer-identity";
+      description "FlexO-2e layer";
+   }
+   identity lr-flexo-3e {
+      aos-base-extn:nickname "flexo3e";
+      aos-base-extn:identity-num 85;
+      base "fac-type:layer-identity";
+      description "FlexO-3e layer";
+   }
+   identity lr-flexo-4e {
+      aos-base-extn:nickname "flexo4e";
+      aos-base-extn:identity-num 86;
+      base "fac-type:layer-identity";
+      description "FlexO-4e layer";
+   }
+   identity lr-flexo-6e {
+      aos-base-extn:nickname "flexo6e";
+      aos-base-extn:identity-num 37;
+      base "fac-type:layer-identity";
+      description "FlexO-6e layer";
+   }
+   identity lr-flexo-8e {
+      aos-base-extn:nickname "flexo8e";
+      aos-base-extn:identity-num 87;
+      base "fac-type:layer-identity";
+      description "FlexO-8e layer";
+   }
+
+   identity lr-optical-transport-unit-c1 {
+      aos-base-extn:nickname "otuc1";
+      aos-base-extn:identity-num 38;
+      base "fac-type:layer-identity";
+      description "OTUC1 layer";
+   }
+   identity lr-optical-transport-unit-c2 {
+      aos-base-extn:nickname "otuc2";
+      aos-base-extn:identity-num 39;
+      base "fac-type:layer-identity";
+      description "OTUC2 layer";
+   }
+   identity lr-optical-transport-unit-c3 {
+      aos-base-extn:nickname "otuc3";
+      aos-base-extn:identity-num 40;
+      base "fac-type:layer-identity";
+      description "OTUC3 layer";
+   }
+   identity lr-optical-transport-unit-c4 {
+      aos-base-extn:nickname "otuc4";
+      aos-base-extn:identity-num 41;
+      base "fac-type:layer-identity";
+      description "OTUC4 layer";
+   }
+
+   identity lr-optical-data-unit-c1 {
+      aos-base-extn:nickname "oduc1";
+      aos-base-extn:identity-num 44;
+      base "fac-type:layer-identity";
+      description "ODUC1 layer";
+   }
+   identity lr-optical-data-unit-c2 {
+      aos-base-extn:nickname "oduc2";
+      aos-base-extn:identity-num 45;
+      base "fac-type:layer-identity";
+      description "ODUC2 layer";
+   }
+   identity lr-optical-data-unit-c3 {
+      aos-base-extn:nickname "oduc3";
+      aos-base-extn:identity-num 46;
+      base "fac-type:layer-identity";
+      description "ODUC3 layer";
+   }
+   identity lr-optical-data-unit-c4 {
+      aos-base-extn:nickname "oduc4";
+      aos-base-extn:identity-num 47;
+      base "fac-type:layer-identity";
+      description "ODUC4 layer";
+   }
+
+   /* extend base port-type for optical upgrade port */
+   identity upgrade-port {
+      aos-base-extn:nickname "upgr";
+      aos-base-extn:identity-num 15;
+      base "fac-type:port-identity";
+      description "Optical upgrade Port.";
+   }
+
+   /* start - core-snmp:if-identity extensible identity */
+   identity if-optical-transport {
+      aos-base-extn:nickname "opttrans";
+      aos-base-extn:identity-num 196;
+      base "snmp-types:if-identity";
+      description
+          "ifType=opticalTransport(196) defined in IANAiftype-mib/RFC-3591:
+           maps to AOS ots, oms and adaptation layer rates.";
+   }
+
+   identity if-optical-channel {
+      aos-base-extn:nickname "och";
+      aos-base-extn:identity-num 50;
+      base "snmp-types:if-identity";
+      description
+          "ifType=opticalChannel(195) defined in IANAiftype-mib/RFC-3591:
+           maps to AOS lr-optical-channel layer rate.";
+   }
+
+   identity if-otn-otu {
+      aos-base-extn:nickname "otu";
+      aos-base-extn:identity-num 51;
+      base "snmp-types:if-identity";
+      description
+          "ifType=otnOtu(261) defined in IANAiftype-mib: maps
+           to AOS all lr-och-transport-unit(k) layer rates.";
+   }
+
+   identity if-otn-odu {
+      aos-base-extn:nickname "odu";
+      aos-base-extn:identity-num 52;
+      base "snmp-types:if-identity";
+      description
+          "ifType=otnOdu(260) defined in IANAiftype-mib: maps
+           to AOS all lr-och-data-unit(k) layer rates.";
+   }
+
+//  NGB-157333 moved ocitx, optsf and tsim to OTN application from roadm
+   identity transmit-oci {
+      aos-base-extn:nickname "ocitx";
+      aos-base-extn:identity-num 5265;
+      base "fm-types:fm-condition-identity";
+      description
+         "transmit-oci is raised by the otsia entity when the connection
+          function does not contain a cross connection for one or more of
+          the contained otsi entities. Consequent actions shall block all
+          otsi's when any within the otsia are are without a cross connect.";
+   }
+
+   identity optical-power-transmit-signal-fail  {
+      aos-base-extn:nickname "optsf";
+      aos-base-extn:identity-num 886;
+      base "fm-types:fm-condition-identity";
+      description
+         "The optical-power-transmit-signal-fail alarm is an optical signal loss
+         at the transmit direction of OMS, OTSiA, and OTSi; and it is specific
+         to ROADM family products.  The alarm is reported when the optical
+         power measured at the optical port transmit/output is equal to or below
+         the OPT-SF threshold. The cOPT-SF correlated is reported when the
+         dOPT-SF defect is detected and the AI_GFDIP input is not true
+         :cOPT-SF <- dOPT-SF and (not AI_GFDI-P)";
+   }
+
+   identity transmitter-structure-identifier-mismatch  {
+      aos-base-extn:nickname "tsim";
+      aos-base-extn:identity-num 888;
+      base "fm-types:fm-condition-identity";
+      description
+        "The Transmitter Structure Identifier Mismatch correlated defect (cTSIM)
+        is reported when the dTSIM defect is declared and the SSF input is not
+        true. The dTSIM defect defect is declared when the expected TSI (ExTSI)
+        does not match the accepted received TSI information (AcTSI).";
+   }
+   /* end - core-snmp:if-identity extensible identity */
+
+   typedef sapi-type {
+      aos-base-extn:nickname "sapi";
+      type string {
+         length "0..15";
+      }
+      description "source node descriptor string. Copied into the TTI structure
+            starting at TTI[1] as defined by T-REC-G.709-2016 section 15.2.
+            The field shall consist of 0 to 15 characters with trailing NUL
+            completing the 15 character segment.";
+   }
+
+   typedef dapi-type {
+      aos-base-extn:nickname "dapi";
+      type string {
+         length "0..15";
+      }
+      description "desired multipoint destination node location. Copied into
+           the TTI structure starting at TTI[17] as defined by T-REC-G.709-2016
+           section 15.2. The field shall consist of 0 to 15 characters with
+           trailing NUL completing the 15 character segment. Proprietary use
+           may concatenate the SAPI and DAPI strings however the NUL at
+           position TTI[16] shall be maintained.";
+   }
+
+   typedef papi-type {
+      aos-base-extn:nickname "papi";
+      type string {
+         length "0..32";
+      }
+      description "Source port description including shelf, slot and
+           port number. The field shall consist of 0 to 15 characters with
+           trailing NUL completing the 32 character segment.";
+        /* PAPI string resolved from from port URI */
+   }
+
+   typedef tti-type {
+      aos-base-extn:nickname "tti";
+      type binary {
+         length "0 | 64";
+      }
+      description "The tti-type describes a container for acquired character
+          TTI sequences. The length is exactly 64 characters and may contain
+          printable T.60 characters as well as trailing NUL characters. This
+          type is described as a binary array accepting any character sequence
+          including standard defined 7 bit characters and proprietary 8 bit
+          extended character sets. The field shall be displayed as a binary
+          hexadecimal sequence.";
+
+   }
+
+   typedef tti-propagate-type {
+      aos-base-extn:nickname "ttipropg";
+      type enumeration {
+         enum no-tti-copy { aos-base-extn:nickname "notticp"; value 1;}
+            /*
+               no copy operations, so_mi_TxTI is filled with the
+               zero [0] character for 64 characters when the target
+               attributes are created.
+            */
+            enum txti-copy { aos-base-extn:nickname "tticp"; value 2;}
+            /*
+               copies the global-txti string to the target attribute.
+               The copy operation is to SAPI and DAPI and preserves
+               the leading ‘0’ character in both strings
+            */
+      }
+      description "Select the copy method when TxTI attributes are created.";
+   }
+
+   typedef tim-detection-mode-type {
+      aos-base-extn:nickname "timdetmo";
+      type enumeration {
+         // expected TTI strings are not compared to acquired TTI strings. dTIM never generated
+         enum none { aos-base-extn:nickname "none"; value 1;}
+         // dTIM generated based on expected SAPI and expected DAPI
+         enum sapidapi { aos-base-extn:nickname "sapidapi"; value 2;}
+         // dTIM generated based on expected SAPI only
+         enum sapi { aos-base-extn:nickname "sapi"; value 3;}
+         // dTIM generated based on expected DAPI only
+         enum dapi { aos-base-extn:nickname "dapi"; value 4;}
+         // dTIM generated based on expected SAPI and expected PAPI
+         enum sapipapi { aos-base-extn:nickname "sapipapi"; value 5;}
+         // dTIM generated based on expected full TTI (SAPI, DAPI, PAPI)
+         enum sapidapipapi { aos-base-extn:nickname "fulltti"; value 6;}
+      }
+      description "Select the TIM detection mode.";
+   }
+
+   /*
+      The odu-multiplexing trait is intended to decorate a ODUk whenever
+      it is multiplexed from / demultiplexed into lower order ODUj.
+      It describes the (de)mux process, the ODUj themselves are
+      represented by own ctps.
+   */
+   typedef odu-mux-type {
+        aos-base-extn:nickname "odumxt";
+        type enumeration {
+            enum payload-type-20h { aos-base-extn:nickname "pt20h"; value 1;}
+            enum payload-type-21h { aos-base-extn:nickname "pt21h"; value 2;}
+            enum payload-type-22h { aos-base-extn:nickname "pt22h"; value 3;}
+        }
+        description
+           "Different types of multiplexing ODUj in ODUk.";
+   }
+
+   typedef odtu-type {
+        aos-base-extn:nickname "odtut";
+        type enumeration {
+            enum odtuc-n-ts { aos-base-extn:nickname "odtucnts"; value 1;}
+            enum odtu-k-ts  { aos-base-extn:nickname "odtukts";  value 2;}
+            enum odtu-2-3   { aos-base-extn:nickname "odtu23";   value 3;}
+            enum odtu-1-3   { aos-base-extn:nickname "odtu13";   value 4;}
+            enum odtu-1-2   { aos-base-extn:nickname "odtu12";   value 5;}
+            enum odtu-0-1   { aos-base-extn:nickname "odtu01";   value 6;}
+        }
+        description
+           "Different types of multiplexing ODUj in ODUk or ODUCn.";
+   }
+
+   /*
+      The tandem-connection-monitor motrait is intended to decorate a
+      ODUk as described in the 80000030834 “AOS Common Facility &
+      Service Application [REF5]. It includes ODUkT_TT functions as
+      described in [REF4].
+   */
+
+   /* data type needed for odukt MOT */
+   typedef so-tcm-mode-type {
+       aos-base-extn:nickname "sotcmmdt";
+       type enumeration {
+           // transparent mode disables the function
+           enum transparent    { aos-base-extn:nickname "transp"; value 1;}
+           // operational mode inserts tcm overhead
+           enum operational    { aos-base-extn:nickname "oper"; value 2;}
+       }
+       description "source tcm mode description type supported on OTUkT MOT.";
+   }
+
+   typedef sk-tcm-mode-type {
+       aos-base-extn:nickname "sktcmmdt";
+       type enumeration {
+           // transparent mode disables the function
+           enum transparent    { aos-base-extn:nickname "transp"; value 1;}
+           // operational mode terminates/monitors and removes the overhead
+           enum operational    { aos-base-extn:nickname "oper"; value 2;}
+           // monitor mode monitors the overhead non-intrusively
+           enum monitor        { aos-base-extn:nickname "mon"; value 3;}
+       }
+       description "source tcm mode description type supported on OTUkT MOT.";
+   }
+
+   typedef tcm-extension-type {
+       aos-base-extn:nickname "tcmextt";
+       type enumeration {
+           // normal mode: treat TCM-OH bytes acc. to sk-tcm-mode setting
+           enum normal       { aos-base-extn:nickname "normal"; value 1; }
+           // let TCM-OH bytes pass through independent of sk-tcm-mode setting
+           enum pass-through { aos-base-extn:nickname "pass"; value 2; }
+           // erase TCM-OH bytes independent of sk-tcm-mode setting
+           enum erase        { aos-base-extn:nickname "erase"; value 3;}
+       }
+       description "TCM_extension type supported on OTUkT MOT.";
+   }
+
+   typedef apr-mode-type {
+        aos-base-extn:nickname "aprmodet";
+        type enumeration {
+            enum shutdown     { aos-base-extn:nickname "shutdn";  value 1;}
+            enum reduce       { aos-base-extn:nickname "reduce";  value 2;}
+            enum dual-trigger { aos-base-extn:nickname "dualapr"; value 3;}
+        }
+        description
+           "apr-mode controls consequent action when apr-enable is true.
+            shutdown: turns off the pump laser when apr trigger criteria is met
+            reduce: sets the pump laser power to below M1 safety limits
+            dual-trigger: Interacts with remote amplifier for apr function";
+   }
+
+   identity trib-layout-identity {
+      aos-base-extn:nickname "trlayi";
+      description "AOS base for defining tributaty layouts for flexo-n containers.";
+   }
+
+   identity eight-100g {
+      aos-base-extn:nickname "8x1";
+      aos-base-extn:identity-num 1;
+      base "trib-layout-identity";
+      description "Container carries 8x 100G tributary signals.";
+   }
+
+   identity six-100g {
+      aos-base-extn:nickname "6x1";
+      aos-base-extn:identity-num 3;
+      base "trib-layout-identity";
+      description "Container carries 6x 100G tributary signals.";
+   }
+
+   identity four-100g {
+      aos-base-extn:nickname "4x1";
+      aos-base-extn:identity-num 4;
+      base "trib-layout-identity";
+      description "Container carries 4x 100G tributary signals.";
+   }
+
+   identity two-400g {
+      aos-base-extn:nickname "2x4";
+      aos-base-extn:identity-num 2;
+      base "trib-layout-identity";
+      description "Container carries 2x 400G tributary signals.";
+   }
+
+   typedef trib-layout-type {
+      aos-base-extn:nickname "trlayt";
+      type identityref {
+         base "trib-layout-identity";
+      }
+      description
+         "Define the layout of multiplexed tributaries in the flexo-n signal.";
+   }
+
+   identity odu-map-demap-mode-identity {
+      aos-base-extn:nickname "odumdmi";
+      description "AOS base for defining mapping/demapping mode.";
+   }
+
+   identity standard {
+      aos-base-extn:nickname "std";
+      aos-base-extn:identity-num 1;
+      base "odu-map-demap-mode-identity";
+      description "Standard-compliant mapping and demapping.";
+   }
+
+   identity demap-fifo-clock {
+      aos-base-extn:nickname "demfifo";
+      aos-base-extn:identity-num 2;
+      base "odu-map-demap-mode-identity";
+      description "Demapping recovers TX clock from FIFO.";
+   }
+
+   typedef odu-map-demap-mode-type {
+      aos-base-extn:nickname "odumdmt";
+      type identityref {
+         base "odu-map-demap-mode-identity";
+      }
+      description
+         "Define the mapping/demapping mode of a tributary signal into the
+          OPU area of and ODU frame.";
+   }
+
+   /*
+      The General Communication Channel motrait is intended to decorate
+      OTUk and ODUk MOT as described in the 80000030834 “AOS Common
+      Facility & Service Application [REF5].
+   */
+   /*** global-tti-control grouping ***/
+   grouping global-tti-control-group {
+
+      leaf global-sapi {
+         aos-base-extn:nickname "glsapi";
+         type sapi-type;
+         description "When you create an entity that supports tti and set
+                      tti-propagate to txti-copy, the instance's so-sapi
+                      attribute is initialized with this value.";
+      }
+
+      leaf global-dapi {
+         aos-base-extn:nickname "gldapi";
+         type dapi-type;
+         description "When you create an entity that supports tti and set
+                      tti-propagate to txti-copy, the instance's so-dapi
+                      attribute is initialized with this value.";
+      }
+
+   /*
+         The global_sapi and global-dapi strings are initialized from existing
+         system information.
+
+         The default global_sapi shall copy the active
+         backplane mac address to the global_sapi string as follows:
+               “MACxxxxxxxxxxxx”
+         where the xx characters in the string represents a 12 byte
+         mac address formatted in hex ascii.
+
+         Example MAC address = 00:80:EA:00:1F:41 [industry format 6 byte MAC]
+         Example SAPI        = "MAC0080EA001F41" [Hex ascii format of MAC]
+
+         The so-dapi string is initializes as null.
+
+         Trailing nulls are added to the so-sapi and so-dapi fields as needed
+         in the copy operation.
+    */
+
+      leaf tti-propagate {
+            aos-base-extn:nickname "ttipropg";
+            type tti-propagate-type;
+            default txti-copy;
+            description "Controls the SAPI and DAPI creation behavior.";
+      }
+
+      leaf update-tti {
+       aos-base-extn:nickname "updtti";
+       type boolean;
+       description "Toggle the state to initiate global update of all tti strings.";
+      }
+   }
+
+   grouping trail-trace-common-group {
+      leaf so-sapi {
+         aos-base-extn:nickname "sosapi";
+         type sapi-type;
+         description "A user provided SAPI string of ASCII characters.
+                      The software copies this string to the so-txti string
+                      starting at position so-txti[1].";
+      }
+      leaf so-dapi {
+         aos-base-extn:nickname "sodapi";
+         type dapi-type;
+         description "A user provided DAPI string of ASCII characters.
+                      The software copies this string to the so-txti string
+                      starting at position so-txti[17].";
+      }
+      leaf so-papi {
+         aos-base-extn:nickname "sopapi";
+         type papi-type;
+         description "A user-provided, operator-specific PAPI string of ASCII
+                      characters. It is automatically generated by the system when
+                      tti-propagate is set to tti-copy in the global-tti-control trait.
+                      The software copies this string to the so-txti string
+                      starting at position so-txti[32].";
+      }
+      leaf sk-acti {
+         aos-base-extn:nickname "skacti";
+         type tti-type;
+         description "The system acquires this TTI string from the overhead
+                      layer signal. The string includes the leading null character.";
+         config false;
+      }
+      leaf sk-acsapi {
+         aos-base-extn:nickname "acsapi";
+         type sapi-type;
+         config false;
+         description
+            "The software extracts this SAPI string from the sk-acti binary sequence
+             beginning with sk-acti[1] and ending with sk-acti[15].
+             Or the string can end with the first NUL character, which can be sk-acti[1].
+             This field is for display of the acquired SAPI string only. The software
+             does not use this string in the TIM comparison process.";
+      }
+      leaf sk-acdapi {
+         aos-base-extn:nickname "acdapi";
+         type dapi-type;
+         config false;
+         description
+            "The software extracts this DAPI string from the sk-acti binary sequence
+             beginning with sk-acti[17] and ending with sk-acti[31].
+             Or the string can end with the first NUL character, which might be sk-acti[17].
+             This field is for display of the acquired DAPI string only. The software
+             does not use this string in the TIM comparison process.";
+      }
+      leaf sk-acpapi {
+         aos-base-extn:nickname "acpapi";
+         type papi-type;
+         config false;
+         description
+            "The software extracts this PAPI string from the sk-acti binary sequence
+             beginning with sk-acti[32] and ending with sk-acti[63].
+             Or the string can end with the first NUL character, which can be sk-acti[32].
+             This field is for display of the acquired PAPI string only. The software
+             does not use this string in the TIM comparison process.";
+      }
+      leaf sk-exsapi {
+         aos-base-extn:nickname "exsapi";
+         type sapi-type;
+         description
+            "The user configures the expected SAPI string which is used for comparison
+             with the SAPI sub string within sk-acti for derivation of the dTIM defect,
+             if sk-timdetmo determines the SAPI part to be monitored for mismatch.
+             Comparison is performed including the leading null which is assumed.
+             Note that non standard sk-acti strings with non null values at sk-acti[0]
+             shall always fail because the null is assumed at this location";
+      }
+      leaf sk-exdapi {
+         aos-base-extn:nickname "exdapi";
+         type dapi-type;
+         description
+            "The user configures the expected SAPI string which is used for comparison
+             with the DAPI sub string within sk-acti for derivation of the dTIM defect,
+             if sk-timdetmo determines the DAPI part to be monitored for mismatch.
+             Comparison is performed including the leading null which is assumed.
+             Note that non standard sk-acti strings with non null values at sk-acti[17]
+             shall always fail because the null is assumed at this location";
+      }
+      leaf sk-expapi {
+         aos-base-extn:nickname "expapi";
+         type papi-type;
+         description
+            "The user configures the expected PAPI string which is used for comparison
+             with the PAPI sub string within sk-acti for derivation of the dTIM defect,
+             if sk-timdetmo determines the PAPI part to be monitored for mismatch.
+             PAPI is an ADVA defined use of the operator defined field defined in G.709.";
+      }
+      leaf sk-timdetmo {
+         aos-base-extn:nickname "timdetmo";
+         type tim-detection-mode-type;
+         description
+            "This attribute defines the string comparison method that the system uses
+             for generating the dTIM defect. The enumerated type names for this attribute
+             have been extended from the G.709 names to include the ADVA extensions of the TTI function.";
+         default none;
+      }
+      leaf sk-timactdis {
+         aos-base-extn:nickname "timactds";
+         type boolean;
+         default true;
+      }
+   }  /* end of trail-trace-identifier-group */
+
+   grouping payload-structure-id-group {
+      leaf sk-acpt {
+         aos-base-extn:nickname "skacpt";
+         type uint8;
+         config false;
+         description "The received PT value acquired from the Optical Payload
+                      Unit (OPU) overhead.";
+      }
+   }
+
+   /*
+      The delay measurement feature provides a method to measure the
+      link delay at a specified layer.
+      The delay is measured   as a count of frames at the specified
+      layer rate. The attributes a behavior of the delay measurement feature
+      is the same independent of the layer rate or the layer where the
+      measurement is applied.
+   */
+   grouping delay-measurement-group {
+      leaf dm-value {
+         aos-base-extn:nickname "dmvalue";
+         type boolean;
+         config false;
+         description "Reflects the current state of the
+                         dm bit at the selected layer.";
+      }
+
+      leaf dm-source {
+         aos-base-extn:nickname "dmsource";
+         type boolean;
+         description "Toggle this value to initiate
+                         dm test a the selected layer.";
+      }
+   }
+
+   /*
+      The osc-configuration-group contains the ADVA proprietary
+      configuration attributes for the OSC laser control.
+   */
+
+   grouping osc-configuration-group {
+      leaf osc-central-frequency {
+         aos-base-extn:nickname "oscfreq";
+         type uint32;
+         units "MHz";
+         /* range dictated by equipment capability */
+         /* default value dictated by equipment capability */
+         description "The nominal central frequency of the
+                       optical supervisory channel (OSC).";
+      }
+
+      leaf osc-setpoint {
+         aos-base-extn:nickname "oscpwr";
+         type int32;
+         units "dBm";
+         /* range dictated by equipment capability */
+         /* default value dictated by equipment capability */
+         description "The target OSC launch power.";
+      }
+
+      leaf osc-bandwidth {
+         aos-base-extn:nickname "oscbw";
+         type uint32;
+         units "MHz";
+         /* range dictated by equipment capability */
+         /* default value dictated by equipment capability */
+         description "The nominal optical bandwidth that the OSC signal consumes.";
+      }
+
+      leaf osc-rate {
+         aos-base-extn:nickname "oscrate";
+         type uint32;
+         units "Mbps";
+         /* range dictated by equipment capability */
+         /* default value dictated by equipment capability */
+         description "The digital data rate of the OSC signal.";
+      }
+
+      leaf osc-laser-state {
+         aos-base-extn:nickname "osclsrst";
+         type boolean;
+         config false;
+         description "This attribute shows the state of the OSC laser.
+                      It will be true when the laser is enabled.";
+      }
+   }
+
+   typedef gain-type-type {
+      aos-base-extn:nickname "gaintyty";
+      type enumeration {
+         enum edfa  { aos-base-extn:nickname edfa;  value 1;}
+         enum raman { aos-base-extn:nickname raman; value 2;}
+      }
+      description
+         "Type defines the gain method used in this amplifier.
+          Presently the attributes consuming this type are
+          read-only and are configured internally from
+          capability.";
+   }
+
+   /*** common-amplifier-configurations-group ***/
+   /*
+     Define the attributes and actions that are common for
+     the OTSn/OMS_A_So and OTSn/OMS_A_Sk functions and
+     the PHY/OMS_A_So and PHY/OMS_A_Sk functions.
+   */
+    grouping common-amplifier-configurations-group {
+       leaf pump-laser-state {
+         aos-base-extn:nickname "pmplsrst";
+         type boolean;
+         default true;
+         config false;
+         description "This attribute shows the state of the amplifier pump laser.
+                      It will be true when the laser is enabled.";
+       }
+
+       leaf gain {
+         aos-base-extn:nickname "gain";
+         type int32;
+         units "dB";
+         /* range dictated by equipment capability */
+         /* default value dictated by equipment capability */
+         description "The amplifier gain setting.";
+       }
+
+       leaf tilt {
+         aos-base-extn:nickname "tilt";
+         type int32;
+         units "dB";
+         /* range dictated by equipment capability */
+         /* default value dictated by equipment capability */
+         description "The amplifier tilt setting.";
+       }
+
+       leaf voa {
+         type int32;
+         units "dB";
+         /* range dictated by equipment capability */
+         /* default value dictated by equipment capability */
+         description "The amplifier final VOA setting.";
+       }
+
+       leaf remaining-time {
+         aos-base-extn:nickname "remtim";
+         type uint16 {
+           range "0..1440";
+         }
+         units "minute";
+         config false;
+         description
+           "The time that remains until the software force-enables the laser.";
+       }
+
+       leaf network-fiber-type {
+         aos-base-extn:nickname "nwfbrtyp";
+         type eq-types:network-fiber-type;
+         default "eq-types:ssmf";
+         description "Configures the network fiber that connects
+                      to the amplifier.";
+       }
+
+       leaf gain-type {
+         aos-base-extn:nickname "gaintype";
+         type gain-type-type;
+         default edfa;
+         config false;
+         description "Describes an EDFA or a Raman gain amplifier.";
+       }
+    }
+
+    /*** common-amplifier-control-group ***/
+    /*
+       Define the attributes for common control functions for
+       the OTSn/OMS_A_So and OTSn/OMS_A_Sk functions and
+       the PHY/OMS_A_So and PHY/OMS_A_Sk functions.
+    */
+     grouping common-amplifier-control-group {
+        leaf opt-limit-en {
+           aos-base-extn:nickname "optlmten";
+           type boolean;
+           default true;
+           description "Enables the OPT limit LASER safety function.";
+        }
+
+        leaf ase-fwd-en {
+           aos-base-extn:nickname "asefwden";
+           type boolean;
+           default true;
+           description "Enables the pumps to shut down because of input loss.";
+        }
+
+        leaf pump-temp-shutdown-en {
+           aos-base-extn:nickname "pmptsden";
+           type boolean;
+           default false;
+           description "Enables the pumps to shut down because of
+                        excessive temperature.";
+        }
+        leaf auto-config {
+           aos-base-extn:nickname "autocfg";
+           type boolean;
+           default true;
+           status deprecated; /* remove support for never used attribute */
+           description "Enables automatic control of gain, tilt and VOA setting
+                        when true. Manual operation when false.";
+        }
+    }
+
+    /*** common-amplifier-control-group ***/
+    /*
+        Define read only attributes to retrieve current equipment state.
+    */
+     grouping common-amplifier-status-group {
+      leaf actual-gain {
+        aos-base-extn:nickname "actgain";
+        type int32;
+        units "dB/10";
+        config false;
+        description "The current gain setting that the hardware reports.";
+      }
+      leaf actual-tilt {
+        aos-base-extn:nickname "acttilt";
+        type int32;
+        units "dB/10";
+        config false;
+        description "The current tilt setting that the hardware reports.";
+      }
+      leaf actual-voa {
+        aos-base-extn:nickname "actvoa";
+        type int32;
+        units "dB/10";
+        config false;
+        description "The current voa setting that the hardware reports.";
+      }
+      leaf automatic-gain {
+         aos-base-extn:nickname "autogain";
+         type int32;
+         units "dB/10";
+         config false;
+         description "The most recent gain setting from span equalization.";
+      }
+      leaf automatic-tilt {
+         aos-base-extn:nickname "autotilt";
+         type int32;
+         units "dB/10";
+         config false;
+         description "The most recent tilt setting from span equalization.";
+      }
+      leaf automatic-voa {
+         aos-base-extn:nickname "autovoa";
+         type int32;
+         units "dB/10";
+         config false;
+         description "The most recent voa setting from span equalization.";
+      }
+      leaf automatic-status {
+        aos-base-extn:nickname "autostat";
+        type boolean;
+        config false;
+        description "When this attribute is set to false, manual settings
+                     control the equipment state. When the attribute is
+                     set to true, the software performs an automatic control
+                     of equipment state. The equipment state refers to gain,
+                     tilt, and VOA settings.";
+      }
+     }
+
+   grouping degraded-signal-defect-configuration-group {
+      leaf degm {
+         aos-base-extn:nickname degm;
+         type int32 {
+            range "2..10";
+         }
+         default 7;
+         description
+            "If the system detects consecutive faulty DEGM intervals, it declares
+             a degraded signal defect (dDEG). An interval is the one-second period
+             of performance measurement. An interval is faulty if the percentage
+             of detected errored blocks in that interval is ≥ the degraded
+             threshold (DEGTHR). If the system detects consecutive acceptable DEGM
+             intervals, the system clears the dDEG. An interval is acceptable if the
+             percentage of detected errored blocks within that interval is less than
+             the DEGTHR.";
+      }
+
+      leaf degthr {
+         aos-base-extn:nickname degthr;
+         type int32 {
+            range "0..100";
+         }
+         units "percent";
+         default 15;
+         description
+            "Indicates the percentage of faulty blocks (pN-EBC count) within
+             the one-second performance measurement interval, which determines
+             a faulty interval for the degM threshold.";
+      }
+   }
+
+   /* Defining deg config group */
+   grouping opr-degraded-signal-defect-config-group {
+      leaf opr-degm {
+         aos-base-extn:nickname pdegm;
+         type uint8 {
+            range "1..10";
+         }
+         default 7;
+         description
+            "The software declares the degraded signal defect (dDEG)
+             if within the last ten optical-power-receive measurements
+             at least opr-degm were degraded. The system considers the
+             measurements degrade if they are lower than or equal to the
+             opr-degthr value. The defect clears if ten consecutive
+             measurements are acceptable, that is they exceeded the
+             opr-degthr value.";
+      }
+
+      leaf opr-degthr {
+         aos-base-extn:nickname pdegthr;
+         type int32;
+         units "dBm/10";
+         default -340;
+         description
+            "The threshold that the software uses to detect if the
+             optical-power-receive measurement is degraded that is
+             lower than or equal to the opr-degthr value, or acceptable,
+             that is exceed the opt-degthr value.";
+      }
+   }
+
+   /*** grouping optical-transmission-section ***/
+   grouping  optical-transmission-section-group {
+      uses osc-configuration-group;
+      leaf apr-enable {
+        aos-base-extn:nickname "apren";
+        type boolean;
+        default true;
+        description "To enable automatic power reduction, set this
+                     attribute to true, or set to false to disable it.";
+      }
+      leaf apr-mode {
+        aos-base-extn:nickname "aprmode";
+        type apr-mode-type;
+        default shutdown;
+        description "To control the automatic-power-shutdown,
+                     set the apr-enable to true to.";
+      }
+      leaf apr-status {
+         aos-base-extn:nickname "aprstat";
+         type union {
+            type apr-mode-type;
+            type string;
+         }
+         config false;
+         description
+            "If apr-enable is true and apr-mode is not dual-trigger then
+             display the apr-status as reduce or shutdown reflecting the
+             the apr-mode configured value. If the remote amplifier
+             indicates dual-trigger-mode then the dual-trigger-mismatch
+             condition is standing.
+
+             If apr-enable is true and apr-mode is dual-trigger and the
+             remote amplifier indicates dual-trigger mode then display
+             dual-trigger. if the remote amplifier does not indicate
+             dual-trigger-mode then display shutdown and the
+             dual-trigger-mismatch condition is standing.
+
+             If apr-enable is false then display the string 'disabled'.";
+      }
+   }
+
+   /* used when optical amplifier and OTS traits are used together*/
+   grouping otsn-omsa-so-group {
+      uses common-amplifier-configurations-group;
+      uses common-amplifier-control-group;
+   }
+
+   /* used when optical amplifier is present without OTS trait */
+   grouping phy-omsa-so-group {
+      uses common-amplifier-configurations-group;
+      uses common-amplifier-control-group;
+   }
+
+    /*** MO Trait definition - OTSn/OMS_Sk Configuration  ***/
+    /*** MO Trait definition - PHY/OMS_Sk Configuration   ***/
+    /*
+      All of the attributes of the OTSn/OMS_A_Sk trait are ADVA specific.
+      The OTSn/OMS_A_Sk trait is not combined with the
+      optical-transmission-section because the amplifier gain and
+      tilt functions are included and must operate when the RAMAN amplifier
+      is used without the optical-transmission-section trait present.
+   */
+
+   /* used when optical amplifier and OTS traits are used together*/
+   grouping otsn-omsa-sk-group {
+      uses common-amplifier-configurations-group;
+      uses common-amplifier-control-group;
+   }
+
+  /* used when optical amplifier is present without OTS trait */
+  grouping phy-omsa-sk-group {
+      uses common-amplifier-configurations-group;
+      uses common-amplifier-control-group;
+   }
+
+   /* oms-och-capability-group contains values retrieved from
+      equipment capability */
+    /*
+        The optical-multiplex-section motrait is intended to decorate a CTP
+        The functions include OMS_TT source and sink configuration functions.
+    */
+
+   /*
+      The Optical Physical Section motrait is intended to decorate a CTP
+      The functions include OPS_TT source and sink configuration functions.
+      There are no standard defined attributes for this layer.
+      Equipment attributes will augment this trait.
+   */
+   /*** MO Trait definition - optical-physial-section ***/
+   grouping optical-physical-section-group {
+   }
+
+   /*
+      The optical-physical-section-multilink motrait is intended
+      to decorate a CTP. The functions include OPS_TT source and
+      sink configuration functions.
+      There are no standard defined attributes for this layer.
+      This layer supports performance monitor access and defect reporting.
+   */
+
+    /*** MO Trait definition - optical-physial-section-multilink ***/
+   grouping optical-physical-section-multilink-group {
+   }
+
+   /*
+      The optical-channel motrait is intended to decorate a CTP as
+      described in the 80000030834 “AOS Common Facility & Service
+      Application. The functions of the LR_Optical_Channel motrait
+      includes OCH_TT source and sink configuration functions.
+      It also includes G.872 attributes that describe the capability of
+      the channel.
+   */
+
+   /* ** Trait MOC : optical-channel - used for Optical Channel on a TP ** */
+   grouping optical-channel-group {
+
+      leaf is-reduced-functionality {
+         aos-base-extn:nickname "ochredd";
+         type boolean;
+     config false;
+         description "Reduced functionality as defined by G.798.";
+      }
+
+      /* uses optical-config-group with frequency, etc.
+         Note: the attributes of this group in och mirror the values of the
+         same attributes in the underlying ptp and are read-only (via cat2). */
+      uses fac-type:optical-config-group;
+   }
+
+   /*
+      The oh-comm-channel trait defines specific communication channel over
+      overhead of OTN structures for usage by non-OTN applications like
+      encryption key exchange.
+   */
+   typedef overhead-channel-type {
+        aos-base-extn:nickname "ohcht";
+        type enumeration {
+            enum tcm1 { aos-base-extn:nickname "tcm1"; value 1;}
+            enum tcm2 { aos-base-extn:nickname "tcm2"; value 2;}
+            enum tcm3 { aos-base-extn:nickname "tcm3"; value 3;}
+            enum tcm4 { aos-base-extn:nickname "tcm4"; value 4;}
+            enum tcm5 { aos-base-extn:nickname "tcm5"; value 5;}
+            enum tcm6 { aos-base-extn:nickname "tcm6"; value 6;}
+            enum gcc1 { aos-base-extn:nickname "gcc1"; value 7;}
+            enum gcc2 { aos-base-extn:nickname "gcc2"; value 8;}
+            enum res1 { aos-base-extn:nickname "res1"; value 9; description "RES1 byte 9-10 in ODU4 OH";}
+            enum res2 { aos-base-extn:nickname "res2"; value 10;description "RES2 byte 13-14 in ODU4 OH";}
+            enum res-exp-tcm1-2-3 { aos-base-extn:nickname "retcm123"; value 11;description "ODUCn OH bytes uses are RES + EXP + TCM1/2/3";}
+            enum res-exp-tcm2-3-4 { aos-base-extn:nickname "retcm234"; value 12;description "ODUCn OH bytes uses are RES + EXP + TCM2/3/4";}
+            enum res-exp-tcm3-4-5 { aos-base-extn:nickname "retcm345"; value 13;description "ODUCn OH bytes uses are RES + EXP + TCM3/4/5";}
+            enum res-exp-tcm4-5-6 { aos-base-extn:nickname "retcm456"; value 14;description "ODUCn OH bytes uses are RES + EXP + TCM4/5/6";}
+        }
+        description
+           "OTN overhead specification.";
+   }
+
+   grouping oh-comm-channel-group {
+      description
+        "Overhead communication channel attributes.";
+
+      leaf oh-bytes {
+         aos-base-extn:nickname "ohbytes";
+         type overhead-channel-type;
+      }
+   }
+
+
+   /*
+      The following groupings are used in the corr. motrait definitions.
+   */
+   grouping flexo-n-group {
+      description
+         "Attributes for flexo-n motrait.";
+
+      leaf interface-number {
+         aos-base-extn:nickname "ifnum";
+         type uint8 {
+            range "1..254";
+         }
+         description
+            "A FlexO-n-X-m interface group that is composed of m FlexO-n-X
+             interfaces. The interfaces are also referred to as members.
+             This attribute identifies and orders the FlexO-n-X interfaces
+             within the FlexO-n-X-m interface group.";
+      }
+
+      leaf-list instance-identification {
+         aos-base-extn:nickname "iid";
+         type uint8 {
+            range "1..254";
+         }
+         min-elements 1;
+         description
+            "A FlexO-n-X-m interface group is composed of m FlexO-n-X
+             interfaces. The interfaces are also referred to as members.
+             An 8-bit (1 byte) IID field uniquely identifies each member
+             of the FlexO instance of a group. The software also uses
+             the IID field to determine the order of each instance and
+             member in the group. The IIDs within a FlexO-n-X interface
+             must be greater than the IIDs within the previous FlexO-n-X
+             interface in the group, as defined by the interface-number.
+             The IIDs within a FlexO-n-X interface must all be lower numbers
+             than the IIDs within the next FlexO-x-RS interface in the group.";
+      }
+
+      leaf group-identification {
+         aos-base-extn:nickname "gid";
+         type uint32 {
+            range "1..1048575";
+         }
+         default 1;
+         description
+            "A 20-bit, or 2.5 bytes, FlexO group identification (GID).
+             This field indicates the interface group instance that the
+             FlexO-n interface belongs to. You can use the GID at the
+             receive side to determine if the interface belongs to the
+             intended FlexO group.";
+      }
+
+      uses fac-type:fec-configuration-group;
+   }
+
+   grouping payload-structure-group {
+      description
+         "Attributes for payload-structure motrait.";
+
+      leaf trib-layout {
+         aos-base-extn:nickname "trlayout";
+         type trib-layout-type;
+         description
+            "This attribute describes the layout of tributary signals within
+             a container signal.";
+      }
+   }
+
+   grouping flexo-n-tributary-unit-group {
+      leaf tributary-port {
+         aos-base-extn:nickname "tp";
+         type uint8 {
+            range "1..128";
+         }
+         mandatory true;
+         description
+            "Indicates the tributary port of the client signal within the FlexO-x(e)-m.
+             The value can be:
+             - Ethernet clients into FlexO-xe-1 (ITU-T G.709.1): 1 to 128
+             - Ethernet clients into FlexO-xe-1 (OpenZR+): 1 to x
+             - OTUCn into FlexO-x-m: 1 to x*m
+             Note 1: The tributary-port must be unique for all flexontu
+             below a high order ctp parent object with flexon trait.
+             Note 2: The value written into the FlexO-MSI is this value -1.
+            ";
+      }
+
+      leaf-list trib-slot {
+         aos-base-extn:nickname "ts";
+         type uint8;
+         min-elements 1;
+         description
+            "A list of tributary slots in the parent FlexO-x-M group occupied by the
+             multiplexed signal. The value for each slot is 1..#flexon-instances.
+             The #flexon-instances (number of flexo-n instances in the parent ctp)
+             can be determined in different ways, e.g. by adding up the number of
+             elements in the instance-identification lists of all the flexo-n traits
+             in the ctp.
+             Example: Parent ctp has a list of flexo-4e with two elements. Each
+             flexo-n trait in this list will contain an instance-identification trait
+             with 4 elements, i.e. the #flexon-instances is 4+4=8 and the trib-slot
+             numbers are in range 1..8.
+             Note: You can use each trib-slot in only one flexontu within a high order
+             ctp parent object with flexon traits.";
+      }
+   }
+
+   grouping och-transport-unit-4-group {
+      description
+        "Trait MOC och-transport-unit extends the
+                 aos-fac-typeility:connection-termination-point.";
+
+      uses fac-type:fec-configuration-group;
+      uses degraded-signal-defect-configuration-group;
+   }
+
+   grouping och-transport-unit-2e-group {
+      description
+        "Trait MOC och-transport-unit extends the
+         aos-fac-typeility:connection-termination-point.";
+
+      uses fac-type:fec-configuration-group;
+      uses degraded-signal-defect-configuration-group;
+   }
+
+   grouping och-transport-unit-2-group {
+      description
+        "Trait MOC och-transport-unit extends the
+         aos-fac-typeility:connection-termination-point.";
+
+      uses fac-type:fec-configuration-group;
+      uses degraded-signal-defect-configuration-group;
+   }
+
+   /*
+      The optical-data-unit motrait is intended to decorate a CTP as
+      described in the 80000030834 “AOS Common Facility & Service
+      Application [REF5].  The functions of the optical-data-unit
+      motrait includes ODUkP_TT functions as described in [REF4]
+   */
+
+   grouping och-data-unit-4-group {
+      description
+        "Trait MOC optical-data-unit extends the
+         aos-fac-typeility:connection-termination-point.";
+
+      uses delay-measurement-group;
+      uses degraded-signal-defect-configuration-group;
+      uses payload-structure-id-group;
+
+   }
+
+   grouping och-data-unit-3-group {
+      description
+        "Trait MOC optical-data-unit extends the
+         aos-fac-typeility:connection-termination-point.";
+
+      uses delay-measurement-group;
+      uses degraded-signal-defect-configuration-group;
+      uses payload-structure-id-group;
+   }
+
+   grouping och-data-unit-2e-group {
+      description
+        "Trait MOC optical-data-unit extends the
+         aos-fac-typeility:connection-termination-point.";
+
+      uses delay-measurement-group;
+      uses degraded-signal-defect-configuration-group;
+      uses payload-structure-id-group;
+   }
+
+   grouping och-data-unit-2-group {
+      uses delay-measurement-group;
+      uses degraded-signal-defect-configuration-group;
+      uses payload-structure-id-group;
+   }
+
+   grouping och-data-unit-1-group {
+      uses delay-measurement-group;
+      uses degraded-signal-defect-configuration-group;
+      uses payload-structure-id-group;
+   }
+
+   grouping och-data-unit-0-group {
+      uses delay-measurement-group;
+      uses degraded-signal-defect-configuration-group;
+      uses payload-structure-id-group;
+   }
+
+   grouping och-data-unit-flex-group {
+      description
+         "Trait to decorate an oduflex ctps.
+          Exactly one of the attributes oduf-cbr-client-signal, oduf-cbr-rate
+          or oduf-gfp-trib-slot-count must be set on creation.
+          When an oduf is created as low-order ODU within an HO ODUk the
+          required number of trib-slots to be provided in the odtu trait is
+          oduf-gfp-trib-slot-count if this attribute is set, otherwise
+          k=2: CEILING(oduflex-rate/1,249,409,620 * 1.00016/0.99998)
+          k=3: CEILING(oduflex-rate/1,254,703,729 * 1.00016/0.99998)
+          k=4: CEILING(oduflex-rate/1,301,709,251 * 1.00016/0.99998)
+          k=Cn: CEILING(oduflex-rate/5,240,886,372 * 1.00016/0.99998)
+          G.7044 Hitless Adjustment of ODUflex (GFP) for further study.";
+
+      leaf oduflex-rate {
+         aos-base-extn:nickname "ofrate";
+         type uint64;
+         config false;
+         description
+            "The data rate of the oduflex in bps. The software
+             derives the value from the configuration attributes.";
+      }
+
+      choice rate-input-method {
+         mandatory true;
+
+         case cbr-client-signal {
+            leaf oduf-cbr-client-signal {
+               aos-base-extn:nickname "ofcbrcl";
+               type fac-type:cbr-signal-type;
+               description
+                  "The CBR client signal that the oduflex (cbr) carries.
+                   When you configure this value, the system sets the oduflex-rate to
+                   ROUND [(239/238 * (data-rate of client signal in bps)].
+                   See the definition of the cbr-signal-type. After you create
+                   this setting, you cannot change or reset it.";
+            }
+         }
+
+         case oduf-data-rate {
+            leaf oduf-cbr-rate {
+               aos-base-extn:nickname "ofcbrrt";
+               type uint64;
+               description
+                  "Data rate of the oduflex in bits/second.
+                   When set: oduflex-rate is set by the system to the same value.
+                   Cannot be set or changed after trait creation.";
+            }
+         }
+
+         case gfp-trib-slot {
+            leaf oduf-gfp-trib-slot-count {
+               aos-base-extn:nickname "ofgfpts";
+               type uint16;
+               description
+                  "The number of 1.25G trib-slots allocated for oduflex (gfp).
+                   When this attribute is configured,  the oduflex-rate is set
+                   by the system depending on the configured value:
+                    1 ..  8: oduflex-rate = oduf-gfp-trib-slot-count * 1249177230
+                    9 .. 32: oduflex-rate = oduf-gfp-trib-slot-count * 1254470354
+                   33 .. xx: oduflex-rate = oduf-gfp-trib-slot-count * 1301467133
+                   The software cannot set or update the attribute, after it the
+                   system creates the trait.";
+            }
+         }
+      }
+
+      uses delay-measurement-group;
+      uses degraded-signal-defect-configuration-group;
+      uses payload-structure-id-group;
+   }
+
+   grouping optical-data-unit-cn-group {
+      description
+         "Attributes for optical-data-unit-cn motrait.";
+
+      uses delay-measurement-group;
+      uses degraded-signal-defect-configuration-group;
+      uses payload-structure-id-group;
+   }
+
+   grouping odu-multiplexing-group {
+      description
+         "Define the (de)multiplexing of high order ODUk in
+          low order ODUjs.";
+
+      leaf odu-mux-type {
+         aos-base-extn:nickname "odumxt";
+         type odu-mux-type;
+         default payload-type-21h;
+         description
+            "This attribute describes the type of ODTU multiplexing.
+             You must set this value when you create an entity, and
+             you cannot change it after you set it. The possible values
+             depend on the high order ODUk:
+             ODUCn:  ODU4:  ODU3:       ODU2:       ODU1:
+             pt22h   pt21h  pt21h,pt20h pt21h,pt20h pt20h.
+             For odu-mux-type = payload-type-20h there exist restrictions
+             specifying which types of oduj can be created as low-order ODU of the oduk:
+             - k=3: j=2/1
+             - k=2: j=1
+             - k=1: j=0.
+            ";
+      }
+
+      leaf trib-slot-count {
+         aos-base-extn:nickname "tscnt";
+         type uint16;
+         config false;
+         description
+            "This attribute indicates the amount of tributary slots in the OPUk.
+             The value in this field depends on the ODUk and the odu-mux-type:
+             ODUCn   ODU4    ODU3           ODU2           ODU1
+             pt22h:  pt21h:  pt21h: pt20h:  pt21h: pt20h:  pt20h:
+             20n     80      32     16      8      4       2
+            ";
+      }
+
+      leaf trib-slot-size {
+         aos-base-extn:nickname "tssize";
+         type decimal64 { fraction-digits 6; }
+         units "Mbps";
+         config false;
+         description
+            "Indicates the size of a tributary slot in the OPUk.
+             The value in this field depends on the ODUk and the odu-mux-type:
+             ODUCn   ODU4    ODU3           ODU2           ODU1
+             pt22h:  pt21h:  pt21h: pt20h:  pt21h: pt20h:  pt20h:
+             5240    1301    1254   2509    1249   2499    1244
+            ";
+      }
+   }
+
+   grouping multiplex-section-indication-group {
+      description
+         "Show information about one ODU trib-slot";
+
+      leaf trib-slot {
+         aos-base-extn:nickname "ts";
+         type uint16;
+         config false;
+         description
+            "Number of the trib-slot starting with 1.";
+      }
+
+      leaf trib-port-rx {
+         aos-base-extn:nickname "tprx";
+         type uint16;
+         config false;
+         description
+            "Tributary port received in ts in RX direction as read
+             from the accepted MSI.";
+      }
+
+      leaf trib-port-tx {
+         aos-base-extn:nickname "tptx";
+         type uint16;
+         config false;
+         description
+            "Tributary port assigned to the ts in TX direction,
+             0 if none assigned..";
+      }
+
+      leaf odu-lo-ctp-tx {
+         aos-base-extn:nickname "oductptx";
+         type string;
+         config false;
+         description
+            "Entity name of the LO ODU CTP identified by trib-port-tx.";
+      }
+   }
+
+   grouping optical-data-tributary-unit-group {
+      description
+         "Defines ODTU to carry low order ODUj and its allocation
+          into high order ODUk tributary slots.";
+
+      leaf tributary-port {
+         aos-base-extn:nickname "tp";
+         type uint16;
+         mandatory true;
+         description
+            "Indicates the tributary port number of ODTU within the high-order OPUk.
+             The value is 1 to the trib-slot-count of the OPUk. The software applies
+             this special deviating rule to the range:
+             - odtu-type=odtu-2-3: 1 to 4
+             - odtu-type=odtu-1-3: 1 to 16
+             - odtu-type=odtu-1-2: 1 to 4
+             Note 1: The tributary-port/odtu-type combination must be unique for all
+             odtu below a high order oduk (w/ odumux trait) ctp parent object.
+             Note 2: The value written into the OPU-MSI is this value -1.
+            ";
+      }
+
+      leaf odtu-type {
+         aos-base-extn:nickname "odtutyp";
+         type odtu-type;
+         config false;
+         description
+            "Indicates the type of the ODTU. This value derives from the combination
+             of high-order ODUk and low-order ODUj.
+             k=Cn, j=any: odtu-cn-ts
+             k=4, j=any: odtu-k-ts
+             k=3, j=2e/0/flex: odtu-k-ts
+                  j=2: odtu-2-3
+                  j=1: odtu-1-3
+             k=2, j=0/flex: odtu-k-ts
+                  j=1: odtu-1-2
+             k=1, j=0: odtu-0-1
+             Note: if the oduk odu-mux-type is payload-type-20h, you can only create
+             a lower-order oduj, if the lower-order odui results in an odtu-type
+             odtu-2-3, odtu-1-3, odtu-1-2, or odtu-0-1. This rule is equivalent
+             to the rule that applies to odu-mux-type attribute.
+            ";
+      }
+
+      leaf-list trib-slot {
+         aos-base-extn:nickname "ts";
+         type uint16;
+         min-elements 1;
+         description
+            "A list of tributary slots in the OPUk that the ODTU occupies. The value
+             for each slot is 1 to the trib-slot-count of the OPUk. The length of the
+             list is equal to the number of required tributary slots for the ODUj within
+             the OPUk. See G.709 table 7-9 for detalis. For ODUflex, see the description
+             of the oduf trait. For these cases, trib-slot is a one-element list that
+             contains the tributary-port. The system sets the trib-slot attribute if a
+             user does not provide the value of the attribute: - odu-mux-type pt20h,
+             odtu-type=odtu-1-3, or odtu-1-2 or odtu-0-1.
+             Note: You can use each trib-slot in only one odtu within a high order
+             oduk (w/ odumux trait) ctp parent object. The length of the list depends
+             on the HO-ODUk, odu-mux-type and LO-ODUj.  For ODUflex, see the description
+             of the och-data-unit-flex-group:
+             HO-ODU odu-mux-type Trib-slots required for low-order ODU
+                                    ODU4 ODU3 ODU2e ODU2 ODU1 ODU0 ODUflex
+               -----------------------------------------------------------
+               ODUCn   pt22h         20    8    2     2    1    1     x
+               ODU4    pt21h          -   31    8     8    2    1     x
+               ODU3    pt21h          -    -    9     8    2    1     x
+                       pt20h          -    -    -     4    1    -     -
+               ODU2    pt21h          -    -    -     -    2    1     x
+                       pt20h          -    -    -     -    1    -     -
+               ODU1    pt20h          -    -    -     -    -    1     x
+             ";
+      }
+   }
+
+   grouping odu-mapping-demapping-group {
+      description
+         "Configure the mapping/demapping of a tributary signal into the
+          OPU area of and ODU frame.";
+
+      /* Usage note: Type odu-map-demap-mode-type will be extended over time
+         to cover different standard and proprietary mapping/demapping modes
+         applicable only in very specific contextes.
+         Always use cat2 to limit the applicable values.
+       */
+      leaf mode {
+         aos-base-extn:nickname "mode";
+         type odu-map-demap-mode-type;
+         description
+            "Define the mapping/demapping mode of a tributary signal into the
+             OPU area of and ODU frame.";
+      }
+   }
+
+   grouping generic-framing-proc-frm-mac-group {
+      description
+         "Configure the GFP-F behavior for Ethernet MAC transport.";
+
+      leaf csf-enable {
+         aos-base-extn:nickname "csfen";
+         type boolean;
+         default true;
+         description
+            "Enable insertion of GFP CSF-LOS Client Management Frames (CMF) upon
+             client loss. Also overrides csf-rdi-fdi-enable when set to false.";
+      }
+
+      leaf csf-rdi-fdi-enable {
+         aos-base-extn:nickname "rdifdien";
+         type boolean;
+         default true;
+         description
+            "Enable insertion of GFP RDI and FDI Client Management Frames (CMF)
+             to propagate incoming RF and LF signals to the egress.
+             Insertion of these CMFs is only performed if csf-enable is also true.";
+      }
+   }
+
+   grouping tandem-connection-monitor-group {
+      description
+        "MOT tandem-connection-monitor augment ODUk.";
+
+      leaf  tcm-level {
+         aos-base-extn:nickname "tcmlevel";
+         type uint8 {
+            range "1..6";
+         }
+         description "Specifies the tandem connection monitor (TCM)
+                      that this instance identifies.";
+      }
+
+      leaf so-tcm-mode {
+         aos-base-extn:nickname "sotcmmd";
+         type so-tcm-mode-type;
+         default operational;
+         description "Controls the tcm source function operation.";
+      }
+
+      leaf sk-tcm-mode {
+         aos-base-extn:nickname "sktcmmd";
+         type sk-tcm-mode-type;
+         default operational;
+         description "The sink function adds a monitor function";
+      }
+
+      leaf ltc-act-enable {
+         aos-base-extn:nickname "ltcacten";
+         type boolean;
+         default false;
+         description "If you enable this attribute, the software will
+                      take appropriate actions after an LTC defect.";
+      }
+
+      leaf tcm-extension {
+         aos-base-extn:nickname "tcmext";
+         type tcm-extension-type;
+         default normal;
+         description "Handling of TCM-OH on the sink function";
+      }
+   }
+
+   grouping general-communication-channel-group {
+      description
+        "general communication channel augments OTUk or ODUk.";
+
+      leaf prov-gcc-rate {
+         aos-base-extn:nickname "provrate";
+         type uint32;
+         units "kbps";
+      }
+
+      leaf max-gcc-rate {
+         aos-base-extn:nickname "maxrate";
+         type uint32;
+         units "kbps";
+         config false;
+      }
+
+      leaf is-protected {
+         aos-base-extn:nickname "prot";
+         type boolean;
+      }
+
+      /*
+      leaf channel-id {
+         aos-base-extn:nickname "chnlid";
+         type uint16;
+     config false;
+         description "it is unique channel-id within the card for each gcc
+          type";
+      }
+      */
+
+      leaf gcc-usage {
+         aos-base-extn:nickname "gccusg";
+         type fac-type:comm-channel-usage-type;
+         default fac-type:dcn;
+         description "This user-selectable attribute specifies
+                      the DCN (PPP) or key-exchange channel type.";
+      }
+   }
+
+   typedef cdc-range-type {
+      aos-base-extn:nickname "cdcrange";
+      type enumeration {
+        enum cdc-range-1  { aos-base-extn:nickname "cdcrng1"; value 1;}
+        enum cdc-range-2  { aos-base-extn:nickname "cdcrng2"; value 2;}
+        enum cdc-range-3  { aos-base-extn:nickname "cdcrng3"; value 3;}
+        enum cdc-range-4  { aos-base-extn:nickname "cdcrng4"; value 4;}
+      }
+      description "The function performed at each cdc range is defined by
+                   equipment usage and is specified in the customer
+                   documentation about the feature.
+                   Usage of these values:
+                   cdc-range-1 subset of cdc-range-2 ... subset of cdc-range-4.";
+   }
+
+   /*** group definition - cdc range attribute ***/
+   grouping cdc-range-group {
+      leaf cdc-range {
+         aos-base-extn:nickname "cdcrange";
+         type cdc-range-type;
+         default cdc-range-2;
+      }
+   }
+
+   /* optical channel modulation types */
+   typedef modulation-type {
+      aos-base-extn:nickname "modsybw";
+      type enumeration {
+         enum dp-qpsk  {aos-base-extn:nickname "qpsk";  value  1;}
+         enum dp-8qam  {aos-base-extn:nickname "8qam";  value  2;}
+         enum dp-16qam {aos-base-extn:nickname "16qam"; value  3;}
+         enum dp-p-16qam {aos-base-extn:nickname "p16qam"; value  4;}
+         enum dp-32qam {aos-base-extn:nickname "32qam"; value 5;}
+         enum dp-64qam {aos-base-extn:nickname "64qam"; value  6;}
+         enum dp-32-64qam-hybrid {aos-base-extn:nickname "32n64qam"; value 7;}
+         enum dp-16-32qam-hybrid {aos-base-extn:nickname "16n32q"; value 8;}
+         enum dp-p-16-16qam-hybrid {aos-base-extn:nickname "p16n16q"; value 9;}
+         enum dp-p-16-qpsk-hybrid {aos-base-extn:nickname "p16qpsk"; value 10;}
+         enum dp-ps16qam {aos-base-extn:nickname "ps16qam"; value 11;}
+         enum dp-ps2-8qam {aos-base-extn:nickname "ps8qam2"; value 12;}
+         enum dp-ps4-8qam {aos-base-extn:nickname "ps8qam4"; value 13;}
+         enum dp-ps2-16qam {aos-base-extn:nickname "ps16qam2"; value 14;}
+         enum dp-ps4-16qam {aos-base-extn:nickname "ps16qam4"; value 15;}
+      }
+      description "supported carrier modulation used in network transmission.";
+   }
+
+   /* TX modulation constellation mapping type */
+   typedef constellation-mapping-type {
+      aos-base-extn:nickname "constelt";
+      type enumeration {
+         enum standard {aos-base-extn:nickname "std"; value  1;}
+         enum enhanced {aos-base-extn:nickname "enh"; value  2;}
+      }
+      description "Type for setting for constellation mapping.";
+   }
+
+   /* filter-shape */
+   typedef filter-shape-type {
+      aos-base-extn:nickname "fltrshp";
+      type enumeration {
+         enum none              {aos-base-extn:nickname "none";    value  1;}
+         enum raised-cosine     {aos-base-extn:nickname "rcosne";  value  2;}
+         enum root-raised-cosine{aos-base-extn:nickname "rrcosne"; value  3;}
+         enum narrowed          {aos-base-extn:nickname "narrow";  value  4;}
+         enum strongly-filtered {aos-base-extn:nickname "strgflt"; value  5;}
+      }
+      description "Filter-shape type used to perform matched filtering to help
+         reduce intersymbol interference.
+         Value narrowed shall be used whenever the filter shape is not
+         known in detail.";
+   }
+
+   /* state of polarization tracking type */
+   typedef sop-setting-type {
+      aos-base-extn:nickname "sop";
+      type enumeration {
+         enum normal-tracking  {aos-base-extn:nickname "normal"; value  1;}
+         enum fast-tracking    {aos-base-extn:nickname "fast";  value  2;}
+      }
+      description "SOP setting - default is normal but in case of lightning and other cases user can change it
+         to fast.";
+   }
+
+   /*** group definition - optical-channel-info-group ***/
+   grouping optical-channel-info-group {
+      leaf modulation {
+         aos-base-extn:nickname "mod";
+         type modulation-type;
+      }
+      leaf bits-per-symbol {
+         aos-base-extn:nickname "bitpsym";
+         type decimal64 { fraction-digits 3; }
+      }
+      leaf symbol-rate {
+         aos-base-extn:nickname "rate";
+         config false;
+         type uint32;
+         units "GBd";
+      }
+
+      /* The following parameters allow for some very specific and possibly
+         proprietary configuration for some interface/plug types.
+         Presence and acceptable values to be controlled by cat2. */
+      leaf constellation-mapping {
+         aos-base-extn:nickname "constel";
+         type constellation-mapping-type;
+         default standard;
+         description
+            "Modulation constellation configuration for the TX signal.";
+      }
+      leaf frequency-detuning {
+         aos-base-extn:nickname "freqdet";
+         type int16 {
+            range -6000..6000;
+         }
+         units "MHz";
+         default 0;
+         description
+            "Offset of frequency from the nominal center frequency for
+             optimizing pass through filter cascade.";
+      }
+      leaf filter-shape {
+         aos-base-extn:nickname "fltrshp";
+         type filter-shape-type;
+         description
+            "Specifies the TX filter shape. This attribute is present when
+             a user explicitly configures the filter shape, in which case
+             the software does not support the auto-filter-shape attribute.";
+      }
+      leaf auto-filter-shape {
+         aos-base-extn:nickname "afltrshp";
+         type filter-shape-type;
+         config false;
+         description
+            "Indicates the TX filter shape. This attribute must be present
+             if the system automatically sets the filter shape, in which
+             case the system does not use the filter-shape attribute.";
+      }
+      leaf filter-roll-off {
+         aos-base-extn:nickname "fltrrlf";
+         type decimal64 { fraction-digits 3; }
+      }
+      leaf state-of-polarization-tracking {
+         aos-base-extn:nickname "sop";
+         type sop-setting-type;
+         default normal-tracking;
+      }
+   }
+
+   /* colorless-interface-type  */
+   typedef colorless-interference-type {
+      aos-base-extn:nickname "colif";
+      type enumeration {
+         enum disable  {aos-base-extn:nickname "dsbl"; value  1;}
+         enum weak     {aos-base-extn:nickname "weak";  value 2;}
+         enum medium   {aos-base-extn:nickname "medium"; value 3;}
+         enum strong   {aos-base-extn:nickname "strong"; value 4;}
+      }
+   }
+
+   /* symbol-window-size  */
+   typedef symbol-window-size-type {
+      aos-base-extn:nickname "winsz";
+      type enumeration {
+         enum symbol-window-64  {aos-base-extn:nickname "win64"; value  1;}
+         enum symbol-window-65  {aos-base-extn:nickname "win65"; value  2;}
+         enum symbol-window-66  {aos-base-extn:nickname "win66"; value  3;}
+         enum symbol-window-69  {aos-base-extn:nickname "win69"; value  4;}
+         enum symbol-window-75  {aos-base-extn:nickname "win75"; value  5;}
+         enum symbol-window-96  {aos-base-extn:nickname "win96"; value  6;}
+         enum symbol-window-160 {aos-base-extn:nickname "win160"; value 7;}
+         enum symbol-window-288 {aos-base-extn:nickname "win288"; value 8;}
+         enum symbol-window-544 {aos-base-extn:nickname "win544"; value 9;}
+         enum symbol-window-160div288 {aos-base-extn:nickname "160dv288"; value 10;}
+      }
+   }
+
+   /* non-linear-compensation  */
+   typedef non-linear-compensation-type {
+      aos-base-extn:nickname "nonlcmp";
+      type enumeration {
+         enum disable  {aos-base-extn:nickname "disable"; value  1;}
+         enum normal   {aos-base-extn:nickname "normal"; value  2;}
+         enum high-dispersion-30-50gbd  {aos-base-extn:nickname "hdis3050"; value  3;}
+         enum high-dispersion-60-72gbd  {aos-base-extn:nickname "hdis6072"; value  4;}
+         enum low-dispersion-30-50gbd   {aos-base-extn:nickname "ldis3050"; value  5;}
+         enum low-dispersion-60-72gbd   {aos-base-extn:nickname "ldis6072"; value  6;}
+      }
+   }
+
+
+   /*** group definition - submarine-config-group ***/
+   grouping submarine-config-group {
+      leaf cross-polarization-weight {
+         aos-base-extn:nickname "cpolw";
+         type uint8 {
+             range 1..7;
+         }
+         default 1;
+      }
+      leaf cross-polarization-gain {
+         aos-base-extn:nickname "cpolg";
+         type uint8 {
+             range 1..15;
+         }
+         default 12;
+      }
+      leaf window-size {
+         aos-base-extn:nickname "winsz";
+         type symbol-window-size-type;
+         default symbol-window-160div288;
+         units "symbol";
+      }
+      leaf colorless-interference {
+         aos-base-extn:nickname "colif";
+         type colorless-interference-type;
+         default disable;
+      }
+      leaf non-linear-compensation {
+         aos-base-extn:nickname "nonlcmp";
+         type non-linear-compensation-type;
+         default normal;
+      }
+      /*
+      leaf extend-freq-range {
+         aos-base-extn:nickname "extfreq";
+         type uint32
+         description "Only for card variant-1 support extended range -
+            191.23750 THz to 196.25000 THz.";
+      }
+      */
+   }
+
+   /*** group definition - otsi-group ***/
+   grouping otsi-group {
+      leaf id {
+         aos-base-extn:nickname "id";
+         type uint32;
+      description
+            "The OTSI index.";
+      }
+      leaf center-frequency {
+         aos-base-extn:nickname "freq";
+         type uint32;
+         units "MHz";
+         description
+            "The center frequency of a carrier in MHz.
+             Note: You must provide either tuned-frequency
+             or tuned-wavelength.";
+      }
+      leaf opt-bw {
+         aos-base-extn:nickname "optbw";
+         type uint32;
+         units "MHz";
+         description
+            "The optical bandwidth that each carrier occupies, which is OTSI in MHz.";
+      }
+   }
+
+   // Performance Monitoring types
+   /* start - pm-types:pm-monitored-entity-type extensible identity */
+   identity pm-och  {
+      aos-base-extn:nickname "och";
+      aos-base-extn:identity-num 800;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OCh PM entity";
+   }
+
+   identity pm-osig {
+      aos-base-extn:nickname "osig";
+      aos-base-extn:identity-num 828;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "Optical-signal PM entity";
+   }
+
+   identity pm-ots  {
+      aos-base-extn:nickname "ots";
+      aos-base-extn:identity-num 801;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTS PM entity";
+   }
+
+   identity pm-oms  {
+      aos-base-extn:nickname "oms";
+      aos-base-extn:identity-num 802;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OMS PM entity";
+   }
+
+   identity pm-otu1  {
+      aos-base-extn:nickname "otu1";
+      aos-base-extn:identity-num 803;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU1 PM entity";
+   }
+
+   identity pm-otu2  {
+      aos-base-extn:nickname "otu2";
+      aos-base-extn:identity-num 804;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU2 PM entity";
+   }
+
+   identity pm-otu2e  {
+      aos-base-extn:nickname "otu2e";
+      aos-base-extn:identity-num 805;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU2e PM entity";
+   }
+
+   identity pm-otu3  {
+      aos-base-extn:nickname "otu3";
+      aos-base-extn:identity-num 806;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU3 PM entity";
+   }
+
+   identity pm-otu3e1  {
+      aos-base-extn:nickname "otu3e1";
+      aos-base-extn:identity-num 808;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU3e1 PM entity";
+   }
+
+   identity pm-otu3e2  {
+      aos-base-extn:nickname "otu3e2";
+      aos-base-extn:identity-num 809;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU3e2 PM entity";
+   }
+
+   identity pm-otu4  {
+      aos-base-extn:nickname "otu4";
+      aos-base-extn:identity-num 810;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU4 PM entity";
+   }
+
+   identity pm-oduflex  {
+      aos-base-extn:nickname "oduf";
+      aos-base-extn:identity-num 824;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODUflex PM entity";
+   }
+   identity pm-odu0  {
+      aos-base-extn:nickname "odu0";
+      aos-base-extn:identity-num 811;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU0 PM entity";
+   }
+
+   identity pm-odu1  {
+      aos-base-extn:nickname "odu1";
+      aos-base-extn:identity-num 812;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU1 PM entity";
+   }
+
+   identity pm-odu2  {
+      aos-base-extn:nickname "odu2";
+      aos-base-extn:identity-num 813;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU2 PM entity";
+   }
+
+   identity pm-odu2e  {
+      aos-base-extn:nickname "odu2e";
+      aos-base-extn:identity-num 814;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU2e PM entity";
+   }
+
+   identity pm-odu3  {
+      aos-base-extn:nickname "odu3";
+      aos-base-extn:identity-num 815;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU3 PM entity";
+   }
+
+   identity pm-odu3e1  {
+      aos-base-extn:nickname "odu3e1";
+      aos-base-extn:identity-num 817;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU3e1 PM entity";
+   }
+
+   identity pm-odu3e2  {
+      aos-base-extn:nickname "odu3e2";
+      aos-base-extn:identity-num 818;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU3e2 PM entity";
+   }
+
+   identity pm-odu4  {
+      aos-base-extn:nickname "odu4";
+      aos-base-extn:identity-num 819;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU4 PM entity";
+   }
+
+   identity pm-flexo1 {
+      aos-base-extn:nickname "flexo1";
+      aos-base-extn:identity-num 882;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-1 PM entity";
+   }
+   identity pm-flexo2 {
+      aos-base-extn:nickname "flexo2";
+      aos-base-extn:identity-num 877;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-2 PM entity";
+   }
+   identity pm-flexo3 {
+      aos-base-extn:nickname "flexo3";
+      aos-base-extn:identity-num 878;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-3 PM entity";
+   }
+   identity pm-flexo4 {
+      aos-base-extn:nickname "flexo4";
+      aos-base-extn:identity-num 879;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-4 PM entity";
+   }
+   identity pm-flexo8 {
+      aos-base-extn:nickname "flexo8";
+      aos-base-extn:identity-num 894;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-8 PM entity";
+   }
+
+   identity pm-flexo1e {
+      aos-base-extn:nickname "flexo1e";
+      aos-base-extn:identity-num 883;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-1e PM entity";
+   }
+   identity pm-flexo2e {
+      aos-base-extn:nickname "flexo2e";
+      aos-base-extn:identity-num 884;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-2e PM entity";
+   }
+   identity pm-flexo3e {
+      aos-base-extn:nickname "flexo3e";
+      aos-base-extn:identity-num 885;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-3e PM entity";
+   }
+   identity pm-flexo4e {
+      aos-base-extn:nickname "flexo4e";
+      aos-base-extn:identity-num 886;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-4e PM entity";
+   }
+   identity pm-flexo6e {
+      aos-base-extn:nickname "flexo6e";
+      aos-base-extn:identity-num 896;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-6e PM entity";
+   }
+   identity pm-flexo8e {
+      aos-base-extn:nickname "flexo8e";
+      aos-base-extn:identity-num 895;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FlexO-8e PM entity";
+   }
+
+   identity pm-otuc1 {
+      aos-base-extn:nickname "otuc1";
+      aos-base-extn:identity-num 887;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTUC1 PM entity";
+   }
+   identity pm-otuc2 {
+      aos-base-extn:nickname "otuc2";
+      aos-base-extn:identity-num 5002;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTUC2 PM entity";
+   }
+   identity pm-otuc3 {
+      aos-base-extn:nickname "otuc3";
+      aos-base-extn:identity-num 880;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTUC3 PM entity";
+   }
+   identity pm-otuc4 {
+      aos-base-extn:nickname "otuc4";
+      aos-base-extn:identity-num 5003;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTUC4 PM entity";
+   }
+
+   identity pm-oduc1 {
+      aos-base-extn:nickname "oduc1";
+      aos-base-extn:identity-num 888;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODUC1 PM entity";
+   }
+   identity pm-oduc2 {
+      aos-base-extn:nickname "oduc2";
+      aos-base-extn:identity-num 5004;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODUC2 PM entity";
+   }
+   identity pm-oduc3 {
+      aos-base-extn:nickname "oduc3";
+      aos-base-extn:identity-num 881;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODUC3 PM entity";
+   }
+   identity pm-oduc4 {
+      aos-base-extn:nickname "oduc4";
+      aos-base-extn:identity-num 5005;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODUC4 PM entity";
+   }
+
+   identity pm-odukt  {
+      aos-base-extn:nickname "odukt";
+      aos-base-extn:identity-num 825;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODUkT PM entity";
+   }
+
+   identity pm-otsnomsaso  {
+      aos-base-extn:nickname "otsomsso";
+      aos-base-extn:identity-num 820;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTSn/OMS_A_So PM entity";
+   }
+
+   identity pm-otsnomsask  {
+      aos-base-extn:nickname "otsomssk";
+      aos-base-extn:identity-num 821;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTSn/OMS_A_Sk PM entity";
+   }
+
+   identity pm-phyomsaso  {
+      aos-base-extn:nickname "phyomsso";
+      aos-base-extn:identity-num 822;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "PHY/OMS_A_So PM entity";
+   }
+
+   identity pm-phyomsask  {
+      aos-base-extn:nickname "phyomssk";
+      aos-base-extn:identity-num 823;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "PHY/OMS_A_Sk PM entity";
+   }
+
+   identity pm-otsi  {
+      aos-base-extn:nickname "otsi";
+      aos-base-extn:identity-num 826;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTSi PM entity";
+   }
+
+      identity pm-otsia  {
+      aos-base-extn:nickname "otsia";
+      aos-base-extn:identity-num 827;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTSiA PM entity";
+   }
+   /* end - pm-types:pm-monitored-entity-type extensible identity */
+
+
+   /* start - pm-types:pm-monitored-identity-type extensible identity */
+   identity pump-operation-time {
+      aos-base-extn:nickname "popertm";
+      aos-base-extn:identity-num 820;
+      base "pm-types:pm-monitored-identity-type";
+      description "Amount of time of optical amplifier pump operation.";
+   }
+
+   identity total-gain {
+      aos-base-extn:nickname "tgain";
+      aos-base-extn:identity-num 821;
+      base "pm-types:pm-monitored-identity-type";
+      description "Monitored total gain of an amplifier stage. Monitor points are input and output ports.
+                   Includes all gains stages between ports plus voa attenuation.";
+   }
+
+   identity local-ase {
+      aos-base-extn:nickname "lase";
+      aos-base-extn:identity-num 822;
+      base "pm-types:pm-monitored-identity-type";
+      description "Calculated total ase contribution port to port of an amplifier.";
+   }
+
+   identity osc-opt-laser-bias-cur {
+      aos-base-extn:nickname "osclbc";
+      aos-base-extn:identity-num 826;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Optical Laser Bias current.";
+   }
+
+   identity osc-laser-temperature{
+      aos-base-extn:nickname "oscltmp";
+      aos-base-extn:identity-num 827;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Laser temperature too high.";
+   }
+
+   identity osc-opt-rcv-pwr {
+      aos-base-extn:nickname "oscopr";
+      aos-base-extn:identity-num 828;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Receive Optical Power.";
+   }
+
+   identity osc-opt-rcv-pwr-lo {
+      aos-base-extn:nickname "oscoprl";
+      aos-base-extn:identity-num 829;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Lowest opr in mon interval.";
+   }
+
+   identity osc-opt-rcv-pwr-mean {
+      aos-base-extn:nickname "oscoprm";
+      aos-base-extn:identity-num 830;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Mean opr in mon interval.";
+   }
+
+   identity osc-opt-rcv-pwr-hi {
+      aos-base-extn:nickname "oscoprh";
+      aos-base-extn:identity-num 831;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Highest opr in mon interval.";
+   }
+
+   identity osc-opt-tmt-pwr {
+      aos-base-extn:nickname "oscopt";
+      aos-base-extn:identity-num 832;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Transmit Optical Power.";
+   }
+
+   identity osc-opt-tmt-pwr-lo {
+      aos-base-extn:nickname "oscoptl";
+      aos-base-extn:identity-num 833;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Lowest opt in mon interval.";
+   }
+
+   identity osc-opt-tmt-pwr-mean {
+      aos-base-extn:nickname "oscoptm";
+      aos-base-extn:identity-num 834;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Mean opt in mon interval.";
+   }
+
+   identity osc-opt-tmt-pwr-hi {
+      aos-base-extn:nickname "oscopth";
+      aos-base-extn:identity-num 835;
+      base "pm-types:pm-monitored-identity-type";
+      description "OSC: Highest opt in mon interval.";
+   }
+
+   identity span-loss-rcv {
+      aos-base-extn:nickname "splr";
+      aos-base-extn:identity-num 840;
+      base "pm-types:pm-monitored-identity-type";
+      description "Span loss on Rx fiber.";
+   }
+
+   identity span-loss-rcv-lo {
+      aos-base-extn:nickname "splrl";
+      aos-base-extn:identity-num 841;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest Span loss on Rx fiber in mon interval.";
+   }
+
+   identity span-loss-rcv-mean {
+      aos-base-extn:nickname "splrm";
+      aos-base-extn:identity-num 842;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean Span loss on Rx fiber in mon interval.";
+   }
+
+   identity span-loss-rcv-hi {
+      aos-base-extn:nickname "splrh";
+      aos-base-extn:identity-num 843;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest Span loss on Rx fiber in mon interval.";
+   }
+
+   identity span-loss-tmt {
+      aos-base-extn:nickname "splt";
+      aos-base-extn:identity-num 844;
+      base "pm-types:pm-monitored-identity-type";
+      description "Span loss on Tx fiber.";
+   }
+
+   identity span-loss-tmt-lo {
+      aos-base-extn:nickname "spltl";
+      aos-base-extn:identity-num 845;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest Span loss on Tx fiber in mon interval.";
+   }
+
+   identity span-loss-tmt-mean {
+      aos-base-extn:nickname "spltm";
+      aos-base-extn:identity-num 846;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean Span loss on Tx fiber in mon interval.";
+   }
+
+   identity span-loss-tmt-hi {
+      aos-base-extn:nickname "splth";
+      aos-base-extn:identity-num 847;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest Span loss on Tx fiber in mon interval.";
+   }
+
+   identity calculated-instantaneous-opr {
+      aos-base-extn:nickname "oprcal";
+      aos-base-extn:identity-num 892;
+      base "pm-types:pm-monitored-identity-type";
+      description "calculated instantaneous optical channel power receive.";
+   }
+
+   identity calculated-instantaneous-opt {
+      aos-base-extn:nickname "optcal";
+      aos-base-extn:identity-num 893;
+      base "pm-types:pm-monitored-identity-type";
+      description "calculated instantaneous optical channel power transmit.";
+   }
+
+   identity pump-back-reflection {
+      aos-base-extn:nickname "pumpbr";
+      aos-base-extn:identity-num 10217;
+      base "pm-types:pm-monitored-identity-type";
+      description "Pump back reflection.";
+   }
+
+   identity pump-transmit-power {
+      aos-base-extn:nickname "pumpopt";
+      aos-base-extn:identity-num 10218;
+      base "pm-types:pm-monitored-identity-type";
+      description "Pump transmit power.";
+   }
+
+   identity pump-back-reflection-low {
+      aos-base-extn:nickname "pumpbrl";
+      aos-base-extn:identity-num 10219;
+      base "pm-types:pm-monitored-identity-type";
+      description "Pump back reflection low.";
+   }
+
+   identity pump-back-reflection-mean {
+      aos-base-extn:nickname "pumpbrm";
+      aos-base-extn:identity-num 10220;
+      base "pm-types:pm-monitored-identity-type";
+      description "Pump back reflection mean.";
+   }
+
+   identity pump-back-reflection-high {
+      aos-base-extn:nickname "pumpbrh";
+      aos-base-extn:identity-num 10221;
+      base "pm-types:pm-monitored-identity-type";
+      description "Pump back reflection high.";
+   }
+
+   identity pump-transmit-power-low {
+      aos-base-extn:nickname "pumpoptl";
+      aos-base-extn:identity-num 10222;
+      base "pm-types:pm-monitored-identity-type";
+      description "Pump transmit power low.";
+   }
+
+   identity pump-transmit-power-mean {
+      aos-base-extn:nickname "pumpoptm";
+      aos-base-extn:identity-num 10223;
+      base "pm-types:pm-monitored-identity-type";
+      description "Pump transmit power mean.";
+   }
+
+   identity pump-transmit-power-high {
+      aos-base-extn:nickname "pumpopth";
+      aos-base-extn:identity-num 10224;
+      base "pm-types:pm-monitored-identity-type";
+      description "Pump transmit power high.";
+   }
+
+   identity gain {
+      aos-base-extn:nickname "gain";
+      aos-base-extn:identity-num 10243;
+      base "pm-types:pm-monitored-identity-type";
+      description "Amplifier monitored gain";
+   }
+
+   identity gain-low {
+      aos-base-extn:nickname "gainl";
+      aos-base-extn:identity-num 10244;
+      base "pm-types:pm-monitored-identity-type";
+      description "Amplifier monitored gain low";
+   }
+
+   identity gain-mean {
+      aos-base-extn:nickname "gainm";
+      aos-base-extn:identity-num 10245;
+      base "pm-types:pm-monitored-identity-type";
+      description "Amplifier monitored gain average";
+   }
+
+   identity gain-high {
+      aos-base-extn:nickname "gainh";
+      aos-base-extn:identity-num 10246;
+      base "pm-types:pm-monitored-identity-type";
+      description "Amplifier monitored gain high";
+   }
+
+   identity voa {
+      aos-base-extn:nickname "voa";
+      aos-base-extn:identity-num 10247;
+      base "pm-types:pm-monitored-identity-type";
+      description "Amplifier monitored voa";
+   }
+
+   identity voa-low {
+      aos-base-extn:nickname "voal";
+      aos-base-extn:identity-num 10248;
+      base "pm-types:pm-monitored-identity-type";
+      description "Amplifier monitored voa low";
+   }
+
+   identity voa-mean {
+      aos-base-extn:nickname "voam";
+      aos-base-extn:identity-num 10249;
+      base "pm-types:pm-monitored-identity-type";
+      description "Amplifier monitored voa average";
+   }
+
+   identity voa-high {
+      aos-base-extn:nickname "voah";
+      aos-base-extn:identity-num 10250;
+      base "pm-types:pm-monitored-identity-type";
+      description "Amplifier monitored voa high";
+   }
+
+   /* end - pm-types:pm-monitored-identity-type extensible identity */
+
+
+   // Fault Management types
+
+   /* start - fm-types:fm-entity-identity extensible identity */
+   identity fm-och  {
+      aos-base-extn:nickname "och";
+      aos-base-extn:identity-num 800;
+      base "fm-types:fm-entity-identity";
+      description "OCH FM entity";
+   }
+
+   identity fm-osig {
+      aos-base-extn:nickname "osig";
+      aos-base-extn:identity-num 828;
+      base "fm-types:fm-entity-identity";
+      description "OCH FM entity";
+   }
+
+   identity fm-ots  {
+      aos-base-extn:nickname "ots";
+      aos-base-extn:identity-num 801;
+      base "fm-types:fm-entity-identity";
+      description "OCH FM entity";
+   }
+
+   identity fm-oms  {
+      aos-base-extn:nickname "oms";
+      aos-base-extn:identity-num 802;
+      base "fm-types:fm-entity-identity";
+      description "OMH FM entity";
+   }
+
+   identity fm-otu1  {
+      aos-base-extn:nickname "otu1";
+      aos-base-extn:identity-num 803;
+      base "fm-types:fm-entity-identity";
+      description "OTU1 FM entity";
+   }
+
+   identity fm-otu2  {
+      aos-base-extn:nickname "otu2";
+      aos-base-extn:identity-num 804;
+      base "fm-types:fm-entity-identity";
+      description "OTU2 FM entity";
+   }
+
+   identity fm-otu2e  {
+      aos-base-extn:nickname "otu2e";
+      aos-base-extn:identity-num 805;
+      base "fm-types:fm-entity-identity";
+      description "OTU2e FM entity";
+   }
+
+   identity fm-otu3  {
+      aos-base-extn:nickname "otu3";
+      aos-base-extn:identity-num 806;
+      base "fm-types:fm-entity-identity";
+      description "OTU3 FM entity";
+   }
+
+   identity fm-otu3e1  {
+      aos-base-extn:nickname "otu3e1";
+      aos-base-extn:identity-num 808;
+      base "fm-types:fm-entity-identity";
+      description "OTU3e1 FM entity";
+   }
+
+   identity fm-otu3e2  {
+      aos-base-extn:nickname "otu3e2";
+      aos-base-extn:identity-num 809;
+      base "fm-types:fm-entity-identity";
+      description "OTU3e2 FM entity";
+   }
+
+   identity fm-otu4  {
+      aos-base-extn:nickname "otu4";
+      aos-base-extn:identity-num 810;
+      base "fm-types:fm-entity-identity";
+      description "OTU4 FM entity";
+   }
+
+   identity fm-oduflex  {
+      aos-base-extn:nickname "oduf";
+      aos-base-extn:identity-num 824;
+      base "fm-types:fm-entity-identity";
+      description "ODUflex FM entity";
+   }
+
+   identity fm-odu0  {
+      aos-base-extn:nickname "odu0";
+      aos-base-extn:identity-num 811;
+      base "fm-types:fm-entity-identity";
+      description "ODU0 FM entity";
+   }
+
+   identity fm-odu1  {
+      aos-base-extn:nickname "odu1";
+      aos-base-extn:identity-num 812;
+      base "fm-types:fm-entity-identity";
+      description "ODU1 FM entity";
+   }
+
+   identity fm-odu2  {
+      aos-base-extn:nickname "odu2";
+      aos-base-extn:identity-num 813;
+      base "fm-types:fm-entity-identity";
+      description "ODU2 FM entity";
+   }
+
+   identity fm-odu2e  {
+      aos-base-extn:nickname "odu2e";
+      aos-base-extn:identity-num 814;
+      base "fm-types:fm-entity-identity";
+      description "ODU2e FM entity";
+   }
+
+   identity fm-odu3  {
+      aos-base-extn:nickname "odu3";
+      aos-base-extn:identity-num 815;
+      base "fm-types:fm-entity-identity";
+      description "ODU3 FM entity";
+   }
+
+   identity fm-odu3e1  {
+      aos-base-extn:nickname "odu3e1";
+      aos-base-extn:identity-num 817;
+      base "fm-types:fm-entity-identity";
+      description "ODU3e1 FM entity";
+   }
+
+   identity fm-odu3e2  {
+      aos-base-extn:nickname "odu3e2";
+      aos-base-extn:identity-num 818;
+      base "fm-types:fm-entity-identity";
+      description "ODU3e2 FM entity";
+   }
+
+   identity fm-odu4  {
+      aos-base-extn:nickname "odu4";
+      aos-base-extn:identity-num 819;
+      base "fm-types:fm-entity-identity";
+      description "ODU4 FM entity";
+   }
+
+   identity fm-flexo1 {
+      aos-base-extn:nickname "flexo1";
+      aos-base-extn:identity-num 886;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-1 FM entity";
+   }
+   identity fm-flexo2 {
+      aos-base-extn:nickname "flexo2";
+      aos-base-extn:identity-num 877;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-2 FM entity";
+   }
+   identity fm-flexo3 {
+      aos-base-extn:nickname "flexo3";
+      aos-base-extn:identity-num 878;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-3 FM entity";
+   }
+   identity fm-flexo4 {
+      aos-base-extn:nickname "flexo4";
+      aos-base-extn:identity-num 879;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-4 FM entity";
+   }
+   identity fm-flexo8 {
+      aos-base-extn:nickname "flexo8";
+      aos-base-extn:identity-num 894;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-8 FM entity";
+   }
+
+   identity fm-flexo1e {
+      aos-base-extn:nickname "flexo1e";
+      aos-base-extn:identity-num 888;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-1e FM entity";
+   }
+   identity fm-flexo2e {
+      aos-base-extn:nickname "flexo2e";
+      aos-base-extn:identity-num 889;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-2e FM entity";
+   }
+   identity fm-flexo3e {
+      aos-base-extn:nickname "flexo3e";
+      aos-base-extn:identity-num 890;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-3e FM entity";
+   }
+   identity fm-flexo4e {
+      aos-base-extn:nickname "flexo4e";
+      aos-base-extn:identity-num 891;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-4e FM entity";
+   }
+   identity fm-flexo6e {
+      aos-base-extn:nickname "flexo6e";
+      aos-base-extn:identity-num 896;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-6e FM entity";
+   }
+   identity fm-flexo8e {
+      aos-base-extn:nickname "flexo8e";
+      aos-base-extn:identity-num 895;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-8e FM entity";
+   }
+   identity fm-flexontu {
+      aos-base-extn:nickname "flexontu";
+      aos-base-extn:identity-num 893;
+      base "fm-types:fm-entity-identity";
+      description "FlexO-n Tributary Unit FM entity";
+   }
+
+   identity fm-otuc1 {
+      aos-base-extn:nickname "otuc1";
+      aos-base-extn:identity-num 887;
+      base "fm-types:fm-entity-identity";
+      description "OTUC1 FM entity";
+   }
+   identity fm-otuc2 {
+      aos-base-extn:nickname "otuc2";
+      aos-base-extn:identity-num 880;
+      base "fm-types:fm-entity-identity";
+      description "OTUC2 FM entity";
+   }
+   identity fm-otuc3 {
+      aos-base-extn:nickname "otuc3";
+      aos-base-extn:identity-num 881;
+      base "fm-types:fm-entity-identity";
+      description "OTUC3 FM entity";
+   }
+   identity fm-otuc4 {
+      aos-base-extn:nickname "otuc4";
+      aos-base-extn:identity-num 882;
+      base "fm-types:fm-entity-identity";
+      description "OTUC4 FM entity";
+   }
+
+   identity fm-oduc1 {
+      aos-base-extn:nickname "oduc1";
+      aos-base-extn:identity-num 892;
+      base "fm-types:fm-entity-identity";
+      description "ODUC1 FM entity";
+   }
+   identity fm-oduc2 {
+      aos-base-extn:nickname "oduc2";
+      aos-base-extn:identity-num 883;
+      base "fm-types:fm-entity-identity";
+      description "ODUC2 FM entity";
+   }
+   identity fm-oduc3 {
+      aos-base-extn:nickname "oduc3";
+      aos-base-extn:identity-num 884;
+      base "fm-types:fm-entity-identity";
+      description "ODUC3 FM entity";
+   }
+   identity fm-oduc4 {
+      aos-base-extn:nickname "oduc4";
+      aos-base-extn:identity-num 885;
+      base "fm-types:fm-entity-identity";
+      description "ODUC4 FM entity";
+   }
+
+   identity fm-odukt  {
+      aos-base-extn:nickname "odukt";
+      aos-base-extn:identity-num 825;
+      base "fm-types:fm-entity-identity";
+      description "ODUkT FM entity";
+   }
+
+   identity fm-otsnomsaso  {
+      aos-base-extn:nickname "otsomsso";
+      aos-base-extn:identity-num 820;
+      base "fm-types:fm-entity-identity";
+      description "OTSn/OMS_A_So FM entity";
+   }
+
+   identity fm-otsnomsask  {
+      aos-base-extn:nickname "otsomssk";
+      aos-base-extn:identity-num 821;
+      base "fm-types:fm-entity-identity";
+      description "OTSn/OMS_A_Sk FM entity";
+   }
+
+   identity fm-phyomsaso  {
+      aos-base-extn:nickname "phyomsso";
+      aos-base-extn:identity-num 822;
+      base "fm-types:fm-entity-identity";
+      description "PHY/OMS_A_So FM entity";
+   }
+
+   identity fm-phyomsask  {
+      aos-base-extn:nickname "phyomssk";
+      aos-base-extn:identity-num 823;
+      base "fm-types:fm-entity-identity";
+      description "PHY/OMS_A_Sk FM entity";
+   }
+
+   identity fm-otsia  {
+      aos-base-extn:nickname "otsia";
+      aos-base-extn:identity-num 826;
+      base "fm-types:fm-entity-identity";
+      description "OTSiA FM entity";
+   }
+
+   identity fm-otsi  {
+      aos-base-extn:nickname "otsi";
+      aos-base-extn:identity-num 827;
+      base "fm-types:fm-entity-identity";
+      description "OTSi FM entity";
+   }
+   /* end - fm-types:fm-entity-identity extensible identity */
+
+
+   /* start - fm-types:fm-condition-identity extensible identity */
+   identity alarm-indication-signal-defect {
+      aos-base-extn:nickname "dais";
+      aos-base-extn:identity-num 800;
+      //aos-extn:internal;
+      base "fm-types:fm-condition-identity";
+      description "The Alarm Indication Signal (dAIS) is a defect that provides
+                   an indication that an upstream entity has replaced a missing
+                   payload signal. The dAIS does not result in an alarm and is
+                   used to correlate locally supervised defects that may result
+                   from the missing payload signal. There are no correlation
+                   rules that result in a condition relating to AIS so it is
+                   not intended to be present in a standing conditions list.
+                   The dAIS name is present only to support fm correlation
+                   rules and internal actions including protection triggers.
+      ";
+   }
+
+   identity generic-alarm-indication-signal-defect {
+      aos-base-extn:nickname "dgais";
+      aos-base-extn:identity-num 5266;
+      //aos-extn:internal;
+      base "fm-types:fm-condition-identity";
+      description "The Generic Alarm Indication Signal (dGAIS) is a defect that
+                   monitors for a specific AIS type as defined in ITU-T G.709
+                   section 16.6.1.
+      ";
+   }
+
+   identity backward-defect-indicator {
+      aos-base-extn:nickname "bdi";
+      aos-base-extn:identity-num 801;
+      base "fm-types:fm-condition-identity";
+      description "The Backward Defect Indicator (cBDI) condition provides a
+                   means to support single ended trail supervision. The cBDI is
+                   returned at the far end when a signal fail is reported for
+                   both the payload and overhead signals. The signal fail
+                   condition is defined within a specific layer sink function.
+      ";
+   }
+
+   identity backward-defect-indicator-payload {
+      aos-base-extn:nickname "bdip";
+      aos-base-extn:identity-num 802;
+      base "fm-types:fm-condition-identity";
+      description "The Backward Defect Indicator payload (cBDI-P) condition
+                   provides a means to support single ended trail supervision
+                   for the payload signal. The cBDI-P is returned at the far
+                   end when a signal fail is reported for the payload signal
+                   while the overhead signal is present. The payload signal
+                   fail condition is defined within the specific layer sink
+                   function.
+      ";
+   }
+
+   identity backward-defect-indicator-overhead {
+      aos-base-extn:nickname "bdio";
+      aos-base-extn:identity-num 803;
+      base "fm-types:fm-condition-identity";
+      description "The Backward Defect Indicator overhead (cBDI-O) condition
+                   provides a means to support single ended trail supervision
+                   for the overhead signal. The cBDI-O is returned at the far
+                   end when a signal fail is reported for the overhead signal
+                   while the payload signal is present. The overhead signal
+                   fail condition is defined within the specific layer sink
+                   function. The cBDI-O is reported for layers that support
+                   non-associated overhead, typically optical layers.
+      ";
+   }
+
+   identity client-signal-fail {
+      aos-base-extn:nickname "csf";
+      aos-base-extn:identity-num 804;
+      base "fm-types:fm-condition-identity";
+      description "Client signal fail is declared if the CSF bit in the OPUk
+                   PSI overhead bit 1 of PSI[2] byte) is 1 for 3 consecutive
+                   256-frame multiframes. The csf condition is set based on
+                   correlation rules for the subject layer.
+      ";
+   }
+
+   identity forward-defect-indicator-payload {
+      aos-base-extn:nickname "fdip";
+      aos-base-extn:identity-num 806;
+      base "fm-types:fm-condition-identity";
+      description "The Forward defect indication payload (cFDI-P) is monitored
+                   at the OMS and OCh layers. The purpose of monitoring this
+                   parameter is to suppress downstream alarms at the client
+                   layer caused by upstream defects detected by the server
+                   layer, which interrupt the client payload signal.
+      ";
+   }
+
+   identity forward-defect-indicator-overhead {
+      aos-base-extn:nickname "fdio";
+      aos-base-extn:identity-num 807;
+      base "fm-types:fm-condition-identity";
+      description "The Forward defect indication overhead (cFDI-O) defect
+                   is monitored at the OMS and OCh layers. The purpose of
+                   monitoring this parameter is to suppress downstream alarms
+                   at the client layer caused by upstream defects detected by
+                   the server layer which interrupt the
+                   OTM overhead signal (OOS).
+      ";
+   }
+
+   identity incoming-alignment-error {
+      aos-base-extn:nickname "diae";
+      aos-base-extn:identity-num 808;
+      base "fm-types:fm-condition-identity";
+      description "The Incomming Alignment Error does not result in a fault
+                   cause it is used to suppress wrong PM data at the trail
+                   termination functions that result from a frame slip
+                   condition. There are no correlation rules that result in
+                   a condition relating to IAE so it is not intended to be
+                   present in a standing conditions list. The diae name is
+                   present only to support fm correlation rules and internal
+                   actions including protection triggers.
+      ";
+   }
+
+   identity backward-incoming-alignment-error {
+      aos-base-extn:nickname "dbiae";
+      aos-base-extn:identity-num 809;
+      base "fm-types:fm-condition-identity";
+      description "The Backward Incomming Alignment Error does not result in a
+                   fault cause it is used to suppress wrong PM data at trail
+                   termination functions that result from a frame slip
+                   condition. There are no correlation rules that result in a
+                   condition relating to BIAE so it is not intended to be
+                   present in a standing conditions list. The dbiae name is
+                   present only to support fm correlation rules and internal
+                   actions including protection triggers.
+      ";
+   }
+
+   identity loss-of-multiframe {
+      aos-base-extn:nickname "lom";
+      aos-base-extn:identity-num 812;
+      base "fm-types:fm-condition-identity";
+      description "dLOM is generated based on the state of the multiframe
+                   alignment. If the multiframe alignment process is
+                   persistently in the out-of-multiframe (OOM) state for 3 ms,
+                   dLOM shall be declared. The lom condition is set based on
+                   correlation rules for the subject layer.
+      ";
+   }
+
+   identity loss-of-frame-and-loss-of-multiframe {
+      aos-base-extn:nickname "loflom";
+      aos-base-extn:identity-num 813;
+      base "fm-types:fm-condition-identity";
+      description "LOFLOM is generated based on the state of the frame and
+                   multiframe alignment process for low order odu signals.
+                   Timing and characteristics of the underlying defect are
+                   similar to dLOF and dLOM. The LOFLOM condition is
+                   set based on correlation rules for the subject layer.
+
+      ";
+   }
+
+   identity locked-condition {
+      aos-base-extn:nickname "lck";
+      aos-base-extn:identity-num 814;
+      base "fm-types:fm-condition-identity";
+      description "The locked condition indicates that the palyoad signal
+                   interruption is a result of an administrative action.
+                   Correlation rules associated with LCK remove all alarm
+                   conditions while the signal is administratively locked.
+                   LCK shall appear in the current problem list when true.
+      ";
+   }
+
+   identity loss-of-tandem-connection {
+      aos-base-extn:nickname "ltc";
+      aos-base-extn:identity-num 815;
+      base "fm-types:fm-condition-identity";
+      description "Loss of tandem connection is declared if the accepted STAT
+                   field within the associated tandem connection frame does not
+                   match the expected STAT field value. LTC is usually the
+                   result of a provisioning error.
+      ";
+   }
+
+   identity multiplex-structure-identifier-mismatch {
+      aos-base-extn:nickname "msim";
+      aos-base-extn:identity-num 816;
+      base "fm-types:fm-condition-identity";
+      description "MSIM is declared when the acquired multiplex structure
+                   identifier does not match the expected multiplex structure
+                   identifier. The MSIM defect as detected on a lower order
+                   structure does not detect all possible wrong configurations
+                   on both side of the link. So for instance if there are
+                   unallocated tributary slots that are carrying an ODU with a
+                   tributary port that is also not allocated, such mismatch
+                   will not lead to MSIM detection. Also in cases where
+                   tributary slots in a received Multiplexed signal are part of
+                   a tributary ODUj structue which are not configured to be
+                   allocated as tributary slots at the ODUk/ODUj adaptation
+                   sink for that tributary ODUj, this condition will not be
+                   detected and alarmed. LOFLOM will be detected in such cases.
+      ";
+   }
+
+   identity open-connection-indication {
+      aos-base-extn:nickname "oci";
+      aos-base-extn:identity-num 817;
+      base "fm-types:fm-condition-identity";
+      description "Open connection indication (cOCI) condition is reported at
+                   the OCh and ODUk layers. cOCI is a signal sent downstream
+                   when a matrix switch connection is opened as a result of a
+                   management command. Layers receiving an cOCI signal may
+                   correlate a downstream loss of signal because the loss of
+                   signal condition is due to an administrative action rather
+                   than a facility failure.
+      ";
+   }
+
+   identity payload-mismatch {
+      aos-base-extn:nickname "plm";
+      aos-base-extn:identity-num 818;
+      base "fm-types:fm-condition-identity";
+      description "The payload mismatch is declared if the accepted payload
+                   type does not match the expected payload type for the
+                   provisioned facility operation. The PLM condition is set
+                   based on correlation rules for the subject layer.
+      ";
+   }
+
+   identity loss-of-signal-overhead {
+      aos-base-extn:nickname "loso";
+      aos-base-extn:identity-num 829;
+      base "fm-types:fm-condition-identity";
+      description "The Loss of Signal overhead (cLOS-O) supervision is used at
+                   the physical layer and indicates that the overhead signal is
+                   below acceptable performance levels. After correlation, the
+                   cLOS-O condition takes the value of *incoming overhehad
+                   signal absent*. Correlation rules identify the root cause of
+                   the condition which will suppress any conditions not preset
+                   at the root cause defect. cLOS-O refers to a loss of
+                   overhead continuity and is returned when the overhead signal
+                   is absent at the root cause entity while the payload signal
+                   is present. At the optical layers, cLOS-O identifies a
+                   problem with the OSC signal. At the digital layers, cLOS-O
+                   usually identifies a misplaced or missing topological link
+                   between optical equipment.
+      ";
+   }
+
+   identity pump-end-of-life {
+      aos-base-extn:nickname "pumpeol";
+      aos-base-extn:identity-num 830;
+      base "fm-types:fm-condition-identity";
+      description
+          "Amplifier pump is reaching end-of-life. This is detected when pump
+           bias current exceeds an EOL threshold.";
+   }
+
+   identity midstage-loss-high {
+      aos-base-extn:nickname "mlosshi";
+      aos-base-extn:identity-num 831;
+      base "fm-types:fm-condition-identity";
+      description
+          "Loss in amplifier's mid stage is too high, exceeds loss threshold.";
+   }
+
+   identity amp-ctrl-abnormal {
+      aos-base-extn:nickname "ctrlanr";
+      aos-base-extn:identity-num 832;
+      base "fm-types:fm-condition-identity";
+      description
+          "Amplifier control is abnormal.";
+   }
+
+   identity auto-power-shutdown {
+      aos-base-extn:nickname "aps";
+      aos-base-extn:identity-num 833;
+      base "fm-types:fm-condition-identity";
+      description
+          "System automatically triggered power shutdown e.g. to minimize
+           ASE propagation or due to excessive pump temperature.";
+   }
+
+   identity voa-ctrl-fail {
+      aos-base-extn:nickname "voactrlf";
+      aos-base-extn:identity-num 834;
+      base "fm-types:fm-condition-identity";
+      description
+          "VOA could not be set to desired value.";
+   }
+
+   identity gain-ctrl-fail {
+      aos-base-extn:nickname "gainctrf";
+      aos-base-extn:identity-num 835;
+      base "fm-types:fm-condition-identity";
+      description
+          "Gain could not be set to desired value.";
+   }
+
+   identity tilt-ctrl-fail {
+      aos-base-extn:nickname "tiltctrf";
+      aos-base-extn:identity-num 836;
+      base "fm-types:fm-condition-identity";
+      description
+          "Tilt could not be set to desired value.";
+   }
+
+   identity accessible-emission-limit-ex {
+      aos-base-extn:nickname "aelex";
+      aos-base-extn:identity-num 18678; //5143;
+      base "fm-types:fm-condition-identity";
+      status obsolete;
+      description
+          "Raised when client output power exceeds the 1M limit
+           Replaced by accessible-emission-limit";
+   }
+
+   identity opt-limit-ht {
+      aos-base-extn:nickname "optlmtht";
+      aos-base-extn:identity-num 837;
+      base "fm-types:fm-condition-identity";
+      description
+          "Raised when output power exceeds the high power limit";
+   }
+
+   identity accessible-emission-limit-ht {
+      aos-base-extn:nickname "aelmtht";
+      aos-base-extn:identity-num 18679; //5144;
+      base "fm-types:fm-condition-identity";
+      status obsolete;
+      description
+          "Raised as a laser safety response to far end assessable emission
+           limit indication (aelex) which causes the near end EDFA to operate
+           with reduced power. There is a 30 second release hysteresis timer
+           once the far end indication has cleared.
+           Replaced by accessible-emission-limit-reduce";
+   }
+
+   identity accessible-emission-limit-reduce {
+      aos-base-extn:nickname "aelrduce";
+      aos-base-extn:identity-num 5149;
+      base "fm-types:fm-condition-identity";
+      description
+          "Raised as a laser safety response to far end assessable emission
+           limit indication (ael). Indicates that the near end EDFA is
+           operating with reduced power. There is a 30 second release
+           hysteresis timer once the far end indication has cleared.";
+   }
+
+   identity opt-limit-ht-ex {
+      aos-base-extn:nickname "optlmtex";
+      aos-base-extn:identity-num 838;
+      base "fm-types:fm-condition-identity";
+      description
+          "Raised when output power is actively limited to 1M limit. This
+           indication is used as a defect and is not presented as a condition
+           or alarm to the user interface. Instead it is an input to the
+           APS action and alarm.";
+   }
+
+   identity accessible-emission-limit-ht-ex {
+      aos-base-extn:nickname "aelmtex";
+      aos-base-extn:identity-num 18680; //5145;
+      base "fm-types:fm-condition-identity";
+      status obsolete;
+      description
+          "Raised when equipment attemts to control edfa power have
+           not reduced power within M1 safety limits. This indication
+           shall result in an APS shutdown of the edfa. This
+           indication is used as a defect and is not presented as a condition
+           or alarm to the user interface. Instead it is an input to the
+           APS action and alarm.
+           Replaced by accessible-emission-limit-reduce-exceeded";
+   }
+
+   identity accessible-emission-limit-reduce-exceeded {
+      aos-base-extn:nickname "aelredux";
+      aos-base-extn:identity-num 5150;
+      base "fm-types:fm-condition-identity";
+      description
+          "Raised when equipment attemts to control edfa power have
+           not reduced power within M1 safety limits. This indication
+           shall result in an APS shutdown of the edfa. This
+           indication is used as a defect and is not presented as a condition
+           or alarm to the user interface. Instead it is an input to the
+           APS action and alarm.";
+   }
+
+   identity osc-laser-fail {
+      aos-base-extn:nickname "osclsrf";
+      aos-base-extn:identity-num 839;
+      base "fm-types:fm-condition-identity";
+      description
+          "OSC laser fail.";
+   }
+
+   identity osc-power-set {
+      aos-base-extn:nickname "oscpwrs";
+      aos-base-extn:identity-num 840;
+      base "fm-types:fm-condition-identity";
+      description
+          "OSC power is outside of the set range by more than +/- 1 dBm from the set value.";
+   }
+
+   identity loss-of-signal-midstage {
+      aos-base-extn:nickname "losm";
+      aos-base-extn:identity-num 841;
+      base "fm-types:fm-condition-identity";
+      description
+          "Loss of mid-stage signal defect, detected at amplifiers w/ midstage
+           access and monitoring.";
+   }
+
+   identity loss-of-opu-multiframe-id {
+      aos-base-extn:nickname "loomfi";
+      aos-base-extn:identity-num 842;
+      base "fm-types:fm-condition-identity";
+      description
+          "Loss of OPU multiframe identifier.";
+   }
+
+   identity pump-laser-temperature {
+      aos-base-extn:nickname "plsrtmp";
+      aos-base-extn:identity-num 843;
+      base "fm-types:fm-condition-identity";
+      description
+          "The pump laser temperature is too high. Pump shutdown is initiated
+           if the pump-temp-shutdown-en (pumptsden) is true.";
+   }
+
+   identity local-degrade-indication {
+      aos-base-extn:nickname "ldegi";
+      aos-base-extn:identity-num 5322;
+      base "fm-types:fm-condition-identity";
+      description
+          "Local degrade indication bit set.";
+   }
+
+   identity remote-degrade-indication {
+      aos-base-extn:nickname "rdegi";
+      aos-base-extn:identity-num 5323;
+      base "fm-types:fm-condition-identity";
+      description
+          "Remote degrade indication bit set.";
+   }
+
+   identity defect-open-connection-indication-source {
+      aos-base-extn:nickname "dtxoci";
+      aos-base-extn:identity-num 844;
+      base "fm-types:fm-condition-identity";
+      description
+        "This defect is raised by the ODUk source function when
+        the STAT field contains the OCI bit pattern. It is used to
+        trigger source function consiquent actions and is not expected
+        to be a condition ";
+   }
+
+  identity defect-alarm-indication-signal-source {
+      aos-base-extn:nickname "dtxais";
+      aos-base-extn:identity-num 845;
+      base "fm-types:fm-condition-identity";
+      description
+        "This defect is raised by the ODUk source function when
+          the STAT field contains the AIS bit pattern. It is used to
+        trigger source function consiquent actions and is not expected
+          to be a condition ";
+   }
+
+   identity defect-administratively-locked-source {
+      aos-base-extn:nickname "dtxlck";
+      aos-base-extn:identity-num 846;
+      base "fm-types:fm-condition-identity";
+      description
+        "This defect is raised by the ODUk source function when
+        the STAT field contains the LCK bit pattern. It is used to
+        trigger source function consiquent actions and is not expected
+        to be a condition ";
+   }
+
+   identity defect-odu-missing {
+      aos-base-extn:nickname "dodumiss";
+      aos-base-extn:identity-num 847;
+      base "fm-types:fm-condition-identity";
+      description
+         "This defect is raised by the OTUk ctp (otuk trait) if it
+          doesn't contain an ODUk (i.e. no oduk trait exists on same
+          or on child ctp).";
+   }
+
+   identity intra-node-apr {
+      aos-base-extn:nickname "inapr";
+      aos-base-extn:identity-num 848;
+      base "fm-types:fm-condition-identity";
+      description
+         "This defect is raised by optical amplifier traits when
+          auto power reduction triggers are true. The intra-node-apr
+          applies when amplifiers are in the OMU mode (OSC disabled).";
+   }
+
+   /* FM condition identities for PM TCAs */
+   identity tca-osc-opt-laser-bias-cur-hi {
+      aos-base-extn:nickname "tosclbch";
+      aos-base-extn:identity-num 2826;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-osc-laser-temperature-hi {
+      aos-base-extn:nickname "tosclth";
+      aos-base-extn:identity-num 2827;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-osc-laser-temperature-lo {
+      aos-base-extn:nickname "toscltl";
+      aos-base-extn:identity-num 4827;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-osc-opt-rcv-pwr-hi {
+      aos-base-extn:nickname "toscoprh";
+      aos-base-extn:identity-num 2828;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-osc-opt-rcv-pwr-lo {
+      aos-base-extn:nickname "toscoprl";
+      aos-base-extn:identity-num 4828;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-osc-opt-tmt-pwr-hi {
+      aos-base-extn:nickname "toscopth";
+      aos-base-extn:identity-num 2832;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-osc-opt-tmt-pwr-lo {
+      aos-base-extn:nickname "toscoptl";
+      aos-base-extn:identity-num 4832;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity raman-characterization-fault {
+      aos-base-extn:nickname "rcf";
+      aos-base-extn:identity-num 5114;
+      base "fm-types:fm-condition-identity";
+      description
+         "This defect is raised by RAMAN amplifiers when their internal
+          characterization tables are missing, corrupt or stale. It is
+          cleared by successful complition of the characteriation operation";
+   }
+
+   identity raman-characterization-support {
+      aos-base-extn:nickname "rcs";
+      aos-base-extn:identity-num 5115;
+      base "fm-types:fm-condition-identity";
+      description
+         "This defect is raised by EDFA amplifiers while supporting the far-end
+          raman amplifier during its raman characterization operation. The
+          EDFA raman support state is commanded by the far-end RAMAN amplifier
+          while its raman characterization operation is in progress. The rcs
+          condition is maintianed by a process continuation message from the
+          raman amplifier. The rcs condition is cleared after a process
+          continuation message timeout or a process complete message.";
+   }
+
+   identity raman-characterization-active {
+      aos-base-extn:nickname "rca";
+      aos-base-extn:identity-num 5129;
+      base "fm-types:fm-condition-identity";
+      description
+         "Raised by RAMAN amplifiers while the characterization operation is
+          in progress. This defect shall be not reported and persist as a
+          standing condition for the duration of the operation.
+          This defect is raised on the near end raman amplifier and triggers
+          the far end edfa support reported as raman-characterization-support";
+   }
+
+   identity opt-limit-high-threshold {
+      aos-base-extn:nickname "optlht";
+      aos-base-extn:identity-num 5130;
+      base "fm-types:fm-condition-identity";
+      description
+         "Raised by the near end EDFA when the far end EDFA is reporting a
+          laser-safety threshold crossing at its client port via the laser-
+          safety signaling channel. The near end EDFA shall respond to this
+          indication by a reduce or shudtown action and raise this condition.
+          This use case is usually the result of a system configuration
+          problem. Valid amplifier configurations are not expected to
+          raise this defect.";
+   }
+
+   identity group-identification-mismatch {
+      aos-base-extn:nickname "gidm";
+      aos-base-extn:identity-num 5167;
+      base "fm-types:fm-condition-identity";
+      description
+         "GIDM shall be raised if the accepted GID (AcGID) of any of the
+          FlexO group member interfaces is not equal to the expected GID.";
+   }
+
+   identity flexo-map-mismatch {
+      aos-base-extn:nickname "fmm";
+      aos-base-extn:identity-num 5168;
+      base "fm-types:fm-condition-identity";
+      description
+         "The FlexO PHY Map mismatch defect of a FlexO group of p members
+          is based on the comparison of the p accepted FlexO map values, the
+          p accepted IID values and the expected FlexO Map.";
+   }
+
+   identity tca-span-loss-rcv-hi {
+      aos-base-extn:nickname "tsplrh";
+      aos-base-extn:identity-num 5218;
+      base "fm-types:fm-condition-identity";
+      description "Standing TCA for High Span loss on Rx fiber in mon interval.";
+   }
+
+   identity tca-span-loss-rcv-lo {
+      aos-base-extn:nickname "tsplrl";
+      aos-base-extn:identity-num 5219;
+      base "fm-types:fm-condition-identity";
+      description "Standing TCA for Low Span loss on Rx fiber in mon interval.";
+   }
+
+   identity dual-trigger-mismatch {
+      aos-base-extn:nickname "dtm";
+      aos-base-extn:identity-num 5249;
+      base "fm-types:fm-condition-identity";
+      description
+        "A standing condition is raised when only one of the local and remote
+        amplifiers are set to dual-trigger mode. The condition is cleared when
+        both local and remote amplifiers are in dual-trigger mode or both are
+        not in dual-trigger mode.";
+   }
+
+   identity pump-force-remain-on {
+      aos-base-extn:nickname "pumpon";
+      aos-base-extn:identity-num 5319;
+      base "fm-types:fm-condition-identity";
+      description
+        "A not reported standing condition is raised by an amplifier at the
+         otsomssk, otsomsso, phyomssk, phyomssk layer in an EDFA amplifier
+         when los or losp is present and ASEFwdEN == FALSE. In this case the
+         pump laser remains active even though there is no payload power
+         present.";
+   }
+   /* end - aos-core-fm:fm-condition-identity extensible identity */
+
+   /* enumerations & groupings specific for raman amplifiers */
+   typedef raman-characterization-failure-type {
+      aos-base-extn:nickname "rfailtyp";
+      type enumeration {
+         enum none                    { aos-base-extn:nickname "nofail";   value 1;}
+         enum insertion-loss-too-low  { aos-base-extn:nickname "illow";    value 2;
+                                        status "deprecated";
+                                        description
+                                        "Abandoned because of incorrect name.
+                                         Replaced by osc-power-too-high";}
+         enum wdm-present             { aos-base-extn:nickname "wdmprsnt"; value 3;}
+         enum osc-power-lost          { aos-base-extn:nickname "oscmisng"; value 4;}
+         enum back-reflection-too-high{ aos-base-extn:nickname "bkreflhi"; value 5;}
+         enum rco-failure             { aos-base-extn:nickname "rcofail";  value 6;}
+         enum osc-power-too-high      { aos-base-extn:nickname "oschigh";  value 7;}
+         enum gain-too-low            { aos-base-extn:nickname "gainlow";  value 8;}
+         enum span-loss-too-low       { aos-base-extn:nickname "spnlslow"; value 9;}
+         enum apr-active              { aos-base-extn:nickname "apract";   value 10;}
+      }
+      description "Errors reported by raman characterization process.
+                  rco-failure is reported when no other response fits.";
+   }
+
+   typedef raman-characterization-status-type {
+      aos-base-extn:nickname "rcstusty";
+      type enumeration {
+         enum valid                  { aos-base-extn:nickname "rcvalid";  value 1;}
+         enum running                { aos-base-extn:nickname "rcruning"; value 2;}
+         enum unavailable            { aos-base-extn:nickname "rcunavil"; value 3;}
+      }
+      description
+         "Current status of the raman charactierization tables
+          1. valid when the table is known to be within performance limits
+          2. running when the raman characterization operation is calculating
+             new values
+          3. Unavailable when the characterization tables are not usable
+             The criterial for unavailable include:
+             a. changes to the network-fiber-type value
+             b. card is in a new slot
+             c. any raman characterization operation failure
+             d. other equipment or configuration errors or changes";
+   }
+
+   typedef gain-range-type {
+      aos-base-extn:nickname "ginrngty";
+      type enumeration {
+         enum low-gain-range  { aos-base-extn:nickname "gainlorg"; value 1;}
+         enum high-gain-range { aos-base-extn:nickname "gainhirg"; value 2;}
+      }
+      description
+         "two gain ranges defined for variable gain amplifiers. Actual
+          ranges specified in EFL for each supprted amplifier type.";
+   }
+
+   /*** raman-characterization-group ***/
+   grouping raman-characterization-group {
+
+      leaf failure-code {
+         aos-base-extn:nickname "rfailcod";
+         type raman-characterization-failure-type;
+         config false;
+         description
+            "Why the last characterization attempt succeeded or failed.";
+      }
+      leaf raman-characterization-status {
+         aos-base-extn:nickname "rcstatus";
+         type raman-characterization-status-type;
+         config false;
+         default unavailable;
+         description
+            "Describes the current state with these statuses:
+            1. valid - the characterization tables are fully functional,
+            2. running - calculating new table values in progress,
+            3. unavailable - the characterization tables cannot currently
+            support Raman gain functions.";
+      }
+      leaf raman-characterization-progress {
+         aos-base-extn:nickname "rcprgrss";
+         type uint8 {
+            range "0..100";
+         }
+         config false;
+         default 0;
+         description
+            "If the raman-characterization-status equals running, this
+             attribute specifies the percentage of process completion
+             in steps of 1 to 100. If the raman-characterization-status
+             is not running, the raman-characterization-progress value
+             is zero (0). When the raman-characterization-status first
+             transitions to running, the software sets the
+             raman-characterization-progress to one (1). The internal
+             application process increases the value of the
+             raman-characterization-progress as the estimate of completion
+             progresses to that of being complete (100%).";
+      }
+      leaf raman-network-gain {
+         aos-base-extn:nickname "rnetgain";
+         type uint32;
+         config false;
+         units "dB/10";
+         description "The maximum achievable Raman gain that the
+                      software computes during the Raman
+                      characterization operation process.";
+      }
+   }
+
+   grouping gain-range-select-group {
+      leaf gain-range {
+         aos-base-extn:nickname  "gainrnge";
+         type gain-range-type;
+         mandatory true;
+         config true;
+         description "The gain range selection available for selectable
+                      gain amplifiers.";
+      }
+
+   }
+
+   grouping raman-characterization-notification-grouping {
+      leaf time-stamp {
+         aos-base-extn:nickname "ts";
+         type yang:date-and-time;
+         aos-base-extn:transpose "event-info";
+         description "Time stamp for the notification";
+      }
+      leaf raman-characterization-failure {
+         aos-base-extn:nickname "rmnfail";
+         type raman-characterization-failure-type;
+         aos-base-extn:transpose "event-info";
+         description "Raman Characterization failure code";
+      }
+      description
+         "Common notification attribute schema.
+          The raman-characterization-notification is presented at the
+          conclusion of the raman characterization operation which is
+          initiated by a remote procedure call (rpc aka action). The start and
+          end of the operation is also marked by the defect
+          raman-characterization-active. This notification reports the failure
+          code of the operation which could include success (none).";
+   }
+
+} /* end of module aos-domain-otn-types */

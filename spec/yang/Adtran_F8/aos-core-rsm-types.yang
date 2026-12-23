@@ -1,0 +1,57 @@
+module aos-core-rsm-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-rsm-types";
+    prefix  "acor-rsmt";
+    aos-base-extn:nickname rsmtyp;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Resource Manager Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    identity resource-identity {
+        aos-base-extn:nickname "residnty";
+        description "This is the base (shell) resource identity 
+                used for defining the various types of resource pool types.";
+    }
+    
+    typedef resource-type {
+        aos-base-extn:nickname "restype";
+        type identityref {
+            base "resource-identity";
+        }
+        description "Resource type.";
+    }
+
+    /* resouce-pool-group  */
+    grouping resource-pool-group {
+
+        leaf associated-instance {
+            aos-base-extn:nickname "asocinst";
+            type instance-identifier;
+        }
+        leaf res-type {
+            aos-base-extn:nickname "restype";
+            type resource-type;
+        }
+        leaf allocated {
+            aos-base-extn:nickname "alloc";
+            type uint64; 
+        }
+        leaf reserved {
+            aos-base-extn:nickname "rsvd";
+            type uint64; 
+        }
+        leaf available {
+            aos-base-extn:nickname "avail";
+            type uint64; 
+        }
+    }
+
+}/*** module aos-core-rsm-types ***/ 

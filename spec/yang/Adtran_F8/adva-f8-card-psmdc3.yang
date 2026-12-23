@@ -1,0 +1,20 @@
+module adva-f8-card-psmdc3 {
+
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-psmdc3";
+    prefix "f8-card-psmdc3";
+    aos-base-extn:nickname eqpsmdc3;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn"; }
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization "Adva Optical Networking";
+    description  "AOS model for PSM-Power Supply Card PSM-DC3.";
+
+    identity psm-dc3-card {
+        aos-base-extn:nickname "psmdc3";
+        aos-base-extn:identity-num 43;
+        base "eq-type:card-type-identity";
+        description "PSM-DC3 variant PSU card identity type";
+    }
+}

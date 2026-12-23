@@ -1,0 +1,89 @@
+module aos-core-connectivity-check-types {
+    namespace "http://www.advaoptical.com/cim/aos-core-connectivity-check-types";
+    prefix  "aos-conncheck-types";
+    aos-base-extn:nickname ccheckt;
+
+    import aos-base-extensions { prefix "aos-base-extn"; }
+
+    typedef connectivity-check-method {
+        aos-base-extn:nickname "cmthd";
+        type enumeration {
+            enum tcp  { value 1; }
+            enum icmp { value 2; }
+            enum disabled { value 3; }
+        }
+    }
+
+    typedef ping-result {
+        aos-base-extn:nickname "pingrst";
+        type enumeration {
+            enum ok { value 1; }
+            enum unreachable { value 2; }
+        }
+    }
+
+    grouping ping-result-group {
+        list results {
+            leaf server-name {
+                aos-base-extn:nickname "name";
+                type string;
+            }
+            leaf url {
+                aos-base-extn:nickname "url";
+                type string;
+            }
+            leaf result {
+                aos-base-extn:nickname "rst";
+                type ping-result;
+            }
+        }
+    }
+
+    grouping connectivity-check-group {
+        leaf method {
+            aos-base-extn:nickname "cmthd";
+            type connectivity-check-method;
+            description "Protocol used for connectivity check";
+        }
+        leaf port {
+            aos-base-extn:nickname "cport";
+            type uint16;
+            when "../method = 'tcp'" {
+                description "Port is valid only if  method is tcp";
+            }
+            description "Port used for connectivity check";
+        }
+    }
+
+    grouping connectivity-test-group {
+        list server {
+            aos-base-extn:nickname "srvlist";
+            key "name";
+            leaf name {
+                aos-base-extn:nickname "name";
+                type string;
+            }
+            leaf url {
+                aos-base-extn:nickname "url";
+                type string;
+            }
+        }
+        leaf repeats {
+            aos-base-extn:nickname "rpts";
+            type uint16 {
+                range "1..10";
+            }
+            default 1;
+            description "Number of repeats, action will trigger async if repeats > 1";
+        }
+        leaf timeout {
+            aos-base-extn:nickname "timeout";
+            type uint16 {
+                range "1..10";
+            }
+            units "second";
+            default 1;
+            description "Timeout for each ping action in seconds";
+        }
+    }
+}

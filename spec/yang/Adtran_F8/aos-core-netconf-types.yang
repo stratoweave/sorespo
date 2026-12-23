@@ -1,0 +1,182 @@
+module aos-core-netconf-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-netconf-types";
+    prefix  "acor-netconft";
+    aos-base-extn:nickname aosncft;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import ietf-inet-types     { prefix "inet"; }
+    import aos-core-fm-types   {  prefix "fm-type";}
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS Core Netconf Model.";
+
+    revision "2025-06-26" {
+        description "XPath capability support";
+        reference "RFC6241, Section 8.9";
+    }
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2020-02-14 {
+        description "Call Home Support - SFS_AOS_NETCONF_80000039998 ";
+        reference "RFC8071";
+    }
+
+    revision 2017-01-17 {
+        description "Define model for NETCONF";
+        reference "RFC6241, Section 7.2";
+    }
+
+    /* notification control extensible enum */
+    identity notif-control-identity {
+        aos-base-extn:nickname "ntfidnt";
+        description "Base enum for notification identity.";
+    }
+
+    identity aos {
+        aos-base-extn:nickname "aos";
+        aos-base-extn:identity-num 1;
+        base "notif-control-identity";
+        description "Notification uses aos native yang schema path.";
+    }
+
+    typedef notif-control-type {
+        aos-base-extn:nickname "ntfctrlt";
+        type identityref {
+            base "notif-control-identity";
+        }
+        description "Typedef to hold extensible enums for different notification streams.";
+    }
+
+    /* Call Home states */
+    typedef client-connection-status-type {
+        aos-base-extn:nickname "sts";
+        type enumeration {
+            enum not-started  { aos-base-extn:nickname notstrt; value 1;}
+            enum in-progress  { aos-base-extn:nickname inprg;value 2;}
+            enum failed       { aos-base-extn:nickname failed;value 3;}
+            enum complete     { aos-base-extn:nickname compld;value 4;}
+        }
+        description "Call Home Client connection status type.";
+    }
+
+    /* extensible enum for call home client entity types */
+    identity call-home-client {
+         aos-base-extn:nickname "clhcl";
+         aos-base-extn:identity-num 6008;
+         base "fm-type:fm-entity-identity";
+         description "Call Home client fm entity.";
+    }
+
+    /* extensible enum for call home client condition types */
+    identity callhome-server-unreachable {
+         aos-base-extn:nickname "clunrch";
+         aos-base-extn:identity-num 5127;
+         base "fm-type:fm-condition-identity";
+         description "Call Home server unreachable.";
+    }
+
+    /* grouping netconf */
+    grouping netconf-group {
+        leaf protocol-enabled {
+           aos-base-extn:nickname "enbld";
+           type boolean;
+           default true;
+        }
+
+        leaf writeable-running-enabled {
+           aos-base-extn:nickname "wren";
+           type boolean;
+           default true;
+        }
+
+        leaf candidate-config-enabled {
+           aos-base-extn:nickname "ccfgen";
+           type boolean;
+           default true;
+        }
+
+        leaf xpath-enabled {
+           aos-base-extn:nickname "xpathen";
+           type boolean;
+           default true;
+        }
+
+        leaf edit-config-side-effects-enabled {
+            aos-base-extn:nickname "ecsee";
+            type boolean;
+            default true;
+        }
+
+        leaf-list notification-control {
+           aos-base-extn:nickname "ntfctrl";
+           type notif-control-type;
+        }
+
+    }/* end of grouping definition - netconf */
+
+    /* grouping call-home-group */
+    grouping call-home-group {
+        leaf enabled {
+            aos-base-extn:nickname "enbld";
+            type boolean;
+        }
+        container retry-attempts {
+           aos-base-extn:nickname "atmpt";
+           description "No. of retry attempts.";
+           choice retry-attempts {
+                case forever {
+                    leaf forever {
+                        aos-base-extn:nickname "forever";
+                        type empty;
+                        description "retry forever";
+                    }
+                }
+                case value {
+                    leaf value {
+                        aos-base-extn:nickname "val";
+                        type uint16 {
+                            range 1..5;
+                        }
+                        default "3";
+                        description "after total no. of retry attempts alarm shall be raised and state 
+                                     shall be changed to failed.";
+                    }
+                }
+           }
+       }
+    }
+
+    /* grouping clients-group */
+    grouping clients-group {
+        leaf address {
+            aos-base-extn:nickname "addr";
+            type inet:host;
+        }
+        leaf port {
+            aos-base-extn:nickname "port";
+            type uint16;
+            default "4334";
+        }
+        leaf retry-interval {
+            aos-base-extn:nickname "rtry";
+            type uint16 {
+                range 3..10;
+            }
+            units "second";
+            default "5";
+        }
+        leaf status {
+            aos-base-extn:nickname "sts";
+            config false;
+            type client-connection-status-type;
+        }
+    }
+
+} /*** module aos-core-netconf-types ***/ 

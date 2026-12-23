@@ -21,6 +21,44 @@ crpd_order_paths = [
     "/jc:configuration/protocols/mpls/interface",
 ]
 
+Adtran_F8_paths = [
+        "/acor-me:managed-element",
+        "/acor-me:managed-element/acor-me:entity-name",
+        # spectrum-slot-group logical interface (created for both network and client leaf)
+        "/acor-me:managed-element/acor-fac:interface",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:name",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/acor-fac:entity-name",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/acor-fac:direction",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/acor-fac:state",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/acor-fac:state/acor-fac:admin-state",
+        # spectrum slot group + slots
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/aos-dom-sami:spectrum-slot-group",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/aos-dom-sami:spectrum-slot-group/aos-dom-sami:spsl",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/aos-dom-sami:spectrum-slot-group/aos-dom-sami:spsl/aos-dom-sami:id",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/aos-dom-sami:spectrum-slot-group/aos-dom-sami:spsl/aos-dom-sami:slot-center-frequency",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/aos-dom-sami:spectrum-slot-group/aos-dom-sami:spsl/aos-dom-sami:slot-width",
+        # OTSiA / OTSi
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/adom-otn:otsia",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/adom-otn:otsia/adom-otn:otsi",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/adom-otn:otsia/adom-otn:otsi/adom-otn:id",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/adom-otn:otsia/adom-otn:otsi/adom-otn:center-frequency",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/adom-otn:otsia/adom-otn:otsi/adom-otn:opt-bw",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/adom-otn:otsia/adom-roadm:otsia-carrier",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/adom-otn:otsia/adom-roadm:otsia-carrier/adom-roadm:node-in-path",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/adom-otn:otsia/adom-roadm:sched-entity",
+        "/acor-me:managed-element/acor-fac:interface/acor-fac:logical-interface/adom-otn:otsia/adom-roadm:sched-entity/adom-roadm:enable",
+        # media SNC connecting the network and client spslg termination points
+        "/acor-me:managed-element/acor-eq:card",
+        "/acor-me:managed-element/acor-eq:card/acor-eq:name",
+        "/acor-me:managed-element/acor-eq:card/acor-svc:subnetwork",
+        "/acor-me:managed-element/acor-eq:card/acor-svc:subnetwork/acor-svc:id",
+        "/acor-me:managed-element/acor-eq:card/acor-svc:subnetwork/acor-svc:snc",
+        "/acor-me:managed-element/acor-eq:card/acor-svc:subnetwork/acor-svc:snc/acor-svc:entity-name",
+        "/acor-me:managed-element/acor-eq:card/acor-svc:subnetwork/acor-svc:snc/acor-svc:aend-tp-list",
+        "/acor-me:managed-element/acor-eq:card/acor-svc:subnetwork/acor-svc:snc/acor-svc:zend-tp-list",
+    ]
+
 # Keep only the XR nodes that sorespo actively uses.
 xr_paths = [
     "/um-hostname-cfg:hostname",
@@ -628,6 +666,10 @@ def derive_modules(inputs: dict[str, derive.InputFile]) -> dict[str, str]:
         swbuild.DeviceType("ArcOS_8_2_1", swbuild.yang_files(inputs, "spec/yang/ArcOS_8_2_1"),
             transforms=[
                 swds.filter_schema(arcos_paths),
+            ]),
+        swbuild.DeviceType("Adtran_F8", swbuild.yang_files(inputs, "spec/yang/Adtran_F8"),
+            transforms=[
+                swds.filter_schema(Adtran_F8_paths),
             ]),
     ])
     return spec.compile(broken_leafrefs).modules()

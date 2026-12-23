@@ -1,0 +1,37 @@
+module adva-f8-eq-fan {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-eq-fan";
+    prefix "f8-eq-fan";
+    aos-base-extn:nickname eqfan;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for FAN (FTM-x) modules.";
+
+    identity ftm-card {
+        aos-base-extn:nickname "ftm";
+        aos-base-extn:identity-num 10;
+        base "eq-type:card-type-identity";
+        description "FTM-2 equipment identity type";
+    }
+
+    identity ftm-4-card {
+        aos-base-extn:nickname "ftm4";
+        aos-base-extn:identity-num 20;
+        base "eq-type:card-type-identity";
+        description "FTM-4 equipment identity type";
+    }
+
+    identity ftm-3-card {
+        aos-base-extn:nickname "ftm3";
+        aos-base-extn:identity-num 33;
+        base "eq-type:card-type-identity";
+        description "FTM-3 equipment identity type";
+    }
+
+}/*** module adva-f8-eq-fan ***/ 

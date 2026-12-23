@@ -1,0 +1,128 @@
+module adva-f8-card-mode {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-mode";
+    prefix "f8-card-mode";
+    aos-base-extn:nickname f8cmode;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for MA-2C5LT Open Fabric 400 Card.";
+
+    identity multiplexer {
+        aos-base-extn:nickname "mux";
+        aos-base-extn:identity-num 1;
+        base "eq-type:card-mode-identity";
+        description "Client mapper and A/D multiplexer card mode.";
+    }
+
+    identity otn-cross-connect {
+        aos-base-extn:nickname "otncc";
+        aos-base-extn:identity-num 2;
+        base "eq-type:card-mode-identity";
+        description "OTN cross-connect card mode.";
+    }
+
+    identity otn-cross-connect-and-mapper {
+        aos-base-extn:nickname "otnccmap";
+        aos-base-extn:identity-num 3;
+        base "eq-type:card-mode-identity";
+        description "OTN cross-connect and client mapper card mode.";
+    }
+
+    identity transponder {
+        aos-base-extn:nickname "transp";
+        aos-base-extn:identity-num 10;
+        base "eq-type:card-mode-identity";
+        description "Transponder card mode.";
+    }
+
+    identity regenerator {
+        aos-base-extn:nickname "regen";
+        aos-base-extn:identity-num 11;
+        base "eq-type:card-mode-identity";
+        description "Regenerator card mode.";
+    }
+
+    identity multiplexer-gbe {
+        aos-base-extn:nickname "muxgbe";
+        aos-base-extn:identity-num 12;
+        base "eq-type:card-mode-identity";
+        description "Client multiplexer of GbE signals card mode.";
+    }
+
+    identity multiplexer-sdh-sonet {
+        aos-base-extn:nickname "muxsdhs";
+        aos-base-extn:identity-num 13;
+        base "eq-type:card-mode-identity";
+        description "Client multiplexer SDH/SONET signals card mode.";
+    }
+
+    identity otn-xponder {
+        aos-base-extn:nickname "otnxp";
+        aos-base-extn:identity-num 16;
+        base "eq-type:card-mode-identity";
+        description "OTN transponder/muxponder card mode.";
+    }
+
+    identity ethernet-xponder {
+        aos-base-extn:nickname "ethxp";
+        aos-base-extn:identity-num 17;
+        base "eq-type:card-mode-identity";
+        description "Ethernet transponder/muxponder card mode.";
+    }
+
+    identity dual-transponder {
+        aos-base-extn:nickname "dualtp";
+        aos-base-extn:identity-num 18;
+        base "eq-type:card-mode-identity";
+        description "Dual transponder card mode.";
+    }
+
+    identity triple-transponder {
+        aos-base-extn:nickname "tripletp";
+        aos-base-extn:identity-num 19;
+        base "eq-type:card-mode-identity";
+        description "Triple transponder card mode.";
+    }
+
+    identity quad-transponder {
+        aos-base-extn:nickname "quadtp";
+        aos-base-extn:identity-num 20;
+        base "eq-type:card-mode-identity";
+        description "Quad transponder card mode.";
+    }
+
+    identity cfp2-xponder {
+        aos-base-extn:nickname "cfp2xp";
+        aos-base-extn:identity-num 21;
+        base "eq-type:card-mode-identity";
+        description "CFP2 network port transponder/muxponder card mode.";
+    }
+
+    identity optical-line-system {
+        aos-base-extn:nickname "ols";
+        aos-base-extn:identity-num 25;
+        base "eq-type:card-mode-identity";
+        description "Optical Line System usage.";
+    }
+
+    identity aux-single-lane {
+        aos-base-extn:nickname "asinglel";
+        aos-base-extn:identity-num 26;
+        base "eq-type:card-mode-identity";
+        description "Auxiliary usage (e.g. CCCP) with single-lane ports.";
+    }
+
+    identity multi-lane {
+        aos-base-extn:nickname "amultil";
+        aos-base-extn:identity-num 27;
+        base "eq-type:card-mode-identity";
+        description "Auxiliary usage (e.g. CCCP) with multi-lane ports.";
+    }
+}

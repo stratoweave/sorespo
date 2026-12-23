@@ -1,0 +1,119 @@
+module aos-core-ethernet-lldp {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ethernet-lldp";
+    prefix  "acor-lldp";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-inet-types           { prefix "inet"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-equipment        { prefix "eq"; }
+    import aos-core-facility         { prefix "fac"; }
+    import aos-core-ethernet         { prefix "eth"; }
+    import aos-core-eth-lldp-types   { prefix "lldp-types"; }
+    import aos-core-event-types      { prefix "evt-types"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Ethernet LLDP Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+
+    /* augment lldp-system with ME */
+    augment /me:managed-element {
+        container lldp-system {
+            uses lldp-types:lldp-system-group;
+        }
+    }/* End of Augment of managed-element */
+
+    /* Add lldp-card trait to card MOT */
+    augment /me:managed-element/eq:card {
+        container lldp-card {
+            uses lldp-types:lldp-card-group;
+            container lldp-stats {
+               uses lldp-types:lldp-stats-group;
+               config false;
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface/eth:eth-mac {
+        container lldp-port {
+            uses lldp-types:lldp-port-group;
+
+            list lldp-bridge {
+                uses lldp-types:lldp-bridge-group;
+                key bridge-type;
+
+                container tx-stats {
+                    presence "Bridge Tx statatics";
+                    uses lldp-types:bridge-tx-stats-group;
+                    config false;
+                }
+
+                container rx-stats {
+                    presence "Bridge Rx statatics";
+                    uses lldp-types:bridge-rx-stats-group;
+                    config false;
+                }
+
+                list tx-org-tlv {
+                    uses lldp-types:tx-org-tlv-group;
+                    key "tlv-oui tlv-subtype";
+                }
+
+                list management-address {
+                    uses lldp-types:management-address-common-group;
+	            leaf mgmt-interface {
+                        type instance-identifier;
+	            }
+                    key mgmt-interface;
+                }
+
+                list remote-node {
+                    uses lldp-types:remote-node-group;
+                    key index;
+                    config false;
+
+                    list management-address {
+                        uses lldp-types:remote-management-address-group;
+                        key "address-sub-type address";
+                        config false;
+                    }
+
+                    list unknown-tlv {
+                        uses lldp-types:remote-unknown-tlv-group;
+                        key unknown-tlv-type;
+                    }
+
+                    list org-info {
+                        uses lldp-types:remote-org-info-group;
+                        key "tlv-oui tlv-subtype info-id";
+                    }
+                }/* end of remote-node */
+            }/* end of lldp-bridge */
+        }/* end of lldp-port */
+        container lldp-frame-control {
+           presence "lldp control frame termination control.";
+           uses lldp-types:lldp-frame-control-group;
+        }
+     }/* end of augment eth:eth-mac */
+
+    /* Remote change notifications */
+    notification remote-changes {
+        description
+           "A lldpV2RemTablesChange notification is sent when the value
+            of lldpV2StatsRemTablesLastChangeTime changes. It can be
+            utilized by an NMS to trigger LLDP remote systems table
+            maintenance polls.";
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Notification reported on lldp-card object.";
+        }
+	uses evt-types:common-event-grouping;
+        uses lldp-types:lldp-stats-group;
+    }
+}/* module aos-core-ethernet-lldp */ 

@@ -1,0 +1,83 @@
+module aos-core-dts {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-dts";
+    prefix  "acor-dts";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-dts-types  {  prefix "dts-types";}
+    import aos-core-managed-element  { prefix "me"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Debug and Test model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+
+    /*** Debugging trait of network-element ***/
+    augment /me:managed-element {
+        container debug-system { 
+	    presence "Debug management system";
+            description 
+                "Managed Object for debug system that extends the 
+                 aos-core-me:managed-element Managed Object Class.
+                 This represents the root of the debug system on the 
+                 Network Element.";
+	    config false;
+            action execute-command {
+                input {
+                  leaf cmd {
+	               mandatory true;
+	               type string;
+	          }
+                }
+                output {
+                  uses application-command-output-group;
+                }
+            }
+
+        } /*** debug-system ***/
+    }/*** End of Augment of managed-element ***/
+
+    /* output data format */
+    grouping application-command-output-group {
+        container metadata {
+	    presence "Output metadata format if applicable.";
+            uses dts-types:debug-cmd-output-metadata-group;
+            description "This is the debugging command metadata.";
+        }
+        list payload {
+            uses dts-types:debug-cmd-output-payload-group;
+            key "name";
+            description "This is the actual contents of the debug 
+	                 command output.";
+        }
+        container result {
+	    presence "Output result if available.";
+            uses dts-types:debug-cmd-output-result-group;
+            description "This is the result of the command output.";
+        }
+    }/* end of application-command-output-group */
+
+   /* YANG remote procedure call used for action */
+    rpc execute-command {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "instance/xpath of debug-system object.";
+            }
+            leaf cmd {
+	        mandatory true;
+	        type string;
+	    }
+        }
+        output {
+           uses application-command-output-group;
+        }
+    }
+}/*** module aos-core-dts ***/ 

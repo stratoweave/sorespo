@@ -1,0 +1,82 @@
+module aos-core-pm-export-types {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/cim/aos-core-pm-export-types";
+   prefix "aos-core-pm-exp-t";
+   aos-base-extn:nickname pmexpt;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions      { prefix "aos-base-extn"; }
+   import aos-core-pm-types        { prefix "pm-types"; }
+   import aos-core-common-types    { prefix "common-types"; }
+   import aos-core-sched-types     { prefix "sched-types"; }
+
+   organization "Adva Optical Networking";
+   description  "Model for scheduled export of PM Data.";
+
+   /*** For MOT pm-export ***/
+   grouping pm-export-group {
+      leaf-list entity-type-filter {
+         aos-base-extn:nickname "enttflt";
+         type pm-types:pm-monitored-entity-type;
+         description
+            "Types of entities for which to include PM data in export.
+             All entities will be included if list is absent or empty.";
+      }
+      leaf sched-exp-filter-history {
+         aos-base-extn:nickname "schflth";
+         type boolean;
+         default true;
+         description
+            "Defines whether history data should be time-filtered in scheduled export.
+             true: minimize exported data by taking the interval defined in the
+             assigned sched-profile (e.g. 1 hour), adding 15 min to avoid missing data,
+             and export only history records with start-time not older than that period.
+             No filtering if no sched-profile is assigned.
+             false: export all history records, no filtering based on time.";
+      }
+
+      // attributes to define export target and protocol
+      uses common-types:file-transfer-params;
+
+      leaf server-directory {
+         aos-base-extn:nickname "srvdir";
+         type string {
+            length "0..255";
+         }
+         description
+            "Name of directory on the server where to copy data to.";
+      }
+
+      // attributes to expose export status
+      leaf last-successful-file {
+         aos-base-extn:nickname "lstsuccf";
+         type string;
+         config false;
+         description
+            "Name of last file successfully exported to server";
+      }
+      leaf last-processed-file {
+         aos-base-extn:nickname "lstprocf";
+         type string;
+         config false;
+         description
+            "Name of last export being processed. It is update with new
+             filename as soon as new export process starts.";
+      }
+      leaf status {
+         aos-base-extn:nickname "status";
+         type common-types:common-action-status-type;
+         config false;
+         description
+            "Status of currently running or last run export process.";
+      }
+   }
+
+   /* extend base sched operation identity with pm-export operation */
+   identity export-pm-data {
+      aos-base-extn:nickname "exportpm";
+      aos-base-extn:identity-num 4;
+      base "sched-types:sched-operation-identity";
+      description "PM data export schedule-operation.";
+   }
+}

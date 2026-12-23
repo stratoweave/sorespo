@@ -1,0 +1,20 @@
+module adva-f8-card-fd-33u {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-33u";
+   prefix "f8-card-fd-33u";
+   aos-base-extn:nickname fd33u;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+   description       "AOS model for FD-33U AWG filter card.";
+
+   identity fd-33u-card {
+      aos-base-extn:nickname "fd33u";
+      aos-base-extn:identity-num 583;
+      base "eq-type:card-type-identity";
+      description "AWG filter FD-33U Card identity type";
+   }
+}

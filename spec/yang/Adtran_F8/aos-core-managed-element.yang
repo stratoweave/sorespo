@@ -1,0 +1,457 @@
+module aos-core-managed-element {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-managed-element";
+    prefix "acor-me";
+
+   import aos-core-me-types       { prefix "me-types"; }
+   import aos-core-fm-types       { prefix "fm-types"; }
+   import aos-core-pm             { prefix "core-pm"; }
+   import aos-core-pm-data        { prefix "pm-data"; }
+   import aos-core-fm             { prefix "core-fm"; }
+   import aos-core-security-types { prefix "sec-type"; }
+   import aos-core-security       { prefix "aos-core-sec"; }
+   import aos-core-log-types      { prefix "log-type"; }
+   import aos-core-log            { prefix "core-log"; }
+   import aos-core-state-types    { prefix "state-type"; }
+   import aos-core-profile-system { prefix "prof-sys"; }
+   import aos-core-common-types   { prefix "aos-core-common"; }
+   import aos-core-connectivity-check-types { prefix "acor-ccheckt"; }
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision 2017-01-25 {
+        description "Initial draft";
+    }
+
+    /* ME Definition */
+    list managed-element {
+        uses me-types:managed-element-group;
+        key entity-name;
+        container ains { 
+           presence "Auto In-service State Management control";
+           uses state-type:ains-group;
+        }
+        container allow-sa-update { 
+           presence "Allow In-service Update";
+           uses state-type:allow-sa-is-group;
+        }
+        container fm-system { 
+           presence "Alarm activation control";
+           uses fm-types:fm-system-group;
+        }
+        container alm-summary { 
+           config false;
+           uses fm-types:alm-summary-group;
+        }
+	//profile-system
+	uses prof-sys:profile-system-group;
+        list alarm {
+            key "entity-display-name";
+            uses fm-types:alarm-group;
+            config false;
+        }
+        list condition {
+            key "entity-display-name";
+            uses fm-types:condition-attributes-group;
+            config false;
+        }
+        list alarm-profile {
+           key  "entity condition service-affecting";
+           uses fm-types:alarm-profile-group;
+        }
+        list pm-profile {
+           key "pm-monitored-entity-type bin-interval name";
+           uses core-pm:pm-profile-common-group;
+        } 
+        list dist-pm-profile {
+           uses core-pm:dist-pm-profile-group;
+           key "entity-type interval name";  
+        } 
+
+        uses pm-data:aos-core-pm-data-group;
+
+        /* includes action to reset all pm stats */
+        uses core-pm:pm-global-group;
+	/* security sub-systen */
+        container security {
+           uses sec-type:security-attr-group;
+	   /* list of actions supported on security */
+           action lock-user {
+              description "Lock a user for the specified duration of time. This
+                  action is performed by a user who has administrator privileges
+                  to lock another user.";
+              input {
+                 leaf user {
+                     type instance-identifier;
+                     mandatory true;
+                     description "XPATH of the user instance to be locked out.";
+                 }
+                 leaf lockout-time {
+                     type uint32;
+                     units "minute";
+                     mandatory true;
+                     description "Number of minutes the account should be locked";
+                 }
+              }
+           }
+	   action reset-password {
+              description "Reset user's password. This action is performed by a user
+                   who has administrator privileges to reset password of another
+                   user."; 
+	      input {
+                leaf user {
+                     type instance-identifier;
+                     mandatory true;
+                     description "Reference to user whose password is being reset.";
+		}
+                leaf new-password {
+                     type string;
+                     mandatory true;
+                     description "User's new password.";
+                }
+                leaf new-password-repeated {
+                     type string;
+                     mandatory true;
+                     description "User's new password (repeated).";
+                }
+             }
+	   }
+	   action unlock-user {
+	      description "Unlock a user. This action is performed by 
+	          a user who has administrator privileges to unlock another user.";
+
+               input {
+                  leaf user {
+                       type instance-identifier;
+                       mandatory true;
+                       description "Pointer to the user instance.";
+                  }
+	       }
+	   }
+	   action force-off-user {
+	      description "Force off the user that is specified in the action's input.
+                  All sessions of the target user are terminated.This action is 
+		  performed by a user who has administrator privileges.";
+
+               input {
+                  leaf user {
+                       type instance-identifier;
+                       mandatory true;
+                       description "Pointer to the user instance.";
+                  }
+	       }
+	   }
+	   action force-off-session {
+	      description "Force off the session that is specified in the action's
+                  input. This action is performed by a user who has administrator
+                  privileges.";
+	      input {
+                  leaf session {
+                       type instance-identifier;
+                       mandatory true;
+                       description "Pointer to the session instance.";
+                  }
+	      }
+	   }
+	   action copy-from-remote-key-pair {
+	       description "Transfer key-pair file from remote server.";
+	       input {
+                 leaf id {
+                      type string;
+                      mandatory true;
+                      description "key-pair unique id";
+                 }
+                 leaf public-key {
+                      type string;
+                      description "public key";
+                 }
+                 leaf private-key {
+                      type string;
+                      description "private key";
+                 }
+                 container keypair-transfer-params {
+                    uses aos-core-common:file-transfer-params;
+                    description "File transfer session parameters to copy key-pair.";
+                 }
+	      }
+	   }
+
+	   action generate-keys {
+              description "terminate sessions that have timed-out.";
+	      input {
+                leaf id {
+                     type string;
+                     mandatory false;
+                     description "Key id. If one is not provided a new key pair
+                        is generated.";
+                }
+              }
+	   }
+	   action copy-from-remote-certificate {
+              description "terminate sessions that have timed-out.";
+	      input {
+                 leaf role {
+                      type sec-type:cert-role-type;
+                      mandatory true;
+                      description "Certificate role - controls where the certificate
+                         will be used and on which servers it will be installed";
+                 }
+                 leaf-list file-name {
+                      type string;
+                      description "The name of certificate file or key-pair file.
+                        Action can copy certificate, as well as key-pair.
+                        At least one file needs to be specified in the action
+                        (certificate or key-pair)";
+                 }
+                 container file-transfer-params {
+                    uses aos-core-common:file-transfer-params;
+                    description "File transfer session parameters. The same FTP
+                       session can be used to copy certificate and key-pair.";
+                 }
+	      }
+           }
+
+           list user {
+              uses sec-type:user-group;
+	      leaf-list role {
+                 type instance-identifier;
+	      }
+              leaf user-setting {
+                  type instance-identifier;
+                  description "Reference to user's settings.";
+              }
+              key "id";
+              unique "user-name";
+	      /* change-password action */
+	      action change-password {
+	         input {
+                   leaf current-password {
+                        type string;
+                        mandatory true;
+                        description "User's current password.";
+                   }
+                   leaf new-password {
+                        type string;
+                        mandatory true;
+                        description "User's new password.";
+                   }
+                   leaf new-password-repeated {
+                        type string;
+                        mandatory true;
+                        description "User's new password (repeated).";
+                   }
+		 }
+	      }
+              list ssh-public-key {
+                  uses sec-type:user-public-key-group;
+                  key "id";
+              }
+	      list session {
+                 key "id";
+                 uses sec-type:session-group;
+                 config false;
+		 /* logout user session */
+		 action logout {
+		    input {
+                      leaf session {
+                           type instance-identifier;
+                           mandatory true;
+                           description "Xpath to the session instance.";
+                      }
+		    }
+		 }
+                 container session-remote-host {
+                    presence "Remote host information.";
+                    uses sec-type:remote-host-group; 
+                 }
+                 container tacacs-plus-session {
+                    presence "TACACS+ session information.";
+                    uses sec-type:tacacs-plus-session-group;
+                 }
+                 container radius-session {
+                    presence "RADIUS session information.";
+                    uses sec-type:radius-session-group; 
+                 }
+	      }
+           }
+           container setting {
+	      presence "common setting group";
+	      container cli-system-setting {
+	         presence "CLI System Setting";
+	         uses aos-core-sec:cli-system-setting-group;
+	      }
+	      container gui-system-setting {
+	         presence "GUI System Setting";
+	         uses aos-core-sec:gui-system-setting-group;
+	      }
+           }
+           list user-setting {
+               uses sec-type:user-setting-group;
+               key "id";
+	       // includes session-idle-timeout, cli prompt
+	       container cli-user-setting {
+	          uses aos-core-sec:common-cli-setting;
+	       }
+           }
+           list role {
+               uses sec-type:role-group;
+               key "id";
+           }
+           list skey {
+               uses sec-type:key-pair-id-group;
+               uses sec-type:key-pair-public-group;
+               key "id";
+	       config false;
+	       action activate-key-pair {
+	          description "Action activate keypair.";
+	       }
+	       action remove-keypair {
+	          description "Action deletes a keypair file. There must be 
+		     one keypair file in system so last keypair can't be deleted.";
+	       }
+           }
+           list certificate {
+                uses sec-type:x509-certificate-group;
+                key "serial-number";
+		config false;
+		action regenerate-certificate {
+		   description "regenerate certificate.";
+		   input {
+                     leaf serial-number {
+                          type string;
+                          mandatory true;
+                          description "Certificate's serial number";
+                     }
+		   }
+		}
+		action activate-certificate {
+		   description "activate certificate.";
+         input {
+            leaf serial-number {
+               type string;
+               mandatory true;
+               description "Certificate's serial number";
+            }
+         }
+		}
+		action remove-certificate {
+         description "Action deletes a certificate file. There 
+		      must be one certificate file in system so last certifcate 
+		      file can't be deleted.";
+		}
+      container x509-certificate-key-pair {
+         uses sec-type:key-pair-public-group;
+         config false;
+      }
+   }
+   container auth-tacacs-plus {
+      uses sec-type:auth-tacacs-plus-group;
+      list remote-server {
+         uses sec-type:remote-auth-server-group;
+         key "id";
+         description "Remote TACACS+ servers.";
+         container connectivity-check {
+            uses acor-ccheckt:connectivity-check-group;
+         }
+      }
+   }
+   container auth-radius {
+      uses sec-type:auth-radius-group;
+      list remote-server {
+         uses sec-type:remote-auth-server-group;
+         key "id";
+         description "Remote RADIUS servers.";
+      }
+   }
+   container user-name-policy {
+      uses sec-type:user-name-policy-group;
+   }
+   container password-policy {
+      uses sec-type:password-policy-group;
+   }
+   container lockout-policy {
+      uses sec-type:lockout-policy-group;
+   }
+   container security-protocol {
+      uses aos-core-sec:security-protocol-group;
+   }
+	   /* cipher-management */
+	   container cipher-management {
+	      presence "SSL and SSH cipher management";
+	      container ssl-cipher-conf {
+	         presence "SSL cipher management";
+                 uses sec-type:ssl-conf-group;
+                 uses sec-type:cipher-state-group;
+		 action install-ssl {
+		    description "Common action to install ssl ciphers.";
+		 }
+                 list ssl-cipher {
+                    uses sec-type:ssl-cipher-suite-group;
+                    key "index";
+                 }
+	      }
+	      container ssh-cipher-conf {
+	         presence "SSH cipher management";
+                 uses sec-type:ssh-conf-group;
+                 uses sec-type:cipher-state-group;
+		 action install-ssh {
+		    description "Common action to install ssh ciphers.";
+		 }
+	      }
+	   }
+	   list violation-report {
+              uses sec-type:violation-report-group;
+	      key id;
+	      config false;
+	      description "Contains list of configuration settings on the node
+	         that violates Enhanced security mode.";
+
+	   }
+         } /* end of security */
+         container system-log {
+            presence "Log sub system";
+            uses log-type:system-log-group;       
+            uses core-fm:alarms-and-conditions-group;
+	    /* contains log state, config and action */
+	    uses core-log:log-config-group;
+
+            container anonymization {
+                presence "Log Anonymization Subsystem.";
+                uses log-type:log-anonymization-group;
+            }
+            list slog-server {
+               uses log-type:syslog-server-group;
+               uses log-type:tls-syslog-status-group;
+               key "ip-address port";
+               uses core-fm:alarms-and-conditions-group;
+	       action copy-root-certificate-from {
+                 input {
+                   leaf root-certificate-file {
+                       type string;
+                       mandatory true;
+                       description "root certificate file.";
+                    }
+                    container log-cert-transfer-params {
+                       uses aos-core-common:file-transfer-params;
+                    }
+                 }/* end of input */
+		 output {
+                   uses aos-core-common:async-action-result-group;
+                 }
+               } 
+	       action activate-syslog-certificate {
+	          description "Activate Root certifcate used in TLS.";
+               }
+            }
+            list syslog-learned-server {
+               uses log-type:syslog-learned-server-group;
+               key "ip-address";
+               config false;
+            }
+	 }/* end of system log container */
+    }/* end of managed-element */
+
+} /* end of aos-core-managed-element module */

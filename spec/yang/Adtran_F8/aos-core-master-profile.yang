@@ -1,0 +1,212 @@
+module aos-core-master-profile {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-master-profile";
+    prefix  "acor-mprof";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions       { prefix "aos-base-extn";}
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-event-types      { prefix "evt-types"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-master-profile-types  { prefix "mprof-types"; }
+    import aos-core-fm               { prefix "core-fm"; }            
+    import aos-core-file-storage-types   { prefix "fstor-types"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS Core Master Profile Model.";
+
+    grouping file-source-choice-native-group {
+        choice file-source {
+            case remote {
+                leaf remote-file {
+                    aos-base-extn:nickname "file";
+                    type aos-core-common:remote-file-path;
+                    description "Path to a remote master-profile archive file";
+                }
+                container remote-server-info {
+                    aos-base-extn:nickname "rsrvinf";
+                    uses aos-core-common:file-transfer-params-v2;
+                }
+            }
+            case local {
+                leaf local-file {
+                    aos-base-extn:nickname "locfile";
+                    type aos-core-common:file-name-type;
+                    description "Path to a local master-profile archive file";
+                }
+            }
+        }
+    }
+
+    /*** master profile augments managed-element ***/
+    augment /me:managed-element {
+        container master-profile {
+            presence "Master Profile Management.";
+            uses mprof-types:master-profile-group;
+            /* uses FM trait to report alarms */
+            uses core-fm:alarms-and-conditions-group;
+            action copy-to {
+                input {
+                    uses file-source-choice-native-group;
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            action copy-from {
+                input {
+                    uses file-source-choice-native-group;
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            /* load master profile */
+            action load-and-lock {
+            }
+            /* save master-profile */
+            action save {
+            }
+            /* delete master-profile */
+            action delete {
+            }
+            /* unlock master-profile */
+            action unlock {
+            }
+            /* copy master-profile from remote and apply */
+            action copy-and-apply {
+                input {
+                    uses file-source-choice-native-group;
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            container meta-data {
+                uses mprof-types:master-profile-meta-data-group;
+                config false;
+                action set-name {
+                    input {
+                        leaf name {
+                            type mprof-types:master-profile-name-type;
+                        }
+                    }
+                }
+                /* set comment field in meta-data */
+                action set-comment {
+                    input {
+                        leaf comment {
+                            type mprof-types:master-profile-comment-type;
+                        }
+                    }
+                }
+                /* set version field in meta-data */
+                action set-version {
+                    input {
+                        leaf version {
+                            type mprof-types:master-profile-version-type;
+                        }
+                    }
+                }
+            }
+            container file-storage {
+                uses fstor-types:file-storage-group;
+                config false;
+                list file-info {
+                    uses fstor-types:file-info-group;
+                    key id;
+                }
+                action remove {
+                    input {
+                        leaf name {
+                            aos-base-extn:nickname "name";
+                            type aos-core-common:file-name-type;
+                        }
+                    }
+                }
+                action prune {}
+            }
+        }
+    }/*** End of Augment of managed-element ***/
+
+    /* NOTIFICATIONS */
+    notification copy-from-remote {
+        uses evt-types:common-event-grouping;
+        leaf target-entity { 
+            type instance-identifier;
+            description "xpath of master-profile container .";
+        }
+    }
+    notification load-started {
+        leaf target-entity { 
+            type instance-identifier;
+            description "xpath of master-profile container .";
+        }
+        uses evt-types:common-event-grouping;
+    }
+    notification load-failed {
+        leaf target-entity { 
+            type instance-identifier;
+            description "xpath of master-profile container .";
+        }
+        uses evt-types:common-event-grouping;
+        list parameter-info {
+            leaf entity  {
+                type instance-identifier;
+                description "Master profile failed to update parameter(s)
+                             on the entity.";
+            }
+            leaf-list parameter  {
+                type string;
+                description "Master profile failed to update parameter(s).";
+            }
+        }
+    }
+    notification load-completed {
+        leaf target-entity { 
+            type instance-identifier;
+            description "xpath of master-profile container .";
+        }
+        uses evt-types:common-event-grouping;
+    }
+    notification locked {
+        leaf target-entity { 
+            type instance-identifier;
+            description "xpath of master-profile container .";
+        }
+        uses evt-types:common-event-grouping;
+    }
+    notification unlocked {
+        leaf target-entity { 
+            type instance-identifier;
+            description "xpath of master-profile container .";
+        }
+        uses evt-types:common-event-grouping;
+    }
+    notification created {
+        leaf target-entity { 
+            type instance-identifier;
+            description "xpath of master-profile container .";
+        }
+        uses evt-types:common-event-grouping;
+    }
+    notification deleted {
+        leaf target-entity { 
+            type instance-identifier;
+            description "xpath of master-profile container .";
+        }
+        uses evt-types:common-event-grouping;
+    }
+    notification meta-data-changed {
+        leaf target-entity { 
+            type instance-identifier;
+            description "xpath of master-profile container .";
+        }
+        uses evt-types:common-event-grouping;
+        description "Notification emitted when the master-profile metadata are changed
+                     as a result of explicit user actions (like 'set-name'). The notification 
+                     'event-info' will carry the new value(s) of the changed meta data fields.";
+    }
+
+}/*** module aos-core-master-profile ***/ 

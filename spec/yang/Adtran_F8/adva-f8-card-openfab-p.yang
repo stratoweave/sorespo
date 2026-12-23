@@ -1,0 +1,20 @@
+module adva-f8-card-openfab-p {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-openfab-p";
+   prefix "f8-card-openfab-p";
+   aos-base-extn:nickname opfabp;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization "Adva Optical Networking";
+   description  "AOS model for MA-B5LT Open Fabric 400 Plus Card.";
+
+   identity ma-b5lt-card {
+      aos-base-extn:nickname "mab5lt";
+      aos-base-extn:identity-num 47;
+      base "eq-type:card-type-identity";
+      description "Open Fabric 400 Plus identity type";
+   }
+}

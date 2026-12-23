@@ -1,0 +1,31 @@
+module adva-f8-card-csm {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-csm";
+    prefix "f8-card-csm";
+    aos-base-extn:nickname csm;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for F7-based xCSM AWG filter cards";
+
+    identity csm96-4hu-19600-19125-card {
+        aos-base-extn:nickname "csm96";
+        aos-base-extn:identity-num 29;
+        base "eq-type:card-type-identity";
+        description "AWG filter 96CSM/4HU-#19600-#19125Card identity type";
+    }
+
+    identity csm96-2hu-19600-19125-card {
+        aos-base-extn:nickname "csm96hu2";
+        aos-base-extn:identity-num 51;
+        base "eq-type:card-type-identity";
+        description "AWG filter 96CSM/2HU-#19600-#19125Card identity type";
+    }
+
+}/*** module adva-f8-card-96csm ***/ 

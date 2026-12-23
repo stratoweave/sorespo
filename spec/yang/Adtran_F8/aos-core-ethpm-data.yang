@@ -1,0 +1,173 @@
+module aos-core-ethpm-data {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ethpm-data";
+    prefix "acor-ethpm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-facpm-data       { prefix "facpm-data"; }
+    import aos-core-pm-data          { prefix "pm-data"; }
+    import aos-core-ethernet-types   { prefix "eth-type"; }
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2019-05-28 {
+        description "Initial draft";
+    }
+
+    /* ethernet pm data xpath definition */
+    augment /bulk:bulk-data/me-bulk:managed-element/facpm-data:interface/facpm-data:logical-interface {
+            container ety {
+	       presence "Sub-1G PM data";
+	       uses pm-data:aos-core-pm-data-group;
+            }
+            container ety4 {
+	       presence "10G PM data";
+	       uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane being monitored.
+                                       For a non-lane based PRBS test, use 0.";
+                      }
+	              uses pm-data:aos-core-pm-data-group;
+                  }
+	       }
+            }
+            container ety5 {
+	       presence "400G PM data";
+	       uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane being monitored.
+                                       For a non-lane based PRBS test, use 0.";
+                      }
+	              uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+            }
+            container ety6 {
+	       presence "100G PM data";
+	       uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane being monitored.
+                                       For a non-lane based PRBS test, use 0.";
+                      }
+	              uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+            }
+            container ety25g {
+	       presence "25G PM data";
+	       uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane being monitored.
+                                       For a non-lane based PRBS test, use 0.";
+                      }
+	              uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+            }
+            container ety400 {
+	       presence "400G PM data";
+	       uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane being monitored.
+                                       For a non-lane based PRBS test, use 0.";
+                      }
+	              uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+            }
+            container ety800 {
+               presence "800G PM data";
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane being monitored.
+                                       For a non-lane based PRBS test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+            }
+            container eth-mac {
+	       presence "MAC PM data";
+	       uses pm-data:aos-core-pm-data-group;
+               container enhanced-mac {
+                  presence "Enhanced Mac layer";
+                  list queue {
+		    uses eth-type:queue-pm-data-group;
+	            uses pm-data:aos-core-pm-data-group;
+                    key "type id";
+		  }
+                }
+            }
+            container flow-point {
+               presence "FP PM data";
+	       uses pm-data:aos-core-pm-data-group;
+               list queue {
+		   uses eth-type:queue-pm-data-group;
+	           uses pm-data:aos-core-pm-data-group;
+                   key "type id";
+		}
+	    }
+            container etc6 {
+               presence "100G PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container etc400 {
+               presence "400G PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container etc800 {
+               presence "800G PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container ethernet-100g-zr {
+               presence "100G ZR PM data";
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring {
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane being monitored.
+                                       For a non-lane based PRBS test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+            }
+    }
+
+    /* container to provice xpath to pm that under etherner hierarchry e.g. distributed-relay ..*/
+    augment /bulk:bulk-data/me-bulk:managed-element {
+         container ethernet {
+            presence "Bulk Ethernet Data.";
+	 }
+    }
+
+} /* end of aos-core-ethpm-data module */

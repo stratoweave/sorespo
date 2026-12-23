@@ -1,0 +1,25 @@
+module openconfig-platform-psu-dev {
+
+  // namespace
+  namespace "http://www.advaoptical.com/openconfig/platform-psu-dev";
+  
+  prefix "oc-platform-psu-dev";
+
+  import openconfig-platform-psu { prefix oc-platform-psu; }
+  import openconfig-platform { prefix oc-platform; }
+
+  revision "2019-02-28";
+
+  deviation  /oc-platform:components/oc-platform:component/oc-platform:power-supply/oc-platform:state/oc-platform-psu:capacity {
+    deviate not-supported;
+  }
+
+  deviation  /oc-platform:components/oc-platform:component/oc-platform:power-supply/oc-platform:state/oc-platform-psu:input-current {
+    deviate not-supported;
+  }
+
+  deviation  /oc-platform:components/oc-platform:component/oc-platform:power-supply/oc-platform:state/oc-platform-psu:input-voltage {
+    deviate not-supported;
+  }
+  
+}

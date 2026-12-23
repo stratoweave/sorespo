@@ -1,0 +1,24 @@
+module adva-f8-card-rd1rs {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-rd1rs";
+    prefix "f8-card-rd1rs";
+    aos-base-extn:nickname rd1rs;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types { prefix "eq-type"; }
+
+    
+    organization      "Adtran Holding, Inc";
+    
+    description       "AOS model for RD-1RS card.";
+
+    identity rd-1rs {
+        aos-base-extn:nickname "rd1rs";
+        aos-base-extn:identity-num 652; //extensible enum
+        base "eq-type:card-type-identity";
+        description "RD-1RS ROADM Card identity type";
+    }
+
+}/*** module adva-f8-card-rd1rs-card ***/ 

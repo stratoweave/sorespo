@@ -1,0 +1,67 @@
+module aos-core-adva-equipment {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-adva-equipment";
+    prefix "adva-eqpt";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element  { prefix "me"; }
+    import ietf-yang-types           { prefix "yang"; }
+    import aos-core-eq-types         { prefix "eq-type"; }
+    import aos-core-equipment        { prefix "acor-eq"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS Adva Equipment model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2019-05-17 {
+        description
+            "[NGB-67173] Add adva-card in native-yang";
+    }
+
+    /* adva-card container */
+    augment /me:managed-element/acor-eq:shelf {
+        container adva-shelf {
+	    presence "Adva shelf inventory.";
+            config false;
+            description "adva shelf augments shelf to include adva-inventory";
+            uses eq-type:adva-inventory-group;
+            leaf base-mac-address {
+                type yang:mac-address;
+                config false;
+                description "The base MAC address assigned to this module stored in binary format.
+                             Example: 0x0280EA004711.";
+            }
+            leaf number-of-mac-addresses {
+                type uint16;
+                config false;
+                description "The number of MAC addresses in use. All of the addresses
+                 that follow this address  derive from the base MAC address. Example: 1.";
+            }
+        }
+    }
+
+    augment /me:managed-element/acor-eq:card {
+        container adva-card {
+	    presence "Adva card inventory.";
+            config false;
+            description "adva card augments card to include adva-inventory";
+            uses eq-type:adva-inventory-group;
+            leaf base-mac-address {
+                type yang:mac-address;
+                config false;
+                description "The base MAC address assigned to this module stored in binary format.
+                             Example: 0x0280EA004711.";
+            }
+            leaf number-of-mac-addresses {
+                type uint16;
+                config false;
+                description "The number of MAC addresses in use. All of the addresses
+                 that follow this address  derive from the base MAC address. Example: 1.";
+            }
+        }
+    }
+}/* module aos-core-adva-equipment */

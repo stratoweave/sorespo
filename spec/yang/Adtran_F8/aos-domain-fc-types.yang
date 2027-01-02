@@ -1,0 +1,561 @@
+module aos-domain-fc-types {
+
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-fc-types";
+   prefix  "adom-fct";
+   aos-base-extn:nickname fibcht;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-fm-types   { prefix "fm-types"; }
+   import aos-core-pm-types   { prefix "pm-types"; }
+   import aos-core-snmp-types { prefix "snmp-types"; }
+   import aos-core-facility-types   { prefix "fac-types"; }
+
+   organization "Adva Optical Networking";
+   description  "AOS Domain FibreChannel Model (types).";
+
+   // layer-identity identities for fibrechannel trunk
+   identity lr-trunk {
+      aos-base-extn:nickname "trunk";
+      aos-base-extn:identity-num 526;
+      base "fac-types:layer-identity";
+      description "trunk layer entity";
+   }
+   
+   // layer-identity identities for fibrechannel
+   identity lr-fibre-channel-physical-8g {
+      aos-base-extn:nickname "fy8g";
+      aos-base-extn:identity-num 521;
+      base "fac-types:layer-identity";
+      description "FC-8G phy layer entity";
+   }
+
+   identity lr-fibre-channel-physical-16g {
+      aos-base-extn:nickname "fy16g";
+      aos-base-extn:identity-num 522;
+      base "fac-types:layer-identity";
+      description "FC-16G phy layer entity";
+   }
+
+   identity lr-fibre-channel-physical-32g {
+      aos-base-extn:nickname "fy32g";
+      aos-base-extn:identity-num 523;
+      base "fac-types:layer-identity";
+      description "FC-32G phy layer entity";
+   }
+
+   identity lr-fibre-channel-physical-64g {
+      aos-base-extn:nickname "fy64g";
+      aos-base-extn:identity-num 524;
+      base "fac-types:layer-identity";
+      description "FC-64G phy layer entity";
+   }
+
+   identity lr-fibre-channel-physical-128g {
+      aos-base-extn:nickname "fy128g";
+      aos-base-extn:identity-num 525;
+      base "fac-types:layer-identity";
+      description "FC-128G phy layer entity";
+   }
+         
+   // fm-entity-identity identities for fibrechannel
+   identity fm-fy8g {
+      aos-base-extn:nickname "fy8g";
+      aos-base-extn:identity-num 521;
+      base "fm-types:fm-entity-identity";
+      description "FibreChannel 8G FM entity";
+   }
+
+   identity fm-fy16g {
+      aos-base-extn:nickname "fy16g";
+      aos-base-extn:identity-num 522;
+      base "fm-types:fm-entity-identity";
+      description "FibreChannel 16G FM entity";
+   }
+
+   identity fm-fy32g {
+      aos-base-extn:nickname "fy32g";
+      aos-base-extn:identity-num 6022;
+      base "fm-types:fm-entity-identity";
+      description "FibreChannel 32G FM entity";
+   }
+
+   identity fm-fy64g {
+      aos-base-extn:nickname "fy64g";
+      aos-base-extn:identity-num 6023;
+      base "fm-types:fm-entity-identity";
+      description "FibreChannel 64G FM entity";
+   }
+
+   identity fm-fy128g {
+      aos-base-extn:nickname "fy128g";
+      aos-base-extn:identity-num 6024;
+      base "fm-types:fm-entity-identity";
+      description "FibreChannel 128G FM entity";
+   }
+ 
+   identity fm-fcmgmt {
+      aos-base-extn:nickname "fcmgmt";
+      aos-base-extn:identity-num 6036;
+      base "fm-types:fm-entity-identity";
+      description "FibreChannel Management FM entity";
+   }
+           
+   // fm-condition-identity identities for fibrechannel
+   identity rx-not-operational-sequence {
+      aos-base-extn:nickname "rxnos";
+      aos-base-extn:identity-num 522;
+      base "fm-types:fm-condition-identity";
+      description
+         "Not-operational sequence (NOS) FC maintenance signal detected on Rx side.";
+   }
+   
+   identity tx-not-operational-sequence {
+      aos-base-extn:nickname "txnos";
+      aos-base-extn:identity-num 5247;
+      base "fm-types:fm-condition-identity";
+      description
+         "Not-operational sequence (NOS) FC maintenance signal detected on Tx side.";
+   }   
+   
+   identity loss-code-word-sync {
+      aos-base-extn:nickname "lcwsync";
+      aos-base-extn:identity-num 5245;
+      base "fm-types:fm-condition-identity";
+      description "loss-code-word-sync indicates FEC code word sync is lost by the decoder.";
+   }
+   
+   identity port-fenced {
+      aos-base-extn:nickname "portfncd";
+      aos-base-extn:identity-num 5246;
+      base "fm-types:fm-condition-identity";
+      description 
+         " Standing alarm raised if Port Fencing enabled and total number of frames with valid EOF with CRC errors 
+         accumulated over a 1-minute moving window evaluation period exceed the configurable high threshold level. 
+         TCA will cleared if manually released by user (no auto-clear).";
+   }
+      
+   // pm-monitored-entity-identity-type identities for fibrechannel
+   identity pm-fy8g {
+      aos-base-extn:nickname "fy8g";
+      aos-base-extn:identity-num 521;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FibreChannel 8G PM entity";
+   }
+
+   identity pm-fy16g {
+      aos-base-extn:nickname "fy16g";
+      aos-base-extn:identity-num 522;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FibreChannel 16G PM entity";
+   }
+   
+   identity pm-fy32g {
+      aos-base-extn:nickname "fy32g";
+      aos-base-extn:identity-num 5006;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FibreChannel 32G PM entity";
+   }
+
+   identity pm-fy64g {
+      aos-base-extn:nickname "fy64g";
+      aos-base-extn:identity-num 5007;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FibreChannel 64G PM entity";
+   }
+   
+   identity pm-fy128g {
+      aos-base-extn:nickname "fy128g";
+      aos-base-extn:identity-num 5008;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "FibreChannel 128G PM entity";
+   }
+   
+   // pm-monitored-identity-type identities for fibrechannel
+   identity pcs-cv-err  {
+      aos-base-extn:nickname "cverr";
+      aos-base-extn:identity-num 521;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Received Physical coding sublayer (pcs) code violation errors 
+         detected at the monitoring point.";
+   }
+
+   identity pcs-disp-err  {
+      aos-base-extn:nickname "disperr";
+      aos-base-extn:identity-num 522;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "FC PCS disparity errors.";
+   }
+
+   identity rx-fc-error-block {
+      aos-base-extn:nickname "rxfceblk";
+      aos-base-extn:identity-num 10120;
+      base "pm-types:pm-monitored-identity-type"; 
+      description "Errored blocked count.";
+    }
+
+   identity tx-fc-error-block {
+      aos-base-extn:nickname "txfceblk";
+      aos-base-extn:identity-num 10101;
+      base "pm-types:pm-monitored-identity-type"; 
+      description "Errored blocked count in tx direction.";
+    }
+
+   identity rx-frame {
+      aos-base-extn:nickname "rxfrm";
+      aos-base-extn:identity-num 10125;
+      base "pm-types:pm-monitored-identity-type";        
+      description
+         "Count of the number of received frames, good and bad, detected at the monitoring point. The frame is indicated by detection of SOF (SOFi2, SOFn2, SOFi3, SOFn3, SOFf) and ends on an EOF delimiter or missing EOF delimiter (IDLE or RDY or maximum frame size).Count is not incremented during defects LOS, LOBL, or LOA; or primitive sequences NOS. When link is experiencing these defects, SOF will not occur.";
+   }
+
+   identity tx-frame  {
+      aos-base-extn:nickname "txfrm";
+      aos-base-extn:identity-num 10126;
+      base "pm-types:pm-monitored-identity-type";  
+      description 
+         "Count of the number of transmitted frames, good and bad, detected at the monitoring point. The frame is indicated by detection of SOF (SOFi2, SOFn2, SOFi3, SOFn3, SOFf) and ends on an EOF delimiter or missing EOF delimiter (IDLE or RDY or maximum frame size).Count is not incremented during defects LOS, LOBL, or LOA; or primitive sequences NOS. When link is experiencing these defects, SOF will not occur.";
+   }
+
+   identity rx-frame-invalid-end-of-frame {
+      aos-base-extn:nickname "rxfrieof";
+      aos-base-extn:identity-num 10102;
+      base "pm-types:pm-monitored-identity-type";  
+      description 
+         "Number of received frames with invalid EOF (EOFa, EOFni) detected 
+         at the monitoring point.";
+   }
+
+   identity tx-frame-invalid-end-of-frame {
+      aos-base-extn:nickname "txfrieof";
+      aos-base-extn:identity-num 10103;
+      base "pm-types:pm-monitored-identity-type";  
+      description 
+         "Number of transmitted frames with invalid EOF (EOFa, EOFni) detected
+         at the monitoring point.";            
+   }
+
+   identity rx-frame-crc-errors-any-end-of-frame {
+      aos-base-extn:nickname "rxfcrcae";
+      aos-base-extn:identity-num 10110;
+      base "pm-types:pm-monitored-identity-type";        
+      description 
+         "Number of frames received with any EOF (EOFn or EOFt, EOFni , EOFa), in the current interval
+         where the CRC is in error. When link is experiencing a facility failing defect (e.g. LOS), 
+         count is not incremented; and SOF will not occur.";
+   }
+
+   identity rx-frame-crc-errors-good-end-of-frame {
+      aos-base-extn:nickname "rxfcrcge";
+      aos-base-extn:identity-num 10111;
+      base "pm-types:pm-monitored-identity-type";
+      description "the number of frames received with Good EOF (EOFn /EOFt), in the current interval, where the CRC
+      is in error.  Count is not incremented during when link is experiencing a facility failure (e.g. LOS);
+      and SOF will not occur.";
+   }
+   
+   identity rx-frame-size {
+      aos-base-extn:nickname "rxfrmsz";
+      aos-base-extn:identity-num 10123;
+      base "pm-types:pm-monitored-identity-type";
+      description "Number of received words SOF to EOF inclusive that are collected in a frame";
+   }
+
+   identity tx-frame-size {
+      aos-base-extn:nickname "txfrmsz";
+      aos-base-extn:identity-num 10124;
+      base "pm-types:pm-monitored-identity-type";
+      description "Number of transmitted words SOF to EOF inclusive that are collected in a frame";
+   }
+      
+   identity rx-frame-minimum {
+      aos-base-extn:nickname "rxfrmin";
+      aos-base-extn:identity-num 10104;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "Number of received transmission words SOF to EOF inclusive that are collected in 
+         the smallest valid frame in the measurement intervals of 15min and 1day. 
+         A valid frame begins with a SOF delimiter and ends with a valid EOF delimiter. 
+         Valid SOF delimiters are SOFi2, SOFn2, SOFi3, SOFn3, SOFf.
+         Valid EOF delimiters are EOFn and EOFt. Invalid EOF are EOFa, EOFni. 
+         Transmission words are 4-byte words; two (2) transmission words (32 bits) per 
+         64B/66B blocks (if FEC supported, count before/after FEC transcoding).";   
+   }
+
+   identity rx-frame-average {
+      aos-base-extn:nickname "rxfravg";
+      aos-base-extn:identity-num 10105;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "Average number of transmission words SOF to EOF inclusive that are
+         collected over all valid frames in the measurement intervals (15 min and 24 hour) . 
+         Average frame size is computed as: ∑ transmission Words in valid frames/∑ number of valid frames.";
+   }
+
+   identity rx-frame-maximum {
+      aos-base-extn:nickname "rxfrmax";
+      aos-base-extn:identity-num 10106;
+      base "pm-types:pm-monitored-identity-type";
+      description
+         "Number of received transmission words SOF to EOF inclusive 
+         that are in the largest valid frame in the measurement intervals of 15min and 1day."; 
+   }
+   
+   identity tx-frame-minimum {
+      aos-base-extn:nickname "txfrmin";
+      aos-base-extn:identity-num 10107;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "The number of transmitted transmission words SOF to EOF inclusive 
+         that are collected in the smallest valid frame in the measurement intervals of 15min and 1day. 
+         A valid frame begins with a SOF delimiter and ends with a valid EOF delimiter.";   
+   }
+
+   identity tx-frame-average {
+      aos-base-extn:nickname "txfravg";
+      aos-base-extn:identity-num 10108;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "The average number of transmission words SOF to EOF inclusive that are
+         collected over all valid frames in the measurement intervals (15 min and 24 hour) . 
+         Average frame size is computed as: ∑ transmission Words in valid frames/∑ number of valid frames.";
+   }
+
+   identity tx-frame-maximum {
+      aos-base-extn:nickname "txfrmax";
+      aos-base-extn:identity-num 10109;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "Number of transmitted transmission words SOF to EOF inclusive
+         that are in the largest valid frame in the measurement intervals of 15min and 1day."; 
+   }
+
+   identity rx-utilization {
+      aos-base-extn:nickname "rxutl";
+      aos-base-extn:identity-num 10121;
+      base "pm-types:pm-monitored-identity-type";
+      description "received (client to network direction) fc frame throughput";
+   }
+
+   identity tx-utilization {
+      aos-base-extn:nickname "txutl";
+      aos-base-extn:identity-num 10122;
+      base "pm-types:pm-monitored-identity-type";
+      description "transmitted (network to client direction) fc frame throughput";
+   }
+   
+   identity rx-utilization-lo {
+      aos-base-extn:nickname "rxutll";
+      aos-base-extn:identity-num 10114;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "The lowest incoming frame throughput in the measurement intervals of 15min and 1day.
+         Utilization is calculated once every second.";
+   }
+
+   identity rx-utilization-mean {
+      aos-base-extn:nickname "rxutlm";
+      aos-base-extn:identity-num 10115;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "The average incoming frames throughput in the measurement intervals of 15min and 1day.
+         Utilization is calculated once every second.";
+   }
+
+   identity rx-utilization-hi {
+      aos-base-extn:nickname "rxutlh";
+      aos-base-extn:identity-num 10116;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+      "The highest incoming frame throughput in the measurement intervals of 15min and 1day.
+      Utilization is calculated once every second.";
+   }
+
+   identity tx-utilization-lo {
+      aos-base-extn:nickname "txutll";
+      aos-base-extn:identity-num 10117;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "The lowest outgoing frame throughput in the measurement intervals of 15min and 1day.
+         Utilization is calculated once every second.";
+   }
+
+   identity tx-utilization-mean {
+      aos-base-extn:nickname "txutlm";
+      aos-base-extn:identity-num 10118;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "The average outgoing frames throughput in the measurement intervals of 15min and 1day.
+         Utilization is calculated once every second.";
+   }
+
+   identity tx-utilization-hi {
+      aos-base-extn:nickname "txutlh";
+      aos-base-extn:identity-num 10119;
+      base "pm-types:pm-monitored-identity-type";
+      description 
+         "The highest outgoing frame throughput in the measurement intervals of 15min and 1day.
+         Utilization is calculated once every second.";        
+   }
+   
+   typedef port-fencing-type {
+      aos-base-extn:nickname "portfnc";
+      type enumeration {
+         enum disable { aos-base-extn:nickname "dsbl"; value 1;}
+         enum enable  { aos-base-extn:nickname "enbl"; value 2;}
+      }
+      description  
+         "port-fencing-type supporting port-fencing attribute.";
+   }
+/*
+   typedef dsi-type {
+      aos-base-extn:nickname "dsityp";
+         type string {
+            length "8";
+            }
+         description "The dsi-type is of a string type with length of 8. The 1st 3 bits of the dsi-type represents trunk-assembly-id, the 2nd 3 bits represents the trunk-number-of-members (number of the fibre-services in the trunk assembly). The 3rd 2 bits represents request, which is not being used.";
+  }
+*/
+   /* Group definition: trunk-assembly-group in trunk-assembly mot extending fltp*/
+   grouping trunk-assembly-group {
+      leaf trunk-assembly-id {
+            aos-base-extn:nickname "trnkaid";
+            type uint8 {
+               range "1..4";
+            }
+            description "trunk assembly id (1..4). Currently, only four trunk assembly creation is allowed. trunk-assembly-id is derived from the fltp id (e.g. fltp=trunk<1..4>).";
+      }
+      leaf trunk-number-of-members {
+            aos-base-extn:nickname "tknmnend";
+            type uint8 {
+         range "2..8";
+         } 
+            description "number of fc client services (2..8) in a trunk-assembly. A trunk assembly of 1 member 
+            shall not be allowed. The value of trunk-number-of-members is derived from the fltp's tp list.";
+      }
+   }
+
+   /* Group definition: port-fencing-group on fc-management mot extending fibre-channel-physical-<layer> mot */
+   grouping port-fencing-group {
+      leaf port-fencing {
+         aos-base-extn:nickname "portfnc";
+         type port-fencing-type;
+         default disable;
+      description
+         "1) When port-fencing is set to enable, a standing port-fenced alarm is reported when total number of frames with valid EOF with CRC errors accumulated over a 1-minute moving window evaluation period exceed the configurable high threshold setting level (see port-fencing-threshold). The alarm is cleared manually by the user, only (no auto-clear).
+         2)  When port-fencing is set to disable, The rx-frame-crc-errors-good-end-of-frame still measured, the port-fenced alarm report is disabled; therefore, no consequent action will take place.";
+      }
+   
+      leaf port-fencing-threshold  {
+         aos-base-extn:nickname "pfcrceth";
+         type uint16 {
+         range "1..1000";
+         }
+         default 1000;
+         description "If total number of frames with valid EOF with CRC errors accumulated over a 1-minute moving window evaluation period exceeds the configurable port-fencing-threshold level, the corresponding port will be fenced and a port-fenced alarm is reported. The alarm is cleared manually by the user, only(no auto-clear).";
+      }                                               
+   }
+
+   /* Group definition: trunk-member-group in trunk-member mot extending fibre-channel-physical-<layer> mot */
+   grouping trunk-member-group {
+      leaf trunk-assembly-id-far-end {
+            aos-base-extn:nickname "trnkaidf";
+            type uint8; 
+            config false;
+            description "received trunk-assembly id of the far-end trunk-assembly.";
+      }
+      leaf trunk-number-of-members-far-end {
+            aos-base-extn:nickname "tknmfend";
+            type uint8; 
+            config false;
+            description "Number of services (trunk members) in the trunk-assembly at the far-end. This allows a mismatch alarm to be raised if the trunk-number-of-members at the near-end value doesn't match the far-end value.";
+      }  
+   }  
+
+   /* Group definition: fc-notification-detail-group provides details for fc notifications.*/
+   grouping fc-notification-detail-group {
+      leaf rx-originating-domain-id {
+         aos-base-extn:nickname "rxodid";
+         type string {
+            length "0..32";
+            }
+         config false;
+         aos-base-extn:transpose "event-info";
+         description "To be sent with the rx-originating-domain-id-changed event.";
+      }
+      leaf rx-originating-port-index {
+         aos-base-extn:nickname "rxopid";
+         type string {
+            length "0..32";
+            }
+         config false;
+         aos-base-extn:transpose "event-info";
+         description "To be sent with the rx-originating-port-index-changed event.";
+      }
+      leaf tx-originating-domain-id {
+         aos-base-extn:nickname "txodid";
+         type string {
+            length "0..32";
+            }
+         config false;
+         aos-base-extn:transpose "event-info";
+         description "To be sent with the tx-originating-domain-id-changed event.";
+      }
+      leaf tx-originating-port-index {
+         aos-base-extn:nickname "txopid";
+         type string {
+            length "0..32";
+            }
+         config false;
+         aos-base-extn:transpose "event-info";
+         description "To be sent with the tx-originating-port-index-changed event.";
+      }
+   }
+   
+    /* configuration to insert maintenance signal in FC client TX direction */
+    grouping fc-maintenance-configuration-group {
+        leaf fc-maintenance-signal {
+            aos-base-extn:nickname "fcmaint";
+            type fc-maintenance-signal-type;
+            description "Client transmit maintenance signal configuration.";
+        }
+    }
+    typedef fc-maintenance-signal-type {
+       aos-base-extn:nickname "fcmaint";
+       type enumeration {
+            enum idle {aos-base-extn:nickname idle; value 1;}
+            enum txnos {aos-base-extn:nickname txnos; value 2;}
+       }
+       description "FC client transmit maintenance signal configuration values.";
+    }
+
+    /* configure pam4 precoding for FC64 */
+    grouping pam4-precoding-configuration-group {
+        leaf pam4-precoding {
+            aos-base-extn:nickname "pam4prec";
+            type pam4-precoding-type;
+            description "pam4 precoding configuration.";
+        }
+    }
+    typedef pam4-precoding-type {
+      aos-base-extn:nickname "pam4prec";
+      type enumeration {
+         enum enable { aos-base-extn:nickname "enbl"; value 1;}
+         enum disable { aos-base-extn:nickname "dsbl"; value 2;}
+      }
+      description
+         "pam4 precoding settings.";
+   }
+
+
+   // snmp:if-type identities for fibrechannel
+   identity if-fibre-channel {
+      aos-base-extn:nickname "fc";
+      aos-base-extn:identity-num 56;
+      base "snmp-types:if-identity";
+      description
+         "ifType=fibreChannel(56) defined in IANAiftype-mib.";
+   }
+}

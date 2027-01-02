@@ -1,0 +1,22 @@
+module adva-f8-card-ycable {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-ycable";
+   prefix "f8-card-ycable";
+   aos-base-extn:nickname ycable;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+    
+   description       "AOS model for pure passive y-cable card.";
+
+   identity ycable-card {
+      aos-base-extn:nickname "ycable";
+      aos-base-extn:identity-num 635;
+      base "eq-type:card-type-identity";
+      description "Y Cable 1X2 3dB Splitter cable identity type";
+   }
+}

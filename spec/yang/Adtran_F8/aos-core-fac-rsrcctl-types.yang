@@ -1,0 +1,53 @@
+module aos-core-fac-rsrcctl-types {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-fac-rsrcctl-types";
+   prefix "acor-rsrcctlt";
+   aos-base-extn:nickname facrctt;
+   
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-fm-types   { prefix "fm-type";   }
+
+   organization "Adva Optical Networking";
+   
+   description "(HW) resource control alarm for TPs.";
+
+   revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+   }
+   revision 2017-07-12 {
+      description
+         "(HW) resource control alarms for TPs";
+   }
+
+   /* identities for fm processing */
+   identity resource-control-fm {
+      aos-base-extn:nickname "rsrcctl";
+      aos-base-extn:identity-num 231;
+      base "fm-type:fm-entity-identity";
+      description
+         "Extending base FM enum defined in Core FM for 
+	  resource-control entity.";
+   }
+
+   identity hw-resource-unavailable-recoverable {
+      aos-base-extn:nickname "hwuar";
+      aos-base-extn:identity-num 231;
+      base "fm-type:fm-condition-identity";
+      description 
+         "Configuration is not working due to unavailable HW resources.
+	  Nevertheless, a cold-start of the card will reallocate HW resources
+          and permit this configuration to work.";
+   }
+
+   identity gcc-unavailable-recoverable {
+      aos-base-extn:nickname "gccuar";
+      aos-base-extn:identity-num 5318;
+      base "fm-type:fm-condition-identity";
+      description 
+         "GCC channel configuration is not working due to unavailable HW resources.
+	  Nevertheless, a cold-start of the card will reallocate HW resources
+          and permit this GCC configuration to work.";
+   }
+}

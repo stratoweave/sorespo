@@ -1,0 +1,61 @@
+module aos-core-fac-portmode-types {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-fac-portmode-types";
+   prefix "acor-pmodt";
+   aos-base-extn:nickname facpmodt;
+    
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-base-extensions {  prefix "aos-base-extn";}
+   import aos-core-eq-types { prefix "aos-core-eqty"; }
+   import aos-core-fm-types { prefix "fm-type";   }
+    
+   organization      "Adva Optical Networking";
+    
+   description
+      "Handling of port-mode e.g. for MLG operation configuration.";
+
+   revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+   }
+
+   revision 2017-05-04 {
+      description "AOS 2.1.1";
+      reference "";
+   }
+
+   /* identities for fm processing */
+   identity port-config-fm {
+      aos-base-extn:nickname "pcfg";
+      aos-base-extn:identity-num 230;
+      base "fm-type:fm-entity-identity";
+      description
+         "Extending base FM enum defined in Core FM for port-config.";
+   }
+
+   identity port-config-mismatch {
+      aos-base-extn:nickname "pcfgm";
+      aos-base-extn:identity-num 230;
+      base "fm-type:fm-condition-identity";
+      description
+         "The port config mismatch alarms the situation when a received 
+          structured signal doesn't match the port configuration.";
+   }   
+
+   grouping port-config-group {
+      description
+         "Trait port-config is used to expose the combination of ptps associated 
+          with a port (port-mode internally determined by the set of created 
+          ptp/ctps) when this has to be configured in HW and/or shown to the user.";
+
+      leaf port-mode {
+         aos-base-extn:nickname mode;
+         type aos-core-eqty:port-mode-type;
+         config false;
+         description
+            "Internally determined port-mode (ptp combination for a port).";
+      }
+
+   }
+
+}

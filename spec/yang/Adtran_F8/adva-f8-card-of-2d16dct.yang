@@ -1,0 +1,50 @@
+module adva-f8-card-of-2d16dct {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-of-2d16dct";
+    prefix "f8-card-of-2d16dct";
+    aos-base-extn:nickname of2d16dc;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    import aos-core-card-cluster-types { prefix "cclst-type"; }
+    
+    organization      "Adva Optical Networking";
+    description       "AOS model for OF-2D16DCT OpenFabric 1200 Card.";
+
+    identity of-2d16dct {
+        aos-base-extn:nickname "of2d16dc";
+        aos-base-extn:identity-num 77;
+        base "eq-type:card-type-identity";
+        description "OpenFabric 1200 OTN a/d-multiplexer and cross-connect";
+    }
+
+    identity of-2d16dct-sp {
+        aos-base-extn:nickname "of2d16sp";
+        aos-base-extn:identity-num 644;
+        base "eq-type:card-type-identity";
+        description "OpenFabric 1200 SP OTN a/d-multiplexer and cross-connect";
+    }
+
+    identity single-card-cross-connect {
+        aos-base-extn:nickname "singlecc";
+        aos-base-extn:identity-num 8;
+        base "eq-type:card-mode-identity";
+        description "Client mapper and A/D multiplexer card mode.";
+    }
+
+    identity dual-card-cross-connect {
+        aos-base-extn:nickname "dualcc";
+        aos-base-extn:identity-num 9;
+        base "eq-type:card-mode-identity";
+        description "Client mapper and A/D multiplexer card mode.";
+    }
+
+    identity of-dual {
+        aos-base-extn:nickname "ofdual";
+        aos-base-extn:identity-num 1;
+        base "cclst-type:card-cluster-identity";
+        description "Card-cluster type for OF dualcc cluster.";
+    }
+}

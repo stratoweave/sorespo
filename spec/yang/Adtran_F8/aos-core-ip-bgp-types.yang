@@ -1,0 +1,713 @@
+module aos-core-ip-bgp-types {
+
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ip-bgp-types";
+    prefix  "aos-core-ip-bgp-types";
+    aos-base-extn:nickname ipbgpt;
+
+    import ietf-yang-types                   { prefix "yang"; }
+    import ietf-inet-types                   { prefix "inet"; }
+    import ietf-routing-types                { prefix "rt-types"; }
+    // import iana-routing-types                { prefix "it-types"; }
+    // import aos-extensions                    { prefix "aos-extn"; }
+    import aos-base-extensions               { prefix "aos-base-extn"; }
+    import aos-core-ip-types                 { prefix "acor-ipt"; }
+    import aos-core-fm-types                 { prefix "fm-types"; }
+    // import aos-core-security-keychain-types  { prefix "aos-keychain-types"; }
+
+    organization "ADVA Networking Group";
+
+    contact
+        "Web:   <http://www.advaoptical.com>
+
+        Editors:  Asky Lee (alee@advaoptical.com)";
+
+    description
+        "This module contains the YANG definition for BGP.";
+
+    revision 2020-03-25 {
+
+        description "Initial revision.";
+        reference "UML: aos-core-ip-bgp";
+    }
+
+    // fault management identities (defects/alarms/conditions)
+
+    identity fm-neighbor {
+        aos-base-extn:nickname "bgpnbr";
+        aos-base-extn:identity-num 6010;
+        base "fm-types:fm-entity-identity";
+        description "fm entity type for neighbor";
+    }
+
+    identity bgp-link-down {
+      aos-base-extn:nickname "bld";
+      aos-base-extn:identity-num 5142;
+      base "fm-types:fm-condition-identity";
+      description "bgp link down";
+    }
+
+    identity neighbor-high-utilization {
+        aos-base-extn:nickname "nbrhu";
+        aos-base-extn:identity-num 5340;
+        base "fm-types:fm-condition-identity";
+        description "High resource utilization for BGP Neighbor";
+    }
+
+    identity neighbor-overloaded {
+        aos-base-extn:nickname "nbrover";
+        aos-base-extn:identity-num 5341;
+        base "fm-types:fm-condition-identity";
+        description "Critical resource utilization for BGP Neighbor";
+    }
+
+    // Identities
+
+    identity bgp {
+        aos-base-extn:nickname "bgp";
+        aos-base-extn:identity-num  8;
+        base acor-ipt:control-plane-protocol-identity;
+        description "BGP protocol";
+    }
+
+    /** enumeration definition */
+    identity bgp-session-state-identity {
+        aos-base-extn:nickname "bssi";
+    }
+    identity idle {
+        aos-base-extn:nickname "idle";
+        aos-base-extn:identity-num  1;
+        base "bgp-session-state-identity";
+    }
+    identity connect {
+        aos-base-extn:nickname "conn";
+        aos-base-extn:identity-num  2;
+        base "bgp-session-state-identity";
+    }
+    identity active {
+        aos-base-extn:nickname "act";
+        aos-base-extn:identity-num  3;
+        base "bgp-session-state-identity";
+    }
+    identity open-sent {
+        aos-base-extn:nickname "osent";
+        aos-base-extn:identity-num  4;
+        base "bgp-session-state-identity";
+    }
+    identity open-confirm {
+        aos-base-extn:nickname "oconf";
+        aos-base-extn:identity-num  5;
+        base "bgp-session-state-identity";
+    }
+    identity established {
+        aos-base-extn:nickname "esta";
+        aos-base-extn:identity-num  6;
+        base "bgp-session-state-identity";
+    }
+    typedef bgp-session-state-type {
+        aos-base-extn:nickname "bsst";
+        type identityref {
+            base "bgp-session-state-identity";
+        }
+    }
+
+    identity peer-type-identity {
+        aos-base-extn:nickname "pti";
+    }
+    identity ibgp {
+        aos-base-extn:nickname "ibgp";
+        aos-base-extn:identity-num  1;
+        base "peer-type-identity";
+    }
+    identity ebgp {
+        aos-base-extn:nickname "ebgp";
+        aos-base-extn:identity-num  2;
+        base "peer-type-identity";
+    }
+    identity confederation {
+        aos-base-extn:nickname "cfd";
+        aos-base-extn:identity-num  3;
+        base "peer-type-identity";
+    }
+    typedef peer-type {
+        aos-base-extn:nickname "pt";
+        type identityref {
+            base "peer-type-identity";
+        }
+    }
+
+    identity address-family-type-identity {
+        aos-base-extn:nickname "afi";
+    }
+    identity ipv4-unicast {
+        aos-base-extn:nickname "ucipv4";
+        aos-base-extn:identity-num  1;
+        base "address-family-type-identity";
+    }
+    identity ipv6-unicast {
+        aos-base-extn:nickname "ucipv6";
+        aos-base-extn:identity-num  2;
+        base "address-family-type-identity";
+    }
+    identity vpnv4-unicast {
+        aos-base-extn:nickname "ucvpnv4";
+        aos-base-extn:identity-num  3;
+        base "address-family-type-identity";
+    }
+    identity vpnv6-unicast {
+        aos-base-extn:nickname "ucvpnv6";
+        aos-base-extn:identity-num  4;
+        base "address-family-type-identity";
+    }
+    identity l2-evpn {
+        aos-base-extn:nickname "l2evpn";
+        aos-base-extn:identity-num  5;
+        base "address-family-type-identity";
+    }
+    typedef address-family-type {
+        aos-base-extn:nickname "aftype";
+        type identityref {
+            base "address-family-type-identity";
+        }
+    }
+
+    identity bgp-capability-identity {
+        aos-base-extn:nickname "bgpci";
+    }
+    identity mp-bgp {
+        aos-base-extn:nickname "mp";
+        aos-base-extn:identity-num  1;
+        base "bgp-capability-identity";
+    }
+    identity route-refresh {
+        aos-base-extn:nickname "rf";
+        aos-base-extn:identity-num  2;
+        base "bgp-capability-identity";
+    }
+    identity asn32 {
+        aos-base-extn:nickname "asn";
+        aos-base-extn:identity-num  3;
+        base "bgp-capability-identity";
+    }
+    identity graceful-restart {
+        aos-base-extn:nickname "gfr";
+        aos-base-extn:identity-num  4;
+        base "bgp-capability-identity";
+    }
+    identity add-paths {
+        aos-base-extn:nickname "addpath";
+        aos-base-extn:identity-num  5;
+        base "bgp-capability-identity";
+    }
+    identity ipv4-uc {
+        aos-base-extn:nickname "v4uc";
+        aos-base-extn:identity-num  6;
+        base "bgp-capability-identity";
+    }
+    identity ipv6-uc {
+        aos-base-extn:nickname "v6uc";
+        aos-base-extn:identity-num  7;
+        base "bgp-capability-identity";
+    }
+    identity as-set {
+        aos-base-extn:nickname "asset";
+        aos-base-extn:identity-num  8;
+        base "bgp-capability-identity";
+    }
+    identity as-sequence {
+        aos-base-extn:nickname "asseq";
+        aos-base-extn:identity-num  9;
+        base "bgp-capability-identity";
+    }
+    identity as-confed-sequence {
+        aos-base-extn:nickname "asconseq";
+        aos-base-extn:identity-num  10;
+        base "bgp-capability-identity";
+    }
+    identity as-confed-set {
+        aos-base-extn:nickname "asconset";
+        aos-base-extn:identity-num  11;
+        base "bgp-capability-identity";
+    }
+    identity vpnv4-uc {
+        aos-base-extn:nickname "vpnv4uc";
+        aos-base-extn:identity-num  12;
+        base "bgp-capability-identity";
+    }
+    identity vpnv6-uc {
+        aos-base-extn:nickname "vpnv6uc";
+        aos-base-extn:identity-num  13;
+        base "bgp-capability-identity";
+    }
+    identity layer2-evpn {
+        aos-base-extn:nickname "ly2evpn";
+        aos-base-extn:identity-num  14;
+        base "bgp-capability-identity";
+    }
+    
+    typedef bgp-capability-type {
+        aos-base-extn:nickname "bgpct";
+        type identityref {
+            base "bgp-capability-identity";
+        }
+    }
+
+    typedef bgp-community-regexp-type {
+        aos-base-extn:nickname "commregt"; 
+        type string {
+            length "1..64";
+        }
+    }
+
+    typedef ext-community-type {
+        aos-base-extn:nickname "extcommt"; 
+        type union {
+           type rt-types:route-target;
+           type bgp-community-regexp-type;
+        }
+    }
+    
+    typedef evpn-route-type {
+        aos-base-extn:nickname "evpnrtt";
+        type enumeration {
+            enum ethernet-ad-route          { aos-base-extn:nickname "ethrdrt";  value 1; }
+            enum mac-ip-route               { aos-base-extn:nickname "maciprt";  value 2; }
+            enum inclusive-multicast-route  { aos-base-extn:nickname "incmulrt"; value 3; }
+            enum ethernet-segment-route     { aos-base-extn:nickname "ethsegrt"; value 4; }
+        }
+    }
+    
+    typedef esi-type {
+        aos-base-extn:nickname "esityp"; 
+        type yang:hex-string {
+            length "0..29";
+        }
+    }
+
+    typedef origin-type {
+        aos-base-extn:nickname "origint"; 
+        type enumeration {
+            enum igp        { aos-base-extn:nickname "igp"; value 1; }
+            enum egp        { aos-base-extn:nickname "egp"; value 2; }
+            enum incomplete { aos-base-extn:nickname "inc"; value 3; }
+        }
+    }
+
+    grouping neighbor-group-timers-config-group {
+        leaf connect-retry-interval {
+            aos-base-extn:nickname "cri";
+            type uint16 {
+                range "1..65535";
+            }
+            default 120;
+            units "second";
+        }
+        leaf hold-time-configured {
+            aos-base-extn:nickname "htc";
+            type uint16 {
+                range "0 | 3..65535";
+            }
+            default 480;
+            units "second";
+        }
+        leaf keepalive-configured {
+            aos-base-extn:nickname "kac";
+            type uint16 {
+                range "0..21845";
+            }
+            default 80;
+            units "second";
+        }
+        leaf hold-time-negotiated {
+            aos-base-extn:nickname "htn";
+            type uint16 {
+                range "0 | 3..65535";
+            }
+            config false;
+            units "second";
+        }
+        leaf keepalive-negotiated {
+            aos-base-extn:nickname "kan";
+            type uint16 {
+                range "0..21845";
+            }
+            config false;
+            units "second";
+        }
+    }
+    
+    grouping administrative-distance-group {
+        leaf ebgp-admin-distance {
+            aos-base-extn:nickname "ead";
+            type uint8 {
+                range "1..254";
+            }
+            default 20;
+       }
+        leaf ibgp-admin-distance {
+            aos-base-extn:nickname "iad";
+            type uint8 {
+                range "1..254";
+            }
+            default 200;
+       }
+    }
+    
+    grouping bgp-rib-group {
+        leaf index {
+            aos-base-extn:nickname "index";
+            type uint32;
+        }
+        leaf prefix {
+            aos-base-extn:nickname "pre";
+            type inet:ip-prefix;
+        }
+        leaf next-hop {
+            aos-base-extn:nickname "nh";
+            type inet:ip-address;
+        }
+        leaf med {
+            aos-base-extn:nickname "med";
+            type uint16;
+        }
+        leaf-list as-path {
+            aos-base-extn:nickname "ap";
+            type uint32;
+        }
+        leaf local-preference {
+            aos-base-extn:nickname "lp";
+            type uint32;
+        }
+        leaf rd {
+            aos-base-extn:nickname "rd";
+            type rt-types:route-distinguisher;
+        }
+        leaf-list route-target {
+            aos-base-extn:nickname "rttarget";
+            type rt-types:route-target;
+        }
+        leaf vpn-label {
+            aos-base-extn:nickname "vpnlbl";
+            type rt-types:mpls-label;
+            status deprecated;
+        }
+        leaf vpn-label-value {
+            aos-base-extn:nickname "vpnlblv";
+            type uint32;
+        }
+        leaf evpn-type {
+            aos-base-extn:nickname "evpntyp";
+            type evpn-route-type;
+        }
+        leaf evpn-mac {
+            aos-base-extn:nickname "evpnmac";
+            type yang:mac-address;
+        }
+        leaf evpn-ip {
+            aos-base-extn:nickname "evpnip";
+            type inet:ip-address;
+        }
+        leaf esi {
+            aos-base-extn:nickname "esi";
+            type esi-type;
+        }
+        leaf origin {
+            aos-base-extn:nickname "origin";
+            type origin-type;
+        }
+        leaf-list esi-labels {
+            aos-base-extn:nickname "esilbls";
+            type uint32;
+        }
+    }
+
+    grouping next-hop {
+        choice next-hop {
+            default default-case;
+            case self {
+                leaf self {
+                    aos-base-extn:nickname "sf";
+                    type empty;
+                }
+            }
+            case ip-address {
+                leaf ip-address {
+                    aos-base-extn:nickname "ip";
+                    type inet:ip-address;
+                }
+            }
+            case default-case {
+                leaf default-route {
+                    aos-base-extn:nickname "def";
+                    type empty;
+                }
+            }
+        }
+    }
+
+    grouping bgp-group {
+        leaf as {
+            aos-base-extn:nickname "as";
+            type inet:as-number;
+            mandatory true;
+        }
+        leaf identifier {
+            aos-base-extn:nickname "id";
+            type yang:dotted-quad;
+        }
+        leaf route-reflector-cluster-id{
+            aos-base-extn:nickname "rrci";
+            type union {
+               type uint32;
+               type inet:ipv4-address;
+            }
+        }
+        leaf local-preference {
+            aos-base-extn:nickname "lp";
+            type uint32;
+            default 100;
+        }
+    }
+
+    grouping graceful-restart-group {
+        leaf enable {
+            aos-base-extn:nickname "enb";
+            type boolean;
+            default false;
+        }
+        leaf helper-enable {
+            aos-base-extn:nickname "hen";
+            type boolean;
+            default true;
+        }
+        leaf restart-time {
+            aos-base-extn:nickname "rstime";
+            type uint16 {
+                range "1..4095";
+            }
+            default 1800;
+        }
+        leaf stale-routes-time {
+            aos-base-extn:nickname "srtime";
+            type uint32 {
+                range "1..65535";
+            }
+            default 2100;
+        }
+    }
+
+    grouping neighbor-group {
+        leaf enabled {
+            aos-base-extn:nickname "en";
+            type boolean;
+            default true;
+        }
+        leaf remote-address {
+            aos-base-extn:nickname "rmtaddr";
+            type inet:ip-address;
+            mandatory true;
+        }
+        leaf remote-as {
+            aos-base-extn:nickname "rmtas";
+            type inet:as-number;
+            mandatory true;
+        }
+        leaf description {
+            aos-base-extn:nickname "descrp";
+            type string {
+                length "0..256";
+            }
+            default "";
+        }
+        leaf local-preference-enable {
+            aos-base-extn:nickname "lpen";
+            type boolean;
+            default false;
+        }
+        leaf local-preference {
+            aos-base-extn:nickname "lp";
+            type uint32;
+            default 100;
+        }
+        leaf-list local-capabilities {
+            aos-base-extn:nickname "lcap";
+            type bgp-capability-type;
+            config false;
+        }
+        leaf-list peer-capabilities {
+            aos-base-extn:nickname "pcap";
+            type bgp-capability-type;
+            config false;
+        }
+        leaf session-state {
+            aos-base-extn:nickname "ss";
+            type bgp-session-state-type;
+            config false;
+        }
+        leaf since-last-state-change {
+            aos-base-extn:nickname "slstchg";
+            type yang:timestamp;
+            config false;
+        }
+        leaf peer-type {
+            aos-base-extn:nickname "ptype";
+            type peer-type;
+            config false;
+        }
+        leaf peer-identifier {
+            aos-base-extn:nickname "pid";
+            type yang:dotted-quad;
+            config false;
+        }
+    }
+
+    grouping ebgp-group {
+        leaf multihop-enabled {
+            aos-base-extn:nickname "mhpen";
+            type boolean;
+            default false;
+        }
+        leaf multihop-ttl {
+            aos-base-extn:nickname "mhpttl";
+            type uint8 {
+                range "1..255";
+            }
+            default 64;
+        }
+    }
+
+
+    grouping route-reflector-group {
+        leaf route-reflector-client {
+            aos-base-extn:nickname "rrc";
+            type boolean;
+            default false;
+        }
+    }
+
+    grouping peer-graceful-restart-group {
+        leaf peer-restart-time {
+            aos-base-extn:nickname "prstt";
+            type uint16;
+            config false;
+        }
+        leaf peer-restarting {
+            aos-base-extn:nickname "prstp";
+            type boolean;
+            config false;
+        }
+    }
+
+    grouping address-family-group {
+        leaf address-family {
+            aos-base-extn:nickname "af";
+            type address-family-type;
+            mandatory true;
+        }
+    }
+
+    grouping neighbor-address-family-group {
+        leaf address-family {
+            aos-base-extn:nickname "adrfi";
+            type address-family-type;
+            mandatory true;
+        }
+        leaf send-default-route {
+            aos-base-extn:nickname "senddft";
+            type boolean;
+            default false;
+        }
+        leaf allow-own-as {
+            aos-base-extn:nickname "alownas";
+            type uint8{
+                range "0..10";
+            }
+            default 0;
+        }
+    }
+
+    grouping advertise-prefix-group {
+        leaf-list prefix {
+            aos-base-extn:nickname "advpre";
+            type inet:ip-prefix;
+        }
+    }
+
+    grouping redistribute-routes-group {
+        leaf route-type {
+            aos-base-extn:nickname "rtype";
+            type acor-ipt:route-proto-type;
+        }
+    }
+
+    grouping authentication-group {
+        choice authentication {
+        	default none;
+            case tcp-md5 {
+                leaf tcp-md5-key {
+                    aos-base-extn:nickname "tcpmd5ky";
+                    type string{
+	                    length "1..80";
+	                }
+                }
+            }
+            case none {
+                leaf none {
+                    aos-base-extn:nickname "none";
+                    type empty;
+                }
+            }
+        }
+    }
+
+
+    grouping ext-community-set-group {
+        leaf name {
+            aos-base-extn:nickname "commnm"; 
+            type string {length "1..32";}
+        }
+
+        leaf-list member {
+            aos-base-extn:nickname "commmbr";
+            type ext-community-type;
+        }
+    }
+
+    grouping best-path-selection-group {
+        leaf ignore-as-path-length {
+            aos-base-extn:nickname "igasplen";
+            type boolean;
+            default false;
+        }
+    }
+    grouping ecmp-group {
+        leaf max-ibgp-ecmp-paths {
+            aos-base-extn:nickname "maxibgp";
+            type uint8{
+                range "1..8";
+            }
+            default 1;
+        }
+        leaf max-ebgp-ecmp-paths {
+            aos-base-extn:nickname "maxebgp";
+            type uint8{
+                range "1..8";
+            }
+            default 1;
+        }
+    }
+
+    grouping neighbor-maximum-prefix-limit-group {
+        leaf maximum-prefix-limit-enabled {
+            aos-base-extn:nickname "maxpfxen";
+            type boolean;
+            default false;
+        }
+        leaf maximum-prefix-limit {
+            aos-base-extn:nickname "maxpfx";
+            type uint32 {
+                range "1..500000";
+            }
+            default 20000;
+        }
+    }
+}

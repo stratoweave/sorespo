@@ -1,0 +1,49 @@
+module aos-dom-sdh-sonet-pm-data {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-dom-sdh-sonet-pm-data";
+    prefix "adom-sdh-sonet-pm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-facpm-data       { prefix "facpm-data"; }
+    import aos-core-pm-data          { prefix "pm-data"; }
+
+    revision 2019-05-28 {
+        description "Initial draft";
+    }
+
+    /* ME Definition */
+    augment /bulk:bulk-data/me-bulk:managed-element/facpm-data:interface/facpm-data:logical-interface {
+            container regenerator-section-64 {
+               presence "RS-64 Layer PM data"; 
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane being monitored.
+                                       For a non-lane based PRBS test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+            }
+            container multiplex-section-64 {
+               presence "MS-64 Layer PM data"; 
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container regenerator-section-16 {
+               presence "RS-16 Layer PM data"; 
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container regenerator-section-4 {
+               presence "RS-4 Layer PM data"; 
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container regenerator-section-1 {
+               presence "RS-1 Layer PM data"; 
+               uses pm-data:aos-core-pm-data-group;
+            }
+    }
+
+} /* end of aos-dom-sdh-sonet-pm-data module */

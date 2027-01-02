@@ -1,0 +1,454 @@
+module aos-domain-otn-oduckpa {
+ namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn-oduckpa";
+   prefix "adom-oduckpa";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-core-managed-element { prefix "me";}
+   import aos-core-facility-types  { prefix "fac-type";}
+   import aos-core-facility        { prefix "fac";}
+   import aos-core-pm              { prefix "pm";}
+   import aos-core-fm              { prefix "fm";}
+   import aos-domain-otn-oduckpa-types  { prefix "oduckpa-type";}
+   import aos-domain-otn-types  { prefix "otn-type";}
+   import aos-core-state  { prefix "state";}
+   import aos-core-snmp  { prefix "snmp";}
+   import aos-core-connect-guard    { prefix "core-connect-guard";}
+
+   organization      "Adva Optical Networking";
+   description       "AOS generic model for cards using the AC200/AC1200 ASIC.";
+
+   /* augment CTP with OTUc2pa trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otu-c2pa { 
+         presence "OT200 transport layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c2pa extends the 
+                       connection-termination-point.";
+      }
+      container otu-c3pa { 
+         presence "OT300 transport layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c3pa extends the 
+                       connection-termination-point.";
+      }
+
+      container otu-c4pa { 
+         presence "OT400 transport layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c4pa extends the 
+                       connection-termination-point.";
+      }
+      container otu-c5pa { 
+         presence "OT500 transport layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c5pa extends the 
+                       connection-termination-point.";
+      }
+      container otu-c6pa { 
+         presence "OT600 transport layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c6pa extends the 
+                       connection-termination-point.";
+      }
+      container otu-c7pa { 
+         presence "OT700 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c7pa extends the 
+                      connection-termination-point.";
+      }
+      container otu-c8pa { 
+         presence "OT800 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c8pa extends the 
+                      connection-termination-point.";
+      }
+   }/* end of augment logical-interface */
+
+   /* augment FLTP with OTUcnpa trait */
+   augment /me:managed-element/fac:interface/fac:floating-interface {
+      container otu-c2pa { 
+         presence "OT200 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c2pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c3pa { 
+         presence "OT300 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c3pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c4pa { 
+         presence "OT400 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c4pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c5pa { 
+         presence "OT500 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c5pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c6pa { 
+         presence "OT600 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c6pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c7pa { 
+         presence "OT700 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c7pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c8pa { 
+         presence "OT800 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c8pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c9pa { 
+         presence "OT900 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c9pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c10pa { 
+         presence "OT1000 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c10pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c11pa { 
+         presence "OT1100 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c11pa extends the 
+                      floating-termination-point.";
+      }
+      container otu-c12pa { 
+         presence "OT1200 transport unit layer object";
+         uses oduckpa-type:och-transport-unit-ckpa-group; 
+         uses otn-type:trail-trace-common-group;
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         container loopback {
+             presence "Enables Loopback functionality";
+             uses fac-type:loopback-attr-group;
+             uses fm:alarms-and-conditions-group;
+         }
+         description "Trait och-transport-unit-c12pa extends the 
+                      floating-termination-point.";
+      }
+   }/* end of augment floating-interface */
+
+   /* augment CTP with 50G spaced optical lane trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container otl-c1pa { 
+         presence "OT100 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c1pa extends the 
+                       connection-termination-point.";
+      }
+      container otl-c1p5a { 
+         presence "OT150 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c1p5a extends the 
+                       connection-termination-point.";
+      }
+      container otl-c2pa { 
+         presence "OT200 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c2pa extends the 
+                       connection-termination-point.";
+      }
+      container otl-c2p5a { 
+         presence "OT250 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c2p5a extends the 
+                       connection-termination-point.";
+      }
+      container otl-c3pa { 
+         presence "OT300 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c3pa extends the 
+                       connection-termination-point.";
+      }
+      container otl-c3p5a { 
+         presence "OT350 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c3p5a extends the 
+                       connection-termination-point.";
+      }
+      container otl-c4pa { 
+         presence "OT400 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c4pa extends the 
+                       connection-termination-point.";
+      }
+      container otl-c4p5a { 
+         presence "OT450 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c4p5a extends the 
+                       connection-termination-point.";
+      }
+      container otl-c5pa { 
+         presence "OT500 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c5pa extends the 
+                       connection-termination-point.";
+      }
+      container otl-c5p5a { 
+         presence "OT550 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c5p5a extends the 
+                       connection-termination-point.";
+      }
+      container otl-c6pa { 
+         presence "OT600 optical lane object";
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait och-transport-lane-c6pa extends the 
+                       connection-termination-point.";
+      }
+   }/* end of augment ctp */  
+
+   /* augment CTP with OTUcnpa trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container odu-c2pa { 
+         presence "OT200 data adaptation layer";
+         uses core-connect-guard:crypto-service-group;
+         description "Trait och-data-unit-c2pa extends the 
+                       connection-termination-point.";
+      }
+      container odu-c3pa { 
+         presence "OT300 data adaptation layer";
+         uses core-connect-guard:crypto-service-group;
+         description "Trait och-data-unit-c3pa extends the 
+                       connection-termination-point.";
+      }
+      container odu-c4pa { 
+         presence "OT400 data adaptation layer";
+         uses core-connect-guard:crypto-service-group;
+         description "Trait och-data-unit-c4pa extends the 
+                       connection-termination-point.";
+      }
+      container odu-c5pa { 
+         presence "OT500 data adaptation layer";
+         uses core-connect-guard:crypto-service-group;
+         description "Trait och-data-unit-c5pa extends the 
+                       connection-termination-point.";
+      }
+      container odu-c6pa { 
+         presence "OT600 data adaptation layer";
+         uses core-connect-guard:crypto-service-group;
+         description "Trait och-data-unit-c6pa extends the 
+                       connection-termination-point.";
+      }
+   }
+
+} /* end module aos-domain-otn-oduckpa */

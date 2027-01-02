@@ -1,0 +1,22 @@
+module adva-f8-card-oppm-3p {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-oppm-3p";
+   prefix "f8-card-oppm-3p";
+   aos-base-extn:nickname oppm3p;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+    
+   description       "AOS model for OPPM-3P Optical Path Protection Module.";
+
+   identity os-oppm-3p-card {
+      aos-base-extn:nickname "oppm3p";
+      aos-base-extn:identity-num 76;
+      base "eq-type:card-type-identity";
+      description "OS-OPPM-3P Protection Card identity type";
+   }
+}

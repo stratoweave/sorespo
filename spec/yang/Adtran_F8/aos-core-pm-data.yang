@@ -1,0 +1,105 @@
+module aos-core-pm-data {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-pm-data";
+    prefix "acor-pm-data";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-pm-types      { prefix "pm-type"; }
+    import aos-core-profile       { prefix "aos-profile"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       
+      "AOS Performance Monitoring Data Retrieval model via Netconf.
+      
+      This YANG module contains the management data definitions for the
+      performance management of ADVA Network Elements based on ADVA OS.
+      
+      Reference Overview:
+            Based on Netconf PM data retrieval UML";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2019-05-28 {
+        description
+            "Add root node for pm data schema";
+    }
+
+  /* pm-montype-monval-group */
+  grouping pm-montype-monval-group {
+       description
+            "This group contains attributes that are shared between
+            History and Current bins.";
+       leaf suspect-status {
+            type  pm-type:pm-suspect-status-type;
+            config false;
+            description "The suspect status for the collected performance
+                         monitoring data showing the suspect reason when applicable.";
+       }
+       list montype-monval {
+	   uses pm-type:montype-monval-group;
+	   key "mon-type";
+           config false;
+       }
+  }/* end of pm-montype-monval-group */
+
+  /* PM data re-usable hierarchy group */
+  grouping aos-core-pm-data-group {
+     container pm-monitored-entity {
+         presence "PM current and history data.";
+         leaf monitored-entity-type {
+             type pm-type:pm-monitored-entity-type;
+             description
+                   "The type of monitoring point of this monitored entity.";
+        }
+	/* current data */
+        list pm-current-data {
+            key "bin-interval name";
+	    uses pm-type:pm-current-data-group;
+	    uses aos-profile:profile-group;
+            uses pm-montype-monval-group;
+         }
+	/* history data */
+        list pm-history-data {
+            key "bin-interval name bin-index";
+	    uses pm-type:pm-history-data-group;
+	    uses aos-profile:profile-group;
+            uses pm-montype-monval-group;
+         }
+     }
+  }
+
+  /* Distribution PM data re-usable hierarchy group */
+  grouping aos-core-pm-dist-group {
+      container dist-pm-stats-entity {
+         presence "PM current and history distribution PM data.";
+         leaf entity-type {
+             type pm-type:dist-pm-mon-entity-type;
+             description "Distribution PM entity Type";
+         }
+	 list dist-pm-current-data {
+	     key "interval name dist-mon-type";
+	     uses pm-type:dist-pm-current-data-group;
+	     uses pm-type:dist-stats-group;
+             uses aos-profile:profile-group;
+	     list  dist-pm-stats-bin-data {
+	          key lower-bound-value;
+		  uses pm-type:dist-pm-stats-bin-data-group;
+	     }
+	 }
+	 list dist-pm-history-data {
+	     key "interval name dist-mon-type bin-index";
+	     uses pm-type:dist-pm-history-data-group;
+	     uses pm-type:dist-stats-group;
+             uses aos-profile:profile-group;
+	     list  dist-pm-stats-bin-data {
+	          key lower-bound-value;
+		  uses pm-type:dist-pm-stats-bin-data-group;
+	     }
+	 }
+      }
+  }
+
+}/*** end of module aos-core-pm-data ***/ 

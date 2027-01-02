@@ -1,0 +1,22 @@
+module adva-f8-card-fd-64w {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-64w";
+   prefix "f8-card-fd-64w";
+   aos-base-extn:nickname fd64w;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+    
+   description       "AOS model for FD-64W AWG filter card.";
+
+   identity fd-64w-card {
+      aos-base-extn:nickname "fd64w";
+      aos-base-extn:identity-num 63;
+      base "eq-type:card-type-identity";
+      description "AWG filter FD-64W Card identity type";
+   }
+}

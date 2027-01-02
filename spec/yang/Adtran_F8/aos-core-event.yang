@@ -1,0 +1,207 @@
+module aos-core-event {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-event";
+    prefix  "acor-evt";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-common-types       { prefix "aos-core-common"; }
+    import aos-core-event-types        { prefix "evt-type"; }
+    import aos-core-fm                 { prefix "core-fm"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Event model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /** Define containers for embedded groups*/
+    grouping user-info-container-grouping {
+	container user-info {
+	    uses evt-type:user-info-grouping;
+	    uses aos-core-common:remote-host-grouping;
+	}
+    }
+
+    /**TODO remove these definitions to aos-core-auditsync.yang*/
+    /* Field event-info contains a complete representation of the entity 
+       that was discovered. */
+    /* Field event-info contains minimal identity information of the entity 
+       that was created: self-uri, cim-type-uri, ct. */
+    /* Field event-info is empty. */
+    /* RAG - Move this to the discovery model - this file should only contain 
+       the generic notifications */
+    notification entity-discovery-notif {
+        uses evt-type:common-event-grouping;
+	uses user-info-container-grouping;
+    }
+    // Notifications
+    notification alarm-notif {
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "Reference to FM Entity.";
+        }
+        uses evt-type:common-event-grouping;
+	uses core-fm:alarm-container-grouping;
+    }
+
+    /* Field event-info contains a complete representation of the entity 
+        that was created. */
+    /* Field event-info contains minimal identity information of the entity 
+        that was created: self-uri, cim-type-uri, ct. */
+    notification entity-creation-notif {
+        
+        description "This event is emitted when an entity is created on a
+            given system.
+
+            The target identifies the parent entity which has been
+            created and list child-entity contains the list of children URIs
+	    created as side effect of parent entity creation.
+
+            The field event-info contains a complete JSON
+            representation of the entity that was created.
+            This includes any fields which were defaulted and
+            includes inherent fields self-uri, cim-type-uri
+            and change-tag.";
+		
+	leaf-list child-entity {
+	    type instance-identifier;
+	    description "List of children URIs created as side-effects of 
+	        parent entity creation.";
+	}
+		
+        uses evt-type:common-event-grouping;
+	uses user-info-container-grouping;
+	
+        /* event-specific information */
+        leaf sub-entity-polling {
+            type boolean;
+            default false;
+            description "If present and set to true, this leaf indicates that
+                        a significant number of child entities were created
+                        by side-effect and a client should consider polling
+                        the subtree below this entity in order to synchronize
+                        the subtree.";
+        }
+    }
+
+    /* Field event-info contains a JSON patch document describing changed 
+       fields of the entity. */
+    /* Field event-info contains minimal identity information of the entity 
+       that was deleted: self-uri, cim-type-uri, ct. */
+    notification entity-deletion-notif {
+
+        description "This event is emitted when an entity is deleted on a
+            given system.
+
+            The target identifies the entity which was deleted.
+
+            The field event-info is not used.";
+			
+        uses evt-type:common-event-grouping;
+	uses user-info-container-grouping;
+		
+	/* event-specific information */
+	leaf sub-entity-deletion {
+            type boolean;
+            default false;
+            description "If present and set to true, this leaf indicates that
+                        the entire subtree of entities which existed below
+                        this entity (if any) were deleted by side-effect.";
+        }
+    }
+
+    /* Field event-info contains a JSON patch document with values of 
+       changed fields of the entity. */
+    /* Field event-info contains a JSON object with two JSON patch 
+       documents, old and new. */
+	   
+    notification entity-configuration-change-notif {
+        description "This event is emitted when an entity is created on a
+                     given system.
+
+                     The target identifies the new entity which has been
+                     changed and list child-entity, children URIs
+	             created or updated as side effect of parent entity creation.
+				 
+		The field event-info should contain the
+                     prior-change-tag {revision field} of the entity
+                     version being changed, the updated change-tag
+                     {modified-at, revision fields} of the entity after
+                     the change as well as a JSON patch document (ie. array)
+                     (in a wrapper attribute patch) indicating the
+                     set of changes that were made to transform the
+                     previous version of the entity to the version that
+                     this notification signifies.
+
+                     Nickname of previous-change-tag is pct.
+                     Nickname of change-tag is ct.
+                     Nickname of patch is pch.";
+
+	leaf-list child-entity {
+	    type instance-identifier;
+	    description "List of children URIs updated or created as side-effects of 
+	        parent entity update.";
+	}
+
+        uses evt-type:common-event-grouping;
+        uses user-info-container-grouping;
+		
+        /* event-specific information */
+        leaf sub-entity-polling {
+            type boolean;
+            default false;
+            description "If present and set to true, this leaf indicates that
+                        a significant number of child entities were created,
+                        deleted or modified by side-effect and a client
+                        should consider polling the subtree below this
+                        entity in order to synchronize the subtree.";
+        }
+    }
+	
+    notification entity-state-change-notif {
+        
+        description "This event is emitted when an entity state undergoes a
+                     change on a given system.
+
+                     The target identifies the entity whose state has 
+                     changed.
+
+                     If the entity supports a change-tag, then the field
+                     event-info should contain the prior-change-tag
+                     {revision} of the entity version being changed, the
+                     updated change-tag {modified-at, revision} of the
+                     entity after the change as well as a JSON patch
+                     array (in wrapper attribute patch) indicating the
+                     set of state changes that were made to transform the
+                     previous version of the entity to the version that
+                     this notification signifies.
+
+                     Nickname of previous-change-tag is pct.
+                     Nickname of change-tag is ct.
+                     Nickname of patch is pch.";
+					 
+        uses evt-type:common-event-grouping;
+		
+    }
+     
+    notification file-transfer-notif {
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "XPATH of entity.";
+        }
+	leaf status {
+            type aos-core-common:common-action-status-type;
+            description "notification includes file transfer status.";
+        }
+	leaf file-name {
+            type string;
+            description "File name.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+} /*** module aos-core-event ***/ 

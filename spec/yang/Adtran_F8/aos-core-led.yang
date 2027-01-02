@@ -1,0 +1,70 @@
+module aos-core-led {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-led";
+   prefix "acor-led";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-core-managed-element   {prefix "me";    }
+   import aos-core-facility   {prefix "fac";      }
+   
+   organization      "Adva Optical Networking";
+   description       "AOS Generic front panel LED model.";
+
+   revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+   }
+
+   typedef led-switch-type {
+      type enumeration {
+         enum led-off { value 1;}
+         enum led-on  { value 2;}
+      }
+      description "LED control.";
+   }
+
+   /* augment physical-interface with led-control */ 
+   augment /me:managed-element/fac:interface/fac:physical-interface {
+       container led-control { 
+          presence "Means to control LED on a port";
+          description "Actions to control LED associated w/ physical port.";
+	  action led {
+            description "Switch LED on/off.";
+            input {
+              leaf switch {
+                  type led-switch-type;
+                  description
+                    "Turn LED associated to entity on or off.
+                     Characteristics of on (color, blink state) depend on 
+                     map-led-class-type of LED:
+                     - led-port-classification: green blinking";
+              }
+	    }
+	  }
+       }
+   }
+
+   /* Action definition */
+   rpc led {
+      status deprecated;
+      description "Switch LED on/off.";
+      input {
+          /* XPATH of shelf instance */
+         leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Instance of led-control container on a physical-interface.";
+         }
+         leaf switch {
+            type led-switch-type;
+            description
+               "Turn LED associated to entity on or off.
+                Characteristics of on (color, blink state) depend on 
+                map-led-class-type of LED:
+                - led-port-classification: green blinking
+                - other classes t.b.d";
+         }
+      }
+   }
+
+} /* end module aos-core-led */

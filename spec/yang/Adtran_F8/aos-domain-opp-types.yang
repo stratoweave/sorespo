@@ -1,0 +1,288 @@
+module aos-domain-opp-types {
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-opp-types";
+   prefix  "dom-oppt";
+   aos-base-extn:nickname oppt;
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions     { prefix "aos-base-extn"; }
+   import aos-core-facility-types { prefix "fac-types"; }
+   import aos-core-fm-types       { prefix "fm-types"; }
+   import aos-core-pm-types       { prefix "pm-types"; }
+    
+   organization      "Adva Optical Networking";
+   description       "AOS Domain OTN Optical Path Protection Model Types";
+
+   typedef oaid-type {
+      aos-base-extn:nickname "oaidt";
+      type binary {
+         length 7;
+      }
+      description
+         "Type to store an OPPM AID which consits of
+          6 octets holding the MAC of OPPM card and
+          1 octet with index of the OPPM function on the module.
+          All 0's when no OPPM AID is present.";
+   }
+
+   typedef pilot-attenuation-type {
+      aos-base-extn:nickname "plattnt";
+      type enumeration {
+         enum low { aos-base-extn:nickname "low"; value 1;}
+         enum mid-low { aos-base-extn:nickname "midlow"; value 2;}
+         enum mid-high { aos-base-extn:nickname "midhigh"; value 3;}
+         enum high { aos-base-extn:nickname "high"; value 4;}
+      }
+      description "Level of attenuation to be applied on the pilot signal.";
+   }
+
+   /* Defining optical-path-protection-group-group */
+   grouping optical-path-protection-group-group {
+      leaf oppm-aid {
+         aos-base-extn:nickname "oaid";
+         type oaid-type;
+         config false;
+         description
+            "The OPPM AID that identifies the OPPM function.";
+      }
+      leaf local-mon-enable {
+         aos-base-extn:nickname "lmonen";
+         type boolean;
+         default true;
+         description
+            "Configures if the local traffic monitor is used
+             as a protection trigger.";
+      }
+      leaf pilot-mon-enable {
+         aos-base-extn:nickname "pmonen";
+         type boolean;
+         default false;
+         description
+            "Configures if the pilot signal monitors are used
+             as a protection trigger.";
+      }
+      leaf pilot-add-attenuation {
+         aos-base-extn:nickname "plaattn";
+         type pilot-attenuation-type;
+         default mid-high;
+         description
+            "Configures Level of attenuation to be applied on the pilot signal
+             add path. Unsupport on variants that don't support attenuation
+             configuration on this path.";
+      }
+   }
+
+   grouping active-pilot-add-fail-group {
+      leaf active-pilot-add-port {
+         aos-base-extn:nickname "aplaport";
+         type string;
+         description
+            "Name (last dnm portion) of failed active pilot port:
+             e.g. 'p-fe' or 'p-fw'.";
+      }
+   }
+
+   /* Defining pilot signal related groups */
+   grouping protection-domain-signal-group {
+      leaf oppm-aid-terminated {
+         aos-base-extn:nickname "oaidterm";
+         type oaid-type;
+         description
+            "The ID of the NE-local OPPM function (OAID) that is
+             using the PDS. The attribute returns all-0s value if no
+             OPPM function is using the PDS.";
+      }
+      leaf oppm-aid-received {
+         aos-base-extn:nickname "rxoaid";
+         type oaid-type;
+         config false;
+         description
+            "The ID of the OPPM function (OAID) that is received on the PDS.";
+      }
+      leaf oppm-aid-transmitted {
+         aos-base-extn:nickname "txoaid";
+         type oaid-type;
+         config false;
+         description
+            "The ID of the OPPM function (OAID) that is transmitted on the PDS.";
+      }
+   }
+
+   /* Defining pilot signal related groups */
+   grouping pds-usage-group {
+      leaf pds-id {
+         aos-base-extn:nickname "pdsid";
+         type uint16;
+         description
+            "The ID of the PDS, e.g. a number between 1 and 128.";
+      }
+      leaf oppm-aid-received {
+         aos-base-extn:nickname "rxoaid";
+         type oaid-type;
+         description
+            "The ID of the OPPM function (OAID) that is received on the PDS.";
+      }
+      leaf oppm-aid-transmitted {
+         aos-base-extn:nickname "txoaid";
+         type oaid-type;
+         description
+            "The ID of the OPPM function (OAID) that is transmitted on the PDS.";
+      }
+      leaf terminated {
+         aos-base-extn:nickname "term";
+         type boolean;
+         description
+            "True if PDS is terminated, i.e. assigned as working-pds or
+             protection-pds to an oppg in this ME.
+             Non-terminated PDS'es are passed-through between east
+             and west pilot signals.";
+      }
+   }
+
+   /* fac-type:layer-identity extensible identity */
+   identity opp-pilot-signal {
+      aos-base-extn:nickname "opppls";
+      aos-base-extn:identity-num 651;
+      base "fac-types:layer-identity";
+   }
+   identity protection-domain-signal {
+      aos-base-extn:nickname "pds";
+      aos-base-extn:identity-num 652;
+      base "fac-types:layer-identity";
+   }
+
+   /* fm-types:fm-entity-identity and fm-condition-identity identities */
+   identity fm-optical-path-protection-group  {
+      aos-base-extn:nickname "oppg";
+      aos-base-extn:identity-num 913;
+      base "fm-types:fm-entity-identity";
+      description "FM entity for opp-group";
+   }
+   identity fm-opp-pilot-signal  {
+      aos-base-extn:nickname "opppls";
+      aos-base-extn:identity-num 912;
+      base "fm-types:fm-entity-identity";
+      description "FM entity for opp-pilot-signal";
+   }
+   identity fm-protection-domain-signal  {
+      aos-base-extn:nickname "pds";
+      aos-base-extn:identity-num 915;
+      base "fm-types:fm-entity-identity";
+      description "FM entity for protection-domain-signal";
+   }
+
+   identity sf-working-pds {
+      aos-base-extn:nickname "sfpdswk";
+      aos-base-extn:identity-num 5169;
+      base "fm-types:fm-condition-identity";
+      description
+         "Signal fail of the working protection-domain-signal.";
+   }
+   identity sf-protection-pds {
+      aos-base-extn:nickname "sfpdspt";
+      aos-base-extn:identity-num 5170;
+      base "fm-types:fm-condition-identity";
+      description
+         "Signal fail of the protection protection-domain-signal.";
+   }
+   identity sd-working-pds {
+      aos-base-extn:nickname "sdpdswk";
+      aos-base-extn:identity-num 5171;
+      base "fm-types:fm-condition-identity";
+      description
+         "Signal degrade of the working protection-domain-signal.";
+   }
+   identity sd-protection-pds {
+      aos-base-extn:nickname "sdpdspt";
+      aos-base-extn:identity-num 5172;
+      base "fm-types:fm-condition-identity";
+      description
+         "Signal degrade of the protection protection-domain-signal.";
+   }
+   identity oppm-aid-mismatch {
+      aos-base-extn:nickname "oaidm";
+      aos-base-extn:identity-num 5173;
+      base "fm-types:fm-condition-identity";
+      description
+         "Inconsistent OAIDs received on east and west
+          protection-domain-signals.";
+   }
+   identity pilot-peer-comm-fail {
+      aos-base-extn:nickname "plcommf";
+      aos-base-extn:identity-num 5174;
+      base "fm-types:fm-condition-identity";
+      description
+         "Communication failed to peer module holding used pilot signal.";
+   }
+   identity acp-peer-comm-fail {
+      aos-base-extn:nickname "acpcommf";
+      aos-base-extn:identity-num 5194;
+      base "fm-types:fm-condition-identity";
+      description
+         "Communication failed to peer module serving as aps channel partner.";
+   }
+   identity epte-1-peer-comm-fail {
+      aos-base-extn:nickname "e1commf";
+      aos-base-extn:identity-num 5251;
+      base "fm-types:fm-condition-identity";
+      description
+         "Communication failed to EPTE-opp no. 1 peer module.";
+   }
+   identity epte-2-peer-comm-fail {
+      aos-base-extn:nickname "e2commf";
+      aos-base-extn:identity-num 5252;
+      base "fm-types:fm-condition-identity";
+      description
+         "Communication failed to EPTE-opp no. 2 peer module.";
+   }
+   identity epte-3-peer-comm-fail {
+      aos-base-extn:nickname "e3commf";
+      aos-base-extn:identity-num 5253;
+      base "fm-types:fm-condition-identity";
+      description
+         "Communication failed to EPTE-opp no. 3 peer module.";
+   }
+   identity epte-4-peer-comm-fail {
+      aos-base-extn:nickname "e4commf";
+      aos-base-extn:identity-num 5254;
+      base "fm-types:fm-condition-identity";
+      description
+         "Communication failed to EPTE-opp no. 4 peer module.";
+   }
+   identity epte-east-peer-comm-fail {
+      aos-base-extn:nickname "eecommf";
+      aos-base-extn:identity-num 5255;
+      base "fm-types:fm-condition-identity";
+      description
+         "Communication failed to EPTE-CPPP east peer module.";
+   }
+   identity epte-west-peer-comm-fail {
+      aos-base-extn:nickname "ewcommf";
+      aos-base-extn:identity-num 5256;
+      base "fm-types:fm-condition-identity";
+      description
+         "Communication failed to EPTE-CPPP west peer module.";
+   }
+   identity pilot-rx-suspended {
+      aos-base-extn:nickname "prxsusp";
+      aos-base-extn:identity-num 5321;
+      base "fm-types:fm-condition-identity";
+      description
+         "Far-end pilot interrupted operation, pilot working with frozen information.";
+   }
+   identity pilot-add-loss {
+      aos-base-extn:nickname "pladdlos";
+      aos-base-extn:identity-num 5324;
+      base "fm-types:fm-condition-identity";
+      description
+         "No pilot signal detected in the add path (only for OPPM variants like -FW
+          for which there's a monitoring of the pilot add path).";
+   }
+
+   /* pm-types:pm-monitored-entity-type extensible identity */
+   identity pm-opp-pilot-signal  {
+      aos-base-extn:nickname "opppls";
+      aos-base-extn:identity-num 651;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "PM entity for opp-pilot-signal";
+   }
+}

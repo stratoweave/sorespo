@@ -1,0 +1,22 @@
+module adva-f8-card-sp-1x2 {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-sp-1x2";
+   prefix "f8-card-sp1x2";
+   aos-base-extn:nickname sp1x2;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+    
+   description       "AOS model for SP-1X2 passive card.";
+
+   identity sp-1x2-card {
+      aos-base-extn:nickname "sp1x2";
+      aos-base-extn:identity-num 579;
+      base "eq-type:card-type-identity";
+      description "SP-1X2 Splitter Card identity type";
+   }
+}

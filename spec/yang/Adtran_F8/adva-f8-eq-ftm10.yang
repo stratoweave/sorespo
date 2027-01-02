@@ -1,0 +1,21 @@
+module adva-f8-eq-ftm10 {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-eq-ftm10";
+   prefix "f8-eq-ftm10";
+   aos-base-extn:nickname eqftm10;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+   description       "AOS model for fan FTM-10 card.";
+
+   identity ftm-10-card {
+      aos-base-extn:nickname "ftm10";
+      aos-base-extn:identity-num 632;
+      base "eq-type:card-type-identity";
+      description "FTM-10 card identity type used in SH1 shelves";
+   }
+}

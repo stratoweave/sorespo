@@ -3,6 +3,8 @@ import yang.gdata as gdata
 import stratoweave.device as swdev
 import stratoweave.ttt as ttt
 from stratoweave.exception import UnsupportedDevice
+from yang.identityref import Identityref
+
 
 from rtrsecrets.junos import *
 from rtrsecrets.cisco import cisco_type7_encrypt
@@ -14,6 +16,7 @@ import sorespo.layers.base_2 as base
 import sorespo.layers.y_2 as y_2
 
 from sorespo.layers.y_2 import stratoweave_rfs__rfs__backbone_interface_entry
+#from sorespo.layers.y_2 import stratoweave_rfs__rfs__terminal_entry
 
 import sorespo.devices.CiscoIosXr_25_3_1 as xr25
 import sorespo.devices.CiscoIosXr_25_3_1_oper as xr25_oper
@@ -26,11 +29,216 @@ from sorespo.devices.NokiaSRLinux_25_3_2_oper import root as srl25_oper_root
 import sorespo.devices.ArcOS_8_2_1 as arcos8
 import sorespo.devices.ArcOS_8_2_1_oper as arcos8_oper
 from sorespo.devices.ArcOS_8_2_1_oper import root as arcos8_oper_root
+import sorespo.devices.Adtran_F8 as af8
 
 CRPD = True
 
 _SRL_AES1_SALT = b"\x01\x00sorespo!\x6f"
 _ARCOS_LAB_PASSWORD = "$6$OxKlHRd5r/wCpeBE$izoSbxJWOJFrky3R5v/Ool3cG9pBC7pjfp3.o1NG8.ZlPuX28j0lpw0V/zfWGa1PhRfuG2vIxrkS/5n/tr8EF."
+
+def fact_ref(name: str) -> Identityref:
+    """Identityref helper for the aos-core-facility-types module."""
+    return Identityref(name, ns='http://www.advaoptical.com/aos/netconf/aos-core-facility-types',
+                        mod='aos-core-facility-types', pfx='acor-factt')
+
+
+def stt_ref(name: str) -> Identityref:
+    """Identityref helper for the aos-core-state-types module."""
+    return Identityref(name, ns='http://www.advaoptical.com/aos/netconf/aos-core-state-types',
+                        mod='aos-core-state-types', pfx='acor-stt')
+
+
+def admin_state_ref(admin_state: str) -> Identityref:
+    return stt_ref('is') if admin_state == 'enabled' else stt_ref('oos')
+
+
+def slot_index_from_client_port(client_port: str) -> u64:
+    """Derive a stable spslg index from the client port suffix, e.g.
+    'c10' -> 10. If your numbering scheme differs (e.g. index is not
+    tied to the port number), replace this with an explicit
+    `spslg-index` leaf on the optical-channel RFS list instead."""
+    digits = client_port.lstrip("c")
+    return u64(int(digits))
+    
+def me_ref(name: str) -> Identityref:
+    """Identityref helper to trigger xmlns:acor-me namespace registration."""
+    return Identityref(
+        name,
+        ns='http://www.advaoptical.com/aos/netconf/aos-core-managed-element',
+        mod='aos-core-managed-element',
+        pfx='acor-me'
+    )
+
+def fac_ref(name: str) -> Identityref:
+    """Identityref helper to trigger xmlns:acor-fac namespace registration."""
+    return Identityref(
+        name,
+        ns='http://www.advaoptical.com/aos/netconf/aos-core-facility',
+        mod='aos-core-facility',
+        pfx='acor-fac'
+    )
+
+
+class OpticalBaseConfig(base.OpticalBaseConfig):
+    def transform(self, i, di: stratoweave.ttt.DeviceInfo) -> yang.adata.MNode:
+        print("RFS /rfs{{{di.name}}}/optical-base-config transform running {i.role}", err=True)
+
+        if "adva-f8-shelf" in di.modules:
+            print("RFS /rfs{{{di.name}}}/optical-base-config transform for Adtran F8", err=True)
+            
+            dev = af8.root()
+            managed_element_element = dev.managed_element.create('1')
+
+            # Fixed chassis inventory. If this varies per terminal type/model,
+            # source it from i.type / i.role instead of hardcoding here.
+            for card_name in ['1/1', '1/2', '1/alien', '1/cem', '1/ecm-1', '1/fan-1', '1/fan-2', '1/psm-1', '1/psm-2']:
+                managed_element_element.card.create(card_name)
+
+            def make_client_oms(if_name: str):
+                interface_element = managed_element_element.interface.create(if_name)
+                oms_ifname = f'{if_name}/oms'
+                oms_element = managed_element_element.interface.create(oms_ifname)
+                logical_interface = oms_element.create_logical_interface(
+                    entity_name='oms',
+                    direction=fact_ref('direction-bidirectional'),
+                )
+                logical_interface.create_state(admin_state=stt_ref('is'))
+
+            # Base client/network facilities that exist independent of any
+            # provisioned channel (card 1/1 fixed ports + otdr).
+            managed_element_element.interface.create('1/1/c')
+            make_client_oms('1/1/c')
+            managed_element_element.interface.create('1/1/n')
+            managed_element_element.interface.create('1/1/otdr-1')
+
+            # Card 1/2 client ports c1..c12 exist physically regardless of
+            # whether a channel has been provisioned on them yet.
+            for n in range(1, 13):
+                make_client_oms(f'1/2/c{n}')
+            make_client_oms('1/2/n')
+
+            # CEM/ECM management/expansion ports.
+            for m in ['1/cem/m1', '1/cem/m2', '1/cem/m3']:
+                interface_element = managed_element_element.interface.create(m)
+                eth_ifname = f'{m}/eth'
+                eth_element = managed_element_element.interface.create(eth_ifname)
+                logical_interface = eth_element.create_logical_interface(
+                    entity_name='eth',
+                    direction=fact_ref('direction-bidirectional'),
+                )
+                logical_interface.create_state(admin_state=stt_ref('is'))
+
+            for p in ['1/ecm-1/m', '1/ecm-1/s1', '1/ecm-1/s2']:
+                interface_element = managed_element_element.interface.create(p)
+                eth_ifname = f'{p}/eth'
+                eth_element = managed_element_element.interface.create(eth_ifname)
+                logical_interface = eth_element.create_logical_interface(
+                    entity_name='eth',
+                    direction=fact_ref('direction-bidirectional'),
+                )
+                logical_interface.create_state(admin_state=stt_ref('is'))
+
+            managed_element_element.interface.create('1/ecm-1/serial')
+            serial_element = managed_element_element.interface.create('1/ecm-1/serial/rs232')
+            serial_element.create_logical_interface(
+                entity_name='rs232',
+                direction=fact_ref('direction-bidirectional'),
+            )
+
+            return dev
+
+        raise UnsupportedDevice()
+
+
+class OpticalChannel(base.OpticalChannel):
+    def transform(self, i, di):
+        print("RFS /rfs{{{di.name}}}/optical-channel transform running Card:{i.card} Client:{i.client_port} Center Frequency:{i.center_frequency} Width:{i.width}", err=True)
+
+        if "adva-f8-shelf" in di.modules:
+            print("RFS /rfs{{{di.name}}}/optical-channel transform for Adtran F8", err=True)
+            
+            dev = af8.root()
+            managed_element_element = dev.managed_element.create('1')
+
+            network_leaf = f'{i.card}/n'
+            client_leaf = f'{i.card}/{i.client_port}'
+            spslg_index = slot_index_from_client_port(i.client_port)
+            spslg_name = f'spslg-{spslg_index}'
+            
+            # If disconnected or disabled, set admin-state to OOS to allow teardown
+            effective_admin_state = 'enabled' if i.admin_state == 'enabled' else 'disabled'
+            admin_state = admin_state_ref(effective_admin_state)
+
+            def make_spslg(leaf_port: str) -> str:
+                spslg_ifname = f'{leaf_port}/oms/{spslg_name}'
+                interface_element = managed_element_element.interface.create(spslg_ifname)
+                logical_interface = interface_element.create_logical_interface(
+                    entity_name=spslg_name,
+                    direction=fact_ref('direction-bidirectional'),
+                )
+                logical_interface.create_state(admin_state=admin_state)
+                #allocation is misssing.
+                spsl_element = logical_interface.spectrum_slot_group.spsl.create(u64(i.id))
+                spsl_element.slot_center_frequency = i.center_frequency
+                spsl_element.slot_width = i.width
+
+                return spslg_ifname
+
+            def make_otsia(spslg_ifname: str, node_in_path: int):
+                otsia_ifname = f'{spslg_ifname}/otsia'
+                interface_element = managed_element_element.interface.create(otsia_ifname)
+                
+                # FIX BUG 1: Explicitly pass direction to prevent 'Absent' diff generation
+                logical_interface = interface_element.create_logical_interface(
+                    entity_name='otsia',
+                    direction=fact_ref('direction-bidirectional')
+                )
+                logical_interface.create_state(admin_state=admin_state)
+
+                otsia = logical_interface.create_otsia()
+                otsi_element = otsia.otsi.create(u64(i.id))
+                otsi_element.center_frequency = i.center_frequency
+                otsi_element.opt_bw = i.width
+
+                otsia_carrier = otsia.create_otsia_carrier()
+                otsia_carrier.node_in_path = u64(node_in_path)
+
+                otsia.sched_entity.enable = (effective_admin_state == 'enabled')
+
+            # ---- Network side ----
+            network_spslg = make_spslg(network_leaf)
+            make_otsia(network_spslg, node_in_path=2)
+
+            # ---- Client side ----
+            client_spslg = make_spslg(client_leaf)
+            make_otsia(client_spslg, node_in_path=2)
+
+            # ---- Subnetwork & SNC ----
+            card_element = managed_element_element.card.create(i.card)
+            subnetwork = card_element.subnetwork.create('media')
+
+            if i.connected:
+                snc = subnetwork.snc.create(spslg_name)
+
+                # Assign identityref leaves to force namespace emission in XML
+                # (Replace 'type' below with the actual identityref leaf name in your schema)
+                # interface_element.type = fac_ref(...) 
+                # managed_element_element.type = me_ref(...)
+
+                #snc.type = me_ref('snc-type-identity')
+
+                #snc.aend_tp_list = [
+                #   f"/acor-me:managed-element[acor-me:entity-name='1']/acor-fac:interface[acor-fac:name='{client_spslg}']"
+                #]
+                #snc.zend_tp_list = [
+                #   f"/acor-me:managed-element[acor-me:entity-name='1']/acor-fac:interface[acor-fac:name='{network_spslg}']"
+                #]
+
+            return dev
+
+        raise UnsupportedDevice()
+
+
 
 def prefix_length_to_netmask(prefix_length):
     binary_netmask = ("1" * prefix_length).ljust(32, "0")

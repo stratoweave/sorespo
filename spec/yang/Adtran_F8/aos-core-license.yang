@@ -1,0 +1,179 @@
+module aos-core-license {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-license";
+    prefix  "acor-license";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-license-types    { prefix "lm-types"; }
+    import aos-core-fm               { prefix "fm"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-connectivity-check-types { prefix "ccheck-types"; }
+    import aos-core-file-storage-types   { prefix "fstor-types"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core License Management System (LMS) Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /*** managed-element contains lm-system ***/
+    augment /me:managed-element {
+        container lm-system {
+            uses lm-types:lm-system-group;
+	        action copy-license-file {
+                input {
+                    leaf filename {
+                        type aos-core-common:remote-file-path;
+                        description "Path to a license file on remote server";
+                    }
+                    container lm-info {
+                        uses aos-core-common:file-transfer-params;
+                    }
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+	        }
+            action install-license {
+	            description "Install license bin file.";
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            
+            action relinquish-license {
+	            description "relinquish license and xfer license file as confirmation";
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+
+            action return-license-to {
+                input {
+                    leaf remote-filename {
+                        type aos-core-common:file-name-type;
+                        description "Path to a remote file";
+                    }
+                    container return-lm-info {
+                        uses aos-core-common:file-transfer-params;
+                    }
+                }
+                output {
+                    uses aos-core-common:async-action-result-group;
+                }
+            }
+            list license {
+                key "name";
+                uses lm-types:license-group;
+                uses fm:alarms-and-conditions-group;
+                list license-usage {
+                    key "expires";
+                    config false;
+                    uses lm-types:license-usage-group;
+                    uses fm:alarms-and-conditions-group;
+                }
+            }
+            container connectivity-test {
+                uses ccheck-types:connectivity-check-group; // ping method and port
+                uses ccheck-types:connectivity-test-group;  // addresses, timeout, repeats
+                action ping {
+                    output {
+                        uses ccheck-types:ping-result-group;
+                        uses aos-core-common:async-action-result-group;
+                    }
+                }
+            }
+            container file-storage {
+                uses fstor-types:file-storage-group;
+                config false;
+                list file-info {
+                    uses fstor-types:file-info-group;
+                    key id;
+                }
+                action remove {
+                    input {
+                        leaf name {
+                            type aos-core-common:file-name-type;
+                        }
+                    }
+                }
+                action prune {}
+            }
+        }
+    }/* end of augment */
+
+    /* ACTIONS */
+    /* single file contains all licenses. If new license needs to be added, 
+       new file with additional item needs to downloaded.
+    */
+    rpc copy-license-file {
+        status deprecated;
+        input {
+	    leaf target-entity {
+            type instance-identifier; 
+                mandatory true;
+            }
+            leaf filename {
+                type string; 
+            }
+            container lm-info {
+                uses aos-core-common:file-transfer-params;
+            }
+        }/* end of input */
+        output {
+           uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc copy-license-file  */
+
+    /* all licenses included in the file are stored in secured store in NE 
+       and license MOs for each item in the files are created 
+    */
+    rpc install-license {
+        status deprecated;
+        input {
+	        leaf target-entity {
+		        type instance-identifier; 
+	            mandatory true;
+            }
+        }
+        output {
+           uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc install-license  */
+
+    /* actions to relinquish license and xfer license file as confirmation */
+    rpc relinquish-license {
+        status deprecated;
+        input {
+	    leaf target-entity {
+            type instance-identifier; 
+                mandatory true;
+            }
+        }
+        output {
+           uses aos-core-common:async-action-result-group;
+        }
+    }
+
+    rpc return-license-to {
+        status deprecated;
+        input {
+	    leaf target-entity {
+            type instance-identifier; 
+                mandatory true;
+            }
+            leaf remote-filename {
+                type string; 
+            }
+            container return-lm-info {
+                uses aos-core-common:file-transfer-params;
+            }
+        }/* end of input */
+        output {
+           uses aos-core-common:async-action-result-group;
+        }
+    }
+}/*** module aos-core-license ***/ 

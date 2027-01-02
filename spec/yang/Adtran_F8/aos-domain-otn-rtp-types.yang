@@ -1,0 +1,86 @@
+module aos-domain-otn-rtp-types {
+   
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn-rtp-types";
+   prefix "adom-rtpt";
+   aos-base-extn:nickname rtpt;
+   
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-base-extensions      { prefix "aos-base-extn"; }
+   import ietf-inet-types          { prefix "inet";          }
+   
+   organization      "Adva Optical Networking";
+   
+   description       "Domain OTN remote termination model version 2.";
+
+   revision 2017-12-04 {
+      description
+         "First edition of the RTPv2 model";
+   }
+
+   
+   /* 
+      Non extensible enumeration defined by Agile document DIX-2033xx-12 
+      section:"LLDP subtype registry type 127 Organizationally Specific TLVs"
+	  see sub-type 1
+   */
+   typedef node-role-type {
+      aos-base-extn:nickname "noderole";
+      type enumeration {
+         enum node-role-none  { aos-base-extn:nickname "nrnone";   value 0;}
+		    /*  No defined node role */ 
+         enum node-role-oms-tt { aos-base-extn:nickname "nromstt"; value 1;}
+            /*  OMS trail termination role. */
+         enum node-role-ots-tt { aos-base-extn:nickname "nrotstt"; value 2;}
+            /*  OTS trail termination role and not part of an ILA. */
+         enum node-role-ila    { aos-base-extn:nickname "nrila";   value 3;}
+		    /*  OTS_TT part of an Integrated Line Amplifier */
+      }
+      description "Define the node role within the context of a single degree";
+   }
+  
+   /*
+      The remote-system-v2-group contains attributes that describe the remote 
+      entity. These attributes are mandatory and are discovered. The 
+      discovery means is not defined within the scope of the RTPv2 entity. 
+      Attributes are defined to be compatible with TLV data values returned 
+      by LLDP discovery functions. Other compatible methods may be used.
+   */
+   grouping remote-system-v2-group {
+      leaf remote-system-name {
+         aos-base-extn:nickname "rmtsysnm";
+	 type string;
+	 description "contains the System Name string delivered by LLDP";
+      }
+   
+      leaf remote-system-description {
+         aos-base-extn:nickname "rmtsysds";
+	 type string;
+	 description "contains the System description string delivered by LLDP";
+      }
+
+      leaf-list remote-management-address {
+         aos-base-extn:nickname "rmtmgtad";
+	 type inet:ip-address;
+	 description "Management address list delivered by LLDP";
+      }
+
+      leaf remote-interface-name {
+         aos-base-extn:nickname "rmtinfnm";
+	 type string;
+	 description "contains the PortID value delivered by LLDP";
+      }
+
+      leaf remote-node-role {
+         aos-base-extn:nickname "rmtrole";
+	 type node-role-type;
+	 description "contains the remote node role e.g. ots,oms,ila or none
+              value delivered by LLDP";
+      }
+
+      leaf remote-layer-tt-uri {
+         aos-base-extn:nickname "rmturi";
+	 type string;
+	 description "From ADVA TLV type 127 subtype 3 delivered by LLDP";
+      }	  
+   }
+} /* end module aos-domaon-otn-rtp-v2-types */

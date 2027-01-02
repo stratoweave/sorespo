@@ -1,0 +1,44 @@
+module aos-core-security-keychain {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/cim/aos-core-security-keychain";
+    prefix  "aos-core-security-keychain";
+
+    import aos-core-managed-element  { prefix "aos-core-me"; }
+    import aos-core-security-keychain-types   { prefix "aos-keychain-types"; }
+
+
+    organization "ADVA Optical Networking Sp. z o.o.";
+
+    contact
+        "Web:   <http://www.advaoptical.com>
+
+        Editors:  Maciej Lipski (mlipski@advaoptical.com)";
+
+    description
+        "This module contains the YANG definition for the Keychain management.";
+
+    reference
+        "RFC 8177 - YANG Data Model for Key Chains";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2020-11-16 {
+        description "Add the key expiration alarms";
+    }
+    revision 2020-01-16 {
+        description "Initial release of the Keychain management model";
+    }
+
+    augment "/aos-core-me:managed-element/aos-core-me:security" {
+        list key-chains {
+            uses aos-keychain-types:keychain-group;
+            key "name";
+            list keys {
+                uses aos-keychain-types:key-group;
+                key "key-id";
+            }
+        }
+    }
+}

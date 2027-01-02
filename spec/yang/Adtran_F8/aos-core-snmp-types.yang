@@ -1,0 +1,494 @@
+module aos-core-snmp-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-snmp-types";
+    prefix "acor-snmpt";
+    
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import ietf-yang-types     { prefix "yang"; }
+    import ietf-inet-types     { prefix "inet"; }
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-fm-types   {  prefix "fm-type";}
+    import aos-core-common-types {  prefix "aos-common-type";}
+
+    aos-base-extn:nickname snmptyp;
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core model for SNMP Management.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    typedef engine-id-type {
+       aos-base-extn:nickname "engidtyp";
+       type yang:hex-string {
+         pattern '([0-9a-fA-F]){2}(:([0-9a-fA-F]){2}){4,31}';
+       }
+       description
+         "The engine ID specified as a list of colon-specified
+         hexadecimal octets, e.g., '80:00:02:b8:04:61:62:63'.";
+       reference
+         "RFC 3411: An Architecture for Describing Simple Network
+            Management Protocol (SNMP) Management Frameworks";
+    }
+    
+    typedef message-processing-type {
+        aos-base-extn:nickname "mpmod";
+        type enumeration {
+            enum snmpv1        {aos-base-extn:nickname "v1";value 1;}
+            enum snmpv2c       {aos-base-extn:nickname "v2c";value 2;}
+            enum snmpv3        {aos-base-extn:nickname "v3";value 3;}
+        }
+        description "SNMP Message Processing Model.";
+    }
+
+    typedef access-type {
+        aos-base-extn:nickname "acctyp";
+        type enumeration {
+            enum read-only     {aos-base-extn:nickname "read";value 1;}
+            enum read-write    {aos-base-extn:nickname "write";value 2;}
+            enum trap-only     {aos-base-extn:nickname "trap";value 3;}
+        }
+        description "SNMP Access Type.";
+    }
+
+    typedef security-model-type {
+        aos-base-extn:nickname "secmod";
+        type enumeration {
+            enum snmpv1        {aos-base-extn:nickname "v1";value 1;}
+            enum snmpv2c       {aos-base-extn:nickname "v2c";value 2;}
+            enum usm           {aos-base-extn:nickname "usm";value 3;}
+        }
+        description "SNMP Security Model.";
+    }
+
+    typedef security-level-type {
+        aos-base-extn:nickname "seclvl";
+        type enumeration {
+            enum no-auth        {aos-base-extn:nickname "noauth";value 1;}
+            enum auth-no-priv   {aos-base-extn:nickname "nopriv";value 2;}
+            enum auth-priv      {aos-base-extn:nickname "priv";value 3;}
+        }
+        description "SNMP Security Level.";
+    }
+
+    typedef user-auth-protocol-type {
+        aos-base-extn:nickname "authprot";
+        type enumeration {
+            enum md5        {aos-base-extn:nickname "md5";value 1;}
+            enum sha1       {aos-base-extn:nickname "sha1";value 2;}
+            enum sha-224    {aos-base-extn:nickname "sha224";value 4;}
+            enum sha-256    {aos-base-extn:nickname "sha256";value 5;}
+            enum sha-384    {aos-base-extn:nickname "sha384";value 6;}
+            enum sha-512    {aos-base-extn:nickname "sha512";value 7;}
+        }
+        description "SNMP User Authentication Protocol.";
+    }
+
+    typedef user-priv-protocol-type {
+        aos-base-extn:nickname "privprot";
+        type enumeration {
+            enum des       {aos-base-extn:nickname "des";value 1;}
+            enum aes       {aos-base-extn:nickname "aes";value 2;}
+        }
+        description "SNMP User Privacy Protocol.";
+    }
+
+    typedef notification-type {
+        aos-base-extn:nickname "notif";
+        type enumeration {
+            enum trap         {aos-base-extn:nickname "trap";value 1;}
+            enum inform       {aos-base-extn:nickname "inform";value 2;}
+        }
+        description "SNMP Notification Type.";
+    }
+
+   /* Define base extensible enum for SNMP interface-identity. It can be 
+      extended by core ethernet for ethernet interface-type and domain otn 
+      for otn layer rates.
+   */ 
+
+   identity if-identity {
+      aos-base-extn:nickname "if";
+      description "AOS base for extending SNMP interface types.";
+   }
+
+   identity if-other {
+      aos-base-extn:nickname "other";
+      aos-base-extn:identity-num 1;
+      base "if-identity";
+      description "it is catch all if-type! For cases we don't have 
+           corresponding ifType defined in MIB, other will be used";
+   }
+
+   typedef if-type {
+      aos-base-extn:nickname "if";
+      type identityref {
+         base "if-identity";
+      }
+
+      description "This enumeration data type defines SNMP if-type.";
+   }
+
+   typedef target-address-lifetime-type {
+       aos-base-extn:nickname "lifetm";
+       type enumeration {
+           enum infinite  {aos-base-extn:nickname "infinte";value 1;}
+           enum 1hr       {aos-base-extn:nickname "1hr";value 2;}
+           enum 1day      {aos-base-extn:nickname "1day";value 3;}
+           enum 3days     {aos-base-extn:nickname "3days";value 4;}
+           enum 1week     {aos-base-extn:nickname "1week";value 5;}
+           enum 1month    {aos-base-extn:nickname "1month";value 6;}
+       }
+       description "SNMP Target Address Lifetime Interval";
+   }
+
+   /* extensible enum for fm entity types */
+   identity target-address-entry {
+        aos-base-extn:nickname "taddr";
+        aos-base-extn:identity-num 6007;
+        base "fm-type:fm-entity-identity";
+        description "SNMP target address entity fm entity.";
+   }
+
+   /* extensible enum for fm condition types */
+   identity target-address-unreachable {
+        aos-base-extn:nickname "tgtunv";
+        aos-base-extn:identity-num 5126;
+        base "fm-type:fm-condition-identity";
+        description "SNMP target address unreachable.";
+   }
+
+    /* grouping community-entry */
+    grouping community-entry-group {
+
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..64";
+                pattern ".*[^.].*|.{3,}";
+            } 
+        }
+        leaf access-type {
+            aos-base-extn:nickname "acctyp";
+            type access-type;
+            default read-only;
+        }
+    }
+
+    /* grouping target-address-entry */
+    grouping target-address-entry-group {
+
+        leaf addr-name {
+            aos-base-extn:nickname "taddrnam";
+            type string {
+              length "1..32"; 
+              pattern ".*[^.].*|.{3,}";
+            }
+        }
+
+        leaf transport-address {
+            aos-base-extn:nickname "taddr";
+            type inet:host;
+            mandatory true;
+        }
+
+        leaf port {
+            aos-base-extn:nickname "port";
+            type uint16;
+            default 162;
+        }
+
+        leaf timeout {
+            aos-base-extn:nickname "timeout";
+            type int32;
+            default 1000;
+            units "second/100";
+            description "Round-trip timeout in 0.01 seconds";
+        }
+
+        leaf retry-count {
+            aos-base-extn:nickname "retcnt";
+            type int32 {
+                range "0..255";
+            }
+            default 3;
+        }
+
+        leaf-list tag-list {
+            aos-base-extn:nickname "tlist";
+            type string {
+                length "1..128"; 
+            }
+            default "inform";
+        }
+
+        leaf params-name {
+            aos-base-extn:nickname "pname";
+            type string {
+                length "1..32";
+            }
+            mandatory true;
+        }
+
+        leaf lifetime {
+            aos-base-extn:nickname "lifetm";
+            type target-address-lifetime-type;
+            default infinite;
+        }
+    }
+
+    /* grouping target-params-entry */
+    grouping target-params-entry-group {
+
+         leaf params-name {
+             aos-base-extn:nickname "pname";
+             type string {
+                 length "1..32"; 
+                 pattern ".*[^.].*|.{3,}";
+             }
+         }
+
+         leaf message-processing-model {
+             aos-base-extn:nickname "mpmod";
+             type message-processing-type;
+             default snmpv3;
+         }
+
+         leaf security-model {
+             aos-base-extn:nickname "secmod";
+             type security-model-type;
+             mandatory true;
+         }
+
+         leaf security-name {
+             aos-base-extn:nickname "secname";
+             type string {
+                 length "0..256"; 
+             }
+             mandatory true;
+         }
+
+         leaf security-level {
+             aos-base-extn:nickname "seclvl";
+             type security-level-type;
+             default auth-priv;
+         }
+    }
+
+    /* grouping notify-entry */
+    grouping notify-entry-group {
+
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..32"; 
+                pattern ".*[^.].*|.{3,}";
+            }
+        }
+
+        leaf tag {
+            aos-base-extn:nickname "tag";
+            type string {
+                length "1..64"; 
+            }
+            mandatory true;
+        }
+
+        leaf notification-type {
+            aos-base-extn:nickname "notiftyp";
+            type notification-type;
+            mandatory true;
+        }
+    }
+
+    /* grouping user-usm-entry */
+    grouping user-usm-entry-group {
+
+        leaf engine-id {
+            aos-base-extn:nickname "engid";
+            type engine-id-type; 
+        }
+
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..32"; 
+                pattern ".*[^.].*|.{3,}";
+            }
+        }
+
+        leaf security-name {
+            aos-base-extn:nickname "secnam";
+            config false;
+            type string {
+                length "0..255"; 
+            }
+        }
+
+        leaf auth-protocol {
+            aos-base-extn:nickname "authprot";
+            type user-auth-protocol-type; 
+            default sha-256;
+        }
+
+        leaf priv-protocol {
+            aos-base-extn:nickname "privprot";
+            type user-priv-protocol-type; 
+            default aes;
+        }
+
+        leaf user-public {
+            aos-base-extn:nickname "upub";
+            type binary {
+                length "0..32"; 
+            }
+        }
+
+        leaf user-access-type {
+            aos-base-extn:nickname "uacctyp";
+            type access-type; 
+            default read-only;
+        }
+
+        leaf auth-key {
+            aos-base-extn:nickname "akey";
+            type string; 
+        }
+
+        leaf priv-key {
+            aos-base-extn:nickname "pkey";
+            type string; 
+        }
+
+        leaf keys-local {
+            aos-base-extn:nickname "kloc";
+            type boolean; 
+        }
+
+        leaf security-level {
+            aos-base-extn:nickname "seclvl";
+            type security-level-type; 
+            default auth-priv;
+        }
+    }
+
+    /* grouping snmp-system */
+    grouping snmp-system-group {
+
+        leaf sys-uptime {
+            aos-base-extn:nickname "sysupt";
+            type yang:timeticks;
+            config false;
+            description "The length of time the system has been up and running.";
+        }
+
+        leaf enable-auth-traps {
+            aos-base-extn:nickname "authtrap";
+            type boolean;
+            //mandatory true;
+        }
+
+        leaf engine-boots {
+            aos-base-extn:nickname "engboots";
+            type int32;
+            config false;
+        }
+
+        leaf engine-id {
+            aos-base-extn:nickname "engid";
+            type engine-id-type; 
+        }
+
+        leaf v1-version-enabled {
+            aos-base-extn:nickname "v1";
+            type boolean; 
+            //mandatory true;
+        }
+
+        leaf v2c-version-enabled {
+            aos-base-extn:nickname "v2c";
+            type boolean; 
+            //mandatory true;
+        }
+
+        leaf v3-version-enabled {
+            aos-base-extn:nickname "v3";
+            type boolean; 
+            //mandatory true;
+        }
+
+        leaf sys-objectid {
+            aos-base-extn:nickname "sysobjid";
+            type aos-common-type:adva-object-identifier-128;
+            config false;
+            description
+                "This type represents object-identifiers restricted
+                 to 128 sub-identifiers. In the value set and its semantics,
+                 this type is equivalent to the OBJECT IDENTIFIER type of
+                 the SMIv2.";
+        }
+    }
+
+    /* grouping snmp-eq */
+    grouping snmp-eq-group {
+
+        leaf index {
+            aos-base-extn:nickname "idx";
+            type uint32;
+            config false;
+            description "Equipment interface index.";
+        }
+
+        leaf asset-id {
+            aos-base-extn:nickname "astid";
+            type string {
+                length "0..32";
+            }
+            default "";
+            description "This attribute maps to entPhysicalAssetID. User-editable.";
+        }
+
+        leaf field-replaceable {
+            aos-base-extn:nickname "rplce";
+            type boolean;
+            config false;
+            description "Field replacable equipment.";
+        }
+
+    }
+
+    /* grouping snmp-fac */
+    grouping snmp-fac-group {
+
+        leaf index {
+            aos-base-extn:nickname "idx";
+            type uint32;
+            config false;
+            description "The facility ifindex.";
+        }
+
+        leaf if-type {
+            aos-base-extn:nickname "if";
+            type if-type;
+            config false;
+            description "The interface type defined in SNMP MIB.";
+        }
+
+        leaf link-up-down-trap-enable {
+            aos-base-extn:nickname "lnktrpen";
+            type boolean;
+            default true;
+            description "Indicates whether this interface should
+                         generate linkUp or linkDown traps.";
+        }
+
+        leaf last-change {
+            aos-base-extn:nickname "lastchg";
+            type yang:timeticks;
+            config false;
+        }
+    }
+
+}/* end of aos-core-snmp-types */

@@ -1,0 +1,20 @@
+module adva-f8-card-cem6 {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-cem6";
+   prefix "f8-card-cem6";
+   aos-base-extn:nickname eqcem6;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+    
+   organization      "Adva Optical Networking";
+   description       "AOS model for CEM-6 Card.";
+
+   identity cem-6-card {
+      aos-base-extn:nickname "cem6";
+      aos-base-extn:identity-num 50;
+      base "eq-type:card-type-identity";
+      description "CEM-6 Card identity type";
+   }
+}

@@ -1,0 +1,29 @@
+module aos-core-object-tag {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-object-tag";
+    prefix    "acor-objtag";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-object-tag-types { prefix "object-tag-types"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description 
+        "AOS generic Object-Tag entity that can be attached to 
+	 to any entity that hold resources";
+    
+    revision 2021-07-20 {
+        description "Draft version";
+    }
+
+    /* re-usable object-tag-system MOT */
+    grouping object-tag-group {
+       container object-tag-system {
+          presence "Object tag system.";
+          list object-tag {
+              uses object-tag-types:object-tag-group;
+              key name;
+          }
+       }
+    }
+
+}/*** end of module aos-core-object-tag ***/ 

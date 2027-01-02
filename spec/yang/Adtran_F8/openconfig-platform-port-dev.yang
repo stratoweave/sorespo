@@ -1,0 +1,21 @@
+module openconfig-platform-port-dev {
+
+  // namespace
+  namespace "http://www.advaoptical.com/openconfig/port-dev";
+  
+  prefix "oc-port-dev";
+
+  import openconfig-platform-port { prefix oc-port; }
+  import openconfig-platform { prefix oc-platform; }
+
+  revision "2019-02-28";
+
+  deviation  /oc-platform:components/oc-platform:component/oc-platform:port/oc-port:breakout-mode/oc-port:groups/oc-port:group/oc-port:config/oc-port:breakout-speed {
+    deviate not-supported;
+  }
+
+  deviation  /oc-platform:components/oc-platform:component/oc-platform:port/oc-port:breakout-mode/oc-port:groups/oc-port:group/oc-port:state/oc-port:breakout-speed {
+    deviate not-supported;
+  }
+
+}

@@ -1,0 +1,244 @@
+module aos-core-license-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-license-types";
+    prefix  "acor-lmt";
+    aos-base-extn:nickname lmtypes;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions       { prefix "aos-base-extn";}
+    import aos-core-fm-types         { prefix "fm-types"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS Core License Management System (LMS) Model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* lms related typedefs */
+    typedef license-policy-type {
+       aos-base-extn:nickname "pol";
+       type enumeration {
+           enum node-locked     { aos-base-extn:nickname nelock;value 1;}
+           enum license-server  { aos-base-extn:nickname server;value 2;}
+           enum factory         { aos-base-extn:nickname fact;value 3;}
+       }
+    }
+
+    typedef license-type {
+       aos-base-extn:nickname "lmtype";
+       type enumeration {
+           enum permanent { aos-base-extn:nickname perm;value 1; status deprecated;}
+           enum feature   { aos-base-extn:nickname featr;value 2;}
+           enum master    { aos-base-extn:nickname master;value 3;}
+       }
+    }
+
+    typedef connection-state-type {
+       aos-base-extn:nickname "const";
+       type enumeration {
+           enum disconnected { aos-base-extn:nickname discnctd;value 1;}
+           enum connected    { aos-base-extn:nickname cnctd;value 2;}
+           enum time-out-of-sync { aos-base-extn:nickname tmosync;value 3;}
+           enum els-role-mismatch { aos-base-extn:nickname rlmea;value 4;}
+       }
+    }
+
+    typedef license-status-type {
+       aos-base-extn:nickname "lmstst";
+       type enumeration {
+           enum valid          { aos-base-extn:nickname valid;value 1;}
+           enum expiring-soon  { aos-base-extn:nickname expsoon;value 2;}
+           enum permanent      { aos-base-extn:nickname perm;value 3;}
+       }
+    }
+
+    /* Defining grouping lm-system */
+    grouping lm-system-group {
+        leaf policy {
+            aos-base-extn:nickname "pol";
+            type license-policy-type;
+	        default factory;
+        }
+        leaf server-url {
+            aos-base-extn:nickname "url";
+            type string;
+        }
+        leaf backup-server-url {
+            aos-base-extn:nickname "bkurl";
+            type string;
+        }
+        leaf server-state {
+            aos-base-extn:nickname "state";
+            type connection-state-type;
+	        config false;
+        }
+        leaf backup-server-state {
+            aos-base-extn:nickname "bkstate";
+            type connection-state-type;
+	        config false;
+        }
+        leaf client-identifier {
+            aos-base-extn:nickname "id";
+            type string {
+                length "0..256";
+            }
+            description "Sent to server to identify a client. This can be a 
+                client IP address or any other label";
+        }
+    }/* end of grouping definition - lm-system */
+
+    /* Defining grouping for license */
+    grouping license-group {
+       leaf name {
+           aos-base-extn:nickname "name";
+           type string;
+           description "The license name pattern - RTU-xx-xx-xx.";
+       }
+       leaf type {
+           aos-base-extn:nickname "lmtype";
+           config false;
+           type license-type;
+       }
+       leaf available {
+           aos-base-extn:nickname "avail";
+	   type uint32;
+           config false;
+           description "The amount that remains for a given feature
+                        in the license source file or server.
+                        Remaining means not yet acquired and available to be granted.
+                        The license source can be a bin file for a node-lock policy
+                        or a server for a server policy. For a license server,
+                        this attribute is approximate because NEs share this server.
+                        This number can be dynamic.
+                        This attribute includes overdraft licenses.";
+       }
+       leaf used {
+           aos-base-extn:nickname "used";
+	   type uint32;
+           config false;
+           description "The current number of successfully acquired
+                        licenses for a given feature.";
+       }
+       leaf granted {
+           aos-base-extn:nickname "grntd";
+	   type uint32;
+	   config false;
+           description "The number of currently allowed applications to provision.
+                        This setting means the value is equal to used at the moment
+                        of the transaction commit during provisioning.
+                        This setting tracks the number of required licenses.";
+       }
+    } /* end of grouping license MOC */
+
+    /* Defining grouping for license-usage mo */
+    grouping license-usage-group {
+       leaf expires {
+           aos-base-extn:nickname "exprs";
+           type string {
+               pattern "(\\d{4}-\\d{2}-\\d{2}|permanent)";
+           }
+           description
+             "Expiration date of the licenses in this pool of used licenses.
+              Content is a date string in format YYYY-MM-DD for non-permanent
+              licenses, or otherwise 'permanent'.";
+       }
+       leaf amount-in-use {
+           aos-base-extn:nickname "inuse";
+	   type uint32;
+           description "The number of licenses in this pool of used licenses.";
+       }
+       leaf status {
+           aos-base-extn:nickname "status";
+	   type license-status-type;
+           description
+             "The license expiration status - valid, expiring-soon or permanent.";
+       }
+    }
+
+   /* lm-sys-fm-identity */
+   identity lm-sys-fm-identity {
+        aos-base-extn:nickname "lmsys";
+        aos-base-extn:identity-num 241;
+        base "fm-types:fm-entity-identity";
+        description "License mgr raises lmsdisc condition against this entity.";
+   }
+   /* lm-fm-identity */
+   identity lm-fm-identity {
+        aos-base-extn:nickname "lm";
+        aos-base-extn:identity-num 242;
+        base "fm-types:fm-entity-identity";
+        description "License mgr raises conditions against this entity.";
+   }
+   /* lm-usage-fm-identity */
+   identity lm-usage-fm-identity {
+        aos-base-extn:nickname "lmusg";
+        aos-base-extn:identity-num 243;
+        base "fm-types:fm-entity-identity";
+        description "License mgr raises conditions against this entity.";
+   }
+
+   /* Condition supported on */
+   /* lm-sys-fm-identity */
+   identity license-server-disconnect {
+        aos-base-extn:nickname "lmsdisc";
+        aos-base-extn:identity-num 241;
+        base "fm-types:fm-condition-identity";
+        description "Raised against lm-sys-fm entity";
+   }
+
+   identity backup-license-server-disconnect {
+        aos-base-extn:nickname "bkdisc";
+        aos-base-extn:identity-num 249;
+        base "fm-types:fm-condition-identity";
+        description "Raised against lm-sys-fm entity";
+   }
+
+   identity license-server-config-missing {
+        aos-base-extn:nickname "lmscfgm";
+        aos-base-extn:identity-num 246;
+        base "fm-types:fm-condition-identity";
+        description "License server url not configured";
+   }
+
+   identity license-file-missing {
+        aos-base-extn:nickname "lmfilm";
+        aos-base-extn:identity-num 247;
+        base "fm-types:fm-condition-identity";
+        description "It is raised in case of node lock policy when license file
+	     is not available in NE";
+   }
+
+   identity ne-els-time-out-of-sync {
+        aos-base-extn:nickname "lmtmos";
+        aos-base-extn:identity-num 255;
+        base "fm-types:fm-condition-identity";
+        description "It is raised when NE time is out of sync with ELS time";
+   }
+
+   /* lm-fm-identity */
+   identity license-missing {
+        aos-base-extn:nickname "lmmis";
+        aos-base-extn:identity-num 242;
+        base "fm-types:fm-condition-identity";
+        description "Raised against lm mo /lm-fm-entity";
+   }
+
+   /* license-usage-fm-identity */
+   identity license-expires-in-28days {
+        aos-base-extn:nickname "lexp28d";
+        aos-base-extn:identity-num 430;
+        base "fm-types:fm-condition-identity";
+        description "Raised against lm-usage entity";
+   }
+
+   identity license-expires-in-7days {
+        aos-base-extn:nickname "lexp7d";
+        aos-base-extn:identity-num 431;
+        base "fm-types:fm-condition-identity";
+        description "Raised against lm-usage entity";
+   }
+
+}/*** module aos-core-license-types ***/

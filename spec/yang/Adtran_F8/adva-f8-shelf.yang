@@ -1,0 +1,81 @@
+module adva-f8-shelf {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-shelf";
+    prefix "adva-f8-shelf";
+    aos-base-extn:nickname f8sh;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for F8 shelf types for FSP 3150 Product.";
+
+    identity cem-slot-type {
+        aos-base-extn:nickname "cemslot";
+        aos-base-extn:identity-num 20;
+        base "eq-type:slot-type-identity";
+        description "CEM is special slot in F8 shelf";
+    }
+
+    identity timing-slot-type {
+        aos-base-extn:nickname "stmslot";
+        aos-base-extn:identity-num 21;
+        base "eq-type:slot-type-identity";
+        description "CEM is special slot in F8 shelf";
+    }
+
+    identity shelf-sh12 {
+        aos-base-extn:nickname "sh12";
+        aos-base-extn:identity-num 20;
+        base "eq-type:shelf-eq-type-identity";
+        description "12HU Shelf.For DC front, AC or mixed.Includes PFMF-L,
+	     PFMF-R and rack adaptor brackets, side air shields.";
+    }
+
+    identity shelf-sh4 {
+        aos-base-extn:nickname "sh4";
+        aos-base-extn:identity-num 21;
+        base "eq-type:shelf-eq-type-identity";
+        description "4HU Shelf rear access for power, adaptor brackets,
+	     side air shields.";
+    }
+
+    identity shelf-sh4r3 {
+        aos-base-extn:nickname "sh4r3";
+        aos-base-extn:identity-num 25;
+        base "eq-type:shelf-eq-type-identity";
+        description "4HU Shelf rear access for power, adaptor brackets,
+	     side air shields.";
+    }
+
+    identity shelf-sh1 {
+        aos-base-extn:nickname "sh1";
+        aos-base-extn:identity-num 22;
+        base "eq-type:shelf-eq-type-identity";
+        description "1HU Shelf rear access for power, adaptor 
+             brackets, side air shields.";
+    }
+
+    identity t-sh1r {
+        aos-base-extn:nickname "tsh1r";
+        aos-base-extn:identity-num 300;
+        base "eq-type:shelf-eq-type-identity";
+        description "1HU TeraFlexi Shelf rear access for 
+             power, adaptor brackets, side air shields with 
+             1xRJ45 Ethernet, 2x1 USB and 4x LEDs at the 
+             front.";
+    }
+
+    identity t-sh1r-2 {
+        aos-base-extn:nickname "tsh1r2";
+        aos-base-extn:identity-num 301;
+        base "eq-type:shelf-eq-type-identity";
+        description "1HU TeraFlexi Shelf rear access for 
+             power, adaptor brackets, side air shields with 
+             1xRJ45 Ethernet, 1xRJ45 serial/RS-232 port and 
+             4x LEDs at the front.";
+    }
+}/*** module adva-f8-shelf ***/ 

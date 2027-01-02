@@ -1,0 +1,77 @@
+module aos-core-facpm-data {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-facpm-data";
+    prefix "acor-facpm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-pm-data          { prefix "pm-data"; }
+
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2019-05-28 {
+        description "Initial draft";
+    }
+
+    /*  facility/interface bulk-pm data xpath */
+    augment /bulk:bulk-data/me-bulk:managed-element {
+        list interface {
+            key name;
+            leaf name {
+                type string;
+            }
+            container floating-interface {
+               presence "Floating interface Xpath for pm data";
+            }
+            container logical-interface {
+               presence "Logical interface Xpath for pm data";
+	       container constant-bit-rate {
+                  presence "Constant bit rate facility type";
+		  container prbs {
+                     presence "Enables PRBS functionality";
+		     list prbs-monitoring {
+		         leaf lane-id {
+                             type uint8;
+                             description
+                                 "Identifies the lane within the opt-lane list for
+                                  which the monitoring data applies. For a non-lane
+                                  based PRBS test, 0 is used.";
+                         }
+		         uses pm-data:aos-core-pm-data-group;
+                         key lane-id;
+		     }
+		  }
+	       }
+            }
+            container grouped-interface {
+               presence "Grouped interface Xpath for pm data";
+	    }
+            container physical-interface {
+               presence "Physical interface Xpath for pm data";
+               container lr-phys-optical {
+	          presence "Port PM data for single lane";
+		  uses pm-data:aos-core-pm-data-group;
+               }
+               container lr-physm-optical {
+	          presence "Port PM data for multi-lane";
+		  uses pm-data:aos-core-pm-data-group;
+                  list opt-lane {
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                      }
+		      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+               container he-remote-opt {
+                  presence "Remote optical phy port pm data at head-end";
+	          uses pm-data:aos-core-pm-data-group;
+               }
+            }
+        }
+    }
+
+} /* end of aos-core-facpm-data module */

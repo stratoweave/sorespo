@@ -1,0 +1,627 @@
+module aos-core-ethernet {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ethernet";
+    prefix "acor-eth";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element    { prefix "me"; }
+    import aos-core-facility           { prefix "fac"; }
+    import aos-core-pm                 { prefix "pm"; }
+    import aos-core-fm                 { prefix "fm"; }
+    import aos-core-snmp               { prefix "snmp"; }
+    import aos-core-facility-types     { prefix "fac-type"; }
+    import aos-core-ethernet-types     { prefix "eth-type"; }
+    import aos-core-state              { prefix "state"; }
+    import aos-core-ip                 { prefix "acor-ip"; }
+    import aos-core-ip-types           { prefix "core-ip-types"; }
+    import aos-core-object-tag        { prefix "object-tag"; }
+    import aos-core-volatile-config   { prefix "volatile-config"; }
+    import aos-core-equipment              { prefix "eq";}
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS Generic Ethernet model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2016-02-06 {
+       description
+           "Draft netconf core eth model";
+    }
+
+    grouping eth-vlan-group {
+        uses eth-type:eth-vlan-attr-group;
+
+        leaf ingress-vlan-memberlist {
+            type eth-type:vlan-list-type;
+        }
+
+        leaf-list ingress-vlan-range-profile-list {
+            type instance-identifier {
+                require-instance false;
+            }
+        }
+
+        list associated-acl-rules {
+            uses eth-type:flow-point-acl-rule-group;
+            leaf acl-rule-profile {
+                type instance-identifier {
+                    require-instance false;
+                }
+                description "Associated traffic-acl-rule-profile-list.";
+            }
+            key priority;
+            description "Associated acl rule list.";
+        }
+    }
+
+    grouping mac-loopback-group {
+        container eth-loopback {
+            presence "Loopback system";
+            uses eth-type:loopback-option-group;
+            container vlan-loopback {
+                leaf-list vlan-list {
+                    type string {
+                        pattern '([0-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-3][0-9][0-9][0-9]|40[0-8][0-9]|409[0-5])-([0-7]|\*)'
+                       +'|([0-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-3][0-9][0-9][0-9]|40[0-8][0-9]|409[0-5])-([0-7]|\*)'
+                       +',([0-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-3][0-9][0-9][0-9]|40[0-8][0-9]|409[0-5])-([0-7]|\*)';
+                    }
+                    description "Support max 2 tags. vid-pri or vid-pri,vid-pri.
+                    vid(0-4095), pri(0-7 or *)";
+                }
+            }
+            action operate {
+				description "Operate loopback.";
+            }
+            action release {
+				description "release loopback.";
+            }
+        }
+    }
+
+    /*** MOC - Ethernet Queue Profile ***/
+    augment /me:managed-element {
+        container ethernet {
+            presence "Core ethernete subsytem";
+            uses eth-type:ethernet-group;
+            description  "Ethernet Trait to hang on profiles.";
+
+            list eth-bandwidth-profile {
+                uses eth-type:eth-bandwidth-profile-group;
+                container wfq-queue-profile {
+                    presence "Weighted fair queue profile function";
+                    uses eth-type:wfq-queue-profile-group;
+                    description  "to store weighted fair queue profile attributes";
+                }
+                key name;
+            }
+            list eth-buffersize-profile {
+                uses eth-type:eth-buffersize-profile-group;
+                container wred-queue-profile {
+                    presence "Weighted random early discard queue profile function";
+                    uses eth-type:wred-queue-profile-group;
+                    description "to store weighted random early discard queue
+                                 profile attributes";
+                }
+                key name;
+            }
+            list eth-membership-range-profile {
+                uses eth-type:eth-membership-range-profile-group;
+                key name;
+            }
+            list traffic-acl-profile {
+                uses core-ip-types:acl-rule-profile-group;
+                list vlan-acl-list {
+                    uses core-ip-types:eth-vlan-acl-group;
+                    key position-type;
+                }
+                key name;
+            }
+            container acl-setting {
+                uses eth-type:acl-setting-group;
+                list acl-type {
+                    uses eth-type:acl-bank-allocation-group;
+                    key bank-id;
+                }
+            }
+            container global-hashing-field {
+                uses eth-type:global-hashing-field-group;
+            }
+        }
+    }/* end of augment managed-element */
+
+
+    /***Ethernet PHY ***/
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container ety {
+            presence "Ety layer function";
+            uses eth-type:ety-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            //uses fac:loopback-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            uses volatile-config:volatile-config-group;
+            description  "Ethernet 1g and below PHY Trait Usage.";
+
+            container loopback {
+                presence "Enables Loopback functionality";
+                uses fac-type:loopback-attr-group;
+                uses fm:alarms-and-conditions-group;
+            }
+            container clock-configuration {
+               presence "Clock configuration master/slave for electrical Ethernet.";
+               uses eth-type:clock-configuration-group;
+               uses state:operational-secondary-state-group;
+               uses fm:alarms-and-conditions-group;
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container ety4 {
+            presence "Ety4 layer function";
+            uses eth-type:ety4-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            //uses fac:prbs-group;
+            //uses fac:loopback-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            uses volatile-config:volatile-config-group;
+            description  "Ethernet 10gb PHY Trait Usage.";
+
+            container loopback {
+                presence "Enables Loopback functionality";
+                uses fac-type:loopback-attr-group;
+                uses fm:alarms-and-conditions-group;
+            }
+            container prbs {
+                presence "Enables PRBS functionality";
+                uses fac-type:prbs-attr-group;
+                uses fm:alarms-and-conditions-group;
+                list prbs-monitoring {
+                    uses fac-type:prbs-monitoring-group;
+                    uses pm:aos-core-pm-group;
+                    uses fm:alarms-and-conditions-group;
+                    key lane-id;
+                }
+            }
+            container maintenance-signal-configuration {
+                presence "configuration for TX client maintenance sigal";
+                uses eth-type:client-maintenance-configuration-group;
+            }
+            container copper {
+                presence "10G Copper Phy";
+                description "Copper PHY MO Trait attributes";
+	        uses eth-type:common-ethernet-phy-group;
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container ety5 {
+            presence "Ety5 layer function";
+            uses eth-type:ety5-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            //uses fac:prbs-group;
+            //uses fac:loopback-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            uses volatile-config:volatile-config-group;
+            description  "Ethernet 40gb PHY Trait Usage.";
+
+            container loopback {
+                presence "Enables Loopback functionality";
+                uses fac-type:loopback-attr-group;
+                uses fm:alarms-and-conditions-group;
+            }
+            container prbs {
+                presence "Enables PRBS functionality";
+                uses fac-type:prbs-attr-group;
+                uses fm:alarms-and-conditions-group;
+                list prbs-monitoring {
+                    uses fac-type:prbs-monitoring-group;
+                    uses pm:aos-core-pm-group;
+                    uses fm:alarms-and-conditions-group;
+                    key lane-id;
+                }
+            }
+            container maintenance-signal-configuration {
+                presence "configuration for TX client maintenance sigal";
+                uses eth-type:client-maintenance-configuration-group;
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container ety6 {
+            presence "Ety6 layer function";
+            uses eth-type:ety6-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            //uses fac:prbs-group;
+            //uses fac:loopback-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            uses volatile-config:volatile-config-group;
+            description  "Ethernet 100gb PHY Trait Usage.";
+
+            container loopback {
+                presence "Enables Loopback functionality";
+                uses fac-type:loopback-attr-group;
+                uses fm:alarms-and-conditions-group;
+            }
+            container prbs {
+                presence "Enables PRBS functionality";
+                uses fac-type:prbs-attr-group;
+                uses fm:alarms-and-conditions-group;
+                list prbs-monitoring {
+                    uses fac-type:prbs-monitoring-group;
+                    uses pm:aos-core-pm-group;
+                    uses fm:alarms-and-conditions-group;
+                    key lane-id;
+                }
+            }
+            container maintenance-signal-configuration {
+                presence "configuration for TX client maintenance signal";
+                uses eth-type:client-maintenance-configuration-group;
+            }
+            container ingress-maintenance-signal-configuration {
+                presence "configuration for RX client maintenance signal";
+                uses eth-type:client-maintenance-configuration-group;
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container ety25g {
+            presence "Ety25g layer function";
+            uses eth-type:ety25g-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            uses volatile-config:volatile-config-group;
+            description  "Ethernet 25gb PHY Trait Usage.";
+
+            container loopback {
+                presence "Enables Loopback functionality";
+                uses fac-type:loopback-attr-group;
+                uses fm:alarms-and-conditions-group;
+            }
+            container prbs {
+                presence "Enables PRBS functionality";
+                uses fac-type:prbs-attr-group;
+                uses fm:alarms-and-conditions-group;
+                list prbs-monitoring {
+                    uses fac-type:prbs-monitoring-group;
+                    uses pm:aos-core-pm-group;
+                    uses fm:alarms-and-conditions-group;
+                    key lane-id;
+                }
+            }
+            container maintenance-signal-configuration {
+                presence "configuration for TX client maintenance sigal";
+                uses eth-type:client-maintenance-configuration-group;
+            }
+        }
+    }
+
+    /* 400G layer  */
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container ety400 {
+            presence "Ety400 layer function";
+            uses eth-type:ety400-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            //uses fac:prbs-group;
+            //uses fac:loopback-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            uses volatile-config:volatile-config-group;
+            description  "Ethernet 400gb PHY Trait Usage.";
+
+            container loopback {
+                presence "Enables Loopback functionality";
+                uses fac-type:loopback-attr-group;
+                uses fm:alarms-and-conditions-group;
+            }
+            container prbs {
+                presence "Enables PRBS functionality";
+                uses fac-type:prbs-attr-group;
+                uses fm:alarms-and-conditions-group;
+                list prbs-monitoring {
+                    uses fac-type:prbs-monitoring-group;
+                    uses pm:aos-core-pm-group;
+                    uses fm:alarms-and-conditions-group;
+                    key lane-id;
+                }
+            }
+            container maintenance-signal-configuration {
+                presence "configuration for TX client maintenance signal";
+                uses eth-type:client-maintenance-configuration-group;
+            }
+            container ingress-maintenance-signal-configuration {
+                presence "configuration for RX client maintenance signal";
+                uses eth-type:client-maintenance-configuration-group;
+            }
+        }
+    }
+
+    /* 800G layer  */
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container ety800 {
+            presence "Ety800 layer function";
+            uses eth-type:ety800-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            uses volatile-config:volatile-config-group;
+            description  "Ethernet 800gb PHY Trait Usage.";
+
+            container loopback {
+                presence "Enables Loopback functionality";
+                uses fac-type:loopback-attr-group;
+                uses fm:alarms-and-conditions-group;
+            }
+            container prbs {
+                presence "Enables PRBS functionality";
+                uses fac-type:prbs-attr-group;
+                uses fm:alarms-and-conditions-group;
+                list prbs-monitoring {
+                    uses fac-type:prbs-monitoring-group;
+                    uses pm:aos-core-pm-group;
+                    uses fm:alarms-and-conditions-group;
+                    key lane-id;
+                }
+            }
+            container maintenance-signal-configuration {
+                presence "configuration for TX client maintenance sigal";
+                uses eth-type:client-maintenance-configuration-group;
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container ethernet-100g-zr {
+            presence "100GBASE-ZR layer function";
+            uses eth-type:ethernet-100g-zr-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            //uses volatile-config:volatile-config-group;
+            description  "Ethernet 100gb ZR Trait Usage.";
+
+            container loopback {
+                presence "Enables Loopback functionality";
+                uses fac-type:loopback-attr-group;
+                uses fm:alarms-and-conditions-group;
+            }
+            container prbs {
+                presence "Enables PRBS functionality";
+                uses fac-type:prbs-attr-group;
+                uses fm:alarms-and-conditions-group;
+                list prbs-monitoring {
+                    uses fac-type:prbs-monitoring-group;
+                    uses pm:aos-core-pm-group;
+                    uses fm:alarms-and-conditions-group;
+                    key lane-id;
+                }
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container etc6 {
+            presence "Etc6 layer function";
+            // uses eth-type:etc6-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            //uses volatile-config:volatile-config-group;
+            description  "Ethernet 100gb PCS Trait Usage.";
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container etc400 {
+            presence "Etc400 layer function";
+            // uses eth-type:etc400-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            //uses volatile-config:volatile-config-group;
+            description  "Ethernet 400gb PCS Trait Usage.";
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container etc800 {
+            presence "Etc800 layer function";
+            // uses eth-type:etc800-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            //reusable MOT containg trigger for volatile config
+            //uses volatile-config:volatile-config-group;
+            description  "Ethernet 800gb PCS Trait Usage.";
+        }
+    }
+
+    /*** MAC ***/
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container eth-mac {
+            presence "Mac layer function";
+            uses eth-type:eth-mac-group;
+            uses state:operational-secondary-state-group;
+            uses pm:aos-core-pm-group;
+            uses fm:alarms-and-conditions-group;
+            uses snmp:snmp-facility-group;
+            uses mac-loopback-group;
+            description "Ethernet MAC Trait Usage.";
+
+            container enhanced-mac {
+                presence "Enhanced Mac layer function";
+                uses eth-type:enhanced-mac-group;
+                description  "Ethernet Enhanced MAC Trait Usage.";
+
+                list queue {
+                    uses eth-type:queue-group;
+                    //reference to eth-bandwidth-profile
+                    leaf bandwidth-profile {
+                        type instance-identifier {
+                            require-instance true;
+                        }
+                    }
+                   //reference to eth-buffersize-profile
+                    leaf buffersize-profile {
+                        type instance-identifier {
+                            require-instance true;
+                        }
+                    }
+                    uses state:state-attribute-group;
+                    uses pm:aos-core-pm-group;
+                    key "type id";
+                }
+
+                container weighted-fair-queue {
+                    presence "Weighted fair queue function";
+                    uses eth-type:weighted-fair-queue-group;
+                    description  "to store weighted-fair-queue attributes";
+                }
+            }
+            container remote-loopback {
+                config false;
+                leaf lpbk-status {
+                    config false;
+                    type fac-type:loopback-type;
+                    description "The loopback status, with possible values of facility,
+                         terminal, or none. None indicates no loopback. The loopback
+                         attribute is read-only and updates after the timed loopback
+                         completes, or when the user explicitly releases the loopback.";
+                }
+            }
+            container eth-mac-prbs-config {
+                presence "Configuration of MAC test frames used for PRBS at MAC layer.";
+                uses eth-type:eth-mac-prbs-config-group;
+            }
+            container prbs {
+                presence "Enables PRBS insertion functionality";
+                uses fac-type:prbs-attr-group;
+                uses fm:alarms-and-conditions-group;
+            }
+        }
+    }
+
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+        container flow-point {
+            presence "Vlan sublayer function";
+            uses eth-vlan-group;
+            uses eth-type:flow-point-common-group;
+            uses pm:aos-core-pm-group;
+            uses snmp:snmp-facility-group;
+            uses object-tag:object-tag-group;
+
+            leaf associated-snc {
+                type instance-identifier {
+                    require-instance false;
+                }
+                config false;
+                description "Associated Sub Network Connection.";
+            }
+            container hierarchical-cos {
+                description "Hierarchical COS";
+                uses eth-type:hierarchical-cos-group;
+            }
+            container weighted-fair-queue {
+                presence "Weighted fair queue function";
+                uses eth-type:weighted-fair-queue-group;
+                description  "to store weighted-fair-queue attributes";
+            }
+            container mgmt-tunnel {
+                presence "Management tunnel function";
+                uses eth-type:mgmt-tunnel-group;
+                leaf bandwidth-profile {
+                    type instance-identifier {
+                        require-instance true;
+                    }
+                }
+                leaf buffersize-profile {
+                    type instance-identifier {
+                        require-instance true;
+                    }
+                }
+                description  "to store mgmt-tunnel attributes";
+            }
+            list queue {
+                uses eth-type:queue-group;
+                //reference to eth-bandwidth-profile
+                leaf bandwidth-profile {
+                    type instance-identifier {
+                        require-instance true;
+                    }
+                }
+                //reference to eth-buffersize-profile
+                leaf buffersize-profile {
+                    type instance-identifier {
+                        require-instance true;
+                    }
+                }
+                uses state:state-attribute-group;
+                uses pm:aos-core-pm-group;
+                uses object-tag:object-tag-group;
+                key "type id";
+            }
+        }
+    }/* End of logical-interface augment */
+    augment "/me:managed-element/eq:card/acor-ip:router/acor-ip:ip-interface" {
+       container ip-if-port {
+          presence "IP IF Port";
+          leaf port {
+              type instance-identifier ;
+              description "reference to port entity";
+          }
+          container vlan-tag {
+             presence "vlan-tag";
+             description
+               "This attribute is used to specify vlan tag of sat packets.
+               It may be untagged or specified vlan tags";
+               choice tag-type {
+                  description "untagged or tagged";
+                  case untagged {
+                      leaf untagged {
+                          type empty;
+                          description "untagged";
+                      }
+                  }
+                  case tagged {
+                      list vlan-tag-list {
+                          key "vlan-stack-position";
+                          uses eth-type:vlan-struct-group;
+                      }
+                  }
+               }
+          }
+       }
+    } /* end of augment to ip-interface */ 
+
+}/*** module aos-core-ethernet ***/

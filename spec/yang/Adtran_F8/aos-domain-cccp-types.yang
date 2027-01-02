@@ -1,0 +1,65 @@
+module aos-domain-cccp-types {
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-cccp-types";
+   prefix  "dom-cccpt";
+   aos-base-extn:nickname cccpt;
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions     { prefix "aos-base-extn"; }
+   import aos-core-fm-types       { prefix "fm-types"; }
+    
+   organization      "Adva Optical Networking";
+   description       "AOS Domain OTN Client Channel Card Protection Model Types";
+
+   grouping client-channel-card-protection-group-group {
+      leaf peer-comm-fail-trigger-enable {
+         aos-base-extn:nickname pcomften;
+         type boolean;
+         default false;
+         description
+            "Enable peer-entity-comm-fail alarm to trigger protection switching.";
+      }
+      leaf laser-on-delay {
+         aos-base-extn:nickname lsrond;
+         type uint16 {
+            range "0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100";
+         }
+         default 0;
+         units "millisecond";
+         description
+            "Delay switching on laser on CCCP switching.";
+      }
+      leaf laser-off-delay {
+         aos-base-extn:nickname lsroffd;
+         type uint16 {
+            range "0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100";
+         }
+         default 0;
+         units "millisecond";
+         description
+            "Delay switching off laser on CCCP switching.";
+      }
+   }
+
+   /* fm-types:fm-entity-identity and fm-condition-identity identities */
+   identity fm-distributed-protection-entity  {
+      aos-base-extn:nickname "dprent";
+      aos-base-extn:identity-num 914;
+      base "fm-types:fm-entity-identity";
+      description "FM entity for cccp-group";
+   }
+
+   identity peer-entity-removed {
+      aos-base-extn:nickname "permv";
+      aos-base-extn:identity-num 5190;
+      base "fm-types:fm-condition-identity";
+      description
+         "Signal fail of the working protection-domain-signal.";
+   }
+   identity peer-entity-comm-fail {
+      aos-base-extn:nickname "pecommf";
+      aos-base-extn:identity-num 5191;
+      base "fm-types:fm-condition-identity";
+      description
+         "Signal fail of the protection protection-domain-signal.";
+   }
+}

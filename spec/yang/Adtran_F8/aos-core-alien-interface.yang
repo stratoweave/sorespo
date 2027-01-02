@@ -1,0 +1,33 @@
+module aos-core-alien-interface {
+
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-alien-interface";
+    prefix  "acor-cai";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element    { prefix "me"; }
+    import aos-core-facility           { prefix "fac"; }
+ 
+    organization      "Adva Optical Networking";
+
+    description       "AOS Core Alien Interface container (CAI) model.";
+
+    augment /me:managed-element {
+        container alien-interface {
+           presence "Alien wavelengths are defined";
+        }
+    }
+    /* CAI contains physical-interface */
+    augment /me:managed-element/fac:interface/fac:physical-interface {
+         container alien-interface {
+	     presence "Alien interface";
+	 }
+    }
+
+    /* CAI contains grouped-interface  */
+    augment /me:managed-element/fac:interface/fac:grouped-interface {
+         container alien-interface {
+	     presence "Alien grouped interface";
+	 }
+    }
+
+} /*** module aos-core-alien-interface ***/

@@ -1,0 +1,720 @@
+module aos-core-stp-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/netconf/aos/aos-core-stp-types";
+    prefix  "acor-stpt";
+    aos-base-extn:nickname stpt;
+
+    import ietf-yang-types     {  prefix "yang";}
+    import aos-base-extensions {  prefix "aos-base-extn";}
+
+    organization      "Adva Optical Networking";
+    description       "AOS Core (Rapid/Multiple) Spanning Tree Protocol - STP/RSTP/MSTP model.";
+
+    typedef stp-guard-type {
+        aos-base-extn:nickname "stpgrd";
+        type enumeration {
+            enum root   {aos-base-extn:nickname root;value 1;}
+            enum loop   {aos-base-extn:nickname loop;value 2;}
+            enum none   {aos-base-extn:nickname none;value 3;}
+        }
+        description "STP guard type.";
+    }
+
+    typedef stp-protocol-type {
+        aos-base-extn:nickname "prot";
+        type enumeration {
+            enum rstp        {aos-base-extn:nickname rstp;value 1;}
+            enum mstp        {aos-base-extn:nickname mstp;value 2;}
+            enum rapid-pvst  {aos-base-extn:nickname rppvst;value 3;}
+        }
+        description "STP protocol type.";
+    }
+
+    typedef stp-edge-port-type {
+        aos-base-extn:nickname "edprt";
+        type enumeration {
+            enum enabled    {aos-base-extn:nickname enbld;value 1;}
+            enum disabled   {aos-base-extn:nickname dsbld;value 2;}
+            enum auto       {aos-base-extn:nickname auto;value 3;}
+        }
+        description "STP edge port type.";
+    }
+
+    typedef stp-port-priority-type {
+        aos-base-extn:nickname "stprtt";
+        type uint8 {
+            range 0..240;
+        }
+        description
+        "The manageable component of the Port Identifier,also known as the
+            Port Priority";
+        reference
+        "IEEE 802.1D 17.13.10 Port Identifier Priority";
+    }
+
+    typedef bridge-priority-type {
+        aos-base-extn:nickname "brprio";
+        type uint32 {
+            range "0..61440";
+        }
+        default 32768;
+        description
+            "The manageable component of the Bridge Identifier. Permissible values are 0-61440, in steps of 4096.";
+        reference "IEEE 802.1D 17.13.7 Bridge Identifier Priority";
+    }
+
+    typedef stp-link-type {
+        aos-base-extn:nickname "linkt";
+        type enumeration {
+            enum p2p    {aos-base-extn:nickname p2p;value 1;}
+            enum shared {aos-base-extn:nickname shared;value 2;}
+            enum auto   {aos-base-extn:nickname auto;value 3;}
+        }
+        description
+            "Merge of two booleans representing auto and two forced states of link's point-to-point";
+        reference
+            "ieee8021SpanningTreeRstpPortAdminEdgePort, ieee8021SpanningTreeRstpPortAutoEdgePort";
+    }
+
+    typedef stp-interface-type {
+        aos-base-extn:nickname "type";
+        type enumeration {
+            enum rstp    {aos-base-extn:nickname rstp;value 1;}
+            enum mstp    {aos-base-extn:nickname mstp;value 2;}
+            enum vlan    {aos-base-extn:nickname vlan;value 3;}
+        }
+        description
+            "STP interface type - MSTP or VLAN.";
+    }
+
+    identity stp-port-state-identity {
+        aos-base-extn:nickname "spst";
+        description
+            "base identity for the different Spanning Tree Protocol port
+            states";
+        reference
+            "IEEE 802.1D 7.4 Port States and the active topology";
+    }
+
+    identity discarding {
+        aos-base-extn:nickname "discard";
+        aos-base-extn:identity-num 1;
+        base stp-port-state-identity;
+        description
+            "A port that is manually isolated from the network";
+    }
+
+    identity listening {
+        aos-base-extn:nickname "listen";
+        aos-base-extn:identity-num 2;
+        base stp-port-state-identity;
+        description
+            "Processing BPDUs and building active toplogy";
+    }
+
+    identity learning {
+        aos-base-extn:nickname "learn";
+        aos-base-extn:identity-num 3;
+        base stp-port-state-identity;
+        description
+        "Building bridging tables; no forwarding of data";
+    }
+
+    identity blocking {
+        aos-base-extn:nickname "block";
+        aos-base-extn:identity-num 4;
+        base stp-port-state-identity;
+        description
+            "A port that would cause a loop if it were sending data,
+            so it is only receiving BPDUs, until a topology change
+            removes the possibility of a loop";
+    }
+
+    identity forwarding {
+        aos-base-extn:nickname "forward";
+        aos-base-extn:identity-num 5;
+        base stp-port-state-identity;
+        description
+            "Base identity for the different Spanning Tree Protocol port states";
+        reference
+        "IEEE 802.1D 7.4 Port States and the active topology";
+    }
+
+    typedef stp-port-state-type {
+        aos-base-extn:nickname "spst";
+        type identityref {
+            base stp-port-state-identity;
+        }
+        description
+            "stp-port-state-type for extensible stp-port-state-identity .";
+    }
+
+    identity stp-port-role-identity {
+        aos-base-extn:nickname "role";
+        description
+            "Base identity for the different Spanning Tree Protocol port roles";
+        reference
+            "IEEE 802.1D 17.7 Port Role assignments";
+    }
+
+    identity root {
+        aos-base-extn:nickname "root";
+        aos-base-extn:identity-num 1;
+        base stp-port-role-identity;
+        description
+            "The port that receives the best BPDU on a bridge is the
+            root port";
+    }
+
+    identity designated {
+        aos-base-extn:nickname "dsgntd";
+        aos-base-extn:identity-num 2;
+        base stp-port-role-identity;
+        description
+            "A port is designated if it can send the best BPDU on the
+            segment to which it is connected.";
+    }
+
+    identity alternate {
+        aos-base-extn:nickname "alt";
+        aos-base-extn:identity-num 3;
+        base stp-port-role-identity;
+        description
+            "An alternate port receives more useful BPDUs from another
+            bridge and is a port blocked";
+    }
+
+    identity backup {
+        aos-base-extn:nickname "bkup";
+        aos-base-extn:identity-num 4;
+        base stp-port-role-identity;
+        description
+            "A backup port receives more useful BPDUs from the same
+            bridge it is on and is a port blocked";
+    }
+
+    identity master {
+        aos-base-extn:nickname "master";
+        aos-base-extn:identity-num 5;
+        base stp-port-role-identity;
+        description
+            "A Master Port provides connectivity from the region to a CIST Root that lies outside the region.
+            The Bridge Port that is the CIST Root Port for the CIST Regional Root is the Master Port for all
+            MSTIs.";
+    }
+
+    identity disabled {
+        aos-base-extn:nickname "dsbld";
+        aos-base-extn:identity-num 6;
+        base stp-port-role-identity;
+        description
+            "If the port is not enabled, i.e. its MAC_Operational status is FALSE or its Administrative Bridge Port state is
+            Disabled, it is assigned the Disabled Port role for the CIST and all MSTIs, to identify it as having no
+            part in the operation of any of the spanning trees or the active topology of the network.";
+    }
+
+    typedef stp-role-type {
+        aos-base-extn:nickname "role";
+        type identityref {
+            base stp-port-role-identity;
+        }
+        description "stp-role-type for extensible stp-port-role-identity .";
+    }
+
+    grouping bridge-priority-config-group {
+        leaf bridge-priority {
+            aos-base-extn:nickname "brprio";
+            type bridge-priority-type;
+            default 32768;
+            must "not(boolean(number(.) mod 4096))" {
+            error-message
+                "Bridge priority must be a multiple of 4096. Valid values:
+                0, 4096, 8192, 12288, 16384, 20480, 24576, 28672, 32768, 36864, 40960, 45056, 49152, 53248, 57344, 61440.";
+            }
+            description
+                "The manageable component of the Bridge Identifier";
+            reference "IEEE 802.1D 17.13.7 Bridge Identifier Priority";
+        }
+    }
+
+    grouping stp-common-state-group {
+        description
+            "Grouping for common STP operation data";
+
+        leaf bridge-address {
+            aos-base-extn:nickname "baddr";
+            type yang:mac-address;
+            config false;
+            description
+                "A unique 48-bit Universally Administered MAC Address
+                    assigned to the bridge";
+            reference
+                "IEEE 802.1D 7.12.5 Unique identification of a bridge";
+        }
+
+        leaf designated-root-priority {
+            aos-base-extn:nickname "dprio";
+            type bridge-priority-type;
+            config false;
+            description
+                "The bridge priority of the root of the spanning
+                tree, as determined by the Spanning Tree Protocol,
+                as executed by this node";
+            reference
+                "RFC4188 BRIDGE-MIB dot1dStpDesignatedRoot";
+        }
+
+        leaf designated-root-address {
+            aos-base-extn:nickname "daddr";
+            type yang:mac-address;
+            config false;
+            description
+                "The bridge address of the root of the spanning
+                tree, as determined by the Spanning Tree Protocol,
+                as executed by this node";
+            reference
+                "RFC4188 BRIDGE-MIB dot1dStpDesignatedRoot";
+        }
+
+        leaf root-cost {
+            aos-base-extn:nickname "rcost";
+            type uint32;
+            config false;
+            description
+                "The cost of the path to the root as seen from this bridge";
+            reference
+                "RFC4188 BRIDGE-MIB dot1dStpRootCost";
+        }
+
+        leaf hold-time {
+            aos-base-extn:nickname "hold";
+            type uint8;
+            config false;
+            units "second";
+            description
+                "This time value determines the interval length
+                during which no more than two Configuration bridge
+                PDUs shall be transmitted by this node";
+            reference
+                "RFC4188 BRIDGE-MIB dot1dStpHoldTime";
+        }
+
+        leaf topology-changes {
+            aos-base-extn:nickname "topchg";
+            type yang:counter64;
+            config false;
+            description
+                "The total number of topology changes detected by
+                this bridge since the management entity was last
+                reset or initialized";
+            reference
+                "RFC4188 BRIDGE-MIB dot1dStpTopChanges";
+        }
+
+        leaf time-since-topology-change {
+            aos-base-extn:nickname "tstopc";
+            type yang:timeticks;
+            config false;
+            description
+                "The time (in hundredths of a second) since the
+                last time a topology change was detected by the
+                bridge entity.The value is the timestamp in seconds relative to
+                the Unix Epoch (Jan 1, 1970 00:00:00 UTC).";
+            reference
+                "RFC4188 BRIDGE-MIB dot1dStpTimeSinceTopologyChange";
+        }
+
+        leaf max-age {
+            aos-base-extn:nickname "maxage";
+            type uint8;
+            units "second";
+            config false;
+            description
+                "The actual used value of the maximum age of Spanning Tree Protocol information
+                learned from the network on any port before it is discarded.";
+            reference
+                "ieee8021SpanningTreeMaxAge";
+        }
+
+        leaf forward-delay {
+            aos-base-extn:nickname "fwddly";
+            type uint8;
+            units "second";
+            config false;
+            description
+                "This time value, controls how fast a port changes its spanning state when moving towards
+                the Forwarding state. The value determines how long the port stays in each of the
+                Listening and Learning states, which precede the Forwarding state.
+                [Note that this value is the one that this bridge is currently using, in contrast
+                to BridgeForwardDelay, which is the value that this bridge and all others would
+                start using if/when this bridge were to become the root.]";
+            reference
+                "ieee8021SpanningTreeForwardDelay";
+        }
+    }
+
+    grouping stp-timer-config-group {
+        description
+            "Grouping for common STP parameters";
+
+        leaf hello-time {
+            aos-base-extn:nickname "hello";
+            type uint8 {
+                range 2;
+            }
+            units "second";
+            default 2;
+            description
+                "The interval between periodic transmissions of configuration messages by designated ports";
+            reference
+                "ieee8021SpanningTreeHelloTime";
+        }
+
+            leaf max-age-deprecated {
+            aos-base-extn:nickname "mxage";
+            type uint8;
+            status deprecated;
+        }
+
+        leaf bridge-max-age {
+            aos-base-extn:nickname "brmaxage";
+            type uint8 {
+                range 6..40;
+            }
+            units "second";
+            default 20;
+            description
+                "The maximum age of the information transmitted by the
+                bridge when it is the root bridge";
+            reference
+                "ieee8021SpanningTreeBridgeMaxAge";
+        }
+
+        leaf forward-delay-deprecated {
+            aos-base-extn:nickname "fwdelay";
+            type uint8;
+            status deprecated;
+        }
+
+        leaf bridge-forward-delay {
+            aos-base-extn:nickname "brfwddly";
+            type uint8 {
+                range 4..30;
+            }
+            units "second";
+            default 15;
+            description
+                "The value that all bridges use for ForwardDelay when this bridge is acting as the root.";
+            reference
+                "ieee8021SpanningTreeBridgeForwardDelay";
+        }
+
+        leaf hold-count {
+            aos-base-extn:nickname "holdcnt";
+            type uint8 {
+            range 1..10;
+            }
+            default 6;
+            description
+                "the maximum number of BPDUs per second that the
+                switch can send from an interface";
+            reference
+                "IEEE 802.1D 17.13.12 Transmit Hold Count";
+        }
+    }
+
+    grouping stp-bpdu-config-group {
+        description "Grouping for STP BPDU configuration";
+
+        leaf bpdu-guard {
+            aos-base-extn:nickname "bpdgrd";
+            type boolean;
+            default false;
+            description "Enable edge port BPDU guard";
+        }
+
+        leaf bpdu-filter {
+            aos-base-extn:nickname "bpdflr";
+            type boolean;
+            default false;
+            description "Enable edge port BPDU filter";
+        }
+    }
+
+    grouping stp-interface-state-group {
+        description
+            "Grouping of STP operational data for bridge port";
+
+        leaf role {
+            aos-base-extn:nickname "role";
+            type stp-role-type;
+            config false;
+            description "The current role of the bridge port";
+            reference "IEEE8021-MSTP-MIB ieee8021MstpPortRole";
+        }
+
+        leaf port-state {
+            aos-base-extn:nickname "pstate";
+            type stp-port-state-type;
+            config false;
+            description "The current state of the bridge port";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortState";
+        }
+
+        leaf designated-root-priority {
+            aos-base-extn:nickname "drp";
+            type bridge-priority-type;
+            config false;
+            description "The bridge priority of the bridge recorded as the
+                root in the configuration BPDUs transmitted by the designated
+                bridge for the segment to which the port is attached";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortDesignatedRoot";
+        }
+
+        leaf designated-root-address {
+            aos-base-extn:nickname "draddr";
+            type yang:mac-address;
+            config false;
+            description "The bridge address of the bridge recorded as the
+                root in the configuration BPDUs transmitted by the designated
+                bridge for the segment to which the port is attached";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortDesignatedRoot";
+        }
+
+        leaf designated-cost {
+            aos-base-extn:nickname "dcost";
+            type uint32;
+            config false;
+            description "The path cost of the Designated Port of the
+                segment connected to this port";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortDesignatedCost";
+        }
+
+        leaf designated-bridge-priority {
+            aos-base-extn:nickname "dbprio";
+            type bridge-priority-type;
+            config false;
+            description "The bridge priority of the bridge that this port
+                considers to be the designated bridge for this port's segment.";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortDesignatedBridge";
+        }
+
+        leaf designated-bridge-address {
+            aos-base-extn:nickname "dbaddr";
+            type yang:mac-address;
+            config false;
+            description "The bridge address of the bridge that this port
+                considers to be the designated bridge for this port's segment.";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortDesignatedBridge";
+        }
+
+        leaf designated-port-priority {
+            aos-base-extn:nickname "dpprio";
+            type stp-port-priority-type;
+            config false;
+            description "The Port priority of the port on the Designated
+                Bridge for this port's segment, two octet string";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortDesignatedPort";
+        }
+
+        leaf designated-port-num {
+            aos-base-extn:nickname "dport";
+            type uint16;
+            config false;
+            description "The Port number of the port on the Designated
+                Bridge for this port's segment, two octet string";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortDesignatedPort";
+        }
+
+        leaf forward-transisitions {
+            aos-base-extn:nickname "fwdtrns";
+            type yang:counter64;
+            config false;
+            description "The number of times this port has transitioned
+                from the Learning state to the Forwarding state";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortForwardTransitions";
+        }
+    }
+
+    grouping bpdu-counters-group {
+        description
+            "The BPDU packet transmition statistics";
+
+        leaf bpdu-sent {
+            aos-base-extn:nickname "bpdtx";
+            type yang:counter64;
+            description "The number of BPDU packet sent";
+        }
+
+        leaf bpdu-received {
+            aos-base-extn:nickname "bpdrx";
+            type yang:counter64;
+            description "The number of BPDU packet received";
+        }
+    }
+
+    grouping stp-group {
+        description
+            "Grouping for STP configuration";
+
+        leaf-list enabled-protocol {
+            aos-base-extn:nickname "proto";
+            type stp-protocol-type;
+        }
+
+        leaf loop-guard {
+            aos-base-extn:nickname "loopgrd";
+            type boolean;
+            default false;
+        }
+
+        uses stp-bpdu-config-group;
+    }
+
+    grouping rstp-group {
+        description
+            "Grouping for RSTP configuration";
+
+        uses stp-timer-config-group;
+        uses bridge-priority-config-group;
+    }
+
+    grouping rstp-instance-group {
+        description
+            "Grouping for RSTP-instance readonly data";
+
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint16;
+            description "RSTP instance number.";
+        }
+
+        uses stp-common-state-group;
+    }
+
+    grouping stp-port-group {
+        description
+            "Grouping of STP port configuration";
+
+        leaf port-num {
+            aos-base-extn:nickname "pnum";
+            type uint16;
+            config false;
+            description "The port number of the bridge port";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPort";
+        }
+
+        leaf edge-port-deprecated {
+            aos-base-extn:nickname "eport";
+            type stp-edge-port-type;
+            status deprecated;
+        }
+
+        leaf admin-edge-port {
+            aos-base-extn:nickname "aeport";
+            type stp-edge-port-type;
+            default auto;
+            description
+                "The value indicates that this port should be assumed as an edge-port, non-edge port,
+                or decided in runtime. It is a merge of two standard entities: AdminEdgePort and AutoEdgePort.";
+            reference
+                "ieee8021SpanningTreeRstpPortAdminEdgePort, ieee8021SpanningTreeRstpPortAutoEdgePort";
+        }
+
+        leaf operational-edge-port {
+            aos-base-extn:nickname "oeport";
+            type boolean;
+            config false;
+            description
+                "The operational value of the Edge Port parameter";
+            reference
+                "ieee8021SpanningTreeRstpPortOperEdgePort";
+        }
+
+        leaf link-type-deprecated {
+            aos-base-extn:nickname "lnktyp";
+            type stp-link-type;
+            status deprecated;
+        }
+
+        leaf admin-point-to-point {
+            aos-base-extn:nickname "aptp";
+            type stp-link-type;
+            default shared;
+            description
+                "A value of 'p2p' indicates that this port should always be treated as if it is connected
+                to a point-to-point link.
+                A value of 'shared' indicates that this port should be treated as having a shared
+                media connection.
+                A value of auto indicates that it should be decided in runtime.";
+            reference
+                "ieee8021BridgeBasePortAdminPointToPoint";
+        }
+
+        leaf operational-point-to-point {
+            aos-base-extn:nickname "optp";
+            type boolean;
+            config false;
+            description
+                "Value indicates whether a port is considered to have a point-to-point connection.";
+            reference
+                "ieee8021BridgeBasePortOperPointToPoint";
+        }
+
+        leaf guard-type {
+            aos-base-extn:nickname "guard";
+            type stp-guard-type;
+            default none;
+        }
+
+        uses stp-bpdu-config-group;
+    }
+
+    grouping stp-interface-configuration-group {
+        description
+            "Grouping of STP Interface configuration";
+
+        leaf instance {
+            aos-base-extn:nickname "id";
+            type uint16;
+            description "MSTP or VLAN instance number.";
+        }
+
+        leaf type {
+            aos-base-extn:nickname "type";
+            type stp-interface-type;
+            description "MSTP or VLAN type.";
+        }
+
+        leaf cost {
+            aos-base-extn:nickname "cost";
+            type uint32 {
+                range 0..200000000;
+            }
+            default 0;
+            description "The path cost of the Designated Port of the
+                segment connected to this port";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortDesignatedCost";
+        }
+
+        leaf port-priority {
+            aos-base-extn:nickname "pprio";
+            type uint8 {
+                range "0..240";
+            }
+            default 128;
+            must "not(boolean(number(.) mod 16))" {
+                error-message
+                    "Port priority must be a multiple of 16. Valid values:
+                    0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240.";
+            }
+            description "The value of the priority field that is contained in
+                the first (in network byte order) octet of the (2 octet
+                long) Port ID.  The other octet of the Port ID is given
+                by the value of dot1dStpPort.
+                On bridges supporting IEEE 802.1t or IEEE 802.1w,
+                permissible values are 0-240, in steps of 16.";
+            reference "RFC4188 BRIDGE-MIB dot1dStpPortPriority";
+        }
+    }
+}

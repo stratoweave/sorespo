@@ -1,0 +1,76 @@
+module aos-core-ethernet-mrport-types {
+
+	namespace "http://www.advaoptical.com/aos/netconf/aos-core-ethernet-mrport-types";
+    prefix "aos-core-ethernet-mrport-types";
+    aos-base-extn:nickname mrporty;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types     { prefix "yang";         }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-ethernet-bridge-types   { prefix "eth-bridge-types";}
+
+    organization  "Adva Optical Networking";
+    description   "Ethernet MAC Relay Port defines
+                   common data types for cim and netconf models.";
+
+    revision 2018-09-25 { description "first edition"; }
+
+    identity oms-bridge-identity {
+        aos-base-extn:nickname "omsbrdgi";
+        aos-base-extn:identity-num  2;
+        base "eth-bridge-types:bridge-identity";
+    }
+
+    /*************************************************************/
+    /** Enumeration for up/down status                          **/
+    /*************************************************************/
+    typedef mrport-status-type {
+       aos-base-extn:nickname "mrptstus";
+       type enumeration {
+	      enum down {
+		     aos-base-extn:nickname "mrportdn";
+			 value 0;
+			 description "inoperative mrport status.";
+		  }
+          enum up {
+		     aos-base-extn:nickname "mrportup";
+			 value 1;
+			 description "mrport is operating and carries traffic";
+		  }
+       }
+       description "Values of mac relay port status attribute.";
+    }
+
+    /*************************************************************/
+    /** Define mac relay port status and counter attributes     **/
+    /*************************************************************/
+    grouping mac-relay-port-group {
+      description "counters & status for mac relay port.";
+
+      leaf status {
+         aos-base-extn:nickname "mrptstus";
+         type mrport-status-type;
+         default down;
+         config false;
+         description "mrport operational status is up or down.";
+      }
+      leaf rx-frame-count {
+         aos-base-extn:nickname "frmcnt";
+         type uint64;
+         default 0;
+         config false;
+         description "Number of Ethernet frames relayed by port.
+		              set to zero when status is down";
+      }
+      leaf uptime {
+         aos-base-extn:nickname "uptime";
+         type yang:timeticks;
+         default 0;
+         config false;
+         description "How long status has been up.";
+      }
+
+
+    }
+
+} /* end module aos-core-ethernet-mrport-types */

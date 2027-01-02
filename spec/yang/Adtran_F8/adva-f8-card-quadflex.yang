@@ -1,0 +1,33 @@
+module adva-f8-card-quadflex {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-quadflex";
+    prefix "f8-card-quadflex";
+    aos-base-extn:nickname eqflex;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+  import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types         { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for MP-2B4CT QuadFlex Card.";
+
+    identity mp-2b4ct-card {
+        aos-base-extn:nickname "qflex";
+        aos-base-extn:identity-num 9;
+        base "eq-type:card-type-identity";
+        description "QuadFlex Card identity type";
+    }
+
+
+    // port mode identities
+    identity pmode-100g-150g-200g-hybrid {
+        aos-base-extn:nickname "hybr200g";
+        aos-base-extn:identity-num 3;
+        base "eq-type:port-mode-identity";
+        description "QuadFlex Card line side port mode identity type";
+    }
+
+}/*** module adva-f8-card-quadflex ***/ 

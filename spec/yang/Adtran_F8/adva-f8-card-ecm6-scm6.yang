@@ -1,0 +1,27 @@
+module adva-f8-card-ecm6-scm6 {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-ecm6-scm6";
+   prefix "f8-card-ecm6";
+   aos-base-extn:nickname eqecm6;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+    
+   organization      "Adva Optical Networking";
+   description       "AOS model for ECM-6 and SCM-6 Cards.";
+
+   identity ecm-6-card {
+      aos-base-extn:nickname "ecm6";
+      aos-base-extn:identity-num 78;
+      base "eq-type:card-type-identity";
+      description "ECM-6 Card identity type";
+   }
+
+   identity scm-6-card {
+      aos-base-extn:nickname "scm6";
+      aos-base-extn:identity-num 79;
+      base "eq-type:card-type-identity";
+      description "SCM-6 Card identity type used in SH1R shelf";
+   }
+}

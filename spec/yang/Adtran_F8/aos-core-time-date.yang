@@ -1,0 +1,142 @@
+module aos-core-time-date {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-time-date";
+    prefix  "acor-tmdt";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-inet-types           { prefix "inet"; }
+    import ietf-yang-types           { prefix "yang"; }
+    import aos-core-time-date-types  { prefix "time-date-type"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-fm               { prefix "fm"; }
+    import aos-core-event-types      { prefix "evt-type"; }	
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Time & Date Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /*** date-time augments ME ***/
+    augment /me:managed-element {
+        container date-time {
+            presence "Time and Date management sub-system";
+            uses time-date-type:date-time-group;
+        }
+    }
+
+    augment /me:managed-element/acor-tmdt:date-time {
+        container time {
+            presence "Time configuration management";
+            uses time-date-type:time-group;
+	    /* action */
+            action set-time {
+              input {
+                leaf time {
+                     type yang:date-and-time;
+                     mandatory true;
+                     description "set time action.";
+                }
+              }
+            }
+            container ntp {
+                presence "NTP server management";
+                uses time-date-type:ntp-group;
+                uses fm:alarms-and-conditions-group;
+	        /* ntp-auth-key */
+                list ntp-server-key {
+                    uses time-date-type:ntp-server-key-group;
+		    key key-id;
+                }
+                list ntp-server {
+                    uses time-date-type:ntp-server-group;
+                    leaf server-key {
+	                type instance-identifier;
+		    }
+                    uses fm:alarms-and-conditions-group;
+		    key ip-address;
+                }
+                list ntp-learnt-server {
+                    uses time-date-type:ntp-learnt-server-group;
+                    uses fm:alarms-and-conditions-group;
+		    key ip-address;
+		    config false;
+                }
+	    }
+        }
+        container time-zone {
+            presence "Time Zone configuration management";
+            uses time-date-type:time-zone-group;
+        }
+    }
+
+    /* action */
+    rpc set-time {
+      status deprecated;
+      input {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "Pointer time object.";
+        }
+        leaf time {
+            type yang:date-and-time;
+	    mandatory true;
+            description "set time action.";
+        }
+      }
+    }
+
+    /* NOTIFICATIONS */
+    notification ntp-server-switch {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to NTP object.";
+        }
+        uses evt-type:common-event-grouping;
+        leaf previous-server {
+            type inet:ip-address;
+            description "This carries the previous NTP server value.";
+        }
+        leaf current-server {
+            type inet:ip-address;
+            description "This carries the current NTP server value.";
+        }
+ 	    
+    }/* end of notification ntp-server-switch */
+
+    notification time-zone-updated {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to Time object.";
+        }
+        uses evt-type:common-event-grouping;
+		
+    }/* end of notification time-zone-updated */
+
+    notification local-time-updated {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Reference to Time xpath.";
+        }
+
+        uses evt-type:common-event-grouping;
+
+        leaf old-time {
+            type yang:date-and-time;
+            description "Old local time.";
+        }
+
+        leaf current-time {
+            type yang:date-and-time;
+            description "New local time.";
+        }
+		
+    }/* end of notification local-time-updated */
+
+}/*** module aos-core-time-date ***/ 

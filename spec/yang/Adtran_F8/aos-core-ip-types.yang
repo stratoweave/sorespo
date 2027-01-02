@@ -1,0 +1,2758 @@
+module aos-core-ip-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ip-types";
+    prefix  "acor-ipt";
+    aos-base-extn:nickname ciptyp;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types           { prefix "yang"; }
+    import ietf-inet-types           { prefix "inet"; }
+    import aos-core-profile    { prefix "profile"; }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-service-types { prefix "svc-types"; }
+    import aos-core-facility-types   { prefix "acor-factt"; }
+    import aos-core-common-types { prefix "common-types"; }
+    import aos-core-fm-types         { prefix "fm-types"; }	
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS Core IP model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    typedef route-type {
+        aos-base-extn:nickname "rtype";
+        type enumeration {
+            enum unspec      {aos-base-extn:nickname unspec;value 1;}
+            enum unicast     {aos-base-extn:nickname unicast;value 2;}
+            enum broadcst    {aos-base-extn:nickname broadcst;value 3;}
+            enum local       {aos-base-extn:nickname local;value 4;}
+            enum anycast     {aos-base-extn:nickname anycast;value 5;}
+            enum multicast   {aos-base-extn:nickname mcast;value 6;}
+            enum drop        {aos-base-extn:nickname drop;value 7;}
+            enum prohibit    {aos-base-extn:nickname prohibit;value 8;}
+            enum throw       {aos-base-extn:nickname throw;value 9;}
+            enum nat         {aos-base-extn:nickname nat;value 10;}
+            enum xresolve    {aos-base-extn:nickname xresolve;value 11;}
+        }
+        description "IP route type.";
+    }
+
+    typedef auto-enum-type {
+        aos-base-extn:nickname "autoetyp"; 
+        type enumeration {
+            enum auto { aos-base-extn:nickname auto; value 1; }
+        }
+    }
+
+    //
+    // layer-identity. Extended
+    //
+    identity layer-ip {
+      aos-base-extn:nickname "ip";
+      aos-base-extn:identity-num 400;
+      base "acor-factt:layer-identity";
+    }
+
+    //
+    // snc-type-identity. Extended
+    //
+   identity snc-vrf {
+      aos-base-extn:nickname "vrf";
+      aos-base-extn:identity-num 6;
+      base "svc-types:snc-type-identity";
+      description "Virtual Routing Function between if-list.
+                    Unidirectional is not supported. ADVA proprietary.";
+    }
+
+    /* Extensible route status */
+    identity route-status-identity {
+        aos-base-extn:nickname "routest";
+        description
+            "Base route status identity that may be extended
+             for different status of routes.";
+    }
+
+    identity route-status-active {
+        aos-base-extn:nickname "active";
+        aos-base-extn:identity-num  1;
+        base "route-status-identity";
+        description "active route.";
+    }
+
+    identity route-status-non-active {
+        aos-base-extn:nickname "notact";
+        aos-base-extn:identity-num  2;
+        base "route-status-identity";
+        description "not-active route.";
+    }
+    /** fm entity definition */
+    identity fm-entity-vrf {
+        aos-base-extn:nickname "vrf";
+        aos-base-extn:identity-num 1000;
+        base "fm-types:fm-entity-identity";
+        description "fm entity type for pae port";
+    }
+
+    identity fm-entity-ip-interface {
+        aos-base-extn:nickname "ipif";
+        aos-base-extn:identity-num 1002;
+        base "fm-types:fm-entity-identity";
+        description "fm entity type for ip interface";
+    }
+
+    identity fm-entity-ip-interface-vrf {
+        aos-base-extn:nickname "ipintf";
+        aos-base-extn:identity-num 1003;
+        base "fm-types:fm-entity-identity";
+        description "fm entity type for ip interface vrf";
+    }
+
+
+    identity ip-address-conflict {
+      aos-base-extn:nickname "ipcflct";
+      aos-base-extn:identity-num 5138;
+      base "fm-types:fm-condition-identity";
+      description "ip address conflict";
+    }
+
+    /** fm-condition-identity */
+
+    typedef route-status-type {
+        aos-base-extn:nickname "rstatus";
+        type identityref {
+            base "route-status-identity";
+        }
+        description "IP route status.";
+    }
+
+    typedef ip-if-type {
+        aos-base-extn:nickname "type";
+        type enumeration {
+            enum interface {aos-base-extn:nickname if; value 1;}
+            enum bridge    {aos-base-extn:nickname bridge; value 2;}
+            enum loopback  {aos-base-extn:nickname loopback; value 3;}
+        }
+        description "IP Inteface types";
+    }
+
+    typedef duid-type {
+        aos-base-extn:nickname "duid";
+        type enumeration {
+            enum link-layer-addr {aos-base-extn:nickname ll;value 1;}
+            enum link-layer-addr-time {aos-base-extn:nickname llt;value 2;}
+            enum enterprise-number {aos-base-extn:nickname en;value 3;}
+        }
+        description "DHCP Unique Identifier types";
+        reference "RFC 8415 section 11";
+    }
+
+    /* Extensible route protocol */
+    identity route-proto-identity {
+        aos-base-extn:nickname "proto";
+        description
+            "Base route protocol identity that may be extended
+             for different types of route protocols.";
+    }
+
+    identity route-proto-static {
+        aos-base-extn:nickname "stcroute";
+        aos-base-extn:identity-num  1;
+        base "route-proto-identity";
+        description "Static route.";
+    }
+
+    identity route-proto-dynamic {
+        aos-base-extn:nickname "dynroute";
+        aos-base-extn:identity-num  2;
+        base "route-proto-identity";
+        description "Dynamic route established by routing protocol.";
+    }
+
+    identity route-proto-dhcp {
+        aos-base-extn:nickname "dyndhcp";
+        aos-base-extn:identity-num  3;
+        base "route-proto-identity";
+        description "Dynamic route estabished by DHCP.";
+    }
+
+    identity route-proto-connected {
+        aos-base-extn:nickname "connected";
+        aos-base-extn:identity-num  4;
+        base "route-proto-identity";
+        description "Connected route such as loopback and other interfaces.";
+    }
+
+    identity route-proto-slaac {
+        aos-base-extn:nickname "slaac";
+        aos-base-extn:identity-num  5;
+        base "route-proto-identity";
+        description "SLAAC route.";
+    }
+
+    identity route-proto-bgp {
+        aos-base-extn:nickname "bgp";
+        aos-base-extn:identity-num  6;
+        base "route-proto-identity";
+        description "BGP route.";
+    }
+
+    identity route-proto-isis {
+        aos-base-extn:nickname "isis";
+        aos-base-extn:identity-num  7;
+        base "route-proto-identity";
+        description "ISIS route.";
+    }
+
+    identity route-proto-ospf {
+        aos-base-extn:nickname "ospf";
+        aos-base-extn:identity-num  8;
+        base "route-proto-identity";
+        description "OSPF route.";
+    }
+
+    typedef route-proto-type {
+        aos-base-extn:nickname "proto";
+        type identityref {
+            base "route-proto-identity";
+        }
+        description "Route Protocol Type.";
+    }
+
+    typedef dhcp-role-type {
+        aos-base-extn:nickname "dhcprol";
+        type enumeration {
+            enum off    {aos-base-extn:nickname off;value 1;}
+            enum client {aos-base-extn:nickname client;value 2;}
+            enum server {aos-base-extn:nickname server;value 3;}
+            enum dhcp-relay {aos-base-extn:nickname relay;value 4;}
+            enum auto-client {aos-base-extn:nickname autoclnt;value 5;}
+        }
+        description "DHCP role.";
+    }
+
+    typedef arp-ndp-entry-type {
+        aos-base-extn:nickname "arpent";
+        type enumeration {
+            enum static {aos-base-extn:nickname static;value 1;}
+            enum learnt {aos-base-extn:nickname learnt;value 2;}
+        }
+        description "ARP/NDP Entry type.";
+    }
+
+    typedef dhcp-host-name-option-type {
+        aos-base-extn:nickname "hnameopt";
+        type enumeration {
+            enum system-name {aos-base-extn:nickname sysname;value 1;}
+            enum user-defined {aos-base-extn:nickname usrdef;value 2;}
+        }
+        description "DHCP Host Name option type.";
+    }
+
+    typedef dhcp-client-id-option-type {
+        aos-base-extn:nickname "clopt";
+        type enumeration {
+            enum mac-address {aos-base-extn:nickname macadr;value 1;}
+            enum user-defined {aos-base-extn:nickname usrdef;value 2;}
+            enum system-name {aos-base-extn:nickname sysname;value 3;}
+            enum serial-number {aos-base-extn:nickname serial;value 4;}
+        }
+        description "DHCP Client Id option type.";
+    }
+
+    typedef dhcp-vendor-info-option-type {
+        aos-base-extn:nickname "vdifopt";
+        type enumeration {
+            enum system-name {aos-base-extn:nickname sysname;value 1;}
+            enum user-defined {aos-base-extn:nickname usrdef;value 2;}
+        }
+        description "DHCP Vender Info option type.";
+    }
+
+    typedef policy-result-type {
+        aos-base-extn:nickname "plrsltyp";
+        type enumeration {
+            enum accept-route {
+                description "Policy accepts the route";
+                aos-base-extn:nickname "accept";
+                value 1;
+            }
+            enum reject-route {
+                description "Policy rejects the route";
+                aos-base-extn:nickname "reject";
+                value 2;
+            }
+        }
+        description
+            "Type used to specify route disposition in
+            a policy chain";
+    }
+
+    typedef router-preference-type {
+        aos-base-extn:nickname "rtprtype";
+        type enumeration {
+            enum high {
+                aos-base-extn:nickname "high";
+                value 1;
+            }
+            enum medium {
+                aos-base-extn:nickname "medium";
+                value 0;
+            }
+            enum low {
+                aos-base-extn:nickname "low";
+                value 2;
+            }
+        }
+        description
+            "2-bit signed integer.  Indicates whether to prefer this
+            router over other default routers.  If the Router Lifetime
+            is zero, the preference value MUST be set to (00) by the
+            sender and MUST be ignored by the receiver.  If the Reserved
+            (10) value is received, the receiver MUST treat the value as
+            if it were (00).";
+        reference
+            "RFC 4191: Default Router Preferences and More-Specific Routes";
+        }
+
+    //**********************begin definition for acl rule profile************************//
+    typedef standard-ether-type {
+        description   "standard ether type";
+        aos-base-extn:nickname "stdetype";
+        type enumeration {
+            enum ipv4   {aos-base-extn:nickname ipv4; value 1;}
+            enum ipv6 {aos-base-extn:nickname ipv6; value 2;}
+        }
+    }
+
+    typedef acl-action-type {
+        aos-base-extn:nickname "aclact";
+        type enumeration {
+            enum discard   {aos-base-extn:nickname discard;value 1;}
+            enum pass-thru {aos-base-extn:nickname passthru;value 2;}
+            enum peer      {aos-base-extn:nickname peer;value 3;}
+        }
+        description "Access Control supported actions.";
+    }
+
+    //**********************end definition for acl rule profile************************//
+
+    /* v6 dhcp relay grouping */
+    grouping v6-relay-group {
+        leaf server-interface {
+            aos-base-extn:nickname "ifname";
+            type string;
+        //mandatory true;
+            description "Upstream DHCP server or relay agent interface name
+             where request needs to be forwarded.";
+        }
+        leaf address {
+            aos-base-extn:nickname "address";
+            type inet:ipv6-address;
+            description "V6 address to be resolved.";
+        }
+    }
+
+    /* dns grouping */
+    grouping dns-group {
+        leaf-list dns-server {
+            aos-base-extn:nickname "dnsrv";
+            type inet:ip-address;
+            max-elements 3;
+            description "it is list of dns servers. List can have both v4 and
+             v6 addresses.";
+        }
+        leaf dhcp-controlled {
+            aos-base-extn:nickname "dhcpdns";
+            type boolean;
+            default true;
+            description "allow DHCP to set DNS name.";
+        }
+        leaf-list active-dns-server {
+            aos-base-extn:nickname "actvdns";
+            type inet:ip-address;
+            config false;
+            description "List of active DNS servers entries (coming from DHCP)";
+        }
+
+        leaf-list domain-search-list {
+            aos-base-extn:nickname "dsrchlst";
+            type inet:domain-name;
+            max-elements 6;
+            description 
+                "List of the Domain Search entries. These hostnames will 
+                be appended to any hostname which does not itself resolve 
+                and the new hostname will be checked to see if it resolves.";
+        }
+        leaf-list active-domain-search-list {
+            aos-base-extn:nickname "actdslst";
+            type inet:domain-name;
+            description "List of active Domain Search entries (coming from DHCP)";
+            config false;
+        }
+    }/* end of dns grouping */
+
+    /* dns-cache-list grouping */
+    grouping dns-cache-list-group {
+        leaf host
+        {
+            aos-base-extn:nickname "host";
+            type inet:domain-name;
+            description "The host name that was cached following the DNS Resource Record's resolution from the DNS server";
+            reference "RFC1034 section-5.3.2";
+        }
+        leaf address
+        {
+            aos-base-extn:nickname "address";
+            type inet:host;
+            description "Host's address that was cached following the DNS Resource Record's resolution from the DNS server";
+            reference   "RFC1034 section-3.6
+                         RFC3596 section-2.1";
+        }
+        leaf ttl
+        {
+            aos-base-extn:nickname "ttl";
+            type int32 {
+                range "0..2147483647";
+            }
+            description "Time To Live that was retrieved as a part of the DNS Resource Record's resolution from the DNS server";
+            reference   "RFC2181 section-8";
+        }
+        leaf negative
+        {
+            aos-base-extn:nickname "negative";
+            type boolean;
+            description "Indicates if the No data answer was provided as a part of the DNS Resource Record's resolution from the DNS server";
+            reference "RFC2308";
+        }
+    }/* end of dns-cache-list grouping */
+
+    //**********************IP Address definitions************************//
+
+    typedef ip-address-w-prefix {
+      aos-base-extn:nickname "ipadrpx";
+      type union {
+        type ipv4-address-w-prefix;
+        type ipv6-address-w-prefix;
+      }
+      description
+       "The ip-address-and-prefix type represents an IP address and
+        prefix and is IP version neutral.  The format of the textual
+        representations implies the IP version.";
+    }
+
+    typedef ipv4-address-w-prefix {
+        aos-base-extn:nickname "ip4adrpx";
+        type string {
+        pattern
+            '(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){3}'
+            +  '([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])'
+            + '/(([0-9])|([1-2][0-9])|(3[0-2]))';
+        }
+        description
+            "The ipv4-address-w-prefix type represents an IPv4 address
+            including its associated prefix length. The prefix length
+            is given by the number following the slash character and
+            must be less than or equal to 32.
+
+            A prefix length value of n corresponds to an IP address
+            mask that has n contiguous 1-bits from the most
+            significant bit (MSB).";
+    }
+
+    typedef ipv6-address-w-prefix {
+        aos-base-extn:nickname "ip6adrpx";
+        type string {
+        pattern '((:|[0-9a-fA-F]{0,4}):)([0-9a-fA-F]{0,4}:){0,5}'
+                + '((([0-9a-fA-F]{0,4}:)?(:|[0-9a-fA-F]{0,4}))|'
+                + '(((25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])\.){3}'
+                + '(25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])))'
+                + '(/(([0-9])|([0-9]{2})|(1[0-1][0-9])|(12[0-8])))';
+        pattern '(([^:]+:){6}(([^:]+:[^:]+)|(.*\..*)))|'
+                + '((([^:]+:)*[^:]+)?::(([^:]+:)*[^:]+)?)'
+                + '(/.+)';
+        }
+        description
+            "The ipv6-address-w-prefix type represents an IPv6 address address
+            including its associated prefix length. The prefix length
+            is given by the number following the slash character and
+            must be less than or equal to 128.
+
+            A prefix length value of n corresponds to an IP address
+            mask that has n contiguous 1-bits from the most
+            significant bit (MSB).";
+    }
+
+
+    grouping ipv6-address-status-group {
+        leaf status {
+            aos-base-extn:nickname "status";
+            description
+                "The status of an address.  Most of the states correspond
+                to states from the IPv6 Stateless Address
+                Autoconfiguration protocol.";
+            type enumeration {
+                enum preferred {
+                    aos-base-extn:nickname "preferrd";
+                    value 1;
+                    description
+                        "This is a valid address that can appear as the
+                        destination or source address of a packet.";
+                }
+                enum deprecated {
+                    aos-base-extn:nickname "deprcted";
+                    value 2;
+                    description
+                        "This is a valid but deprecated address that should
+                        no longer be used as a source address in new
+                        communications, but packets addressed to such an
+                        address are processed as expected.";
+                }
+                enum inaccessible {
+                    aos-base-extn:nickname "iacssble";
+                    value 3;
+                    description
+                        "The address is not accessible because the interface
+                        to which this address is assigned is not
+                        operational.";
+                }
+                enum unknown {
+                    aos-base-extn:nickname "unknown";
+                    value 4;
+                    description
+                        "The status cannot be determined for some reason.";
+                }
+                enum tentative {
+                    aos-base-extn:nickname "tentatve";
+                    value 5;
+                    description
+                        "The uniqueness of the address on the link is being
+                        verified.  Addresses in this state should not be
+                        used for general communication and should only be
+                        used to determine the uniqueness of the address.";
+                }
+                enum duplicate {
+                    aos-base-extn:nickname "duplicat";
+                    value 6;
+                    description
+                        "The address has been determined to be non-unique on
+                        the link and so must not be used.";
+                }
+                enum optimistic {
+                    aos-base-extn:nickname "optimist";
+                    value 7;
+                    description
+                    "The address is available for use, subject to
+                    restrictions, while its uniqueness on a link is
+                    being verified.";
+                }
+            }
+            reference
+                "RFC 4293: Management Information Base for the
+                            Internet Protocol (IP)
+                            - IpAddressStatusTC
+                RFC 4862: IPv6 Stateless Address Autoconfiguration";
+
+        }
+    } /* ipv6-address-status group */
+
+    grouping active-ipv4-addr-list-group {
+        list active-ipv4-addr-list {
+            aos-base-extn:nickname "v4actadr";
+            description
+                "The list of IPv4 addresses active on the interface.";
+            config false;
+            key "ip";
+            leaf ip {
+                aos-base-extn:nickname "ip";
+                type ipv4-address-w-prefix;
+            }
+        }
+    } /* ipv4-group */
+
+    grouping active-ipv6-addr-list-group {
+        list active-ipv6-addr-list {
+            aos-base-extn:nickname "v6actadr";
+            description
+                "The list of IPv6 addresses active on the interface.";
+            config false;
+            key "ip";
+            leaf ip {
+                aos-base-extn:nickname "ip";
+                type ipv6-address-w-prefix;
+            }
+            uses ipv6-address-status-group;
+        }
+        leaf dup-addr-detect-transmits {
+            aos-base-extn:nickname "dadtrans";
+            type uint32 {
+                range "0..5";
+            }
+            default 1;
+            description
+                "The number of consecutive Neighbor Solicitation messages
+                sent while performing Duplicate Address Detection on a
+                tentative address.  A value of zero indicates that
+                Duplicate Address Detection is not performed on
+                tentative addresses.  A value of one indicates a single
+                transmission with no follow-up retransmissions.";
+            reference
+                "RFC 4862: IPv6 Stateless Address Autoconfiguration";
+        }
+    } /* ipv6-group */
+
+    /* ipv4-route-active group */
+    grouping ipv4-route-active-group {
+        leaf destination {
+            aos-base-extn:nickname "dest";
+            type inet:ipv4-prefix;
+            config false;
+            //mandatory true;
+            description "Destination IP address.";
+        }
+        leaf next-hop {
+            aos-base-extn:nickname "nexthop";
+            type inet:ip-address;
+            config false;
+            //mandatory true;
+            description "Next hop IP address.";
+        }
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type uint32;
+            config false;
+            //mandatory true;
+            description "Route metric.";
+        }
+        leaf interface {
+            aos-base-extn:nickname "if";
+            type string;
+            config false;
+            //mandatory true;
+            description "Interface name for interface route.";
+        }
+        leaf protocol {
+            aos-base-extn:nickname "proto";
+            type route-proto-type;
+            config false;
+            description "Route protocol type.";
+        }
+        leaf adminstrative-distance {
+            aos-base-extn:nickname "admndist";
+            type uint8;
+            config false;
+            description "This route attribute allows for
+                selecting the preferred route among routes
+                with the same destination prefix. A smaller
+                value indicates a route that is more preferred.";
+        }
+    }/* end of ipv4-route-active group */
+
+    /* ipv4-route group */
+    grouping ipv4-route-group {
+        leaf destination {
+            aos-base-extn:nickname "dest";
+            type inet:ipv4-prefix;
+            //mandatory true;
+            description "Destination IP address.";
+        }
+        leaf next-hop {
+            aos-base-extn:nickname "nexthop";
+            type inet:ipv4-address;
+            //mandatory true;
+            description "Next hop IP address.";
+        }
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type int32 {
+                range "-1 | 0..2147483647";
+            }
+            //mandatory true;
+            description "Route metric.Value -1 is default which means
+                metric is not applied";
+        }
+        leaf interface {
+            aos-base-extn:nickname "if";
+            type string {
+                length "1..32";
+            }
+            //mandatory true;
+            description "Interface name for interface route.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type route-type;
+            config false;
+            status deprecated;
+            description "Type of route.";
+        }
+        leaf protocol {
+            aos-base-extn:nickname "proto";
+            type route-proto-type;
+            config false;
+            status deprecated;
+            description "Route protocol type.";
+        }
+        leaf age {
+            aos-base-extn:nickname "age";
+            type yang:gauge32;
+            config false;
+            status deprecated;
+            description "Route age.";
+        }
+        leaf mtu {
+            aos-base-extn:nickname "mtu";
+            type int32;
+            config false;
+            status deprecated;
+            description "Route MTU.";
+            units "Byte";
+        }
+        leaf status {
+            aos-base-extn:nickname "status";
+            type route-status-type;
+            config false;
+            status deprecated;
+            description "Route status.";
+        }
+    }/* end of ipv4-route group */
+
+    /* ipv6-route-active group */
+    grouping ipv6-route-active-group {
+        leaf destination {
+            aos-base-extn:nickname "dest";
+            type inet:ipv6-prefix;
+            config false;
+            //mandatory true;
+            description "Destination IP address.";
+        }
+        leaf next-hop {
+            aos-base-extn:nickname "nexthop";
+            type inet:ip-address;
+            config false;
+            //mandatory true;
+            description "Next hop IP address.";
+        }
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type uint32;
+            config false;
+            //mandatory true;
+            description "Route metric.";
+        }
+        leaf interface {
+            aos-base-extn:nickname "if";
+            type string;
+            config false;
+            //mandatory true;
+            description "Interface name for interface route.";
+        }
+        leaf protocol {
+            aos-base-extn:nickname "proto";
+            type route-proto-type;
+            config false;
+            description "Route protocol type.";
+        }
+        leaf adminstrative-distance {
+            aos-base-extn:nickname "admndist";
+            type uint8;
+            config false;
+            description "This route attribute allows for
+                selecting the preferred route among routes
+                with the same destination prefix. A smaller
+                value indicates a route that is more preferred.";
+        }
+    }/* end of ipv4-route-active group */
+
+    /* ipv6-route group */
+    grouping ipv6-route-group {
+        leaf destination {
+            aos-base-extn:nickname "dest";
+            type inet:ipv6-prefix;
+            //mandatory true;
+            description "Destination IP address.";
+        }
+        leaf next-hop {
+            aos-base-extn:nickname "nexthop";
+            type inet:ipv6-address;
+            //mandatory true;
+            description "Next hop IP address.";
+        }
+        leaf metric {
+            aos-base-extn:nickname "metric";
+            type int32 {
+                range "-1 | 0..2147483647";
+            }
+            //mandatory true;
+            description "Route metric.Value -1 is default which means
+                metric is not applied";
+        }
+        leaf interface {
+            aos-base-extn:nickname "if";
+            type string {
+                length "1..32";
+            }
+            //mandatory true;
+            description "Interface name for interface route.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type route-type;
+            config false;
+            status deprecated;
+            description "Type of route.";
+        }
+        leaf protocol {
+            aos-base-extn:nickname "proto";
+            type route-proto-type;
+            config false;
+            status deprecated;
+            description "Route protocol type.";
+        }
+        leaf policy {
+            aos-base-extn:nickname "policy";
+            type int32;
+            config false;
+            status deprecated;
+            description "Route Policy.";
+        }
+        leaf age {
+            aos-base-extn:nickname "age";
+            type yang:gauge32;
+            config false;
+            status deprecated;
+            description "Route age.";
+        }
+        leaf weight {
+            aos-base-extn:nickname "weight";
+            type int32;
+            config false;
+            status deprecated;
+            description "Route Weight.";
+        }
+        leaf status {
+            aos-base-extn:nickname "status";
+            type route-status-type;
+            config false;
+            status deprecated;
+            description "Route status.";
+        }
+    }/* end of ipv6-route group */
+
+    /* ping-result group */
+    grouping ping-result-group {
+        leaf address {
+            aos-base-extn:nickname "addr";
+        type union {
+               type inet:ipv4-address;
+               type inet:ipv6-address;
+               type inet:domain-name;
+            }
+            description "IP address where the ICMP echo request was initiated.";
+        }
+        leaf time-stamp {
+            aos-base-extn:nickname "ts";
+            type yang:date-and-time;
+            description "Time stamp when the ICMP echo request was performed.";
+        }
+        leaf result {
+            aos-base-extn:nickname "res";
+            type string;
+            description "Result from the ping operation.";
+        }
+    }/* end of ping-result group */
+
+    /* trace-route-result group */
+    grouping trace-route-result-group {
+        leaf address {
+            aos-base-extn:nickname "addr";
+        type union {
+               type inet:ipv4-address;
+               type inet:ipv6-address;
+               type inet:domain-name;
+            }
+            description "IP address where the ICMP traceroute request
+                        was initiated.";
+        }
+        leaf time-stamp {
+            aos-base-extn:nickname "ts";
+            type yang:date-and-time;
+            description "Time stamp when the ICMP Traceroute request
+                         was performed.";
+        }
+        leaf result {
+            aos-base-extn:nickname "res";
+            type string;
+            description "Result from the trace-route operation.";
+        }
+    }/* end of trace-route-result group */
+
+    /* MO grouping definition - routing-function-group */
+    grouping  routing-function-common-group {
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..32";
+            }
+            description "System router name.";
+        }
+        leaf ip-forwarding-enabled {
+            aos-base-extn:nickname "ipforw";
+            type boolean;
+            default true;
+            description "The indication of whether this system-router entity
+              is forwarding datagrams received, but not addressed to,
+              this entity.";
+        }
+        leaf ipv6-forwarding-enabled {
+            aos-base-extn:nickname "ip6forw";
+            type boolean;
+            default true;
+            description "The indication of whether this system-router entity
+              is forwarding ipv6 datagrams received, but not addressed to,
+              this entity.";
+        }
+        leaf ipv4-default-ttl {
+            aos-base-extn:nickname "v4defttl";
+            type int32 {
+                range "1..255";
+            }
+            default 64;
+            description "The default value inserted into the Time-to-Live
+                 field of the IPv4 header of datagrams originated from this
+                 system-router, whenever a TTL value is not supplied by
+                 the transport layer protocol.";
+        }
+        leaf ipv6-default-hop-limit {
+            aos-base-extn:nickname "v6hoplim";
+            type int32 {
+                range "1..255";
+            }
+            default 64;
+            description "The default value inserted into the Hop Limit
+                 field of the IPv6 header of datagrams originated from this
+                 system-router, whenever a Hop Limit value is not supplied
+                 by the transport layer protocol.";
+        }
+        leaf hostname {
+            aos-base-extn:nickname "host";
+            type inet:host;
+            description "This is the host name as defined by RFC 952. If the
+             host name is fully qualified, the domain name portion is
+         stored as the domain name in /etc/resolv.conf. If is not
+         fully qualified, the domain name is not stored in
+         /etc/resolv.conf.";
+        }
+    }/* end of routing-function-group */
+
+
+    grouping virtual-router-function-group {
+
+       leaf dhcp-routes-enabled {
+            aos-base-extn:nickname "dhcprout";
+            type boolean;
+            default false;
+        }
+        leaf ipv4-default-dscp {
+            aos-base-extn:nickname "v4defdsp";
+            type int8 {
+                range "0..63";
+            }
+            description "The default value inserted into the DSCP
+                 field of the IPv4 header of datagrams originated from this
+                 system-router";
+        }
+        leaf ipv6-default-tc {
+            aos-base-extn:nickname "v6tc";
+            type int8 {
+                range "0..63";
+            }
+            description "The default value inserted into the Traffic Class
+                 field of the IPv6 header of datagrams originated from this
+                 system-router.";
+        }
+    }
+
+    /* arp group */
+    grouping arp-group {
+        leaf ip-address {
+            aos-base-extn:nickname "ipaddr";
+            type inet:ipv4-address;
+            mandatory true;
+            description "IP address of the ARP entry.";
+        }
+        leaf mac-address {
+            aos-base-extn:nickname "macaddr";
+            type yang:mac-address;
+            mandatory true;
+            description "The ARP entry MAC address.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type arp-ndp-entry-type;
+            status deprecated;
+            config false;
+            description "Type of ARP entry.";
+        }
+        leaf at-age {
+            aos-base-extn:nickname "age";
+            type yang:date-and-time;
+            status deprecated;
+            config false;
+            description "ARP entry age.";
+        }
+        leaf proxy-enabled {
+            aos-base-extn:nickname "enbld";
+            status deprecated;
+            type boolean;
+            description "Enable proxy.";
+        }
+    }/* end of arp group */
+
+    /* arp-active-group group */
+    grouping arp-active-group {
+         leaf ip-address {
+            aos-base-extn:nickname "ipaddr";
+            type inet:ipv4-address;
+            description "IP address of the ARP entry.";
+        }
+        leaf mac-address {
+            aos-base-extn:nickname "macaddr";
+            type yang:mac-address;
+            description "The ARP entry MAC address.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type arp-ndp-entry-type;
+            config false;
+            description "Type of ARP entry.";
+        }
+        leaf at-age {
+            aos-base-extn:nickname "age";
+            type yang:date-and-time;
+            config false;
+            description "ARP entry age.";
+        }
+    }
+    /* end of arp-active-group group */
+
+    /* ndp group */
+    grouping ndp-group {
+        leaf ip-address {
+            aos-base-extn:nickname "ipaddr";
+            type inet:ipv6-address;
+            mandatory true;
+            description "IP address of the NDP entry.";
+        }
+        leaf mac-address {
+            aos-base-extn:nickname "macaddr";
+            type yang:mac-address;
+            mandatory true;
+            description "The NDP entry MAC address.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            status deprecated;
+            type arp-ndp-entry-type;
+            config false;
+            description "Type of NDP entry.";
+        }
+        leaf at-age {
+            aos-base-extn:nickname "age";
+            status deprecated;
+            type yang:date-and-time;
+            config false;
+            description "NDP entry age.";
+        }
+        leaf proxy-enabled {
+            aos-base-extn:nickname "enbld";
+            status deprecated;
+            type boolean;
+            description "Enable proxy.";
+        }
+    }/* end of ndp group */
+
+    /* ndp-active group */
+    grouping ndp-active-group {
+        leaf ip-address {
+            aos-base-extn:nickname "ipaddr";
+            type inet:ipv6-address;
+            description "IP address of the NDP entry.";
+        }
+        leaf mac-address {
+            aos-base-extn:nickname "macaddr";
+            type yang:mac-address;
+            description "The NDP entry MAC address.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type arp-ndp-entry-type;
+            config false;
+            description "Type of NDP entry.";
+        }
+        leaf at-age {
+            aos-base-extn:nickname "age";
+            type yang:date-and-time;
+            config false;
+            description "NDP entry age.";
+        }
+    }/* end of ndp-active group */
+
+    /*** dhcpv4-group ***/
+    grouping dhcp-v4-common-group {
+        leaf role {
+            aos-base-extn:nickname "role";
+            type dhcp-role-type;
+            default off;
+            description "DHCP role.";
+        }
+        leaf server-range-start {
+            aos-base-extn:nickname "srvstart";
+            type inet:ipv4-address;
+            description "DHCP server role, start server range.";
+        }
+        leaf server-range-end {
+            aos-base-extn:nickname "srvend";
+            type inet:ipv4-address;
+            description "DHCP server role, end server range.";
+        }
+        leaf time-server-option-enabled {
+            aos-base-extn:nickname "timsrven";
+            type boolean;
+            default false;
+            description "Enable/disable DHCP option for NTP time server
+                option.";
+        }
+        leaf time-server-addr {
+            aos-base-extn:nickname "timsrv";
+            type inet:ipv4-address;
+            description "IP address of NTP time server.";
+        }
+        leaf log-server-option-enabled {
+            aos-base-extn:nickname "logsrven";
+            type boolean;
+            default false;
+            description "Enable/disable DHCP option for Log time server.";
+        }
+        leaf log-server-addr {
+            aos-base-extn:nickname "logsrv";
+            type inet:ipv4-address;
+            description "IP address of remote Log server.";
+        }
+        leaf host-name-option-enabled {
+            aos-base-extn:nickname "hstopten";
+            type boolean;
+            default false;
+            description "Enable/disable DHCP option for host name.";
+        }
+        leaf host-name-option-type {
+            aos-base-extn:nickname "hstoptyp";
+            type dhcp-host-name-option-type;
+            default system-name;
+            description "DHCP Host name option type.";
+        }
+        leaf host-name {
+            aos-base-extn:nickname "hstname";
+            type string {
+                length "0..255";
+            }
+            description "DHCP host name.";
+        }
+        leaf client-id-option-enabled {
+            aos-base-extn:nickname "clopten";
+            type boolean;
+            default false;
+            description "Enable/disable DHCP Client Id option.";
+        }
+        leaf client-id-user-defined {
+            aos-base-extn:nickname "clusrdef";
+            type string {
+                length "0..254";
+            }
+            description "DHCP Client Id user defined string. Applicable
+                        when client-id-option-type is user-defined.";
+        }
+        leaf client-id-option-type {
+            aos-base-extn:nickname "clopttyp";
+            type dhcp-client-id-option-type;
+            description "DHCP Client Id option type.";
+        }
+        leaf class-id-option-enabled {
+            aos-base-extn:nickname "clsopten";
+            type boolean;
+            default false;
+            description "Enable/disable DHCP Class Id option.";
+        }
+        leaf class-id {
+            aos-base-extn:nickname "clsid";
+            type string {
+                length "0..255";
+            }
+            default "ADVA";
+            description "DHCP Class Id.";
+        }
+        leaf vendor-info-option-enabled {
+            aos-base-extn:nickname "vdopten";
+            type boolean;
+            default false;
+            description "Enable/disable DHCP option for Vendor Info.";
+        }
+        leaf vendor-info-option-type {
+            aos-base-extn:nickname "vdiftyp";
+            type dhcp-vendor-info-option-type;
+            default system-name;
+            description "DHCP Vendor Info Option type.";
+        }
+        leaf vendor-info {
+            aos-base-extn:nickname "vendinfo";
+            type string {
+                length "0..253";
+            }
+            description "DHCP Vendor Info.";
+        }
+        leaf vendor-class-option-124-enabled {
+            aos-base-extn:nickname "vnd124en";
+            type boolean;
+            default false;
+            description "Enable vender option 124.";
+        }
+        leaf vendor-option-60-enabled {
+            aos-base-extn:nickname "vend60en";
+            type boolean;
+            default false;
+            description "whether enable vender option 60.";
+        }
+        leaf vendor-option-60 {
+            aos-base-extn:nickname "vend60";
+            type string {
+                length "0..255";
+            }
+            description "vender option 60 value.";
+        }
+        leaf option-82-subcode-1-enabled {
+            aos-base-extn:nickname "82sub1en";
+            type boolean;
+            default false;
+            description "whether enable DHCP option 82 subcode 1.";
+        }
+        leaf option-82-subcode-1 {
+            aos-base-extn:nickname "82sub1";
+            type string {
+                length "0..255";
+            }
+            description "Value of DHCP option 82 subcode 1.";
+        }
+        leaf option-82-subcode-2-enabled {
+            aos-base-extn:nickname "82sub2en";
+            type boolean;
+            default false;
+            description "whether enable DHCP option 82 subcode 2.";
+        }
+        leaf option-82-subcode-2 {
+            aos-base-extn:nickname "82sub2";
+            type string {
+                length "0..255";
+            }
+            description "Value of DHCP option 82 subcode 2.";
+        }
+        leaf auto-client-assigned {
+            aos-base-extn:nickname "autoasgn";
+            type boolean;
+            config false;
+            description "Indicates whether the client role has been assigned
+            to this interface by the auto-client election.";
+        }
+    }/* end of grouping dhcp-v4-common-group */
+
+    /*** MO Grouping dhcp-v6-group ***/
+    grouping dhcp-v6-common-group {
+        leaf role {
+            aos-base-extn:nickname "role";
+            type dhcp-role-type;
+            default off;
+            description "DHCP role.";
+        }
+        leaf server-range-start {
+            aos-base-extn:nickname "srvstart";
+            type inet:ipv6-address;
+            description "DHCP server role, start server range.";
+        }
+        leaf server-range-end {
+            aos-base-extn:nickname "srvend";
+            type inet:ipv6-address;
+            description "DHCP server role, end server range.";
+        }
+        leaf time-server-option-enabled {
+            aos-base-extn:nickname "timsrven";
+            type boolean;
+            status deprecated;
+            description "Enable/disable NTP time server.";
+        }
+        leaf duid {
+            aos-base-extn:nickname "duid";
+            type duid-type;
+            default link-layer-addr;
+            description "v6 address of time server.";
+        }
+        leaf auto-client-assigned {
+            aos-base-extn:nickname "autoasgn";
+            type boolean;
+            config false;
+            description "Indicates whether the client role has been assigned
+            to this interface by the auto-client election.";
+        }
+        /*
+        leaf relay-agent {
+            aos-base-extn:nickname "dhcpragt";
+            type instance-identifier {
+                aos-extn:mo-reference "/aos-core-ip:dhcp-relay-agent";
+                }
+            description "DHCP relay agent.";
+        }
+        */
+    }/* end of grouping dhcp-v6-group */
+
+    /*** Grouping ip-interface-common-group ***/
+    grouping ip-interface-common-group {
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..32";
+            }
+            description "Interface name.";
+        }
+        leaf type {
+            aos-base-extn:nickname "type";
+            type ip-if-type;
+            description "Interface type: interface, bridge, or loopback.";
+        }
+        leaf alias {
+            aos-base-extn:nickname "alias";
+            type string;
+            description "Interface alias.";
+        }
+        leaf mtu {
+            aos-base-extn:nickname "mtu";
+            type uint32;
+            description "Interface MTU.";
+            units "Byte";
+        }
+    }/*end of ip-interface-common-group */
+
+    grouping ip-interface-vrf-group {
+
+        leaf fragmented-packets-forward-enabled {
+            aos-base-extn:nickname "fpktfwd";
+            description "Fragmented Packets Forward Enabled.";
+            type boolean;
+            default false;
+        }
+
+    }
+
+
+    /* grouping definition - dhcp-relay-agent */
+    grouping dhcp-relay-agent-group {
+
+        leaf entity-name {
+            aos-base-extn:nickname "etyname";
+            type string {
+                length "1..32";
+            }
+            description "Entity name of the DHCP relay agent.";
+        }
+        choice relay-agent {
+           case single-server {
+                leaf server-ip-address {
+                    aos-base-extn:nickname "dhcpsrv";
+                    type inet:ip-address;
+                    description "The IP address of the DHCP server 
+                       which can be ipv4 or ipv6";
+                }
+           }
+           case multiple-servers {
+                leaf-list server-ip-address-list {
+                    aos-base-extn:nickname "dhcpsrvs";
+                    type inet:ip-address;
+                    description "The IP addresses of list of
+                        DHCP servers whuch can be ipv4 or ipv6";
+                }
+           }
+        }
+    }/* end of grouping definition - dhcp-relay-agent */
+
+    //**********************begin definition for acl rule profile************************//
+    grouping vid-range-mask-group {
+        description   "Vlan vid range mask";
+        choice vid-range-mask {
+            case eth-vid-range {
+                 leaf vid-low {
+                    aos-base-extn:nickname "vidlow";
+                    type uint16 {
+                        range "0..4095";
+                    }
+                    description "vid range low vid";
+                }
+                leaf vid-high {
+                    aos-base-extn:nickname "vidhigh";
+                    type uint16 {
+                        range "0..4095";
+                    }
+                    description "vid range hgih vid";
+                }
+            }
+            case eth-vid-mask {
+                leaf eth-vid-value{
+                    aos-base-extn:nickname "vidvalue";
+                    type uint16 {
+                        range "0..4095";
+                    }
+                }
+                leaf eth-vid-mask{
+                    aos-base-extn:nickname "vidmask";
+                    type uint16 {
+                        range "0..4095";
+                    }
+                }
+            }
+        }
+    }
+
+    grouping range-pcp-type-group {
+        description   "pcp range type";
+        leaf pcp-low-limit {
+            aos-base-extn:nickname "pcplowlm";
+            type common-types:vlan-priority-type;
+        }
+        leaf pcp-high-limit {
+            aos-base-extn:nickname "pcphiglm";
+            type common-types:vlan-priority-type;
+        }
+    }
+
+    grouping pcp-range-mask-group {
+        description   "pcp range mask";
+        choice pcp-range-mask {
+            case eth-pcp-range {
+                 leaf pcp-low-limit {
+                     aos-base-extn:nickname "pcplowlm";
+                     type common-types:vlan-priority-type;
+                }
+                leaf pcp-high-limit {
+                     aos-base-extn:nickname "pcphiglm";
+                     type common-types:vlan-priority-type;
+                }
+            }
+            case eth-pcp-mask {
+                leaf eth-pcp-value{
+                    aos-base-extn:nickname "pcpvalue";
+                    type uint8 {
+                        range "0..7";
+                    }
+                }
+                leaf eth-pcp-mask{
+                    aos-base-extn:nickname "pcpmask";
+                    type uint8 {
+                        range "0..7";
+                    }
+                }
+            }
+        }
+    }
+
+    grouping range-ip-type-group {
+        description   "range ip type";
+        leaf ip-low {
+            aos-base-extn:nickname "iplow";
+            type inet:ip-address;
+        }
+        leaf ip-high {
+            aos-base-extn:nickname "iphigh";
+            type inet:ip-address;
+        }
+    }
+
+    grouping ip-range-mask-group {
+        description "ip address range mask.";
+        choice ip-address-range-mask{
+            case ip-range {
+                 leaf ip-low {
+                     aos-base-extn:nickname "iplow";
+                     type inet:ip-address;
+                 }
+                 leaf ip-high {
+                     aos-base-extn:nickname "iphigh";
+                     type inet:ip-address;
+                 }
+            }
+            case ip-mask {
+                leaf ip-mask{
+                    aos-base-extn:nickname "sipmask";
+                    type inet:ip-prefix;
+                }
+            }
+        }
+    }
+
+    grouping range-ip-priority-type-group {
+        description   "range ip priority type";
+        leaf ip-priority-low {
+            aos-base-extn:nickname "priolow";
+            type uint8;
+        }
+        leaf ip-priority-high {
+            aos-base-extn:nickname "priohigh";
+            type uint8;
+        }
+    }
+
+    grouping ip-priority-range-mask-group {
+        description "ip priority range mask.";
+        choice ip-priority-range-mask {
+            case ip-priority-range {
+                leaf ip-priority-low {
+                    aos-base-extn:nickname "priolow";
+                    type uint8 {
+                        range "0..63";
+                    }
+                }
+                leaf ip-priority-high {
+                    aos-base-extn:nickname "priohigh";
+                    type uint8 {
+                        range "0..63";
+                    }
+                }
+            }
+            case ip-priority-mask {
+                leaf ip-priority-value{
+                    aos-base-extn:nickname "prioval";
+                    type uint8 {
+                        range "0..63";
+                    }
+                }
+                leaf ip-priority-mask{
+                    aos-base-extn:nickname "priomask";
+                    type uint8 {
+                        range "0..63";
+                    }
+                }
+            }
+        }
+    }
+
+    grouping ether-type-group {
+        description "Ether type.";
+        choice ether-type {
+            case common-standard-ether-type {
+                leaf common-standard-ether-type{
+                    aos-base-extn:nickname "stdetype";
+                    type standard-ether-type;
+                }
+            }
+            case customer-specified-ether-type {
+                leaf customer-specified-ether-type{
+                    aos-base-extn:nickname "cusetype";
+                    type uint32;
+                }
+            }
+        }
+    }
+
+    /*** acl-rule-profile-group ***/
+    grouping acl-rule-profile-group {
+        uses profile:profile-group;
+
+        leaf alias {
+            aos-base-extn:nickname "als";
+            type string {
+                length "0..256";
+                pattern '((([a-zA-Z0-9_]([a-zA-Z0-9\-_]){0,61})?[a-zA-Z0-9]\.)*'
+                        + '([a-zA-Z0-9_]([a-zA-Z0-9\-_]){0,61})?[a-zA-Z0-9]\.?)'
+                        +  '|\.';
+            }
+        }
+        leaf acl-action {
+            aos-base-extn:nickname "aclact";
+            type acl-action-type;
+        }
+        /*
+        list vlan-acl-list {
+            aos-base-extn:nickname "vaclist";
+            uses eth-vlan-acl-group;
+            key vlan-position;
+        }
+        */
+
+        leaf source-mac-control-enabled {
+            aos-base-extn:nickname "somacctl";
+            type boolean;
+        }
+        leaf source-mac-address {
+            aos-base-extn:nickname "srcmac";
+            type yang:mac-address;
+        }
+        leaf source-mac-address-mask {
+            aos-base-extn:nickname "somacmsk";
+            type yang:mac-address;
+        }
+        leaf destination-mac-control-enabled {
+            aos-base-extn:nickname "dstmactl";
+            type boolean;
+        }
+        leaf destination-mac-address {
+            aos-base-extn:nickname "dstmac";
+            type yang:mac-address;
+        }
+        leaf destination-mac-address-mask {
+            aos-base-extn:nickname "dstmacms";
+            type yang:mac-address;
+        }
+        leaf ether-type-control-enabled {
+            aos-base-extn:nickname "etcen";
+            type boolean;
+        }
+
+        container ether-type {
+            aos-base-extn:nickname "ethertyp";
+            uses ether-type-group;
+            description "ether type.";
+        }
+
+        leaf source-ip-control-enabled {
+            aos-base-extn:nickname "sipctl";
+            type boolean;
+        }
+
+        container source-ip-address-range {
+            aos-base-extn:nickname "srciprng";
+            uses ip-range-mask-group;
+            description "source ip address range.";
+        }
+
+        leaf destination-ip-control-enabled {
+            aos-base-extn:nickname "dstipctl";
+            type boolean;
+        }
+
+        container destination-ip-address-range {
+            aos-base-extn:nickname "dstiprng";
+            uses ip-range-mask-group;
+            description "destination ip address range.";
+        }
+
+        leaf ip-priority-control-enabled {
+            aos-base-extn:nickname "prictlen";
+            type boolean;
+        }
+
+        container ip-priority-range {
+            aos-base-extn:nickname "prirange";
+            uses ip-priority-range-mask-group;
+            description "ip priority range mask.";
+        }
+
+        leaf source-ip-port-control-enabled {
+            aos-base-extn:nickname "soport";
+            type boolean;
+        }
+        leaf source-ip-port-low {
+            aos-base-extn:nickname "soportlo";
+            type uint16;
+        }
+        leaf source-ip-port-high {
+            aos-base-extn:nickname "soporthi";
+            type uint16;
+        }
+        leaf destination-ip-port-control-enabled {
+            aos-base-extn:nickname "dstprt";
+            type boolean;
+        }
+        leaf destination-ip-port-low {
+            aos-base-extn:nickname "dstprtlo";
+            type uint16;
+        }
+        leaf destination-ip-port-high {
+            aos-base-extn:nickname "dstprthi";
+            type uint16;
+        }
+        leaf protocol-control-enabled {
+            aos-base-extn:nickname "prtctl";
+            type boolean;
+        }
+        leaf protocol {
+            aos-base-extn:nickname "prt";
+            type uint8;
+        }
+        leaf tcp-flags-control-enabled {
+            aos-base-extn:nickname "tcpflgen";
+            type boolean;
+        }
+        leaf tcp-flags {
+            aos-base-extn:nickname "tcpflg";
+            type uint8 {
+                range "0..31";
+            }
+        }
+    }/*** End of acl-rule-profile-group ***/
+
+    /* grouping */
+   grouping eth-vlan-acl-group {
+        description   "Ethernet VLAN ACL Group";
+        leaf position-type {
+            aos-base-extn:nickname "vpos";
+            type common-types:vlan-stack-position-type;
+            description "VLAN stack position";
+        }
+        leaf vid-control-enabled {
+            aos-base-extn:nickname "vidctlen";
+            type boolean;
+            description "Whether VLAN Id control is used in ACL";
+        }
+
+        container vid-range {
+            aos-base-extn:nickname "vidrange";
+            uses vid-range-mask-group;
+            description "vid range mask.";
+        }
+
+        leaf pcp-control-enabled {
+            aos-base-extn:nickname "pcpctl";
+            type boolean;
+            description "Whether PCP control is used in ACL";
+        }
+
+        container pcp-range {
+            aos-base-extn:nickname "pcprange";
+            uses pcp-range-mask-group;
+            description "pcp range mask.";
+        }
+
+        leaf dei-control-enabled {
+            aos-base-extn:nickname "deictl";
+            type boolean;
+            description "Whether DEI control is used in ACL";
+        }
+        leaf dei-value {
+            aos-base-extn:nickname "deival";
+            type common-types:vlan-dei-type;
+            description "VLAN Drop Eligibility Indicator";
+        }
+    }/* end of eth-vlan-acl-group */
+
+    //**********************end definition for acl rule profile************************//
+
+    identity control-plane-protocol-identity {
+        aos-base-extn:nickname "cprti";
+        description
+            "Base identity from which control-plane protocol identities are
+            derived.";
+    }
+
+    // This will be added when we switch to aos-core-ip for DCN
+    // identity direct {
+    //     aos-base-extn:nickname "direct";
+    //     aos-base-extn:identity-num  1;
+    //     base control-plane-protocol-identity;
+    //     description
+    //         "Routing pseudo-protocol that provides routes to directly
+    //         connected networks.";
+    // }
+
+    // identity static {
+    //     aos-base-extn:nickname "static";
+    //     aos-base-extn:identity-num  2;
+    //     base control-plane-protocol-identity;
+    //     description
+    //         "'Static' routing pseudo-protocol.";
+    // }
+
+    typedef control-plane-protocol-type {
+        aos-base-extn:nickname "cprttyp";
+        type identityref {
+            base "control-plane-protocol-identity";
+        }
+        description "Typedef to hold extensible enums of
+              equipment-holder category (rack, shelf, slot plgh etc..).";
+    }
+
+    grouping control-plane-protocol-group {
+        leaf type {
+            aos-base-extn:nickname "type";
+            type control-plane-protocol-type;
+        }
+
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..32";
+            }
+        }
+    }
+
+    grouping dhcp-v4-offer-group {
+        leaf next-server {
+            aos-base-extn:nickname "nextsrv";
+            reference "RFC2131, section 2";
+            description "IP address of next server to use in bootstrap;
+                    returned in DHCPOFFER, DHCPACK by server.";
+            type inet:ipv4-address;
+            default "0.0.0.0";
+        }
+        leaf server-name {
+            aos-base-extn:nickname "srvname";
+            reference "RFC2131, section 2";
+            description "Optional server host name, null terminated string.";
+            type string {
+                length "0..63";
+            }
+            default "";
+        }
+        leaf file-name {
+            aos-base-extn:nickname "filename";
+            reference "RFC2131, section 2";
+            description "Boot file name, null terminated string; 'generic'
+                    name or null in DHCPDISCOVER, fully qualified
+                    directory-path name in DHCPOFFER.";
+            type string {
+                length "0..127";
+            }
+            default "";
+        }
+    }
+    grouping dhcp-v4-options-group {
+        leaf tftp-server-name {
+            aos-base-extn:nickname "tftpsrv";
+            reference "RFC2132, section 9.4";
+            description "This option is used to identify a TFTP server when the
+                    'sname' field in the DHCP header has been used for DHCP options.
+                    The code for this option is 66, and its minimum length is 1.";
+            type union {
+                type inet:ipv4-address;
+                type string {
+                    length "0..254";
+                }
+            }
+            default "";
+        }
+        leaf boot-file-name {
+            aos-base-extn:nickname "bootfile";
+            reference "RFC2132, section 9.5";
+            description "This option is used to identify a bootfile when the
+                    'file' field in the DHCP header has been used for DHCP options.
+                    The code for this option is 67, and its minimum length is 1.";
+            type string {
+                length "0..254";
+            }
+            default "";
+        }
+    }
+
+    grouping dhcp-ztp-option-group {
+        leaf ensemble-auth-server-url {
+            aos-base-extn:nickname "ensbsrvr";
+            type string;
+            description "Ensemble-ZTP server's URL carried in:
+                - DHCPv4: OPTION_V-I_VENDOR_OPTS (code 125) with suboption ENSEMBLE-AUTH-SERVER-URL (code TBD)
+                - DHCPv6: OPTION_VENDOR_OPTS (code 17) with suboption ENSEMBLE-AUTH-SERVER-URL (code TBD)";
+            reference "RFC3925, section 4 and RFC8415, section 21.17 ";
+        }
+        leaf-list sztp-redirect-list {
+            aos-base-extn:nickname "ztpredrt";
+            type string;
+            description "List of Netconf-ZTP servers' URLs carried in
+                OPTION_V4_SZTP_REDIRECT/OPTION_V6_SZTP_REDIRECT";
+            reference "draft-ietf-netconf-zerotouch-29: section 8.1 and section 8.2 ";
+        }
+    }
+
+    /* multicast support */
+    typedef source-ip-addr-type {
+         aos-base-extn:nickname "sipadr";
+         type union {
+             type inet:ipv4-address;
+             type inet:ipv6-address;
+             type string {
+                 pattern '.*';
+             }
+         }
+    }
+
+
+    /* ipv4-multicast-route group */
+    grouping ipv4-multicast-route-group {
+        leaf group-address {
+            aos-base-extn:nickname "group";
+            type inet:ipv4-address;
+            //mandatory true;
+            description "Group IP Address.";
+        }
+        leaf source-address {
+            aos-base-extn:nickname "srcaddr";
+            type source-ip-addr-type;
+            //mandatory true;
+            description "Source IP address.";
+        }
+        leaf incoming-interface {
+            aos-base-extn:nickname "inif";
+            type string {
+                length "1..32";
+            }
+            //mandatory true;
+            description "Incoming interface name";
+        }
+
+        leaf-list outgoing-interface-list {
+            aos-base-extn:nickname "outifs";
+            type string {
+                length "1..32";
+            }
+            description "Outgoing interface name list.";
+        }
+
+        leaf protocol {
+            aos-base-extn:nickname "proto";
+            type route-proto-type;
+            config false;
+            description "Route protocol type.";
+        }
+        leaf age {
+            aos-base-extn:nickname "age";
+            type yang:gauge32;
+            config false;
+            description "Route age.";
+        }
+
+        leaf status {
+            aos-base-extn:nickname "status";
+            type route-status-type;
+            config false;
+            description "Route status.";
+            status deprecated;
+        }
+    }/* end of ipv4-multicast-route group */
+
+    /* ipv6-route group */
+    grouping ipv6-multicast-route-group {
+        leaf group-address {
+            aos-base-extn:nickname "group";
+            type inet:ipv6-address;
+            //mandatory true;
+            description "Group IP Address.";
+        }
+        leaf source-address {
+            aos-base-extn:nickname "srcaddr";
+            type source-ip-addr-type;
+            //mandatory true;
+            description "Source IP address.";
+        }
+        leaf incoming-interface {
+            aos-base-extn:nickname "inif";
+            type string {
+                length "1..32";
+            }
+           //mandatory true;
+            description "Incoming interface name";
+        }
+
+        leaf-list outgoing-interface-list {
+            aos-base-extn:nickname "outifs";
+            type string {
+                length "1..32";
+            }
+            description "Outgoing interface name list.";
+        }
+
+        leaf protocol {
+            aos-base-extn:nickname "proto";
+            type route-proto-type;
+            config false;
+            description "Route protocol type.";
+        }
+        leaf age {
+            aos-base-extn:nickname "age";
+            type yang:gauge32;
+            config false;
+            description "Route age.";
+        }
+
+        leaf status {
+            aos-base-extn:nickname "status";
+            type route-status-type;
+            config false;
+            description "Route status.";
+            status deprecated;
+        }
+     }/* end of ipv6-multicast-route group */
+
+    /* static-host-mapping-group */
+    grouping static-host-mapping-group {
+        leaf hostname {
+            aos-base-extn:nickname "hostname";
+            //mandatory true;
+            type inet:domain-name;
+        }
+        leaf address {
+            aos-base-extn:nickname "address";
+            type inet:ip-address;
+        }
+    }/* end of static-host-mapping-group */
+
+    typedef reverse-path-filter-type {
+        description "Enumeration enabling the control of RFC3704 Reverse Path Filtering.";
+        aos-base-extn:nickname "rphftrtp";
+        type enumeration {
+            enum disabled {
+                description "The incoming packets are not checked for the reverse path validity";
+                aos-base-extn:nickname "disabled";
+                value 1;
+            }
+            enum loose {
+                description "Each incoming packet is tested against the FIB and if there's no route to
+                    reach the packet's source address - the packet will be discarded";
+                aos-base-extn:nickname "loose";
+                value 2;
+            }
+            enum strict {
+                description "Each incoming packet's source address is tested against the FIB and if the
+                    ingress interface is not the best reverse path - the packet will be discarded";
+                aos-base-extn:nickname "strict";
+                value 3;
+            }
+        }
+        default disabled;
+    }
+
+    /* ip-security-settings-group */
+    grouping ip-security-settings-group {
+        container icmp-filter {
+            description "Configuration of the ICMP and ICMPv6 packet filtering.";
+            aos-base-extn:nickname "icmpfltr";
+            leaf echo-request {
+                description "Enables filtering of the ICMP and ICMPv6 Echo Request (8, 128) messages.";
+                aos-base-extn:nickname "echoreq";
+                type boolean;
+                default false;
+            }
+            leaf echo-response {
+                description "Enables filtering of the ICMP and ICMPv6 Echo Reply (0, 129) messages.";
+                aos-base-extn:nickname "echorsp";
+                type boolean;
+                default false;
+            }
+            leaf destination-unreachable {
+                description "Enables filtering of the ICMP and ICMPv6 Destination Unreachable (3, 1) messages.";
+                aos-base-extn:nickname "dsturcbl";
+                type boolean;
+                default false;
+            }
+            leaf time-exceeded {
+                description "Enables filtering of the ICMP and ICMPv6 Time Exceeded (11, 3) messages.";
+                aos-base-extn:nickname "tmexcded";
+                type boolean;
+                default false;
+            }
+            leaf parameter-problem {
+                description "Enables filtering of the ICMP and ICMPv6 Parameter Problem (12, 4) messages.";
+                aos-base-extn:nickname "prmtprob";
+                type boolean;
+                default false;
+            }
+            leaf packet-too-big {
+                description "Enables filtering of the ICMPv6 Packet Too Big (2) messages";
+                aos-base-extn:nickname "pcktobig";
+                type boolean;
+                default false;
+            }
+            leaf neighbor-solicitation {
+                description "Enables filtering of the ICMPv6 Neighbor Solicitation (135) messages";
+                aos-base-extn:nickname "nbrsolic";
+                type boolean;
+                default false;
+            }
+            leaf neighbor-adverisement {
+                description "Enables filtering of the ICMPv6 Neighbor Advertisement (136) messages";
+                aos-base-extn:nickname "nbradvrt";
+                type boolean;
+                default false;
+            }
+            leaf router-solicitation {
+                description "Enables filtering of the ICMP and ICMPv6 Router Solicitation (10, 133) messages";
+                aos-base-extn:nickname "rtrsolic";
+                type boolean;
+                default false;
+            }
+            leaf router-advertisement {
+                description "Enables filtering of the ICMP and ICMPv6 Router Advertisement (9, 134) messages";
+                aos-base-extn:nickname "rtradv";
+                type boolean;
+                default false;
+            }
+            leaf source-quench {
+                description "Enables filtering of the ICMP Source Quench (4) messages";
+                aos-base-extn:nickname "srcquenc";
+                type boolean;
+                default true;
+            }
+            leaf redirect-messages {
+                description "Enables filtering of the ICMP and ICMPv6 Redirect (5, 137) messages";
+                aos-base-extn:nickname "rdrmsgs";
+                type boolean;
+                default true;
+            }
+            leaf timestamp-request {
+                description "Enables filtering of the ICMP Timestamp Request (13) messages";
+                aos-base-extn:nickname "tmstpreq";
+                type boolean;
+                default true;
+            }
+            leaf timestamp-reply {
+                description "Enables filtering of the ICMP Timestamp Reply (14) messages";
+                aos-base-extn:nickname "tmstprpl";
+                type boolean;
+                default false;
+            }
+            leaf information-request {
+                description "Enables filtering of the ICMP Information Request (15) messages";
+                aos-base-extn:nickname "infrqst";
+                type boolean;
+                default false;
+            }
+            leaf information-reply {
+                description "Enables filtering of the ICMP Information Reply (16) messages";
+                aos-base-extn:nickname "infrply";
+                type boolean;
+                default false;
+            }
+            leaf address-mask-request {
+                description "Enables filtering of the ICMP Address-mask Request (17) messages";
+                aos-base-extn:nickname "admskreq";
+                type boolean;
+                default true;
+            }
+            leaf address-mask-reply {
+                description "Enables filtering of the ICMP Address-mask Reply (18) messages";
+                aos-base-extn:nickname "admskrep";
+                type boolean;
+                default false;
+            }
+            leaf all {
+                description "Enables filtering of all the ICMP messages (when enabled overrides all of the above filters)";
+                aos-base-extn:nickname "all";
+                type boolean;
+                default false;
+            }
+            leaf limiter {
+                description "Sets a limit for the number of ICMP messages handled per second. If set to 0, the number of messages is not limited.";
+                type uint8;
+                aos-base-extn:nickname "limiter";
+                units "messages per second";
+                default 10;
+            }
+        } /* end of icmp-filter container */
+        leaf reverse-path-filtering {
+            description "Controls reverse path filtering as described in RFC3704.";
+            aos-base-extn:nickname "rvspthfl";
+            type reverse-path-filter-type;
+            default disabled;
+        } /* end of the reverse-path-filtering leaf */
+        container ip-filter {
+            description "Configuration of the IPv4 and IPv6 packet filtering.";
+            aos-base-extn:nickname "ipfltr";
+            leaf ipv4-options {
+                description "Enables filtering of the IPv4 packets with Options enabled.";
+                aos-base-extn:nickname "v4opts";
+                type boolean;
+                default false;
+            }
+            leaf ipv4-fragmented-packets {
+                description "Enables filtering of the IPv4 fragmented packets.";
+                aos-base-extn:nickname "v4frgpkt";
+                type boolean;
+                default false;
+            }
+            leaf ipv6-hop-by-hop {
+                description "Enables filtering of the IPv6 packets with Hop-by-Hop extension headers. ";
+                aos-base-extn:nickname "v6hpbyhp";
+                type boolean;
+                default false;
+            }
+            leaf ipv6-destination-options {
+                description "Enables filtering of the IPv6 packets with Destination Options headers.";
+                aos-base-extn:nickname "v6dstopt";
+                type boolean;
+                default false;
+            }
+            leaf ipv6-fragmented-packets {
+                description "Enables filtering of the IPv6 fragmented packets.";
+                aos-base-extn:nickname "v6frgpkt";
+                type boolean;
+                default false;
+            }
+        } /* end of ip-filter container */
+        container udp-tcp-filter {
+            description "Configuration of the UDP and TCP filtering.";
+            aos-base-extn:nickname "utfltr";
+            leaf all-udp {
+                description "Enables filtering of all UDP datagrams (when enabled overrides all other UDP settings).";
+                type boolean;
+                aos-base-extn:nickname "alludp";
+                default false;
+            }
+            leaf fragmented-udp {
+                description "Enables filtering of fragmented UDP datagrams.";
+                type boolean;
+                aos-base-extn:nickname "fragudp";
+                default false;
+            }
+            leaf udp-datagrams-per-second {
+                description "Limits the number of UDP datagrams per second.";
+                type uint16 {
+                    range "0..10000";
+                }
+                aos-base-extn:nickname "udppers";
+                units "datagrams per second";
+                default 300;
+            }
+            leaf tcp-connections {
+                description "Limits the number of concurent TCP connections.";
+                type uint16 {
+                    range "0..10000";
+                }
+                aos-base-extn:nickname "tcpcon";
+                units "active connections";
+                default 60;
+            }
+            leaf tcp-connections-per-client {
+                description "Limits the number of TCP connections from a single client per second.";
+                type uint16 {
+                    range "0..10000";
+                }
+                aos-base-extn:nickname "tcpconct";
+                units "client connections per second";
+                default 10;
+            }
+        } /* end of udp-tcp-filter container */
+    }/* end of ip-security-settings-group */
+
+    /* update-source-ip-group */
+    grouping update-source-ip-group {
+        description "Enable the functionality to override default source IP address selection";
+        container update-source-ip {
+            aos-base-extn:nickname "updsrcip";
+            choice update-source-ip {
+                case none {
+                    leaf none {
+                        description "Use the address selected by the operating system";
+                        aos-base-extn:nickname "none";
+                        type empty;
+                    }
+                }
+                case ip-address {
+                    leaf ip-address {
+                        description "Use the configured IP address as source for the outgoing packets";
+                        aos-base-extn:nickname "ipaddres";
+                        type inet:ip-address;
+                    }
+
+                }
+                case interface {
+                    leaf interface {
+                        description "Use the configured interface from which the source IP address
+                                    will be used for the outgoing packets";
+                        aos-base-extn:nickname "intface";
+                        type string{
+                            length "1..32";
+                        }
+                    }
+                }
+            }
+        }
+    } /* end of update-source-ip-group */
+
+    /* prefix-set-group */
+    grouping prefix-set-group {
+        description
+            "Configuration data for prefix sets used in policy
+            definitions.";
+
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..32";
+            }
+            description
+            "Name of the prefix set -- this is used as a label to
+                reference the set in match conditions";
+        }
+
+        leaf mode {
+            aos-base-extn:nickname "mode";
+            type enumeration {
+                enum ipv4 {
+                    description
+                        "Prefix set contains IPv4 prefixes only";
+                    aos-base-extn:nickname "ipv4";
+                    value 1;
+                }
+                enum ipv6 {
+                    description
+                        "Prefix set contains IPv6 prefixes only";
+                    aos-base-extn:nickname "ipv6";
+                    value 2;
+                }
+                enum mixed {
+                    description
+                        "Prefix set contains mixed IPv4 and IPv6 prefixes";
+                    aos-base-extn:nickname "mixed";
+                    value 3;
+                }
+            }
+            description
+            "Indicates the mode of the prefix set, in terms of which
+                address families (IPv4, IPv6, or both) are present.  The
+                mode provides a hint, but the device must validate that all
+                prefixes are of the indicated type, and is expected to
+                reject the configuration if there is a discrepancy.  The
+                MIXED mode may not be supported on devices that require
+                prefix sets to be of only one address family.";
+        }
+    }
+    /* end of prefix-set-group */
+
+    /* prefix-group */
+    grouping prefix-group {
+        description
+            "Configuration data for a prefix definition";
+
+        leaf ip-prefix {
+            aos-base-extn:nickname "prefix";
+            type inet:ip-prefix;
+            //mandatory true;
+            description
+            "The prefix member in CIDR notation -- while the
+                prefix may be either IPv4 or IPv6, most
+                implementations require all members of the prefix set
+                to be the same address family.  Mixing address types in
+                the same prefix set is likely to cause an error.";
+        }
+
+        leaf masklength-lower {
+            aos-base-extn:nickname "lowermsk";
+            type uint8 {
+                range "1..128";
+            }
+            description
+            "Masklength range lower bound.";
+        }
+        leaf masklength-upper {
+            aos-base-extn:nickname "uppermsk";
+            type uint8 {
+                range "1..128";
+            }
+            must "../masklength-upper >= ../masklength-lower" {
+                error-message "The upper bound should not be less"
+                            + "than lower bound.";
+            }
+            description
+            "Masklength range upper bound.
+                The combination of masklength-lower and masklength-upper
+                define a range for the mask length, or single 'exact'
+                length if masklength-lower and masklenght-upper are equal.
+
+                Example: 10.3.192.0/21 through 10.3.192.0/24 would be
+                expressed as prefix: 10.3.192.0/21,
+                            masklength-lower=21,
+                            masklength-upper=24
+
+                Example: 10.3.192.0/21 (an exact match) would be
+                expressed as prefix: 10.3.192.0/21,
+                            masklength-lower=21,
+                            masklength-upper=21";
+        }
+    }
+    /* end of prefix-group */
+
+    /* policy-definition-group */
+    grouping policy-definition-group {
+        description
+            "This grouping provides policy definition";
+
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..32";
+            }
+            description
+            "Name of the top-level policy definition -- this name
+            is used in references to the current policy";
+        }
+    }
+    /* end of policy-definition-group */
+
+    /* policy-statement-group */
+    grouping policy-statement-group {
+        description
+            "Policy statements group conditions and actions
+            within a policy definition.  They are evaluated in
+            the order specified (see the description of policy
+            evaluation at the top of this module.";
+
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..32";
+            }
+            description
+                "Name of the policy statement";
+        }
+
+        leaf sequence {
+            aos-base-extn:nickname "sequence";
+            type uint32;
+            default 1;
+            description
+                "Defines the order in which the list statements should be evaluated";
+        }
+    }
+    /* end of policy-statement-group */
+
+    /* policy-action-group */
+    grouping policy-action-group {
+        description
+        "Top-level grouping for policy action statements";
+
+        leaf policy-result {
+            aos-base-extn:nickname "plcyrslt";
+            type policy-result-type;
+            default accept-route;
+            description
+                "Select the final disposition for the route, either
+                accept or reject.";
+        }
+    }
+    /* end of policy-action-group */
+
+    /* ipv6-autoconf-group */
+    grouping ipv6-autoconf-group {
+        description
+            "Parameters to control the autoconfiguration of IPv6
+             addresses, as described in RFC 4862.";
+        reference
+            "RFC 4862: IPv6 Stateless Address Autoconfiguration";
+
+        leaf enabled {
+            aos-base-extn:nickname "enbld";
+            type boolean;
+            default true;
+            description
+               "If enabled, the host creates global addresses as
+                described in RFC 4862.";
+            reference
+               "RFC 4862: IPv6 Stateless Address Autoconfiguration
+                          Section 5.5";
+        }
+        leaf create-temporary-addresses {
+            aos-base-extn:nickname "crtmpadr";
+            type boolean;
+            default false;
+            description
+                "If enabled, the host creates temporary addresses as
+                described in RFC 4941.";
+            reference
+               "RFC 4941: Privacy Extensions for Stateless Address
+                          Autoconfiguration in IPv6";
+        }
+        leaf temporary-valid-lifetime {
+            aos-base-extn:nickname "tmpvdlt";
+            type uint32;
+            default 604800;
+            units "second";
+            description
+               "The time period during which the temporary address
+                is valid.";
+            reference
+               "RFC 4941: Privacy Extensions for Stateless Address
+                          Autoconfiguration in IPv6
+                          - TEMP_VALID_LIFETIME";
+        }
+        leaf temporary-preferred-lifetime {
+            aos-base-extn:nickname "tmppdlt";
+            type uint32;
+            default 86400;
+            units "second";
+            description
+               "The time period during which the temporary address is
+                preferred.";
+            reference
+               "RFC 4941: Privacy Extensions for Stateless Address
+                          Autoconfiguration in IPv6
+                          - TEMP_PREFERRED_LIFETIME";
+        }
+    }
+    /* end of ipv6-autoconf-group */
+
+    grouping ipv6-ra-prefix-list-group {
+        description
+            "Support for an advertised prefix entry.";
+        leaf ipv6-ra-prefix {
+            aos-base-extn:nickname "ip6rapfx";
+            type inet:ipv6-prefix;
+            description
+                "IPv6 address prefix.";
+        }
+        leaf advertise-prefix {
+            aos-base-extn:nickname "advtspfx";
+            type boolean;
+            default "true";
+            description
+                "If set to false, the prefix is explicitly removed from 
+                the set of advertised prefixes. If set to true, the parameters
+                 with which the prefix is advertised can be specified (default case).";
+        }
+        leaf valid-lifetime {
+            aos-base-extn:nickname "vldlftm";
+            type uint32;
+            units "second";
+            default "2592000";
+            description
+                "The value to be placed in the Valid Lifetime
+                in the Prefix Information option.  The
+                designated value of all 1's (0xffffffff)
+                represents infinity.";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6
+                        (IPv6) - AdvValidLifetime";
+        }
+        leaf preferred-lifetime {
+            aos-base-extn:nickname "prfdlftm";
+            type uint32;
+            units "second";
+            must ". <= ../valid-lifetime" {
+                description
+                "This value MUST NOT be greater than
+                valid-lifetime.";
+            }
+            default "604800";
+            description
+                "The value to be placed in the Preferred
+                Lifetime in the Prefix Information option.
+                The designated value of all 1's (0xffffffff)
+                represents infinity.";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6
+                        (IPv6) - AdvPreferredLifetime";
+        }
+    }
+    /* end of ipv6-ra-prefix-list-group */
+
+    grouping ipv6-router-advertisements-group {
+        description
+           "Support for IPv6 Router Advertisements.";
+        leaf send-advertisements {
+            aos-base-extn:nickname "sndavtms";
+            type boolean;
+            default "false";
+            description
+                "A flag indicating whether or not the router sends
+                periodic Router Advertisements and responds to
+                Router Solicitations.";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                        - AdvSendAdvertisements";
+        }
+        leaf max-rtr-adv-interval {
+            aos-base-extn:nickname "mxadvint";
+            type uint16 {
+                range "4..1800";
+            }
+            units "second";
+            default "600";
+            description
+                "The maximum time allowed between sending unsolicited
+                multicast Router Advertisements from the interface, in seconds.
+                MUST be no less than 4 seconds and no greater than 1800 seconds";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                        - MaxRtrAdvInterval";
+        }
+        leaf min-rtr-adv-interval {
+            aos-base-extn:nickname "mnadvint";
+            type uint16 {
+                range 3..1350;
+            }
+            must ". <= 0.75 * ../max-rtr-adv-interval" {
+                description
+                "The value MUST NOT be greater than 75% of
+                    'max-rtr-adv-interval'.";
+            }
+            units "second";
+            default "198";
+            description
+                "The minimum time allowed between sending unsolicited
+                multicast Router Advertisements from the interface.
+
+                The default value to be used operationally if this
+                leaf is not configured is determined as follows:
+
+                - if max-rtr-adv-interval >= 9 seconds, the default
+                    value is 0.33 * max-rtr-adv-interval;
+
+                - otherwise, it is 0.75 * max-rtr-adv-interval.";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                            - MinRtrAdvInterval";
+        }
+        leaf managed-flag {
+            aos-base-extn:nickname "mngdflag";
+            type boolean;
+            default "false";
+            description
+                "The value to be placed in the 'Managed address
+                configuration' flag field in the Router
+                Advertisement.";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                            - AdvManagedFlag";
+        }
+        leaf other-config-flag {
+            aos-base-extn:nickname "ocfgflag";
+            type boolean;
+            default "false";
+            description
+                "The value to be placed in the 'Other configuration'
+                flag field in the Router Advertisement.";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                            - AdvOtherConfigFlag";
+        }
+        leaf reachable-time {
+            aos-base-extn:nickname "rcbltime";
+            type uint32 {
+                range "0..3600000";
+            }
+            units "millisecond";
+            default "0";
+            description
+                "The value to be placed in the Reachable Time field in
+                the Router Advertisement messages sent by the router.
+                A value of zero means unspecified (by this router).";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                            - AdvReachableTime";
+        }
+        leaf retrans-timer {
+            aos-base-extn:nickname "rtnstime";
+            type uint32;
+            units "millisecond";
+            default "0";
+            description
+                "The value to be placed in the Retrans Timer field in
+                the Router Advertisement messages sent by the router.
+                A value of zero means unspecified (by this router).";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                            - AdvRetransTimer";
+        }
+        leaf default-lifetime {
+            aos-base-extn:nickname "dfltlftm";
+            type uint16 {
+                range "0..9000";
+            }
+            units "second";
+            default "1800";
+            description
+                "The value to be placed in the Router Lifetime field of
+                Router Advertisements sent from the interface, in
+                seconds.  It MUST be either zero or between
+                max-rtr-adv-interval and 9000 seconds.  A value of zero
+                indicates that the router is not to be used as a
+                default router.  These limits may be overridden by
+                specific documents that describe how IPv6 operates over
+                different link layers.
+
+                If this parameter is not configured, the device SHOULD
+                use a value of 3 * max-rtr-adv-interval.";
+            reference
+                "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                            - AdvDefaultLifetime";
+        }
+        leaf router-preference {
+            aos-base-extn:nickname "rtrpref";
+            type router-preference-type;
+            default "medium";
+            description
+                "2-bit signed integer.  Indicates whether to prefer this
+                router over other default routers.  If the Router Lifetime
+                is zero, the preference value MUST be set to (00) by the
+                sender and MUST be ignored by the receiver.  If the Reserved
+                (10) value is received, the receiver MUST treat the value as
+                if it were (00).";
+            reference
+                "RFC 4191: Default Router Preferences and More-Specific Routes";
+        }
+        list prefix-list {
+            aos-base-extn:nickname "prfxlist";
+            uses ipv6-ra-prefix-list-group;
+            key ipv6-ra-prefix;
+            description
+                "Support for prefixes to be placed in Prefix
+                Information options in Router Advertisement messages
+                sent from the interface.
+
+                Prefixes that are advertised by default but do not
+                have their entries in the child 'prefix' list are
+                advertised with the default values of all parameters.
+
+                The link-local prefix SHOULD NOT be included in the
+                list of advertised prefixes.";
+           reference
+                "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                            - AdvPrefixList";
+        }
+    }
+    /* end of ipv6-router-advertisements-group */
+
+    grouping ipv6-rdnss-group {
+        leaf enabled {
+            aos-base-extn:nickname "enabled";
+            type boolean;
+            default "false";
+            description
+                "Enables Recursive DNS resolution service for translating domain names
+                 into IP addresses or resolving PTR records as defined in [RFC1034]
+                 and [RFC1035].";
+            reference
+                "RFC 8106: IPv6 Router Advertisement Options for DNS Configuration";
+        }
+        leaf rdnss-lifetime {
+            aos-base-extn:nickname "lifetime";
+            type uint32;
+            default "1800";
+            units "second";
+            description
+                "The maximum time in seconds (relative to the time the 
+                packet is received) over which  these RDNSS addresses 
+                MAY be used for name resolution. The value of Lifetime 
+                SHOULD by default be at least 3 * MaxRtrAdvInterval, 
+                where MaxRtrAdvInterval is the maximum RA interval 
+                as defined in [RFC4861]. A value of all one bits (0xffffffff)
+                represents infinity. A value of zero means that the RDNSS 
+                addresses MUST no longer be used.";
+            reference
+                "RFC 8106: IPv6 Router Advertisement Options for DNS Configuration";
+        }
+        leaf-list dnss-list {
+            aos-base-extn:nickname "dnsslist";
+            type inet:ipv6-address;
+            description
+                "The list of DNS suffix domain names used by IPv6 hosts when
+                 they perform DNS query searches for short, unqualified domain names.";
+            reference
+                "RFC 8106: IPv6 Router Advertisement Options for DNS Configuration";
+        }
+    }
+    /* end of ipv6-rdnss-group */
+
+}/*** module aos-core-ip-types ***/

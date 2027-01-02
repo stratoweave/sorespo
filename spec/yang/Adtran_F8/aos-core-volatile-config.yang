@@ -1,0 +1,53 @@
+module aos-core-volatile-config {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-volatile-config";
+    prefix    "acor-volatile-cfg";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-volatile-cfg-types { prefix "volatile-trigger-types"; }
+    import aos-core-event-types      { prefix "evt-types"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-equipment        { prefix "eq"; }    
+    
+    organization      "Adva Optical Networking";
+    
+    description 
+        "AOS volatile trigger config model.";
+    
+    revision 2022-08-14 {
+        description "Draft version";
+    }
+
+    /* volatile-config container augments card */
+    augment /me:managed-element/eq:card {
+        container volatile-config {
+	    presence "Volatile Trigger Management.";
+            uses volatile-trigger-types:volatile-trigger-group;
+        } 
+    } /* end of card augment */
+
+    /* entity supporting volatile config triggers */
+    /* re-usable container attached to source trigger entity */
+    grouping volatile-config-group {
+       container volatile-config {
+          presence "Volatile Config Trigger Management.";
+          uses volatile-trigger-types:volatile-trigger-group;
+       }
+    }
+
+    /* NOTIFICATION */
+    notification volatile-trigger-notif {
+       leaf target-entity {
+           type instance-identifier;
+           mandatory true;
+           description "xpath of volatile-config.";
+        }
+
+        uses evt-types:common-event-grouping;
+        leaf trigger-type {
+            type volatile-trigger-types:volatile-trigger-type;
+	    description "Notification emittted by source entity when
+	       a volatile config triggers detected.";
+        }
+    }
+
+}/*** end of module aos-core-volatile-config ***/ 

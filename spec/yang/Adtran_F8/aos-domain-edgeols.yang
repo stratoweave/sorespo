@@ -1,0 +1,82 @@
+module aos-domain-edgeols {
+
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-edgeols";
+    prefix "adom-edgeols";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element  { prefix "me";           }
+    import aos-core-facility         { prefix "fac";          }
+    import aos-domain-otn            { prefix "dom-otn";      }
+    import aos-domain-edgeols-types  { prefix "edgeols-types";}
+
+    organization  "Adva Optical Networking";
+    description   "AOS Domain for Edge OLS";
+
+
+    revision 2023-04-26 { description "first version 1.1"; }
+
+
+    /* edge ols traits augments ots under ctp  */
+    augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:ots {
+       container  tx-spec-prov {
+          presence "Edge OLS Transmit Spectrum Provisioning information for degree";
+
+          list slot-inventory {
+             uses edgeols-types:spectrum-descriptor-group;
+             /* deprecated in 6.1.1 */
+             uses edgeols-types:spectrum-type-group;
+             uses edgeols-types:spectrum-active-group;
+             key "center-frequency";
+          }
+          config false;
+       }
+
+       container occupied-spectrum-list {
+          presence "Edge OLS Occupied Spectrum Information for degree";
+
+          list tx-spec-list {
+             uses edgeols-types:spectrum-descriptor-group;
+             uses edgeols-types:spectrum-active-group;
+             key "center-frequency";
+          }
+          list rx-spec-list {
+             uses edgeols-types:spectrum-descriptor-group;
+             uses edgeols-types:spectrum-active-group;
+             key "center-frequency";
+          }
+          config false;
+       }
+   }
+   
+       /* edge ols traits augments oms under ctp  */
+    augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:oms {
+       container  tx-spec-prov {
+          presence "Edge OLS Transmit Spectrum Provisioning information for degree";
+
+          list slot-inventory {
+             uses edgeols-types:spectrum-descriptor-group;
+             uses edgeols-types:spectrum-active-group;
+             key "center-frequency";
+          }
+          config false;
+       }
+
+       container occupied-spectrum-list {
+          presence "Edge OLS Occupied Spectrum Information for degree";
+
+          list tx-spec-list {
+             uses edgeols-types:spectrum-descriptor-group;
+             uses edgeols-types:spectrum-active-group;
+             key "center-frequency";
+          }
+          list rx-spec-list {
+             uses edgeols-types:spectrum-descriptor-group;
+             uses edgeols-types:spectrum-active-group;
+             key "center-frequency";
+          }
+          config false;
+       }
+   }
+
+} /*** module aos-domain-edgeols ***/

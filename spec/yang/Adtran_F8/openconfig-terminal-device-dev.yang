@@ -1,0 +1,292 @@
+module openconfig-terminal-device-dev {
+
+  // namespace
+  namespace "http://www.advaoptical.com/openconfig/terminal-device-dev";
+  
+  prefix "oc-opt-term-dev";
+
+  import openconfig-terminal-device { prefix oc-opt-term; }
+  import openconfig-platform { prefix oc-platform; }
+  
+  revision "2019-02-28";
+
+  deviation  /oc-opt-term:terminal-device/oc-opt-term:logical-channels/oc-opt-term:channel/oc-opt-term:otn/oc-opt-term:state/oc-opt-term:background-block-errors {
+    deviate not-supported;
+  }
+
+  deviation  /oc-opt-term:terminal-device/oc-opt-term:logical-channels/oc-opt-term:channel/oc-opt-term:otn/oc-opt-term:state/oc-opt-term:pre-fec-ber {
+    deviate not-supported;
+  }
+
+  deviation  /oc-opt-term:terminal-device/oc-opt-term:logical-channels/oc-opt-term:channel/oc-opt-term:otn/oc-opt-term:state/oc-opt-term:post-fec-ber {
+    deviate not-supported;
+  }
+
+  deviation  /oc-opt-term:terminal-device/oc-opt-term:logical-channels/oc-opt-term:channel/oc-opt-term:otn/oc-opt-term:state/oc-opt-term:esnr {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:output-power/oc-opt-term:min-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:output-power/oc-opt-term:max-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:input-power/oc-opt-term:min-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:input-power/oc-opt-term:max-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:laser-bias-current/oc-opt-term:avg {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:laser-bias-current/oc-opt-term:min {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:laser-bias-current/oc-opt-term:max {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:laser-bias-current/oc-opt-term:interval {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:laser-bias-current/oc-opt-term:min-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:laser-bias-current/oc-opt-term:max-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:chromatic-dispersion/oc-opt-term:min-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:chromatic-dispersion/oc-opt-term:max-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:polarization-mode-dispersion/oc-opt-term:min-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:polarization-mode-dispersion/oc-opt-term:max-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:second-order-polarization-mode-dispersion/oc-opt-term:min-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:second-order-polarization-mode-dispersion/oc-opt-term:max-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:polarization-dependent-loss/oc-opt-term:min-time {
+    deviate not-supported;
+  }
+
+  deviation /oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state/oc-opt-term:polarization-dependent-loss/oc-opt-term:max-time {
+    deviate not-supported;
+  }
+
+deviation /oc-opt-term:terminal-device/oc-opt-term:logical-channels/oc-opt-term:channel/oc-opt-term:config/oc-opt-term:description {
+    deviate add {
+          mandatory true;
+          // unique “description”; 
+    }
+ }
+
+
+   /* FEC identity which is used in ethernet and OTN model */
+   identity fec-type-identity {
+      description "This extensible identity allows for enumerations for
+           fec types.";
+   }
+
+   identity nofec {
+      base "fec-type-identity";
+      description "FEC is disabled";
+   }
+
+   identity gfec {
+      base "fec-type-identity";
+      description "FEC as defined by G.709";
+   }
+   identity sdfec-acacia-logain-ac100 {
+      base "fec-type-identity";
+      description "Acacia SD-FEC 15% low-gain, AC100 compatible";
+   }
+   /* SD-FEC 15% low-gain, 1 iteration, AC100 compatible, only supported for 100G mode */
+   identity sdfec-acacia-logain-ac100-1iteration {
+      base "fec-type-identity";
+      description "Acacia SD-FEC 15% low-gain, 1 iteration, AC100 compatible";
+   }
+   /* Acacia SD-FEC 15% 5 iterations  */
+   identity sdfec-acacia-logain {
+      base "fec-type-identity";
+      description "Acacia SD-FEC 15%, 5 iterations, Denali compatible";
+   }
+   /* Acacia SD-FEC 15% 3 iterations  */
+   identity sdfec-acacia15-3iterations {
+      base "fec-type-identity";
+      description "Acacia SD-FEC 15%, 3 iterations, Denali compatible";
+   }
+   /* Acacia SD-FEC 15% 1 iteration  */
+   identity sdfec-acacia15-1iteration {
+      base "fec-type-identity";
+      description "Acacia SD-FEC 15%, 3 iterations, Denali compatible";
+   }
+   /* Acacia SD-FEC 25% 5 iterations  */
+   identity sdfec-acacia-higain {
+      base "fec-type-identity";
+      description "Acacia SD-FEC 25%, 5 iterations, Denali compatible";
+   }
+   /* Acacia SD-FEC 25% @ 1 iteration  */
+   identity sdfec-acacia25-1iteration {
+      base "fec-type-identity";
+      description "Acacia SD-FEC 25%, 1 iterations, Denali compatible";
+   }
+   /* for AC1000 */
+   /* Acacia SD-FEC 27% with low latency */
+   identity sdfec-acacia27-low-latency {
+      base "fec-type-identity";
+   }
+   identity sdfec-acacia15-7iterations {
+      base "fec-type-identity";
+   }
+   identity sdfec-acacia27-7iterations {
+      base "fec-type-identity";
+   }
+
+   typedef fec-type {
+      type identityref {
+         base "fec-type-identity";
+      }
+      description "This type provides the extensible enumerations for
+           fec-type-identity types.";
+   }
+   typedef cdc-range-type {
+      type enumeration {
+        enum cdc-range-1  { value 1;}
+        enum cdc-range-2  { value 2;}
+        enum cdc-range-3  { value 3;}
+        enum cdc-range-4  { value 4;}  
+      }
+      description "The function performed at each cdc range is defined by
+                   equipment usage and is specified in the customer 
+                   documentation about the feature.";
+   }
+
+   /* optical channel modulation types */
+   typedef modulation-type {
+      type enumeration {
+         enum dp-qpsk  {value  1;}
+         enum dp-8qam  {value  2;}
+         enum dp-16qam {value  3;}
+         enum dp-p-16qam {value  4;}
+         enum dp-32qam {value 5;}
+         enum dp-64qam {value  6;}
+         enum dp-32-64qam-hybrid {value 7;}
+         enum dp-16-32qam-hybrid {value 8;}
+         enum dp-p-16-16qam-hybrid {value 9;}
+         enum dp-p-16-qpsk-hybrid {value 10;}
+      }
+      description "supported carrier modulation used in network transmission.";
+   }
+
+   /* filter-shape */
+   typedef filter-shape-type {
+      type enumeration {
+         enum none              {value  1;}
+         enum raised-cosine     {value  2;}
+         enum root-raised-cosine{value  3;}
+      }
+      description "Filter-shape type used to perform matched filtering to help
+         reduce intersymbol interference.";
+   }
+
+   /* state of polarization tracking type */
+   typedef sop-setting-type {
+      type enumeration {
+         enum normal-tracking  {value  1;}
+         enum fast-tracking    {value  2;}
+      }
+      description "SOP setting - default is normal but in case of lightning and other cases user can change it 
+         to fast.";
+   }
+
+
+
+
+   /*** group definition - optical-channel-info-group ***/
+   grouping optical-channel-info-group {
+      leaf fec {
+         type fec-type;
+         description "maps to ctp/otn00/otucxpa trait";
+      }
+      leaf cdc-range {
+         type cdc-range-type;
+         default cdc-range-2;
+         description "maps to ctp/otn00/otucxpa";
+      }
+      leaf modulation {
+         type modulation-type;
+         description "maps to ctp/otn00/otucxpa";
+      }
+      leaf bits-per-symbol {
+         type decimal64 { fraction-digits 3; }
+      }
+      leaf filter-shape {
+         type filter-shape-type;
+         description "maps to ctp/otn00/otucxpa";
+      }
+      leaf filter-roll-off {
+         type decimal64 { fraction-digits 3; }
+         description "maps to ctp/otn00/otucxpa";
+      }
+      leaf symbol-rate {
+         config false;
+         type uint32;
+         units "GBd";
+         description "maps to ctp/otn00/otucxpa";
+      }
+      leaf state-of-polarization-tracking {
+         type sop-setting-type;
+         default normal-tracking;
+         description "maps to ctp/otn00/otucxpa";
+      }
+   }
+
+  augment "/oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:config" {
+    
+    description
+      "Adding optical channel data to physical inventory";
+
+    container optical-channel-config {
+        uses optical-channel-info-group;
+    }
+    
+  }
+  
+  augment "/oc-platform:components/oc-platform:component/oc-opt-term:optical-channel/oc-opt-term:state" {
+    
+    description
+      "Adding optical channel data to physical inventory";
+
+    container optical-channel-config {
+        config false;
+        uses optical-channel-info-group;
+    }
+    
+  }  
+}
+

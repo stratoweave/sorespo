@@ -1,0 +1,27 @@
+module adva-f8-card-fd-40d24l-td {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-40d24l-td";
+    prefix "f8-card-fd-40d24l-td";
+    aos-base-extn:nickname fd40d24l;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type";  }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model : FD-40D24L-TD Amplified filter module for
+	               40 DWDM channels providing low gain pre-amplification 
+		       and DWDM multiplexing and de-multiplexing with 
+                       integrated measurement of chromatic dispersion. 
+                       Interstage access for DC modules.";
+
+    identity fd-40d24l-td-card {
+        aos-base-extn:nickname "fd40d24l";
+        aos-base-extn:identity-num 23; //extensible enum
+        base "eq-type:card-type-identity";
+        description "Fixed filter Card with pre-amplification identity type";
+    }
+
+}/*** module adva-f8-card-fd-40d24l-td-card ***/ 

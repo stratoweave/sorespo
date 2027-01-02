@@ -1,0 +1,27 @@
+module adva-f8-card-psmf7 {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-psmf7";
+   prefix "f8-card-psmf7";
+   aos-base-extn:nickname eqpsmf7;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization "Adtran Networking";
+   description  "AOS model for F7 PSM-Power Supply Cards for F8 SH1.";
+
+   identity psm-f7-1hu-f-ac-card {
+      aos-base-extn:nickname "p71hufac";
+      aos-base-extn:identity-num 81;
+      base "eq-type:card-type-identity";
+      description "F7/1HU-F-AC PSU card identity type for SH1";
+   }
+
+   identity psm-f7-1hu-f-dc-card {
+      aos-base-extn:nickname "p71hufdc";
+      aos-base-extn:identity-num 82;
+      base "eq-type:card-type-identity";
+      description "F7/1HU-F-DC PSU card identity type for SH1";
+   }
+}

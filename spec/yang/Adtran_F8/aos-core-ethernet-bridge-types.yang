@@ -1,0 +1,122 @@
+module aos-core-ethernet-bridge-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ethernet-bridge-types";
+    prefix "acor-ethbrdgt";
+    aos-base-extn:nickname ethbrgt;
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-base-extensions    { prefix "aos-base-extn";}
+    import ietf-yang-types        { prefix "yang"; }
+
+    organization      "Adva Optical Networking";
+
+    description
+        "This YANG module defines Ethernet Bridge type";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision "2018-07-23" {
+        description
+            "Initial version.";
+        reference
+            "https://polarion.advaoptical.com/polarion/#/project/AOS_Features/wiki/NE_SFS/SFS_AOS_LAYER_2_BRIDGING_80000049616";
+    }
+
+    identity bridge-identity {
+        aos-base-extn:nickname "brdgityp";
+    }
+
+    identity dcn-bridge-identity {
+        aos-base-extn:nickname "dcnbridg";
+        aos-base-extn:identity-num  1;
+        base "bridge-identity";
+    }
+
+    typedef eth-bridge-type {
+        aos-base-extn:nickname "brdgtype";
+        type identityref {
+            base "bridge-identity";
+        }
+    }
+
+    /* grouping eth-bridge */
+    grouping eth-bridge-group {
+        description  "list of layer 2 ethernet bridges supported on physical port.";
+
+        leaf bridge-name {
+            aos-base-extn:nickname "name";
+            type string {
+                length "1..12";
+            }
+        }
+
+        leaf-list bridge-interface-list {
+            aos-base-extn:nickname "brdgif";
+            type instance-identifier;
+        }
+
+        leaf-list active-bridge-interface-list {
+            aos-base-extn:nickname "abrdgif";
+            type instance-identifier;
+            config false;
+        }
+
+        leaf bridge-id {
+            aos-base-extn:nickname "brdgid";
+            type uint32;
+            config false;
+        }
+
+        leaf bridge-type {
+            aos-base-extn:nickname "brdgtyp";
+            type eth-bridge-type;
+        }
+    }
+
+    /* grouping eth-bridge-interface */
+    grouping eth-bridge-interface-group {
+        description  "ethernet bridge port";
+
+        leaf bridge-if-id {
+            aos-base-extn:nickname "brdgifid";
+            type uint32;
+        }
+        leaf bridge-type {
+            aos-base-extn:nickname "brdgtyp";
+            type eth-bridge-type;
+        }
+        leaf bridge-if {
+            aos-base-extn:nickname "brdgif";
+            type instance-identifier;
+            config false;
+        }
+    }
+
+    /* grouping eth-bridge-fdb-group */
+    grouping eth-bridge-fdb-group {
+        list fdb-entry {
+            aos-base-extn:nickname "fdbentry";
+            leaf mac-address {
+                aos-base-extn:nickname "mac";
+                type yang:mac-address;
+            }
+            leaf bridge-interface {
+                aos-base-extn:nickname "brdgif";
+                type instance-identifier;
+                config false;
+            }
+            leaf aging-time {
+                aos-base-extn:nickname "agetime";
+                units "second";
+                type uint16;
+            }
+            config false;
+        }
+    }
+    /* end of grouping eth-bridge-fdb-group */
+
+} /* end of module aos-core-ethernet-bridge */
+

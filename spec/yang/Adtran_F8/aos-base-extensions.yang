@@ -1,0 +1,40 @@
+module aos-base-extensions {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/aos-base-extensions";
+    prefix "aos-base-extensions";
+    aos-base-extensions:nickname aosextn;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    
+    organization      "Adva Optical Networking";
+    
+    description       "This module outlines the definitions of the
+                       various AOS YANG Extensions.";
+
+    extension nickname {
+        argument "nick-name";
+        description "Allows for a nick name to be specified for a
+                     model element. TBD : Where will this be used...
+             external RESTful interface at the NC/EC, internal
+             within the subsystems, desire is that code should be
+             written against the full names.";
+    }
+
+    extension identity-num {
+        argument "numeric-value";
+        description "This extension specifies the numeric value associated
+                     with an extensible identity.  The main purpose of this
+                     numeric value is for performance optimizations in a
+                     runtime system.";
+    }
+
+    extension transpose {
+	    argument "anyxml-name";
+	    description "This extension tags a leaf/leaf-list/container/list
+	        definition and indicates that it should be transposed (encoded
+	        within) the anyxml field defined by the extension argument. 
+		Target argument must be a field of type anyxml. Keep in mind 
+		that anyxml need not to be limited in this set of attributes.";
+    }
+
+}/* end of module aos-base-extensions */

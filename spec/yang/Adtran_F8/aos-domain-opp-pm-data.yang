@@ -1,0 +1,21 @@
+module aos-domain-opp-pm-data {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-opp-pm-data";
+    prefix "adom-opp-pm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-facpm-data       { prefix "facpm-data"; }
+    import aos-core-pm-data          { prefix "pm-data"; }
+
+    revision 2019-05-28 {
+        description "Initial draft";
+    }
+
+    /* augment logical-interface with opp-pilot-signal  */
+    augment /bulk:bulk-data/me-bulk:managed-element/facpm-data:interface/facpm-data:logical-interface {
+       container opp-pilot-signal {
+          presence "opp-pilot-signal PM data";
+	  uses pm-data:aos-core-pm-data-group;
+       }
+    }
+} /* end of aos-domain-opp-pm-data  module */

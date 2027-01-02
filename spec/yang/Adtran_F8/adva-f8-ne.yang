@@ -1,0 +1,23 @@
+module adva-f8-ne {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-ne";
+    prefix "f8-ne";
+    aos-base-extn:nickname f8ne;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-me-types   { prefix "me-type"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for FSP3150 Product Line.";
+
+    identity fsp3150ne {
+        aos-base-extn:nickname "f8";
+        aos-base-extn:identity-num 4; //extensible enum, up to 3 is used by F7 
+        base "me-type:network-element-identity";
+
+        description "FSP3150 Network Element identity type";
+    }
+}/*** module adva-f8-ne ***/ 

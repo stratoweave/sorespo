@@ -1,0 +1,381 @@
+module aos-domain-sdh-sonet-types {
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-sdh-sonet-types";
+   prefix  "dom-sdhsonett";
+   aos-base-extn:nickname sdhsont;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-fm-types   { prefix "fm-types"; }
+   import aos-core-pm-types   { prefix "pm-types"; }
+   import aos-core-snmp-types   { prefix "snmp-types"; }
+   import aos-core-facility-types { prefix "fac-type"; }
+
+   organization "Adva Optical Networking";
+   description  "AOS Domain SDH/SONET Model (types).";
+
+   // types
+   typedef rs-tti-format-type {
+      aos-base-extn:nickname "rsttifmt";
+      description "Format for TTI in SDH/SONET J0 byte (regen-section).";
+      type enumeration {
+         enum rs-tti-1byte   { aos-base-extn:nickname "rt1byte";  value 1;}
+         enum rs-tti-16bytes { aos-base-extn:nickname "rt16byte"; value 2;}
+         enum rs-tti-64bytes { aos-base-extn:nickname "rt64byte"; value 3;}
+      }
+   }
+
+   typedef rs-tti-type {
+      aos-base-extn:nickname "rscftti";
+      description
+         "TTI configuration for SDH/SONET, depending on rs-tti-format:
+          rt1byte: 1-3 bytes with digits
+            Input/Output is ASCII representation of a number between '0' and '255',
+            HW expects a numeric byte.
+          rt16byte: up to 15 7-bit char (pattern: [\x01-\x7F]{0,15})
+            Input is for bytes 2-16 of TTI, padded with NUL chars if less than
+            15 chars are provided, TTI byte 1 is CRC-7 checksum and
+            is not set by the user but expected by the HW.
+            Output is w/o CRC-7 and padding NULs.
+          rt64byte: up to 62 7-bit ASCII printable char (pattern: [\x20-\x7F]{0,62})
+            Input is for bytes 1-62 of TTI, padded with NUL chars if less than
+            62 chars are provided, TTI bytes 63 (<CR>, \x0D) and 64 (<LF>, 0x0A)
+            are not set by the user but expected by the HW.
+            Output is w/o padding NULs and <CR><LF>.";
+      type string { length "0..62"; }
+   }
+
+  // group to be used in SDH/SONET ctp traits for regenerator section / section
+   grouping rs-monitor-group {
+      leaf ssf-reported {
+         aos-base-extn:nickname "ssfrep";
+         type boolean;
+         default false;
+         description
+            "Whether SSF alarm is reported or not.";
+      }
+
+      uses rs-trail-trace-identifier-group;
+   }
+
+   // group to be used in SDH/SONET ctp traits for multiplex section / line
+   grouping ms-monitor-group {
+      leaf ssf-reported {
+         aos-base-extn:nickname "ssfrep";
+         type boolean;
+         default true;
+         description
+            "Whether SSF alarm is reported or not.";
+      }
+
+      leaf ais-reported {
+         aos-base-extn:nickname "aisrep";
+         type boolean;
+         default true;
+         description
+            "Whether AIS alarm is reported or not.";
+      }
+
+      uses ms-degraded-signal-config-burst-group;
+   }
+
+   // groups with definitions for SDH/SONET
+   grouping rs-trail-trace-identifier-group {
+      leaf tti-mode {
+         aos-base-extn:nickname "ttimode";
+         type rs-tti-format-type;
+         default rs-tti-16bytes;
+         description "The type of RS-TTI being used.";
+      }
+
+      leaf sk-accepted-tti {
+         aos-base-extn:nickname "acctti";
+         type rs-tti-type;
+         description "The received TTI acquired from the layer overhead.";
+         config false;
+      }
+
+      leaf sk-expected-tti {
+         aos-base-extn:nickname "exptti";
+         type rs-tti-type;
+         default "";
+         description
+            "The expected TTI string is used for comparison to the accepted
+             TTI (shown in sk-acti) for the dTIM defect if enabled.
+             Whenever tti-mode is set, this attribute will change to a
+             mode-dependent default:
+              rs-tti-1byte: '0'
+              rs-tti-16bytes, rs-tti-64bytes: '' ";
+      }
+
+      leaf sk-tim-disabled {
+         aos-base-extn:nickname "timds";
+         type boolean;
+         description
+            "Whether TIM detection is disabled or not.";
+         default true;
+      }
+
+      leaf sk-tim-act-disabled {
+         aos-base-extn:nickname "timactds";
+         type boolean;
+         description
+            "Whether consequent actions on TIM detection are disabled or not.";
+         default true;
+      }
+   }
+
+   grouping ms-degraded-signal-config-poisson-group {
+      leaf deg-ber-threshold-exponent {
+         aos-base-extn:nickname degx;
+         type uint8 { range "5..9"; }
+         default 6;
+         description
+            "BER threshold for DEG defect raise set to 10^-<value>.
+             BER threshold for DEG defect clear set to 10^-<value+1>.";
+      }
+
+      leaf exc-ber-threshold-exponent {
+         aos-base-extn:nickname excx;
+         type uint8 { range "3..5"; }
+         default 5;
+         units "percent";
+         description
+            "BER threshold for EXC defect raise set to 10^-<value>.
+             BER threshold for EXC defect clear set to 10^-<value+1>.";
+      }
+   }
+
+   grouping ms-degraded-signal-config-burst-group {
+      leaf degm {
+         aos-base-extn:nickname degm;
+         type uint8 {
+            range "2..10";
+         }
+         default 7;
+         description
+            "The degraded signal shall be declared if DEGM consecutive
+             bad 1-second intervals are detected, i.e. intervals where
+             percentage of detected errored blocks is greater or equal
+             the degraded threshold (DEGTHR).
+             Defect shall be cleared if DEGM consecutive good (non-bad)
+             intervals are detected.";
+      }
+
+      leaf degthr {
+         aos-base-extn:nickname degthr;
+         type uint8 {
+            range "1..100";
+         }
+         default 30;
+         units "percent";
+         description
+            "Indicates the percentage of faulty blocks (pN-EBC count) within
+             the one second, which determines a faulty second for the degM 
+             threshold used to declare the signal degraded.";
+      }
+   }
+
+   // layer-identity identities for sdh-sonet
+   identity lr-regenerator-section-64 {
+      aos-base-extn:nickname "rs64";
+      aos-base-extn:identity-num 551;
+      base "fac-type:layer-identity";
+      description "RS-64/Section-192 layer entity";
+   }
+   identity lr-multiplex-section-64 {
+      aos-base-extn:nickname "ms64";
+      aos-base-extn:identity-num 552;
+      base "fac-type:layer-identity";
+      description "MS-64/Line-192 layer entity";
+   }
+
+   identity lr-regenerator-section-16 {
+      aos-base-extn:nickname "rs16";
+      aos-base-extn:identity-num 553;
+      base "fac-type:layer-identity";
+      description "RS-16/Section-48 layer entity";
+   }
+   identity lr-multiplex-section-16 {
+      aos-base-extn:nickname "ms16";
+      aos-base-extn:identity-num 554;
+      base "fac-type:layer-identity";
+      description "MS-16/Line-48 layer entity";
+   }
+
+   identity lr-regenerator-section-4 {
+      aos-base-extn:nickname "rs4";
+      aos-base-extn:identity-num 555;
+      base "fac-type:layer-identity";
+      description "RS-4/Section-12 layer entity";
+   }
+   identity lr-multiplex-section-4 {
+      aos-base-extn:nickname "ms4";
+      aos-base-extn:identity-num 556;
+      base "fac-type:layer-identity";
+      description "MS-4/Line-12 layer entity";
+   }
+
+   identity lr-regenerator-section-1 {
+      aos-base-extn:nickname "rs1";
+      aos-base-extn:identity-num 557;
+      base "fac-type:layer-identity";
+      description "RS-1/Section-3 layer entity";
+   }
+   identity lr-multiplex-section-1 {
+      aos-base-extn:nickname "ms1";
+      aos-base-extn:identity-num 558;
+      base "fac-type:layer-identity";
+      description "MS-1/Line-3 layer entity";
+   }
+
+   // fm-entity-identity identities for sdh-sonet
+   identity fm-rs64 {
+      aos-base-extn:nickname "rs64";
+      aos-base-extn:identity-num 551;
+      base "fm-types:fm-entity-identity";
+      description "RS-64/Section-192 FM entity";
+   }
+   identity fm-ms64 {
+      aos-base-extn:nickname "ms64";
+      aos-base-extn:identity-num 552;
+      base "fm-types:fm-entity-identity";
+      description "MS-64/Line-192 FM entity";
+   }
+
+   identity fm-rs16 {
+      aos-base-extn:nickname "rs16";
+      aos-base-extn:identity-num 553;
+      base "fm-types:fm-entity-identity";
+      description "RS-16/Section-48 FM entity";
+   }
+   identity fm-ms16 {
+      aos-base-extn:nickname "ms16";
+      aos-base-extn:identity-num 554;
+      base "fm-types:fm-entity-identity";
+      description "MS-16/Line-48 FM entity";
+   }
+
+   identity fm-rs4 {
+      aos-base-extn:nickname "rs4";
+      aos-base-extn:identity-num 555;
+      base "fm-types:fm-entity-identity";
+      description "RS-4/Section-12 FM entity";
+   }
+   identity fm-ms4 {
+      aos-base-extn:nickname "ms4";
+      aos-base-extn:identity-num 556;
+      base "fm-types:fm-entity-identity";
+      description "MS-4/Line-12 FM entity";
+   }
+
+   identity fm-rs1 {
+      aos-base-extn:nickname "rs1";
+      aos-base-extn:identity-num 557;
+      base "fm-types:fm-entity-identity";
+      description "RS-1/Section-3 FM entity";
+   }
+   identity fm-ms1 {
+      aos-base-extn:nickname "ms1";
+      aos-base-extn:identity-num 558;
+      base "fm-types:fm-entity-identity";
+      description "MS-1/Line-3 FM entity";
+   }
+
+   // fm-condition-identity identities for sdh-sonet
+   identity ms-line-ais {
+      aos-base-extn:nickname "msais";
+      aos-base-extn:identity-num 551;
+      base "fm-types:fm-condition-identity";
+      description
+         "AIS signal for MS (SDH) or Line (SONET) detected.";
+   }
+
+   identity excessive-error {
+      aos-base-extn:nickname "exc";
+      aos-base-extn:identity-num 552;
+      base "fm-types:fm-condition-identity";
+      description
+         "An excessive error shall be detected if the equivalent BER
+          exceeds a preset threshold of 10^-x, x = 3, 4 or 5. It shall
+          be cleared if the equivalent BER is better than 10^-(x+1).";
+   }
+
+   // fm-condition-identity identities for sdh-sonet TCAs
+   identity tca-out-of-frame-second-hi {
+      aos-base-extn:nickname "toofsh";
+      aos-base-extn:identity-num 2551;
+      base "fm-types:fm-condition-identity";
+   }
+
+   // pm-monitored-entity-identity-type identities for sdh-sonet
+   identity pm-rs64 {
+      aos-base-extn:nickname "rs64";
+      aos-base-extn:identity-num 551;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "RS-64/Section-192 PM entity";
+   }
+   identity pm-ms64 {
+      aos-base-extn:nickname "ms64";
+      aos-base-extn:identity-num 552;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "MS-64/Line-192 PM entity";
+   }
+
+   identity pm-rs16 {
+      aos-base-extn:nickname "rs16";
+      aos-base-extn:identity-num 553;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "RS-16/Section-48 PM entity";
+   }
+   identity pm-ms16 {
+      aos-base-extn:nickname "ms16";
+      aos-base-extn:identity-num 554;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "MS-16/Line-48 PM entity";
+   }
+
+   identity pm-rs4 {
+      aos-base-extn:nickname "rs4";
+      aos-base-extn:identity-num 555;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "RS-4/Section-12 PM entity";
+   }
+   identity pm-ms4 {
+      aos-base-extn:nickname "ms4";
+      aos-base-extn:identity-num 556;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "MS-4/Line-12 PM entity";
+   }
+
+   identity pm-rs1 {
+      aos-base-extn:nickname "rs1";
+      aos-base-extn:identity-num 557;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "RS-1/Section-3 PM entity";
+   }
+   identity pm-ms1 {
+      aos-base-extn:nickname "ms1";
+      aos-base-extn:identity-num 558;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "MS-1/Line-3 PM entity";
+   }
+
+   // pm-monitored-identity-type identities for sdh-sonet
+   identity out-of-frame-second {
+      aos-base-extn:nickname "oofs";
+      aos-base-extn:identity-num 551;
+      base "pm-types:pm-monitored-identity-type";
+      description
+          "Counts seconds with out-of-frame events.";
+   }
+
+   // core-snmp:if-type identities for sdh-sonet
+   identity if-sdh-sonet {
+      aos-base-extn:nickname "sonet";
+      aos-base-extn:identity-num 39;
+      base "snmp-types:if-identity";
+      description
+         "ifType=sonet(39) defined in IANAiftype-mib for SONET or SDH.";
+   }
+
+}

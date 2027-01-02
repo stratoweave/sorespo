@@ -1,0 +1,24 @@
+module adva-f8-card-am-s23lr15 {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-am-s23lr15";
+    prefix "f8-card-am-s23lr15";
+    aos-base-extn:nickname am23lr15;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model : AM-S23LR15 Switchable gain EDFA amplifier
+                       with integrated RAMAN amplifier and OSC function for
+                       extended reach application.";
+
+    identity am-s23lr15 {
+        aos-base-extn:nickname "am23lr15";
+        aos-base-extn:identity-num 562;
+        base "eq-type:card-type-identity";
+        description "Optical Amplifier AM-S23LR15 Card identity type";
+    }
+}

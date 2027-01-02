@@ -1,0 +1,22 @@
+module adva-f8-shelf-sh3 {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-shelf-sh3";
+    prefix "adva-f8-shelf-sh3";
+    aos-base-extn:nickname f8sh3;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for F8 shelf type sh3.";
+
+    identity shelf-sh3 {
+        aos-base-extn:nickname "sh3";
+        aos-base-extn:identity-num 23;
+        base "eq-type:shelf-eq-type-identity";
+        description "3HU midsize shelf, depth 300mm ETSI.";
+    }
+}

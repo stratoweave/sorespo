@@ -1,0 +1,278 @@
+ module aos-core-async-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-async-types";
+    prefix "acor-asynct";
+    aos-base-extn:nickname asynctyp;
+
+    import ietf-yang-types           { prefix "yang"; }
+    import aos-base-extensions { prefix "aos-base-extn";}
+
+    organization      "Adva Optical Networking";
+    description       "Managing asynchronous API operations";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    identity asynchronous-state {
+            aos-base-extn:nickname "ast";
+            description "Common state for asynchronous jobs.";
+    }
+
+    identity in-progress {
+        base asynchronous-state;
+        aos-base-extn:nickname "inp";
+        aos-base-extn:identity-num 1;
+    }
+
+    identity finished {
+        base asynchronous-state;
+        aos-base-extn:nickname "fin";
+        aos-base-extn:identity-num 2;
+        description "The asynchronous job finished successfully.";
+    }
+
+    identity failed {
+        base asynchronous-state;
+        aos-base-extn:nickname "fail";
+        aos-base-extn:identity-num 3;
+        description "The asynchronous job has failed.";
+    }
+
+    identity cancelled {
+        base asynchronous-state;
+        aos-base-extn:nickname "canc";
+        aos-base-extn:identity-num 4;
+        description "The asynchronous job was administratively cancelled.";
+    }
+
+    typedef asynchronous-state-type {
+        type identityref { base asynchronous-state; }
+        aos-base-extn:nickname "asttp";
+    }
+
+    identity progress-unit {
+        aos-base-extn:nickname "pru";
+        description "Extensible unit definition for progress and remaining
+                 in asynchronous jobs.";
+    }
+
+    identity percent {
+        base progress-unit;
+        aos-base-extn:nickname "pct";
+        aos-base-extn:identity-num 1;
+        description "Indicates a progress unit in integer percent with range
+                 0..100.";
+    }
+
+    identity item {
+        base progress-unit;
+        aos-base-extn:nickname "itm";
+        aos-base-extn:identity-num 2;
+        description "Indicates a progress unit in integer number of items.";
+    }
+
+    identity byte {
+        base progress-unit;
+        aos-base-extn:nickname "byt";
+        aos-base-extn:identity-num 3;
+        description "Indicates a progress unit in integer bytes.
+                 Presentation logic may decide to represent larger values
+                 as kb, Mb etc.";
+    }
+
+    typedef progress-unit-type {
+        type identityref { base progress-unit; }
+        aos-base-extn:nickname "prutp";
+    }
+
+    identity operation-identity {
+        aos-base-extn:nickname "optyp";
+        description "Common base type for various operations.";
+    }
+
+    identity create {
+        base operation-identity;
+        aos-base-extn:nickname "crt";
+        aos-base-extn:identity-num 1;
+        description "Indicates long lasting create operation.";
+    }
+
+    identity delete {
+        base operation-identity;
+        aos-base-extn:nickname "dlt";
+        aos-base-extn:identity-num 2;
+        description "Indicates long lasting delete operation.";
+    }
+
+    identity update {
+        base operation-identity;
+        aos-base-extn:nickname "updt";
+        aos-base-extn:identity-num 3;
+        description "Indicates long lasting update operation.";
+    }
+
+    identity transfer {
+        base operation-identity;
+        aos-base-extn:nickname "xfer";
+        aos-base-extn:identity-num 4;
+        description "Indicates long lasting transfer operation.";
+    }
+
+    identity copy {
+        base operation-identity;
+        aos-base-extn:nickname "cpy";
+        aos-base-extn:identity-num 5;
+        description "Indicates long lasting copy operation.";
+    }
+
+    identity process {
+        base operation-identity;
+        aos-base-extn:nickname "proc";
+        aos-base-extn:identity-num 6;
+        description "Indicates long lasting processing operation.";
+    }
+
+    identity retrieve {
+        base operation-identity;
+        aos-base-extn:nickname "rtrv";
+        aos-base-extn:identity-num 7;
+        description "Indicates long lasting get operation.";
+    }
+
+    identity format {
+        base operation-identity;
+        aos-base-extn:nickname "frmt";
+        aos-base-extn:identity-num 8;
+        description "Indicates long lasting disk format operation.";
+    }
+
+    typedef operation-type {
+        type identityref { base operation-identity; }
+        aos-base-extn:nickname "optyp";
+    }
+
+    grouping progress-indication-group {
+
+       leaf current {
+          aos-base-extn:nickname "cur";
+          type uint32;
+          description "Indicates extent of current progress.";
+       }
+
+       leaf total {
+          aos-base-extn:nickname "tot";
+          type uint32;
+          description "Indicates the total number to be processed.";
+       }
+
+       leaf remaining {
+          aos-base-extn:nickname "rem";
+          type uint32;
+          description "Indicates the remaining number to be processed.";
+       }
+
+       leaf unit {
+           aos-base-extn:nickname "un";
+           type progress-unit-type;
+           description "Indicates the units of the progress.";
+       }
+    }
+
+    grouping time-indication-group {
+
+        leaf elapsed {
+            aos-base-extn:nickname "elap";
+            type uint32;
+            units "second";
+            description "Indicates the elapsed time in seconds.";
+        }
+
+        leaf total {
+            aos-base-extn:nickname "tot";
+            type uint32;
+            units "second";
+            description "Indicates the total time estimate in seconds.";
+        }
+
+        leaf remaining {
+            aos-base-extn:nickname "rem";
+            type uint32;
+            units "second";
+            description "Indicates the remaining time estimate in seconds. ";
+        }
+    }
+
+    /* async-job */
+    grouping async-job-group {
+       leaf description {
+           aos-base-extn:nickname "descr";
+           type string;
+           description "Indicates a user-friendly textual description of the asynchronous
+                        process associated with this asynchronous job.";
+       }
+       
+       leaf state {
+           aos-base-extn:nickname "st";
+           type asynchronous-state-type;
+           description "Controls whether notification forwarding is enabled or 
+                     disabled on this connection.";
+       }
+    }
+
+
+    /* async-operation */
+    grouping async-operation-group {
+
+        leaf id {
+            aos-base-extn:nickname "id";
+            type int16;
+            description "A system-assigned unique identifier for this
+                         instance. This id should not be recycled
+			 frequently.";
+        }
+
+        leaf operation {
+            aos-base-extn:nickname "oper";
+            type operation-type;
+            description "Type of long duration operation.";
+        }
+
+	    anyxml request {
+            aos-base-extn:nickname "req";
+            description "A request encoded in JSON format that follows the message
+                        encoding for an individual BULK request. After the system
+                        creates the operation, the system populates the request.
+                        Security filtering ensures that users with insufficient
+                        privileges cannot see the request. Security filtering also
+                        suppresses any sensitive information in the request, such as
+                        passwords. A request encoded in JSON format that follows
+                        the message encoding for an individual BULK request.
+                        After the system creates the operation, the system populates
+                        the request. Security filtering ensures that users with 
+                        insufficient privileges cannot see the request.
+                        Security filtering also suppresses any sensitive information
+                        in the request, such as passwords.";
+        }
+
+        anyxml response {
+            aos-base-extn:nickname "rsp";
+            description "A response encoded in JSON format that follows the message encoding
+                         for individual BULK responses. The system populates the request after
+                         the operation is complete.";
+	    }
+
+        leaf started-at {
+            aos-base-extn:nickname "st";
+            type yang:date-and-time;
+            description "Time of async operation start";
+        }
+
+        leaf completed-at {
+            aos-base-extn:nickname "cp";
+            type yang:date-and-time;
+            description "Time of async operation completion (with success of failure)";
+        }
+    }
+}

@@ -1,0 +1,264 @@
+module aos-domain-span-eq {
+    
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-span-eq";
+    prefix "netconf-span-eq";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element  { prefix "me";           }
+    import aos-core-facility         { prefix "fac";          }
+    import aos-domain-otn            { prefix "dom-otn";  }
+    import aos-domain-span-eq-types  { prefix "span-eq-types";}
+    import aos-core-event-types      { prefix "evt-type";     }
+    import aos-core-fm               { prefix "fm";       }
+
+    organization  "Adva Optical Networking";
+    description   " ";
+
+
+    revision 2018-07-20 { description "first edition"; }
+
+    rpc start-span-initialization {
+      status "deprecated";
+      input {
+         leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Pointer to degree-span-equalization object.";
+         }
+         leaf enable-detected-carriers {
+            type boolean;
+            default true;
+            description "If true, AGATES operation uses 
+                         detected-carriers for Twin Amp 
+                         or OCM-4P configurations. 
+                         When false, number-of-carriers provisioned 
+                         by user is used";
+         }
+      }
+    }
+
+    rpc reset-baseline {
+      status "deprecated";
+      input {
+         leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Pointer to degree-span-equalization object.";
+         }
+      }
+    }
+
+    /*
+    grouping oms-trail-control-group {
+      list oms-trail-controls {
+          uses span-eq-types:oms-trail-control-attr-group;
+	  key "control-sequence";
+	  config false;
+	}
+    }
+    */
+
+   /*****************************/
+   /** OMS specific containers **/
+   /*****************************/
+   /* degree-span-equalization MOT augments oms under ctp  */
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:oms {
+      container degree-span-equalization {
+         presence "Degree span equalization subsystem";
+         uses span-eq-types:degree-config-group;
+         uses span-eq-types:span-equalization-state-group;
+         uses fm:alarms-and-conditions-group;
+	 /* actions on degree-span-equalization */
+         action start-span-initialization {
+	   description "Start Span Initialization";
+           input {
+             leaf enable-detected-carriers {
+                 type boolean;
+                 default true;
+                 description "If true, AGATES operation uses 
+                    detected-carriers for Twin Amp or OCM-4P configurations. 
+                    When false, number-of-carriers provisioned by user is used";
+             }
+           }
+         }
+         action reset-baseline {
+	   description "Reset Baseline Carriers/Bandwidth";
+	 }
+         container oms-trail-inventory {
+            description "non-presence container that holds oms-trail-control list
+                         each oms-trail-control contains oms inventory and
+                         status info.";
+            list oms-trail-controls {
+                uses span-eq-types:oms-trail-control-attr-group;
+	        key "control-sequence";
+	        config false;
+            }
+	 }
+         list trail-span-equalization {
+            key trail-name;
+            leaf trail-name {
+               type string;
+               description "name used as key value.";
+            }
+            uses span-eq-types:degree-config-group;
+            uses span-eq-types:span-equalization-state-group;
+            uses fm:alarms-and-conditions-group;
+            container oms-trail-inventory {
+	       presence "OMS Trail Inventory";
+               list oms-trail-controls {
+                   uses span-eq-types:oms-trail-control-attr-group;
+	           key "control-sequence";
+	           config false;
+               }
+	    }
+	    container optical-carrier-detection {
+	       presence "Optical Carrier Detection";
+               uses span-eq-types:carrier-baseline-group;
+               description  "Contains the detected and baseline
+                  carrier values if an OCM capable device
+                  is linked with the filter configuration";
+               config false;
+	    }
+
+	    /* actions on trail-span-equalization */
+            action start-span-initialization {
+	      description "Start Span Initialization";
+              input {
+                leaf enable-detected-carriers {
+                    type boolean;
+                    default true;
+                    description "If true, AGATES operation uses
+                      detected-carriers for Twin Amp or OCM-4P configurations.
+                      When false, number-of-carriers provisioned by user is used";
+                }
+              }
+            }
+            action reset-baseline {
+	      description "Reset Baseline Carriers/Bandwidth";
+	    }
+         }
+      }
+      container fixed-filter-control {
+         presence "Degree span equalization subsystem";
+         uses span-eq-types:fixed-filter-config-group;
+         uses span-eq-types:fixed-filter-optbw-group;
+         description "augment oms under ctp.";
+	 container optical-carrier-detection {
+             presence "Optical Carrier Detection";
+             uses span-eq-types:carrier-baseline-group;
+             description  "Contains the detected and baseline
+                           carrier values if an OCM capable device
+                           is linked with the filter configuration";
+             config false;
+         }
+      }
+      container roadm-oms-control {
+         status "deprecated";
+         presence "ROADM OMS Span equalization subsystem";
+         uses span-eq-types:roadm-oms-config-group;
+         description "augment oms under ctp.";
+      }
+      container passive-flex-oms-control {
+         status "deprecated";
+         presence "passive-flex-oms-control span-eq bandwidth control subsystem";
+         uses span-eq-types:passive-flex-config-group;
+         description "augment oms under ctp.";
+      }
+      container span-eq-oms-control {
+         presence "span-eq-oms-control span-eq bandwidth control subsystem";
+         uses span-eq-types:span-eq-oms-config-group;
+         description "augment oms under ctp. replace passive-flex-control";
+      }
+   }
+    
+   /* span-loss-configuration MOT augments ots under ctp  */
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:ots {
+      container  span-loss-configuration {
+	presence "OTS Span Loss subsystem";
+        uses span-eq-types:span-loss-config-group;
+	 
+        description "augment ots under ctp.";
+      }
+   }
+   
+
+   /*****************************/
+   /** OTS specific containers **/
+   /*****************************/
+   // span-equalization MOT augments otsn-omsa-so, otsn-omsa-sk,  
+   // phy-omsa-sk, and phy-omsa-so MOTs under ctp
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:otsomssk {
+      container span-equalization {
+	    presence "Span Equalization amplifier control subsystem";
+	    uses span-eq-types:span-equalization-config-group;
+	    uses span-eq-types:span-equalization-state-group;
+	    uses span-eq-types:span-equalization-results-group;
+            description "Augment otsomssk MOT under ctp for pre-amp.";
+      }
+   }
+	
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:otsomsso {
+      container span-equalization {
+	    presence "Span Equalization amplifier control subsystem";
+	    uses span-eq-types:span-equalization-config-group;
+	    uses span-eq-types:span-equalization-state-group;
+	    uses span-eq-types:span-equalization-results-group;
+            description "Augment otsomsso MOT under ctp for booster-amp.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:phy-omsa-sk {
+      container span-equalization {
+	    presence "Span Equalization amplifier control subsystem";
+	    uses span-eq-types:span-equalization-config-group;
+	    uses span-eq-types:span-equalization-state-group;
+	    uses span-eq-types:span-equalization-results-group;
+            description "Augment phyomssk MOT under ctp for pre-amp OMU mode.";
+      }
+   }
+
+   augment /me:managed-element/fac:interface/fac:logical-interface/dom-otn:phy-omsa-so {
+      container span-equalization {
+	    presence "Span Equalization amplifier control subsystem";
+	    uses span-eq-types:span-equalization-config-group;
+	    uses span-eq-types:span-equalization-state-group;
+	    uses span-eq-types:span-equalization-results-group;
+            description "Augment phyomsso MOT under ctp for booster-amp.";
+      }
+   }
+
+   notification span-eq-init-result-event {
+       leaf target-entity {
+           type instance-identifier;
+	   mandatory true;
+           description "pointer to span-equalization entity";
+       }
+       uses evt-type:common-event-grouping;
+       uses span-eq-types:span-equalization-notification-group;
+   }
+
+   notification span-eq-agates-event {
+       leaf target-entity {
+           type instance-identifier;
+           mandatory true;
+           description "pointer to span-equalization entity";
+       }
+       uses evt-type:common-event-grouping;
+       uses span-eq-types:common-data-group;
+       uses span-eq-types:gain-data-group;
+       uses span-eq-types:voa-data-group;
+       uses span-eq-types:tilt-data-group;
+   }
+
+   notification agates-complete {
+       leaf target-entity {
+           type instance-identifier;
+	   mandatory true;
+           description "pointer to oms entity";
+       }
+       uses evt-type:common-event-grouping;
+       uses span-eq-types:agates-notification-group;
+   }
+
+} /* end module aos-domain-span-eq */

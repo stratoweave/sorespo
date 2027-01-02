@@ -1,0 +1,23 @@
+module adva-f8-card-tsttm2 {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-tsttm2";
+    prefix "f8-card-tsttm2";
+    aos-base-extn:nickname etsttm2;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for TST-TM2-CC3 Test Card.";
+
+    identity tst-tm2-cc3-card {
+        aos-base-extn:nickname "tsttm2";
+        aos-base-extn:identity-num 21;
+        base "eq-type:card-type-identity";
+        description "TST-TM2-CC3 test card identity type";
+    }
+
+}/*** module adva-f8-card-tsttm2 ***/ 

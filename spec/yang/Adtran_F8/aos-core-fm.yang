@@ -1,0 +1,64 @@
+module aos-core-fm {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-fm";
+    prefix "acor-fm";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-fm-types         { prefix "fm-types"; }
+
+    organization      "Adva Optical Networking";
+
+    description
+      "AOS Fault/Alarm Monitoring Generic model.
+
+      This YANG module contains the management data definitions for the
+      fault/alarm monitoring on ADVA OS.
+
+      Reference Overview:
+            A number of base documents have been used to create the
+            aos-fm Module. list here .....";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2013-07-08 {
+        description
+         "Initial revision";
+        reference
+         "ADVA OS Fault/Alarm Monitoring YANG Module, July 2013";
+    }
+
+    grouping alarm-grouping {
+        uses fm-types:alarm-group;
+    }
+
+    grouping alarm-container-grouping {
+	container alarm-info {
+	    presence "Alarm info emitted in notification.";
+	    uses alarm-grouping;
+	}
+    }
+
+    // reusable abstract mo-trait fm-entity
+    grouping fm-entity {
+        uses fm-types:fm-group;
+        leaf-list fm-profile-id {
+            type instance-identifier;
+            description
+                "A list of references to Fault Monitoring profile instances.
+                 This list identifies the supported profiles for a specific fm-entity.
+                 The list may be a subset of the fm-profiles existing
+                 for the fm-entity-type of this fm-entity.";
+        }
+    }
+
+    grouping alarms-and-conditions-group {
+       container fm-entity {
+          presence "FM entity component.";
+          uses fm-entity;
+       }
+    }
+
+
+}/*** end of module aos-core-fm ***/

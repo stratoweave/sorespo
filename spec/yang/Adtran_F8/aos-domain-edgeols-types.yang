@@ -1,0 +1,73 @@
+module aos-domain-edgeols-types {
+
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-edgeols-types";
+   prefix "aos-edgeols-types";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions    {prefix "aos-base-extn";}
+
+   aos-base-extn:nickname eolstyps;
+
+   organization      "Adva Optical Networking";
+   description       "AOS Edge OLS Model type definitions.";
+
+   revision 2023-04-26 {
+       description "Edge OLS model introduction";
+       reference "";
+   }
+   
+   /* enumeration for spectrum-type, deprecated in 6.1.1. */
+   typedef spectrum-type {
+      aos-base-extn:nickname "spctrmty";
+      type enumeration {
+         enum start-provisioned {
+             aos-base-extn:nickname "strtprov";
+             value 1;
+             description "Wavelength is provisioned as add-drop and serves as starting point for propagation as provisioned";
+         }
+         enum start-reserved {
+             aos-base-extn:nickname "strtrsrv";
+             value 2;
+             description "Starting point for wavelength propagation as reserved - to avoid collision with downstream equipment";
+         }
+      }
+   }
+
+   /* deprecated in 6.1.1. */
+   grouping spectrum-type-group {
+      leaf spectrum-type {
+         aos-base-extn:nickname "spectyp";
+         type spectrum-type;
+         description "specifies add/drop or reserved flag for wavelength/service";
+      }
+   }
+   
+   grouping spectrum-active-group {
+      leaf spectrum-active {
+         aos-base-extn:nickname "specact";
+         type boolean;
+         config false;
+         default false;
+         description
+            "spectrum active state. This refers to the spectrum in transmit direction. 
+            The active is false by default, set to true once transitioning to In-Service. ";
+      }
+   }
+
+   grouping spectrum-descriptor-group {
+      leaf center-frequency {
+         aos-base-extn:nickname "cntrfreq";
+         type uint32;
+         config false;
+         description "wavelength centre frequency.";
+      }
+      leaf bandwidth {
+         aos-base-extn:nickname "bandwdth";
+         type uint32;
+         config false;
+         description "wavelength bandwidth.";
+      }
+   }
+
+} /* end of module aos-domain-edgeols-types */

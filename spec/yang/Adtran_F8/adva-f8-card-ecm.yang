@@ -1,0 +1,31 @@
+module adva-f8-card-ecm {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-ecm";
+    prefix "f8-card-ecm";
+    aos-base-extn:nickname eqecm;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for ECM-2 Card.";
+
+    identity ecm-card {
+        aos-base-extn:nickname "ecm";
+        aos-base-extn:identity-num 7; //extensible enum, 6 is used by F7 Card 
+        base "eq-type:card-type-identity";
+        description "ECM-2 Card identity type";
+    }
+
+    identity ecm-3-card {
+        aos-base-extn:nickname "ecm3";
+        aos-base-extn:identity-num 31;
+        base "eq-type:card-type-identity";
+        description "ECM-3 Card identity type used in SH1R shelf";
+    }
+
+}/*** module adva-f8-card-ecm ***/ 

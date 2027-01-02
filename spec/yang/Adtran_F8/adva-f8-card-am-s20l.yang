@@ -1,0 +1,22 @@
+module adva-f8-card-am-s20l {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-am-s20l";
+    prefix "f8-card-am-s20l";
+    aos-base-extn:nickname ams20l;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model : AM-S20L low cost Booster amplifier";
+
+    identity am-s20l-card {
+        aos-base-extn:nickname "ams20l";
+        aos-base-extn:identity-num 595;
+        base "eq-type:card-type-identity";
+        description "Optical Amplifier AM-S20L Card identity type";
+    }
+}

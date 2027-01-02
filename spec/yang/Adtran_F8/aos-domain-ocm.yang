@@ -1,0 +1,358 @@
+module aos-domain-ocm {
+    
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-ocm";
+   prefix "adom-ocm";
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-core-common-types    { prefix "aos-core-common"; }
+   import aos-core-managed-element { prefix "core-me";      }
+   import aos-core-equipment       { prefix "core-eq";      }
+   import aos-core-facility        { prefix "core-fac";     }
+   import aos-core-sched           { prefix "sched";}
+   import aos-core-event-types     { prefix "evt-type";     }
+   import aos-domain-ocm-types     { prefix "ocm-types";    }
+   import aos-core-profile         { prefix "core-profile"; }
+
+   organization  "Adva Optical Networking";
+   description   " ";
+
+   revision "2022-02-24" {
+       description "Added yang-version 1.1";
+       reference "";
+   }
+   revision 2020-03-30 { description "first edition"; }
+
+   rpc start-scan {
+      status deprecated;
+      input {
+         leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Pointer to ocm object.";
+         }
+         leaf profile-name {
+             type instance-identifier;
+	     description "Profile name is optional. 
+	       If profile is not provided, full scan is performed.";
+	 }
+      }
+   }
+
+   rpc save-ocm-scan-baseline {
+      status deprecated;
+      input {
+         leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Pointer to ocm object.";
+         }
+         leaf profile-name {
+             type instance-identifier;
+	     description "Profile name is optional. 
+	       If profile is not provided, full scan baseline file is created.";
+	 }
+      }
+   }
+
+   /* Transfer ocm-measurement files to remote server */
+    rpc copy-ocm-measurement-to {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                mandatory true;
+                description "xpath to ocm-card.";
+	    }
+	    leaf remote-file {
+		type string;
+		mandatory true; 
+	    }
+            leaf file-name {
+               type string;
+               mandatory true;
+	    }
+            container ocm-file-info {
+                uses aos-core-common:file-transfer-params;
+            }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+	}
+    }/* end of rpc copy-ocm-measurement-to  */
+
+   notification ocm-complete-notification {
+      leaf target-entity {
+          type instance-identifier;
+          mandatory true;
+          description "xpath to OCM container object.";
+      }
+      uses evt-type:common-event-grouping;
+      uses ocm-types:ocm-notification-group;
+   }
+
+   augment /core-me:managed-element/core-fac:interface/core-fac:physical-interface {
+      container optical-channel-monitor {
+         presence "Optical Channel Monitor";
+         uses ocm-types:optical-channel-monitor-group;
+         leaf measurement-port-association {  
+	     type union {
+	         type instance-identifier;
+                 type string {
+                     length "0..128";
+	         }
+	     }
+	     default "";
+	     description "This attr represents the associated port on which OCM
+	        measurement happens. String is used when there is no association
+	        and user wants to connects a OMS span fiber and run scan. 
+	        One use case is 3rd party OMS fiber can be connected
+	        and OCM module will scan the entire channel in the OMS.
+	        In case MPA configured to ADVA OMS port,
+                LOS on port is monitored to support LOS trigger based measurement";
+         }
+	 leaf-list ocm-profile {
+             type instance-identifier;
+             description
+                "Reference to all node level OCM profiles linked to ocm entity.";
+         }
+         leaf sched-ocm-profile {
+             type instance-identifier;
+             description
+                 "Only one OCM profile can be scheduled for channelized scan.
+                  High resoultion scan is not supported for scheduled measurement.";
+         }
+
+         /* schedular for ocm scan */
+         uses sched:sched-entity-group;
+
+         container ocm-scan-result {
+            presence "Optical Channel Monitor Result";
+            uses ocm-types:scan-result-group;
+	    list scan-measurement { 
+                uses ocm-types:ocm-measurement-profile-group;
+                uses ocm-types:ocm-measurement-report-group;
+                key index;
+	    }
+         } 
+         action start-scan {
+           input {
+             leaf profile-name {
+                 type instance-identifier;
+	         description "Profile name is optional. 
+	           If profile is not provided, full scan is performed.";
+	     }
+           }
+         }
+         action save-ocm-scan-baseline {
+           input {
+             leaf profile-name {
+                 type instance-identifier;
+	         description "Profile name is optional. 
+	           If profile is not provided, full scan baseline file is created.";
+	     }
+           }
+         }
+         action copy-ocm-measurement-to {
+           input {
+	     leaf remote-file {
+		 type string;
+		 mandatory true; 
+	     }
+             leaf file-name {
+                 type string;
+                 mandatory true;
+	     }
+             container ocm-file-info {
+                 uses aos-core-common:file-transfer-params;
+             }
+           }/* end of input */
+           output {
+             uses aos-core-common:async-action-result-group;
+	   }
+         }
+      }
+      container tx-optical-channel-monitor {
+         presence "Optical Channel Monitor Transmit";
+         uses ocm-types:optical-channel-monitor-group;
+         leaf measurement-port-association {  
+	     type union {
+	         type instance-identifier;
+                 type string {
+                     length "0..128";
+	         }
+	     }
+	     default "";
+	     description "This attr represents the associated port on which OCM
+	        measurement happens. String is used when there is no association
+	        and user wants to connects a OMS span fiber and run scan. 
+	        One use case is 3rd party OMS fiber can be connected
+	        and OCM module will scan the entire channel in the OMS.
+	        In case MPA configured to ADVA OMS port,
+                LOS on port is monitored to support LOS trigger based measurement";
+         }
+	 leaf-list ocm-profile {
+             type instance-identifier;
+             description
+                "Reference to all node level OCM profiles linked to ocm entity.";
+         }
+         leaf sched-ocm-profile {
+             type instance-identifier;
+             description
+                 "Only one OCM profile can be scheduled for channelized scan.
+                  High resoultion scan is not supported for scheduled measurement.";
+         }
+         uses sched:sched-entity-group;
+
+         container ocm-scan-result {
+            presence "Optical Channel Monitor Result";
+            uses ocm-types:scan-result-group;
+	    list scan-measurement { 
+                uses ocm-types:ocm-measurement-profile-group;
+                uses ocm-types:ocm-measurement-report-group;
+                key index;
+	    }
+         } 
+         action start-scan {
+           input {
+             leaf profile-name {
+                 type instance-identifier;
+	         description "Profile name is optional. 
+	           If profile is not provided, full scan is performed.";
+	     }
+           }
+         }
+         action save-ocm-scan-baseline {
+           input {
+             leaf profile-name {
+                 type instance-identifier;
+	         description "Profile name is optional. 
+	           If profile is not provided, full scan baseline file is created.";
+	     }
+           }
+         }
+         action copy-ocm-measurement-to {
+           input {
+	     leaf remote-file {
+		 type string;
+		 mandatory true; 
+	     }
+             leaf file-name {
+                 type string;
+                 mandatory true;
+	     }
+             container ocm-file-info {
+                 uses aos-core-common:file-transfer-params;
+             }
+           }/* end of input */
+           output {
+             uses aos-core-common:async-action-result-group;
+	   }
+         }
+      }
+      container rx-optical-channel-monitor {
+         presence "Optical Channel Monitor Receive";
+         uses ocm-types:optical-channel-monitor-group;
+         leaf measurement-port-association {  
+	     type union {
+	         type instance-identifier;
+                 type string {
+                     length "0..128";
+	         }
+	     }
+	     default "";
+	     description "This attr represents the associated port on which OCM
+	        measurement happens. String is used when there is no association
+	        and user wants to connects a OMS span fiber and run scan. 
+	        One use case is 3rd party OMS fiber can be connected
+	        and OCM module will scan the entire channel in the OMS.
+	        In case MPA configured to ADVA OMS port,
+                LOS on port is monitored to support LOS trigger based measurement";
+         }
+	 leaf-list ocm-profile {
+             type instance-identifier;
+             description
+                "Reference to all node level OCM profiles linked to ocm entity.";
+         }
+         leaf sched-ocm-profile {
+             type instance-identifier;
+             description
+                 "Only one OCM profile can be scheduled for channelized scan.
+                  High resoultion scan is not supported for scheduled measurement.";
+         }
+         uses sched:sched-entity-group;
+
+         container ocm-scan-result {
+            presence "Optical Channel Monitor Result";
+            uses ocm-types:scan-result-group;
+	    list scan-measurement { 
+                uses ocm-types:ocm-measurement-profile-group;
+                uses ocm-types:ocm-measurement-report-group;
+                key index;
+	    }
+         } 
+         action start-scan {
+           input {
+             leaf profile-name {
+                 type instance-identifier;
+	         description "Profile name is optional. 
+	           If profile is not provided, full scan is performed.";
+	     }
+           }
+         }
+         action save-ocm-scan-baseline {
+           input {
+             leaf profile-name {
+                 type instance-identifier;
+	         description "Profile name is optional. 
+	           If profile is not provided, full scan baseline file is created.";
+	     }
+           }
+         }
+      }
+   }
+
+   augment /core-me:managed-element/core-me:profile-system {
+      list ocm-profile {
+         uses core-profile:profile-group;
+         key name;
+      }
+   }
+
+   augment /core-me:managed-element/core-eq:card {
+      container ocm-card {
+         presence  "OCM card subsystem";
+	 list ocm-files {
+             uses ocm-types:ocm-file-group;
+	     key name;
+	 }
+         action copy-ocm-measurement-to {
+           input {
+	     leaf remote-file {
+		 type string;
+		 mandatory true; 
+	     }
+             leaf file-name {
+                 type string;
+                 mandatory true;
+	     }
+             container ocm-file-info {
+                 uses aos-core-common:file-transfer-params;
+             }
+           }/* end of input */
+           output {
+             uses aos-core-common:async-action-result-group;
+	   }
+         }
+         action start-scan {
+           input {
+             leaf profile-name {
+                 type instance-identifier;
+	         description "Profile name is optional. 
+	           If profile is not provided, full scan is performed.";
+	     }
+           }
+         }
+     }
+   }
+} /* End module aos-domain-ocm */

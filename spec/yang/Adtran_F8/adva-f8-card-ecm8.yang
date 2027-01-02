@@ -1,0 +1,23 @@
+module adva-f8-card-ecm8 {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-ecm8";
+   prefix "f8-card-ecm8";
+   aos-base-extn:nickname eqecm8;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+   organization      "Adva Optical Networking";
+    
+   description       "AOS model for ECM-8 Card.";
+
+   identity ecm-8-card {
+      aos-base-extn:nickname "ecm8";
+      aos-base-extn:identity-num 68;
+      base "eq-type:card-type-identity";
+      description "ECM-8 CTRL card identity type for SH2(R)";
+   }
+}

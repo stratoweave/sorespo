@@ -1,0 +1,120 @@
+module aos-core-config-files-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-config-files-types";
+    prefix  "aos-core-config-files-types";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types           { prefix "yang"; }
+    import aos-core-eq-types         { prefix "aos-core-eq-types"; }
+    import aos-base-extensions       { prefix "aos-base-extn";}
+
+    aos-base-extn:nickname cfgftype;
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Configuration Files Management Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* typedef definitions */
+    typedef config-scope-type {
+        aos-base-extn:nickname "cfgscopt";
+        type enumeration {
+            enum factory    { aos-base-extn:nickname fact;value 1;}
+            enum system     { aos-base-extn:nickname sys;value 2;}
+            enum full       { aos-base-extn:nickname full;value 3;}
+        }
+        description "For CLI format,generated diff config file from factory or system. 
+	     For XML format,it is always full config";
+    }
+
+    typedef config-type {
+        aos-base-extn:nickname "cfgtyp";
+        type enumeration {
+            enum netconf { aos-base-extn:nickname xml;value 1;}
+            enum cli     { aos-base-extn:nickname cli;value 2;}
+        }
+        description "Config file type - cli and xml for netconf full or system 
+	    config file (cli or netconf)";
+    }
+
+    typedef config-output-type {
+        aos-base-extn:nickname "cfgotyp";
+        type enumeration {
+            enum running   { aos-base-extn:nickname run;value 1;}
+            enum candidate { aos-base-extn:nickname cand;value 2;}
+        }
+        description "Show or save running or candidate output file";
+    }
+
+    /* typedef definitions */
+    typedef restart-config-type {
+        aos-base-extn:nickname "rstcfg";
+        type enumeration {
+            enum factory    { aos-base-extn:nickname fact;value 1;}
+            enum system     { aos-base-extn:nickname sys;value 2;}
+        }
+        description "Restart system with factory or system database";
+    }
+
+
+    /* Defining input paramers for config file */
+    grouping parameter-group {
+	leaf name {
+            aos-base-extn:nickname "name";
+	    type string;
+	}
+
+	leaf value {
+            aos-base-extn:nickname "value";
+	    type string;
+	}
+    }/* end of complex-def definition - parameter */
+
+    grouping execution-trace-group {
+
+	leaf id {
+            aos-base-extn:nickname "id";
+	    type uint16;
+	}
+
+	leaf start-time {
+            aos-base-extn:nickname "strtim";
+	    type yang:date-and-time;
+	}
+
+	leaf end-time {
+            aos-base-extn:nickname "endtim";
+	    type yang:date-and-time;
+	}
+
+	leaf file {
+            aos-base-extn:nickname "name";
+	    type string;
+	}
+
+	leaf trace-buffer {
+            aos-base-extn:nickname "trbuf";
+	    type string;
+	}
+
+    }
+
+    /* grouping auto prov of card type */ 
+    grouping auto-prov-card-group {
+
+	leaf type {
+            aos-base-extn:nickname "typ";
+	    type aos-core-eq-types:card-type;
+	}
+
+	leaf file {
+            aos-base-extn:nickname "file";
+	    type string;
+            mandatory true;
+	}
+    }
+
+}/* module aos-core-config-file-types */ 

@@ -1,0 +1,142 @@
+module aos-core-service {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-service";
+   prefix "acor-svc";
+   
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-core-service-types    { prefix "svc-type"; }
+   import aos-core-managed-element  { prefix "me"; }    
+   import aos-core-equipment        { prefix "eq"; }
+   import aos-core-state            { prefix "state"; }    
+   
+   organization      "Adva Optical Networking";
+   
+   description       "Core native yang Service Model.";
+
+   revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+   }
+
+   /* SN augments ME */
+   augment /me:managed-element {
+       list subnetwork {
+          uses svc-type:subnetwork-group;
+          key  id;
+          list snc {
+             uses svc-type:subnetwork-connection-group;
+             leaf-list aend-tp-list {
+                 type instance-identifier;
+                 description "List of TPs participating in SNC for A End";
+             }
+      
+             leaf-list zend-tp-list {
+                 type instance-identifier;
+                 description "List of TPs participating in SNC for Z End. 
+                      In case of SNC type elan Z-end list is empty. In case 
+                      of snc type etree, z-end is the list of tp";
+             }
+             leaf-list tp-list {
+                 type instance-identifier;
+                 description "List of TPs participating in SNC. For p2p-flow, tplist shall have
+                      2 TPs.In case of mp-flow, tp-list can have 0 or more than 2 TPs";
+             }
+             key  entity-name;
+	     uses state:state-attribute-group;
+          }
+       }
+       list topological-link {
+          uses svc-type:topological-link-group;
+          leaf aend {
+             type instance-identifier;
+             mandatory true;
+          }
+          leaf zend {
+             type instance-identifier;
+             mandatory true;
+          }
+          key id;
+          unique "name";
+       }
+       list link-connection {
+          uses svc-type:link-connection-group;
+          leaf aend {
+             type instance-identifier;
+             mandatory true;
+          }
+          leaf zend {
+             type instance-identifier;
+             mandatory true;
+          }
+          key id;
+          unique "name";
+       }
+   }/* SN augments ME */
+
+   /* Card contains SNC and cross-connect */
+   augment /me:managed-element/eq:card {
+       list subnetwork {
+          uses svc-type:subnetwork-group;
+          /* equipment moc instance-identifier which contains SN */
+          leaf associated-equipment {
+              type instance-identifier;
+          }
+          key  id;
+          list snc {
+             uses svc-type:subnetwork-connection-group;
+             leaf-list aend-tp-list {
+                 type instance-identifier;
+                 description "List of TPs participating in SNC for A End";
+             }
+      
+             leaf-list zend-tp-list {
+                 type instance-identifier;
+                 description "List of TPs participating in SNC for Z End. 
+                      In case of SNC type elan Z-end list is empty. In case 
+                      of snc type etree, z-end is the list of tp";
+             }
+	     uses state:state-attribute-group;
+             key  entity-name;
+          }
+       }
+       list cross-connect {
+           uses svc-type:cross-connect-group;
+           leaf-list aend-tp-list {
+                 type instance-identifier;
+                 description "List of TPs participating in SNC for A End";
+           }
+           leaf-list zend-tp-list {
+                 type instance-identifier;
+                 description "List of TPs participating in SNC for Z End. 
+                      In case of SNC type elan Z-end list is empty. In case 
+                      of snc type etree, z-end is the list of tp";
+           }
+           key  entity-name;
+       }
+       container internal-connection-matrix {
+          list internal-fix-connection {
+              key ix;
+              config false;
+              description
+                 "Fix connection between either ptps or ctps on a card. The 
+                  involved connection-points don't have to have necessarily the 
+                  same layer-rates.";
+              uses svc-type:internal-fix-connection-group;
+              leaf-list aend-tp-list {
+                  type instance-identifier;
+                  description
+                     "List of TPs participating in connection for A End.
+                      All TPs in the aend-tp-list and in the zend-tp-list must be
+                      either ptps or ctps.";
+              }
+              leaf-list zend-tp-list {
+                  type instance-identifier;
+                  description
+                      "List of TPs participating in connection for Z End.
+                       All TPs in the aend-tp-list and in the zend-tp-list must be
+                       either ptps or ctps.";
+              }
+          }
+       }
+   }
+}/* module aos-core-service */ 

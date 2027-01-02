@@ -1,0 +1,22 @@
+module adva-f8-card-tfan {
+
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-tfan";
+    prefix "f8-card-tfan";
+    aos-base-extn:nickname eqtfan;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization "Adva Optical Networking";
+    description  "AOS model for FAN card used e.g. in TeraFlex.";
+
+    identity t-ftm {
+        aos-base-extn:nickname "tftm";
+        aos-base-extn:identity-num 305;
+        base "eq-type:card-type-identity";
+        description
+            "T-FTM Card identity used e.g. in
+             TeraFlex shelf types T-SH1R/T-SH1R-2";
+    }
+}

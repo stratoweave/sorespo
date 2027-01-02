@@ -1,0 +1,61 @@
+module aos-core-snmp {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-snmp";
+    yang-version 1.1;
+    prefix "acor-snmp";
+    
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-core-snmp-types       { prefix "snmp-types";}
+    import aos-core-managed-element  { prefix "me"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core model for SNMP Management.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* MO Trait snmp-system */
+    augment /me:managed-element {
+        container snmp-system { 
+            uses snmp-types:snmp-system-group;
+	    list community-entry {
+                uses snmp-types:community-entry-group;
+	        key name;
+            }
+	    list target-address-entry {
+                uses snmp-types:target-address-entry-group;
+	        key addr-name;
+            }
+	    list target-params-entry {
+                uses snmp-types:target-params-entry-group;
+	        key params-name;
+            }
+	    list notify-entry {
+                uses snmp-types:notify-entry-group;
+	        key name;
+            }
+	    list user-usm-entry {
+                uses snmp-types:user-usm-entry-group;
+	        key "engine-id name";
+            }
+        }/* end of snmp-system container */
+     } /* end of me augment */
+
+    /* a re-usable container attached to entity */
+    grouping snmp-equipment-group {
+      container snmp-equipment {
+        presence "SNMP equipement.";
+        uses snmp-types:snmp-eq-group;
+      }
+    }/* snmp-equipment-group MOT */
+
+    /* a re-usable group to be attached to interface layer object */
+    grouping snmp-facility-group {
+      container snmp-facility {
+        presence "SNMP interface IF.";
+        uses snmp-types:snmp-fac-group;
+      }
+    }/* snmp-facility-group MOT */
+
+}/* end of aos-core-snmp */

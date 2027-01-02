@@ -1,0 +1,126 @@
+module adva-f8-autocdc {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-autocdc";
+    prefix "f8-autocdc";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-facility         { prefix "fac";          }
+    import aos-core-managed-element  { prefix "me";           }
+    import adva-f8-autocdc-types     { prefix "autocdc-types";}
+    import aos-core-event-types      { prefix "evt-type";     }
+
+    organization      "Adva Optical Networking";
+    description       "SmartAmp specicific model.";
+
+    revision "2022-03-29" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2018-11-20 {
+      description
+         "[WDMDEV-10103] add SmartAmp v2 support 
+          and update SmartAmp v1 for NETCONF support";
+    }
+
+    revision 2016-10-26 {
+      description
+         "[artf239641] Fix typo in standby nickname";
+    }
+
+    rpc initiate-auto-cdc {
+      status deprecated;
+      /* remove unused output node
+      output {
+        leaf target-entity {
+          type instance-identifier;
+          description "instance of auto-cdc object.";
+        }
+        leaf status {
+          type int32;
+        }
+      } end of output */
+      description "Starts the automatic setting of CDC for
+                   both Smart Amp v1 & v2. The action starts a
+                   hardware supported chromatic dispursion measurement
+                   and ends with hardware settings for the computed values.";
+    }/* end of rpc initiate-auto-cdc  */
+
+    rpc revert-to-manual {
+      status deprecated;
+      /* remove unused output node 
+      output {
+        leaf target-entity {
+          type instance-identifier;
+          description "instance of auto-cdc object.";
+        }
+        leaf status {
+          type int32;
+        }
+      } end of output */
+      description "Restores the manually administered TODC values. 
+                   There is no error returned if the state is already manual.";
+    }/* end of rpc revert-to-manual  */
+
+
+   /* augment CTP with todc trait */
+    augment /me:managed-element/fac:interface/fac:logical-interface {
+      container tuneable-cd-control{
+        uses autocdc-types:tuneable-cd-control-group;
+        description "Trait container tuneable-cd-control.";
+        action revert-to-manual {
+          output {
+            leaf status {
+                type int32;
+            }
+          }/* end of output */
+          description "Restores the manually administered TODC values. 
+             There is no error returned if the state is already manual.";
+        }/* end of rpc revert-to-manual  */
+      }
+      container auto-chromatic-dispersion-control {
+        uses autocdc-types:auto-chromatic-dispersion-control-group;
+        description "container auto-chromatic-dispersion-control.";
+
+        action initiate-auto-cdc {
+          output {
+            leaf status {
+                type int32;
+            }
+          }/* end of output */
+          description "Starts the automatic setting of CDC for
+             both Smart Amp v1 & v2. The action starts a
+             hardware supported chromatic dispersion measurement
+             and ends with hardware settings for the computed values.";
+        }/* end of rpc initiate-auto-cdc  */
+        container near-auto-cdc-status {
+           uses autocdc-types:generic-acdc-status-group;
+        }
+        container far-auto-cdc-status {
+           uses autocdc-types:generic-acdc-status-group;
+           status obsolete;
+        }
+      }
+    }/* end of augment auto-chromatic-dispersion-control */
+    /* autocdc todc change notification  */
+    notification autocdc-todc-change-event {
+        leaf target-entity {
+             type instance-identifier;
+             description "Full display name of pg object.";
+        }
+        leaf todc-value {
+             type int32;
+        }
+        uses evt-type:common-event-grouping;
+    }
+    /* autocdc-todc-busy-event event indicates todc
+       hardware component is busy and at abnormal state. 
+    */
+    notification autocdc-todc-busy-event {
+        leaf target-entity {
+             type instance-identifier;
+             description "Full display name of autocdc todc entity.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+   
+}/*** module adva-f8-autocdc ***/ 

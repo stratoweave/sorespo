@@ -1,0 +1,134 @@
+module aos-domain-opp {
+
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-opp";
+   prefix  "dom-opp";
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-domain-opp-types       { prefix "opp-types"; }
+   import aos-core-managed-element   { prefix "me"; }
+   import aos-core-equipment         { prefix "eq"; }
+   import aos-core-facility          { prefix "core-fac"; }
+   import aos-domain-otn-types       { prefix "otn-type"; }
+   import aos-core-protection        { prefix "core-pg"; }
+   import aos-core-linear-protection { prefix "core-lpg"; }
+   import aos-core-state             { prefix "core-state"; }
+   import aos-core-fm                { prefix "core-fm"; }
+   import aos-core-pm                { prefix "core-pm"; }
+   import aos-core-snmp              { prefix "snmp"; }
+   import aos-core-event-types       { prefix "evt-type"; }
+    
+   organization      "Adva Optical Networking";
+   description       "AOS Domain OTN Optical Path Protection Model";
+
+   /* under card containment */
+   augment /me:managed-element/eq:card/core-pg:protection-group/core-lpg:linear-protection-group {              
+      container optical-path-protection-group {
+         presence "Optical path protection subsystem.";
+         uses opp-types:optical-path-protection-group-group;
+         leaf working-pds {
+             type instance-identifier;
+         }
+         leaf protection-pds {
+             type instance-identifier;
+         }
+         leaf aps-channel-partner {
+             type instance-identifier;
+         }
+         choice epte-type {
+           case epte-opt-path-prot {
+               leaf epte-opp-1 {
+                   type instance-identifier;
+                   description
+                      "Reference to ctp that monitors optical path providing 
+		       protection triggers.";
+	       }
+
+               leaf epte-opp-2 {
+                   type instance-identifier;
+                   description "Reference to ctp that monitors optical path 
+		       providing protection triggers.";
+               }
+
+               leaf epte-opp-3 {
+                   type instance-identifier;
+                   description
+                       "Reference to ctp that monitors optical path providing 
+		        protection triggers.";
+               }
+
+               leaf epte-opp-4 {
+                   type instance-identifier;
+                   description
+                       "Reference to ctp that monitors optical path providing 
+		        protection triggers.";
+               }
+             }
+
+             case epte-cl-chn-card-prot {
+                 leaf epte-cccp-east {
+                     type instance-identifier;
+                     description
+                         "Reference to the ctp that monitors operation of the client
+                          attached to the oppm function nw-east port providing 
+			  protection triggers.";
+                 }
+
+                 leaf epte-cccp-west {
+                   type instance-identifier;
+                   description
+                       "Reference to the ctp that monitors operation of the client
+                        attached to the oppm function nw-west port providing 
+			protection triggers.";
+                 }
+             }
+          }
+
+          uses core-fm:alarms-and-conditions-group;
+      }
+   }
+
+   /* augment logical-interface with opp-pilot-signal  */
+   augment /me:managed-element/core-fac:interface/core-fac:logical-interface {
+      container opp-pilot-signal {
+         list pds-usage {
+            key pds-id;
+            uses opp-types:pds-usage-group;
+         }
+         container gcc {
+            presence "GCC termination";
+            uses otn-type:general-communication-channel-group;
+         }
+         uses core-pm:aos-core-pm-group;
+         uses core-fm:alarms-and-conditions-group;  
+         uses core-state:operational-secondary-state-group;
+         uses snmp:snmp-facility-group;
+         description
+            "Trait opp-pilot-signal extends
+             connection-termination-point.";
+      }
+      container protection-domain-signal {
+         uses opp-types:protection-domain-signal-group;
+         uses core-state:operational-secondary-state-group;
+         description
+            "Trait protection-domain-signal extends
+             connection-termination-point.";
+         leaf ring-interconnection-pds {
+            type instance-identifier;
+         }
+      }
+   }
+
+   notification active-pilot-add-fail {
+      leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "Xpath to optical-path-protection-group.";
+      }
+      uses evt-type:common-event-grouping;
+      uses opp-types:active-pilot-add-fail-group;
+      description
+         "Notification emitted whenever a LOS-P defect is detected on the
+          add path for the pilot that is transmitting on an east/west
+          combined path (e.g. on OS-OPPM-F2).";
+   }
+}

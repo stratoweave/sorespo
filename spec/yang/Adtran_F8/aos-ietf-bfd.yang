@@ -1,0 +1,690 @@
+module aos-ietf-bfd {
+  namespace "urn:ietf:params:xml:ns:yang:ietf-bfd"; 
+    
+   prefix "aos-ietf-bfd"; 
+    aos-base-extn:nickname bfd;
+	
+ import aos-base-extensions {prefix "aos-base-extn";}
+    
+ import iana-bfd-types {
+    prefix "iana-bfd-types";
+  }
+  
+  import ietf-inet-types {
+    prefix "inet";
+  }
+
+  import ietf-yang-types {
+    prefix "yang";
+  }
+  
+/*     import ietf-routing {
+    prefix "rt";
+  }
+
+  import ietf-key-chain {
+    prefix "kc";
+  }  */
+  
+  organization "IETF BFD Working Group";
+
+  contact
+    "WG Web:   <http://tools.ietf.org/wg/bfd>
+     WG List:  <rtg-bfd@ietf.org>
+
+     Editors:  Reshad Rahman (rrahman@cisco.com),
+               Lianshu Zheng (vero.zheng@huawei.com),
+               Mahesh Jethanandani (mjethanandani@gmail.com)";
+
+  description
+    "This module contains the YANG definition for BFD parameters as
+     per RFC5880.
+
+     Copyright (c) 2017 IETF Trust and the persons
+     identified as authors of the code.  All rights reserved.
+
+     Redistribution and use in source and binary forms, with or
+     without modification, is permitted pursuant to, and subject
+     to the license terms contained in, the Simplified BSD License
+     set forth in Section 4.c of the IETF Trust's Legal Provisions
+     Relating to IETF Documents
+     (http://trustee.ietf.org/license-info).
+
+     This version of this YANG module is part of RFC XXXX; see
+     the RFC itself for full legal notices.";
+
+  revision 2017-06-30 {
+
+    description "Initial revision.";
+    reference "RFC XXXX: A YANG data model for BFD";
+  } 
+
+  // RFC Ed.: replace XXXX with actual RFC number and remove this
+  // note
+
+/*    identity bfdv1 {
+    base "rt:control-plane-protocol";
+    description "BFD protocol version 1 as per RFC5880.";
+  }  */
+
+   typedef bfd-discriminator {
+    aos-base-extn:nickname "disc";
+    type uint32 {
+      range 1..4294967295;
+    }
+    description "BFD discriminator";
+  }
+
+  typedef bfd-state {
+    aos-base-extn:nickname "statetyp";
+    type enumeration {
+      enum admin-down {
+		aos-base-extn:nickname "admindn";
+        value 0;
+        description "admindown";
+      }
+      enum down {
+		aos-base-extn:nickname "dn";
+        value 1;
+        description "down";
+      }
+      enum init {
+		aos-base-extn:nickname "init";
+        value 2;
+        description "init";
+      }
+      enum up {
+		aos-base-extn:nickname "up";
+        value 3;
+        description "up";
+      }
+    }
+    description "BFD state as defined in RFC5880";
+  }
+
+  typedef bfd-multiplier {
+	aos-base-extn:nickname "multi";
+    type uint8 {
+      range 1..255;
+    }
+    description "Multiplier";
+  }
+
+  typedef hops {
+	aos-base-extn:nickname "hops";
+    type uint8 {
+      range 1..255;
+    }
+    description
+      "This corresponds to Time To Live for IPv4 and corresponds to hop
+       limit for IPv6";
+  } 
+
+  /*
+   * Identity definitions
+   */
+   identity bfd-path-type {
+	aos-base-extn:nickname "pathtype";
+    description
+      "Base identity for BFD path type. The session type indicates
+       the type of path on which BFD is running";
+  }
+  identity bfd-path-ip-sh {
+	aos-base-extn:nickname "pathipsh";
+    aos-base-extn:identity-num  1;
+    base bfd-path-type;
+    description "BFD on IP single hop";
+  }
+  identity bfd-path-ip-mh {
+	aos-base-extn:nickname "pathipmh";
+    aos-base-extn:identity-num  2;
+    base bfd-path-type;
+    description "BFD on IP multi hop";
+  }
+  identity bfd-path-mpls-te {
+	aos-base-extn:nickname "ptmplste";
+    aos-base-extn:identity-num  3;
+    base bfd-path-type;
+    description "BFD on MPLS Traffic Engineering";
+  }
+  identity bfd-path-mpls-lsp {
+	aos-base-extn:nickname "ptmplsls";
+    aos-base-extn:identity-num  4;
+    base bfd-path-type;
+    description "BFD on MPLS Label Switched Path";
+  }
+  identity bfd-path-lag {
+	aos-base-extn:nickname "pathlag";
+    aos-base-extn:identity-num  5;
+    base bfd-path-type;
+    description "Micro-BFD on LAG member links";
+  }
+
+  typedef bfd-path-type-type {
+    aos-base-extn:nickname "bfdphtp";
+        type identityref {
+            base "bfd-path-type";
+        }
+        description "BFD Path Type.";
+    }
+	
+  identity bfd-encap-type {
+	aos-base-extn:nickname "encap";
+    description
+      "Base identity for BFD encapsulation type.";
+  }
+  identity bfd-encap-ip {
+	aos-base-extn:nickname "encapip";
+    aos-base-extn:identity-num  1;
+    base bfd-encap-type;
+    description "BFD with IP encapsulation.";
+  } 
+
+  typedef bfd-encapsulation-type {
+    aos-base-extn:nickname "bfdentp";
+        type identityref {
+            base "bfd-encap-type";
+        }
+        description "BFD Encapsualtion Type.";
+    }
+
+  identity bfd-auth-replay-protection {
+	aos-base-extn:nickname "authrppt";
+    description
+      "Base identity for BFD authentication replay protection. " +
+      "See section 6.7 of RFC5880.";
+  }
+  identity bfd-auth-replay-protection-non-meticulous {
+	aos-base-extn:nickname "authomet";
+    aos-base-extn:identity-num  1;
+    base bfd-auth-replay-protection;
+    description "Non-meticulous (see section 6.7.3 of RFC5880)";
+  }
+  identity bfd-auth-replay-protection-meticulous {
+	aos-base-extn:nickname "authmet";
+    aos-base-extn:identity-num  2;
+    base bfd-auth-replay-protection;
+    description "Meticulous (see section 6.7.3 of RFC5880)";
+  }
+  
+   typedef bfd-auth-replay-protection-type {
+    aos-base-extn:nickname "authtp";
+        type identityref {
+            base "bfd-auth-replay-protection";
+        }
+        description "BFD authentication replay protection type.";
+    }
+	
+
+  /*
+   * Feature definitions.
+   */
+    feature bfd-authentication {
+          description "BFD authentication supported";
+        }
+
+  feature bfd-demand-mode {
+    description "BFD demand mode supported";
+  }
+
+  feature bfd-echo-mode {
+    description "BFD echo mode supported";
+  }  
+  
+  /*
+   * Groupings
+   */
+/*   grouping bfd-auth-parms {
+    description
+      "Grouping for BFD authentication parameters
+       (see section 6.7 of RFC5880).";
+    container authentication-parms {
+      if-feature bfd-authentication;
+      presence
+        "Enables BFD authentication (see section 6.7 of RFC5880).";
+      description "Parameters for BFD authentication";
+
+      leaf key-chain {
+        type kc:key-chain-ref;
+        description "Name of key-chain";
+      }
+
+      leaf replay-protection {
+        type bfd-auth-replay-protection-type;
+        description
+          "Protection against replays";
+      }
+    }
+  }  */
+
+  grouping bfd-grouping-base-cfg-parms {
+    description "BFD grouping for base config parameters";
+    leaf local-multiplier {
+      aos-base-extn:nickname "lclmult";
+      type bfd-multiplier;
+      default 3;
+      description "Multiplier transmitted by local system";
+    }
+
+    choice interval-config-type {
+      description
+        "Two interval values or 1 value used for both tx and rx";
+      case tx-rx-intervals {
+        leaf desired-min-tx-interval {
+          aos-base-extn:nickname "dsrmintx";
+          type uint32;
+          units "microsecond";
+          mandatory true;
+          description
+            "Desired minimum transmit interval of control packets";
+        }
+
+        leaf required-min-rx-interval {
+          aos-base-extn:nickname "reqminrx";
+          type uint32;
+          units "microsecond";
+          mandatory true;
+          description
+            "Required minimum receive interval of control packets";
+        }
+      }
+      case single-interval {
+        leaf min-interval {
+          aos-base-extn:nickname "minintv";
+          type uint32;
+          units "microsecond";
+          mandatory true;
+          description
+            "Desired minimum transmit interval and required " +
+            "minimum receive interval of control packets";
+        }
+      }
+    }
+  } 
+
+  grouping bfd-grouping-common-cfg-parms {
+    description "BFD grouping for common config parameters";
+
+    uses bfd-grouping-base-cfg-parms;
+
+    leaf demand-enabled {
+      if-feature bfd-demand-mode;
+      aos-base-extn:nickname "demanden";
+      type boolean;
+      default false;
+      description "To enable demand mode";
+    }
+
+    leaf admin-down {
+      aos-base-extn:nickname "admindn";
+      type boolean;
+      default false;
+      description
+        "Is the BFD session administratively down";
+    }
+    // uses bfd-auth-parms;
+  }
+
+  grouping bfd-grouping-echo-cfg-parms {
+    description "BFD grouping for echo config parameters";
+    leaf desired-min-echo-tx-interval {
+      aos-base-extn:nickname "dsrminet";
+      type uint32;
+      units "microsecond";
+      default 0;
+      description "Desired minumum transmit interval for echo";
+    }
+
+    leaf required-min-echo-rx-interval {
+      aos-base-extn:nickname "reqminer";
+      type uint32;
+      units "microsecond";
+      default 0;
+      description "Required minimum receive interval for echo";
+    }
+  }
+
+   grouping bfd-client-base-cfg-parms {
+    description
+      "BFD grouping which could be used by a protocol which
+       is a client of BFD to enable its use of BFD";
+
+    container bfd-cfg {
+      aos-base-extn:nickname "bfdcfg";
+      description "BFD configuration";
+      leaf enabled {
+      aos-base-extn:nickname "enabled";
+        type boolean;
+        default false;
+        description "True if BFD is enabled";
+      }
+    }
+  }
+
+  grouping bfd-all-session {
+    description "BFD session operational information";
+    leaf path-type {
+      aos-base-extn:nickname "pathtype";
+      type bfd-path-type-type;
+      config "false";
+      description
+        "BFD session type, this indicates the path type that BFD is
+        running on";
+    }
+    leaf ip-encapsulation {
+      aos-base-extn:nickname "ipencap";
+      type boolean;
+      config "false";
+      description "Whether BFD encapsulation uses IP";
+    }
+    leaf local-discriminator {
+      aos-base-extn:nickname "lcldisc";
+      type bfd-discriminator;
+      config "false";
+      description "Local discriminator";
+    }
+    leaf remote-discriminator {
+      aos-base-extn:nickname "rmtdisc";
+      type bfd-discriminator;
+      config "false";
+      description "Remote discriminator";
+    }
+    leaf remote-multiplier {
+      aos-base-extn:nickname "rmtmult";
+      type bfd-multiplier;
+      config "false";
+      description "Remote multiplier";
+    }
+    leaf demand-capability {
+      aos-base-extn:nickname "dmdcap";
+      if-feature bfd-demand-mode;
+      type boolean;
+      config "false";
+      description "Local demand mode capability";
+    }
+    leaf source-port {
+      aos-base-extn:nickname "srcport";
+      when "../ip-encapsulation = 'true'" {
+        description
+          "Source port valid only when IP encapsulation is used";
+      }
+      type inet:port-number;
+      config "false";
+      description "Source UDP port";
+    }
+    leaf dest-port {
+      aos-base-extn:nickname "destport";
+      when "../ip-encapsulation = 'true'" {
+        description
+          "Destination port valid only when IP encapsulation is used";
+      }
+      type inet:port-number;
+      config "false";
+      description "Destination UDP port";
+    }
+     container session-running {
+      aos-base-extn:nickname "sessrun";	
+      config "false";
+      description "BFD session running information";
+      leaf session-index {
+        aos-base-extn:nickname "index";
+        type uint32;
+        description
+          "An index used to uniquely identify BFD sessions";
+      }
+      leaf local-state {
+        aos-base-extn:nickname "lclstate";
+        type bfd-state;
+        description "Local state";
+      }
+      leaf remote-state {
+        aos-base-extn:nickname "rmtstate";
+        type bfd-state;
+        description "Remote state";
+      }
+      leaf local-diagnostic {
+        aos-base-extn:nickname "lcldiag";
+        type iana-bfd-types:bfd-diagnostic;
+        description "Local diagnostic";
+      }
+      leaf remote-diagnostic {
+        aos-base-extn:nickname "rmtdiag";
+        type iana-bfd-types:bfd-diagnostic;
+        description "Remote diagnostic";
+      }
+      leaf remote-authenticated {
+        aos-base-extn:nickname "rmtauth";
+        type boolean;
+        description
+          "Indicates whether incoming BFD control packets are
+          authenticated";
+      }
+      leaf remote-authentication-type {
+      aos-base-extn:nickname "rmtautht";
+        when "../remote-authenticated = 'true'" {
+          description
+            "Only valid when incoming BFD control packets are
+             authenticated";
+        }
+        if-feature bfd-authentication;
+        type iana-bfd-types:bfd-auth-type;
+        description
+          "Authentication type of incoming BFD control packets";
+      }
+      leaf detection-mode {
+        aos-base-extn:nickname "dtctmode";
+        type enumeration {
+          enum async-with-echo {
+			aos-base-extn:nickname "asynwe";
+            value "1";
+            description "Async with echo";
+          }
+          enum async-without-echo {
+		    aos-base-extn:nickname "asynwoe";
+            value "2";
+            description "Async without echo";
+          }
+          enum demand-with-echo {
+		    aos-base-extn:nickname "dmde";
+            value "3";
+            description "Demand with echo";
+          }
+          enum demand-without-echo {
+		    aos-base-extn:nickname "dmdwoe";
+            value "4";
+            description "Demand without echo";
+          }
+        }
+        description "Detection mode";
+      }
+      leaf negotiated-tx-interval {
+	  	aos-base-extn:nickname "negotx";
+        type uint32;
+        units "microsecond";
+        description "Negotiated transmit interval";
+      }
+      leaf negotiated-rx-interval {
+	    aos-base-extn:nickname "negorx";
+        type uint32;
+        units "microsecond";
+        description "Negotiated receive interval";
+      }
+      leaf detection-time {
+		aos-base-extn:nickname "dtcttime";
+        type uint32;
+        units "microsecond";
+        description "Detection time";
+      }
+      leaf echo-tx-interval-in-use {
+	    aos-base-extn:nickname "etxuse";
+        when "../../path-type = 'bfd-path-ip-sh'" {
+          description
+            "Echo is supported for IP single-hop only.";
+        }
+        if-feature bfd-echo-mode;
+        type uint32;
+        units "microsecond";
+        description "Echo transmit interval in use";
+      }
+    } 
+
+    container sesssion-statistics {
+	  aos-base-extn:nickname "sessstat";
+      config "false";
+      description "BFD per-session statistics";
+
+      leaf create-time {
+		aos-base-extn:nickname "crttime";
+        type yang:date-and-time;
+        description
+          "Time and date when session was created";
+      }
+      leaf last-down-time {
+		aos-base-extn:nickname "dntime";
+        type yang:date-and-time;
+        description
+          "Time and date of last time the session went down";
+      }
+      leaf last-up-time {
+		aos-base-extn:nickname "uptime";
+        type yang:date-and-time;
+        description
+          "Time and date of last time the session went up";
+      }
+      leaf down-count {
+		aos-base-extn:nickname "downcnt";
+        type uint32;
+        description "Session Down Count";
+      }
+      leaf admin-down-count {
+	    aos-base-extn:nickname "admdncnt";
+        type uint32;
+        description "Session Admin-Down Count";
+      }
+      leaf receive-packet-count {
+	    aos-base-extn:nickname "rxpktcnt";
+        type uint64;
+        description "Received Packet Count";
+      }
+      leaf send-packet-count {
+	    aos-base-extn:nickname "txpktcnt";
+        type uint64;
+        description "Sent Packet Count";
+      }
+      leaf receive-bad-packet {
+	    aos-base-extn:nickname "rxbadpkt";
+        type uint64;
+        description "Received bad packet count";
+      }
+      leaf send-failed-packet {
+	    aos-base-extn:nickname "txfaipkt";
+        type uint64;
+        description "Packet Failed to Send Count";
+      }
+    } 
+  }
+  
+  grouping bfd-session-statistics-group {
+    description "Grouping for session counters";
+    container bfd-session-statistics {
+	  aos-base-extn:nickname "bfdstat";
+      config false;
+      description "BFD session counters";
+      leaf session-count {
+		aos-base-extn:nickname "sesscnt";
+        type uint32;
+        description "Number of sessions";
+      }
+      leaf session-up-count {
+		aos-base-extn:nickname "upcnt";
+        type uint32;
+        description "Count of sessions which are up";
+      }
+      leaf session-down-count {
+	    aos-base-extn:nickname "downcnt";
+        type uint32;
+        description "Count of sessions which are down";
+      }
+      leaf session-admin-down-count {
+	    aos-base-extn:nickname "admdncnt";
+        type uint32;
+        description "Count of sessions which are admin-down";
+      }
+    }
+  }
+
+  grouping bfd-notification-parms {
+    description
+      "This group describes common parameters that will be sent " +
+      "as part of BFD notification";
+
+    leaf local-discr {
+	  aos-base-extn:nickname "lcldisc";
+      type bfd-discriminator;
+      description "BFD local discriminator";
+    }
+
+    leaf remote-discr {
+	  aos-base-extn:nickname "rmtdisc";
+      type bfd-discriminator;
+      description "BFD remote discriminator";
+    }
+
+    leaf new-state {
+	  aos-base-extn:nickname "newdisc";
+      type bfd-state;
+      description "Current BFD state";
+    }
+    leaf state-change-reason {
+	  aos-base-extn:nickname "cghrsn";
+      type iana-bfd-types:bfd-diagnostic;
+      description "BFD state change reason";
+    }
+
+    leaf time-of-last-state-change {
+	  aos-base-extn:nickname "timechg";
+      type yang:date-and-time;
+      description
+        "Calendar time of previous state change";
+    }
+
+    leaf dest-addr {
+	  aos-base-extn:nickname "destaddr";
+      type inet:ip-address;
+      description "BFD peer address";
+    }
+
+    leaf source-addr {
+	  aos-base-extn:nickname "srcaddr";
+      type inet:ip-address;
+      description "BFD local address";
+    }
+
+    leaf session-index {
+	  aos-base-extn:nickname "index";
+      type uint32;
+      description "An index used to uniquely identify BFD sessions";
+    }
+
+    leaf path-type {
+	  aos-base-extn:nickname "pathtype";
+      type bfd-path-type-type;
+      description "BFD path type";
+    }
+  }
+/*   augment "/rt:routing/rt:control-plane-protocols/"
+        + "rt:control-plane-protocol" {
+     when "rt:type = 'bfd:bfdv1'" {
+      description
+        "This augmentation is only valid for a control-plane protocol
+         instance of BFD (type 'bfdv1').";
+    }
+    description "BFD augmentation.";
+
+    container bfd {
+      description "BFD top level container";
+
+      uses bfd-session-statistics-group;
+    }
+  }*/
+}

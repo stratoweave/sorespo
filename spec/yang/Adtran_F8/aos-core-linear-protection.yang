@@ -1,0 +1,64 @@
+module aos-core-linear-protection {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-linear-protection";
+   yang-version 1.1;
+    prefix "aos-core-linear-prt";
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-core-protection       { prefix "prot"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-equipment        { prefix "eq"; }
+    
+    organization      "Adva Optical Networking";      
+
+    description 
+        "This YANG module contains the management data definitions of 
+         core linear protection.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    revision "2017-05-17" {
+        description
+            "new revision according new model";
+        reference
+            "";
+    }
+
+    grouping linear-protection-attr-group {
+        leaf protected-snc {
+            type instance-identifier;
+            //mandatory true;
+        }
+        // working/protect-entity must point to one of the z-end points of the
+        // SNC specified by the protected-snc attribute.
+        // the protection-unit will be created based on the 
+	// working/protect-entity when a linear-protection group instance is 
+	// being created.
+        leaf working-entity {
+            type instance-identifier;
+            //mandatory true;
+        }
+        leaf protect-entity {
+            type instance-identifier;
+            //mandatory true;
+        }
+    }
+
+    // augment protection-group with linear-protection-group 
+    augment /me:managed-element/prot:protection-group {              
+        container linear-protection-group {
+            uses linear-protection-attr-group;
+        }
+    }
+
+    // augment protection-group with linear-protection-group 
+    augment /me:managed-element/eq:card/prot:protection-group {              
+        container linear-protection-group {
+            uses linear-protection-attr-group;
+        }
+    }
+} /* end of aos-core-linear-protection */
+  

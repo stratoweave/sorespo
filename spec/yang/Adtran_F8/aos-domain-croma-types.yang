@@ -1,0 +1,1140 @@
+module aos-domain-croma-types {
+
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-croma-types";
+   prefix "aos-croma-types";
+   aos-base-extn:nickname "cromaty";
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions     { prefix "aos-base-extn"; }
+   import aos-core-service-types  { prefix "aos-core-snc";  }
+   import aos-core-facility-types { prefix "aos-core-fac";  }
+   import aos-core-eq-types       { prefix "eq-type";       }
+   import aos-domain-span-eq-types { prefix "spaneq-types"; }
+   import aos-domain-roadm-types  { prefix "aos-dom-roadmtype";  }
+   import aos-core-common-types { prefix "common-types"; }
+
+
+   organization  "Adva Optical Networking";
+   description   "Connection Resource Optical MAnager aka CROMA
+                   types module defines common data types
+                   for cim and netconf models.";
+
+   revision 2019-04-12 { description "first edition"; }
+
+   /*******************************************/
+   /** Enumerations & type definitions       **/
+   /*******************************************/
+
+   /* define tag owner as an extensible enumeration */
+   identity tag-owner-identity {
+      aos-base-extn:nickname "tagonrid"; 
+      description "Base identity for the tag owner id";
+   }
+
+   /* identity ref for CROMA as a tag owner
+      deprecated in 4.1.1. */
+   identity croma-tag-owner {
+      aos-base-extn:nickname "cromatag";
+      aos-base-extn:identity-num 1;
+      status deprecated;
+      base tag-owner-identity;
+      description "Identify CROMA as a tag owner.";
+   }
+
+   typedef tag-owner-identity-type {
+      aos-base-extn:nickname "tonidtyp";
+      type identityref { base "tag-owner-identity"; }
+   }
+
+   /*
+   /** leaf list of tags instance for entities managing  a list of tags **/
+   grouping owner-tag-group {
+      leaf-list slc-inventory {
+         aos-base-extn:nickname "slcinv";
+         type instance-identifier;
+         config false;
+         description "A list of owner tag parents for a specific owner entity.";
+      }
+   }
+
+   grouping croma-resource-group {
+      leaf-list slc-list {
+         aos-base-extn:nickname "slclist";
+         type instance-identifier;
+         config false;
+         description "A list of parents or services owned by Croma.";
+      }
+   }
+   /*
+       Enums represents slc is/eqlz result
+   */
+   typedef slc-equalize-status-type {
+      aos-base-extn:nickname "slceqstt";
+      type enumeration {
+         enum success { 
+            aos-base-extn:nickname "success"; 
+            value 1;
+            description "egress reports successful equalize";
+         }
+         enum in-service-in-progess {
+            aos-base-extn:nickname "isinprog"; 
+            value 2;
+            description "slc aend or zend IS async operation is in progress";
+         }
+         enum equalize-in-progess {
+            aos-base-extn:nickname "eqinprog"; 
+            value 3;
+            description "slc aend or zend equalize async action is in progress";
+         }
+         enum ingress-switch-timeout {
+            aos-base-extn:nickname "iswtmo"; 
+            value 4;
+            description "Failed to receive adjust-in-process notification from ingress roadm";
+         }
+         enum egress-switch-timeout {
+            aos-base-extn:nickname "eswtmo"; 
+            value 5;
+            description "Failed to receive adjust-in-process notification for switch 
+                         from egress roadm";
+         }
+         enum egress-equalize-timeout {
+            aos-base-extn:nickname "eeqlztmo"; 
+            value 6;
+            description "Failed to receive adjust-in-process notification from egress roadm";
+         }
+         enum ingress-switch-failed {
+            aos-base-extn:nickname "iswfail"; 
+            value 7;
+            description "Ingress roadm failed to do switch/full open";
+         }
+         enum egress-switch-failed {
+            aos-base-extn:nickname "eswfail"; 
+            value 8;
+            description "Egress roadm failed to do is/equalize";
+         }
+         enum egress-eqlz-failed {
+            aos-base-extn:nickname "eeqlzerr"; 
+            value 9;
+            description "Egress roadm failed to do switch/full open";
+         }
+         enum ingress-card-error {
+            aos-base-extn:nickname "icarderr"; 
+            value 10;
+            description "ingress card unavailable";
+         }
+         enum egress-card-error {
+            aos-base-extn:nickname "ecarderr"; 
+            value 11;
+            description "Egress card unavailable";
+         }
+         enum ingress-comm-error {
+            aos-base-extn:nickname "icomerr"; 
+            value 12;
+            description "Ingress communication error";
+         }
+         enum Egress-comm-error {
+            aos-base-extn:nickname "ecomerr"; 
+            value 13;
+            description "Egress communication error";
+         }
+         enum Manifest-mismatch-error {
+            aos-base-extn:nickname "mfmiserr"; 
+            value 14;
+            description "Manifest mismatch error";
+         }
+      }
+      description "Defines SLC equalize status.";
+   }
+    
+   /* data type for optical-resource-group category */
+   typedef croma-resource-type {
+      aos-base-extn:nickname "resource";
+      type enumeration {
+         enum shared-risk-group    { 
+            aos-base-extn:nickname "srg"; 
+            value 1;
+            description "Shared spectrum resource without hardware 
+                         constraints. Croma must track spectrum resources
+                         to insure non-overlaping spectrum assignments within
+                         the SRG. Examples of this type of equipment includes 
+                         splitter/combiner (SM) and ROADMs.";
+         }
+         enum fixed-resource-group { 
+            aos-base-extn:nickname "frg"; 
+            value 2;
+            description "Fixed spectrum resource where hardware constraints 
+                         prevents spectrum overlap. Croma shall track 
+                         spectrum  resource consumption for consistency 
+                         with SRG. Examples of this type of equipment 
+                         includes fixed filters.";
+         }
+         enum service-entry-point  { 
+            aos-base-extn:nickname "sep"; 
+            value 3;
+            description "External optical resource including alien 
+                         wavelengths and other customer signal
+                         entry points.";
+         }
+         enum demarcation-client-facing {
+            aos-base-extn:nickname "dmkcf";
+            value 4;
+            description "client facing demarcation org type for
+                         alien wavelength or line card.";
+         }
+         enum demarcation-network-facing  {
+            aos-base-extn:nickname "dmknf";
+            value 5;
+            description "network facing demarcation org type for
+                         alien wavelength or line card.";
+         }
+         enum contentionless-resource-group  { 
+            aos-base-extn:nickname "clrg"; 
+            value 6;
+            description "Contentionless ORG is characterized by a multiplex  
+            add-drop structure that all allows multiple clients to 
+            use any optical frequency/bandwidth without any contention.
+            Examples of this type of equipment  includes RC-24x8.";
+         }
+
+      }
+      description "Defines the croma abstracted resource category within 
+                  the optical-resource-group (ORG)";
+   }
+   
+   /* data type for degree-resource-group category */
+   typedef croma-degree-grid-type {
+      aos-base-extn:nickname "deggrdty";
+      type enumeration {
+         enum fixed-grid-group { 
+            aos-base-extn:nickname "fixgrid"; 
+            value 1;
+            description "Fixed spectrum resource where hardware constraints 
+                         prevents spectrum overlap. Examples of this type 
+                         of equipment includes fixed filters.";
+         }
+         enum flex-grid-group { 
+            aos-base-extn:nickname "flexgrid"; 
+            value 2;
+            description "Flexgrid as specified by G.694.1, where optical 
+                         carrier frequency is spaced as defined by grid spacing
+                         with variable passband (bandwidth). Examples of this
+                         type of equipment includes roadm and amplifier.";
+         }
+      }   
+   }
+ 
+   typedef croma-map-type {
+      aos-base-extn:nickname "maptype";
+      type enumeration {
+         enum express {
+            aos-base-extn:nickname "express";
+            value 1;
+            description "Describes a connection between degree entities";
+         }
+         enum add-drop {
+            aos-base-extn:nickname "adddrop";
+            value 2;
+            description "Describes a connection between a degree and ORG entity.";
+         }
+         enum inline-amplifier {
+            aos-base-extn:nickname "ila";
+            value 3;
+            description "Describes a connection between two inline amplifiers or
+                         a two ptps of a twin-amplifier";
+         }
+         enum disaggregate {
+            aos-base-extn:nickname "disagg";
+            value 4;
+            description "When aend or zend is a user created degree, the map-type
+                         is set to disaggregate enum (value 4).";
+         }
+      }
+      description "Connectivity map entry identifies an abstracted resource 
+                   association. Presently two associations are:
+                   1) a connection between two auto-created degrees as an express
+                      connection.                   
+                   2) a connection between a degree and an org for add-drop connection; 
+                   3) a connection between two amplifiers that form an ILA optical path.
+                   4) a connection between an auto-created degree on network port
+                      and user-created degree on a ROADM's client port, or between
+                      a user-created degree on a non-roadm network port and an optical
+                      resource endpoint.";
+   }
+
+   /* ********************************************************************** */
+   /* type definitions used by the service-layer-connection                   */
+   /* ********************************************************************** */
+
+   typedef slc-create-type {
+      aos-base-extn:nickname "creatslc";
+      type enumeration {
+         enum entity-create {
+            aos-base-extn:nickname "etcreate";
+            value 1;
+            description 
+               "When the SLC is created with the entity-create value, croma is
+                expected to create every resource necessary to complete the
+                service demand. All entities that are created in this service
+                creation loop are tagged for croma ownership. The expectation
+                of existing entities excludes auto created entities.
+                If an entity exists already during the service creation loop,
+                then the SLC create operation is terminated with an 
+                entity-create error. Other errors returned include
+                entity-unavailable or path-unavailable error.
+                For any error result, entities and tags created are rolled 
+                back and deleted.";
+         }
+         enum entity-adopt {
+            aos-base-extn:nickname "etadopt";
+            value 2;
+            description 
+               "When the SLC is ceated with the entity-adopt value, croma is
+                expected to adopt every resource necessary to complete the
+                service demand. Each adopted entity is tagged for croma
+                ownership. If a necessary resource does not already exist then
+                the tags created during this adoption loop are rolled back and
+                deleted. An entity-adopt error is returned in this case without
+                removing any existing resources.";
+         }
+         enum promiscuous { 
+            aos-base-extn:nickname "promosc" ;
+            value 3;
+            description 
+               "When the SLC is crated with promiscuous, croma shall adopt or
+                create entities as needed to complete the service demand. Each
+                adopted or created entity is tagged for croma ownership. Errors
+                returned include entity-unavailable or path-unavailable error.
+                For any error result, entities and tags created are rolled 
+                back and deleted adopted tags are deleted without deleting an
+                adopted entity.";
+         }
+      }
+   }
+
+   typedef slc-delete-type {
+      aos-base-extn:nickname "slcdelty";
+      type enumeration {
+         enum destroy-all    { aos-base-extn:nickname "destroya";value 1;}
+         enum abandon-all    { aos-base-extn:nickname "anandona";value 2;}
+      }
+      description "desired LSC entity delete behavior.
+         destroy-all : CROMA deletes all tagged entities before deleting SLC
+         abandon-all : CROMA deletes only the tags before deleting the SLC.
+         Croma shall not maintain a history of how entities are created. 
+         Therefore the delete behavior operates as described without regard
+         for the entity-create or entity-adopt behavior used during the
+         service creation operation.";
+   }
+
+   /* ********************************************************************** */
+   /* type definitiones used by the connectivity map for degree and optical- */
+   /* resource entities.                                                     */
+   /* ********************************************************************** */
+   typedef degree-id-type {
+      aos-base-extn:nickname "crdegty";
+      type uint32 {
+         range "1..128";
+      }
+   }
+   typedef optical-resource-id-type {
+      aos-base-extn:nickname "crorgty";
+      type uint32 {
+         range "1..32";
+      } 
+   }
+
+   /* ********************************************************************** */
+   /* Define the common discovered equipment list attributes                 */
+   /* The only common attribute is the card-type string which is copied from */
+   /* capability. This is an ease of use feature making the card type visible*/
+   /* without having to submit another query. The attributes of this grouping*/
+   /* are config=TRUE and are made read only by capability.                  */
+   /* ********************************************************************** */
+
+
+
+   grouping common-equipment-item-group {
+      leaf card-type {
+         aos-base-extn:nickname "ctypest";
+         type eq-type:card-type; // Display the card type
+         config true; // retrieved by get config but read only by capability
+         mandatory true;
+         description 
+           "Descriptive name of discovered equipment usually card type
+            Ease of use entry shows card type name string.";
+      }
+   }
+
+   /* ********************************************************************** */
+   /* Define capability values that are common for all CROMA fatures.        */
+   /* ********************************************************************** */
+   grouping croma-capability-group {
+      leaf reference-frequency {
+         aos-base-extn:nickname "refstfrq";
+         type uint32 {
+            range "192000000..196000000";
+         }
+         units "MHz";
+         config true; // retrieved by get config but read only by capability
+         default 193100000;
+         description 
+            "The default value is assigned to align with reference frequency 
+             defined by G.694.1. This value is used to compute the absolute
+             frequency of slots based on the values of m & n as defined by
+             G.694.1. This value is not expected to change. The value selected
+             for the reference-frequency must be an integer 
+             multiple of 3125 MHz ";
+       }
+      leaf reference-spacing {
+         aos-base-extn:nickname "refspac";
+         type uint32;
+         units "MHz";
+         config true; // retrieved by get config but read only by capability
+         default 3125;
+         description 
+            "The default value is aligned with spacing defined by G.694.1. 
+             This value is used to compute the absolute frequency of slots based on
+             the values of m & n as defined by G.694.1. This value is not expected 
+             to change.";
+      }
+      leaf auto-degree-mode-enable {
+         aos-base-extn:nickname "autodegm";
+         type boolean;
+         config true;
+         default true;
+         description
+            "User can enable/disable the feature of auto-create/delete degreee
+             entity associated with the network port of a qualified ROADM
+             module. The default value is true, which means Croma will 
+             auto-create/delete the degree entity associated with the network 
+             port of a ROADM module.";
+      }
+   }
+
+   /* ********************************************************************** */
+   /* Define the derived equipment capability for the spectrum list items.   */
+   /* The capability for the spectrum is computed based on the capability of */
+   /* the equipment contained within the resource abstraction. These values  */
+   /* can be used along with the index values of the frequency-slot-group to */
+   /* compute the absolute frequency of the allocated spectral slots.        */
+   /* ********************************************************************** */
+   grouping flex-grid-capability-group {
+       leaf grid-spacing {
+         aos-base-extn:nickname "gridspac";
+         type uint32;
+         units "MHz";
+         config true; // retrieved by get config but read only by capability
+         default 6250;
+         description
+            "The grid-spacing attribute corresponds to the frequency slot
+             granularity as defined by G.694.1 with a default value taken 
+             from the standard. This value is expected to match the lowest
+             common value of the equipment capability contained within the
+             resource group. It is expected that the equipment capability 
+             will be an intger fraction or multiple of the ITU defined 
+             frequency slot granularity (aka grid spacing). 
+             This is for flexgrid case, e.g. roadm. However, for foadm case,
+             this refers to fixed spacing. ";
+       }
+       leaf min-grid-index {
+         aos-base-extn:nickname "mingrid";
+         type int32;
+         config true; // retrieved by get config but read only by capability
+         default -288; 
+         description
+            "The default minimum corresponds to the ADVA standard minimum 
+             frequency of 191.3 THz";
+       }
+       leaf max-grid-index {
+         aos-base-extn:nickname "maxgrid";
+         type int32;
+         config true; // retrieved by get config but read only by capability
+         default 480; 
+         description
+            "The default minimum corresponds to the ADVA standard maximum 
+             frequency of 196.1 THz";
+       }
+       leaf min-bandwidth {
+         aos-base-extn:nickname "minbw";
+         type uint32;
+         units "MHz";
+         config true; // retrieved by get config but read only by capability
+         description
+            "The minimum bandwidth of the equipment capability contained within 
+             the entity";
+       }
+       leaf max-bandwidth {
+         aos-base-extn:nickname "maxbw";
+         type uint32;
+         units "MHz";
+         config true; // retrieved by get config but read only by capability
+         description
+            "The maximum bandwidth of the equipment capability contained within 
+             the entity";
+       }
+   }
+
+   /* ********************************************************************** */
+   /* Common definition for spectrum consumption. The frequency-slot-group   */
+   /* identifies a single slot allocation associated with a service-layer-   */
+   /* connection for a single wavelength. Where SLCs consist of multiple     */
+   /* wavelengths, multiple frequency slots may be allocated to a single SLC.*/
+   /* The managed spectrum is defined as a contiguous set of slices. A slice */
+   /* is one segment of the nominal central frequency granularity defined by */
+   /* T-REC-G.694.1 and is defined as grid-spacing by croma. The set of      */
+   /* slices that represent the entire spectrum are by definition a          */
+   /* contiguous set of entities each with an inherent index value. The      */
+   /* first slice within the spectrum set is index zero and is defined by    */
+   /* the flex-grid-capability-group as the reference-frequency. Index       */
+   /* values may be positive or negative  values. See G.694.1 for motivation */
+   /* and computations using this method. The slice width value is defined by*/
+   /* equipment capability and not the  standard defined value of 6.25GHz.   */
+   /* The attributes in the frequency-slot-group are part of the discovered  */
+   /* capability within the network element and are identified as            */
+   /* config TRUE. The values are system maintained and user administration  */
+   /* is internally prohibited.                                              */
+   /* ********************************************************************** */
+   grouping frequency-slot-group {
+      leaf slice-index {
+         aos-base-extn:nickname "sliceidx";
+         type int32;
+         config true; // retrieved by get config but read only by capability
+         description
+             "Index of the first frequency slice consumed by this
+              slot allocation. The slice index attribute corresponds to the 
+              value 'n' as defined in G.694.1, where
+              nominal central fequency = 193.1 + slice index x grid-spacing";
+      }
+      leaf slice-count {
+         aos-base-extn:nickname "slicecnt";
+         type uint32;
+         config true; // retrieved by get config but read only by capability
+         description
+             "count of the number of frequency slices consumed by this
+              allocation. The slice-count attributes corresponds to the 
+              value 'm/2' as defined by G.694.1. The slot granularity is defined
+              as twice the frequency slot granularity.";
+      }
+      leaf slc-identifier {
+         aos-base-extn:nickname "slcid";
+         type uint32;
+         config true; // retrieved by get config but read only by capability
+         description
+             "The slc that consumes this slot assignment. The slc shall not
+              be unique if the slc consumes more than one wavelength";
+      }
+   }
+
+   /* ********************************************************************** */
+   /* Define the degree MOC state attributes which is auto-created by Croma  */
+   /* All attributes of the degree entity are config=TRUE but are made       */
+   /* read only in capability.                                               */
+   /* ********************************************************************** */   
+   grouping degree-common-description-group {
+      leaf degree-num {
+         aos-base-extn:nickname "degnum";
+         type degree-id-type;
+         config true;
+         description "Key value. The get-opt command returns the next lowest available value.
+                     If a user deletes the degree entity, the degree-num value returns
+                     to the available degree-number pool"; 
+      }  
+      leaf user-label {
+         aos-base-extn:nickname "degreenm";
+         type common-types:user-label-type;
+         default "";
+         config true;
+         description "User assigned name. Will be deleted automatically when 
+                      the degree entity is deleted.";
+      }
+      leaf degree-resource-type {
+         aos-base-extn:nickname "degtype";
+         type croma-degree-grid-type;
+         config true;
+         description "describes the grid type. One of:
+                      flex-grid-group
+                      fixed-grid-group";
+      }
+      leaf is-auto-created {
+         aos-base-extn:nickname "isautocr";
+         type boolean;
+         default true;
+         description "For auto-created degree, is-auto-created is set to true.
+                      For user created degree, is-auto-created must be set 
+                      to false.";
+      }
+      leaf is-disaggregate {
+         aos-base-extn:nickname "isdisag";
+         type boolean;
+         default false;
+         description "For disaggregate degree, is-disaggregate is set to true.";                       
+      }
+   }
+
+   /* ********************************************************************** */
+   /* Define the optical-resource MOC state attributes which is auto-created */
+   /* by Croma. All attributes of the optical-resource entity are            */
+   /* config=FALSE but shall be persistent.                                  */
+   /* ********************************************************************** */
+   grouping optical-resource-common-group {
+      leaf optical-resource-num {
+         aos-base-extn:nickname "orgnum";
+         type optical-resource-id-type;
+         config true;
+         description 
+            "The value that the system automatically assigns to an entity
+             from an org-number pool. After the system creates the
+             optical-resource entity, the system assigns the lowest value
+             in the pool to that entity. If a user deletes that
+             optical-resource entity, the optical-resource-num value
+             returns to the org-number pool."; 
+      }
+      leaf optical-resource-type {
+         aos-base-extn:nickname "orgtype";
+         type croma-resource-type;
+         config true;
+         description "Describes the resource type: shared-risk-group,
+                     fixed-resource-group, or a service-entry-point, also called an alien wavelength.";
+      }
+      leaf user-label {
+         aos-base-extn:nickname "orgnm";
+         type common-types:user-label-type;
+         config true;
+         default "";
+         description "User assigned name. Will be deleted automatically when 
+                      the optical-resource entity is deleted.";
+      }  
+   }
+
+   /* ********************************************************************** */
+   /* slc-optical-assembly defines the optical wavelengths desired           */
+   /* or consumed by the service layer connection entity.                    */
+   /* For any SLC create operation, the slc-optical-asembly may be           */
+   /* empty, partially specified or completely specified.                    */
+   /* An empty/partially specified slc-optical-assembly identifies a service */
+   /* where wavelength set is known by the aend or zend of the connection    */
+   /* A completely specified optical-asembly-description contains a list of  */
+   /* all wavelengths plus the bandwidth permitting CROMA to create          */
+   /* the internal optical resources needed to fulfil the SLC request.       */
+   /* ************************************************************************/
+
+   grouping slc-optical-assembly-group {
+      leaf id {
+         aos-base-extn:nickname "id";
+         type uint32 {
+             range "1..16";
+         }
+         description
+            "spectrum index for key";
+      }
+      leaf slot-center-frequency {
+         aos-base-extn:nickname "slotcfrq";
+         type uint32;
+         units "MHz";
+         description
+            "The center frequency of each slot in MHz.
+             Slot frequency is optional in case of add/drop configuration
+             and frequency is not different from carrier value";
+      }
+      leaf slot-width {
+         aos-base-extn:nickname "slotwdth";
+         type uint32 {
+             range "37500 .. 4918750";
+         }
+         units "MHz";
+         description
+            "The optical bandwidth occupied by each slot in MHz.
+             Slot width is optional in case of add/drop configuration
+             and width is not different from carrier value";
+      }
+      leaf carrier-center-frequency {
+         aos-base-extn:nickname "carrcfrq";
+         type uint32;
+         units "MHz";
+         description
+            "The center frequency of each carrier in MHz.
+             Carrier frequency is optional in case of add/drop configuration.";
+      }
+      leaf carrier-width {
+         aos-base-extn:nickname "carrwdth";
+         type uint32 {
+             range "37500 .. 4918750";
+         }
+         units "MHz";
+         description
+            "The optical bandwidth occupied by each carrier in MHz.
+             Carrier width is optional in case of add/drop configuration.";
+      }
+   }
+
+   /* ********************************************************************** */
+   /* Service-layer-descriptor-group defines the common attributes for the   */
+   /* slc.                                                                   */
+   /* ********************************************************************** */
+   grouping service-layer-descriptor-group {
+      leaf slc-identifier {
+         aos-base-extn:nickname "slcid";
+         type uint32 {
+             range "1..2048";
+         }
+         mandatory true;
+         description 
+            "unique value that can be a handle for the SLC";
+      }
+      leaf user-label {
+         aos-base-extn:nickname "ulabel";
+         type common-types:user-label-type;
+         default "";
+         description
+            "An optional user-supplied string.";
+      }
+      leaf slc-type {
+         aos-base-extn:nickname "slctype";
+         type aos-core-snc:snc-type-type;
+         description 
+            "support simple, add-drop-z and add-drop-a";
+      }
+      leaf layer-rate {
+         aos-base-extn:nickname "layer";
+         type aos-core-fac:layer-type;
+         description 
+            "Service supports one layer rate";
+      }
+      leaf slc-direction {
+         aos-base-extn:nickname "slcdircn";
+         type aos-core-snc:direction-type;
+         description 
+            "uni-directional and bi-directional types are supported";
+      }
+      leaf create-behavior {
+         aos-base-extn:nickname "cslcbhav";
+         type slc-create-type;
+         default entity-create;
+         description
+            "Define the behavior of the system when you create a service layer connection (SLC).
+            See type definition for more information.";
+      }
+      leaf delete-behavior {
+         aos-base-extn:nickname "dslcbhav";
+         type slc-delete-type;
+         default destroy-all;
+         description
+            "Define the behavior of the system when you delete a service layer connection (SLC).
+            See type definition for more information.";
+      }
+   }
+   grouping slc-equalize-status-group {
+      leaf slc-last-equalize-time {
+         aos-base-extn:nickname "slceqtim";         
+         type string;
+         config false;
+         description
+            "The timestamp of last equalize action on under slc-aend or slc-zend.
+             Since attributes of slceqst MOT can be updated when execute slc eqlz 
+             action on slc-aend/zend, they are set to config false";
+      }
+      leaf slc-last-equalize-status {
+         aos-base-extn:nickname "slceqst";         
+         type slc-equalize-status-type;
+         config false;
+         description "The status of last is/equalize action on slc-aend/slc-zend.";
+      }
+      leaf slc-last-equalize-error-code {
+         aos-base-extn:nickname "slceqerr";
+         type aos-dom-roadmtype:adjust-process-state-type;
+         config false;
+         description "The error code is from underlying (ROADM) facility (OTSIA) 
+                      of last failed is/equalize action.";
+      } 
+      leaf slc-last-egress-channel-power {
+         aos-base-extn:nickname "slcchpwr";
+         type int32;
+         config false;
+         description "Optional total power on otsia of the result of last is/equalize
+                      request on slc-aend/zend (never used, deprecated)";
+      } 
+
+      leaf slc-last-span-equalization-entity {
+         aos-base-extn:nickname "speqent";
+           type instance-identifier;
+           config false;
+           description "The reference of the entity for span-eq agates action";
+      }
+      leaf slc-span-equalization-result {
+         aos-base-extn:nickname "speqrslt";
+         type spaneq-types:initialization-result-type;
+         config false;
+         description "The result of span-eq agates action started by Croma
+                      This is an optional attribute.";
+      }
+   }
+
+   grouping connectivity-map-group {
+      leaf map-type {
+         aos-base-extn:nickname "maptype";
+         type croma-map-type;
+         config true;
+         description "The map entry is express or add-drop.";
+      }
+      leaf aend {
+         aos-base-extn:nickname "aendcr";
+         type degree-id-type;
+         config true;
+         description "The aend is always a degree entity.";
+      }
+      leaf zend {
+         aos-base-extn:nickname "zendcr";
+         type union {
+            type degree-id-type;
+            type optical-resource-id-type;
+         }
+         config true;
+         description "The zend is either a degree or optical-resource.";
+      }      
+   }
+
+   grouping slc-endpoint-group {
+      leaf path-node-number {
+         aos-base-extn:nickname "slcpnnum";
+         type uint8 {
+             range "1..50";
+         }
+         mandatory true;
+         description
+            "Network scope-assigned value used for the sequence
+             determination of the ROADM scheduled equalization.";
+      }
+      leaf setpoint-deviation {
+        aos-base-extn:nickname "slcspdev";
+        type int32 {
+           range "-60..60";
+        }
+        default 0;
+        units "dB/10";
+        description 
+           "The setpoint-deviation value allows croma to configure a deviation from 
+           the OTSi setpoint value to which upon the OTSis on this slc endpoint direction 
+           are equalized. When a power adjustment is performed on the specific OTSi, the OTSi 
+           power will be equalized to the calculated value setpoint + setpoint-deviation.";
+      }
+   }
+   
+   grouping service-endpoint-group {
+      leaf entity-uri {
+         aos-base-extn:nickname "enturi";
+         type instance-identifier;
+         description "Describe endpoint uri of ctp or gtp from transponder or alienwave";
+      }
+   }
+   
+   grouping port-endpoint-group {
+      leaf center-freqency-index {
+         aos-base-extn:nickname "cfidx";
+         type int32;
+         config true; // retrieved by get config but read only by capability
+         description
+             "Index of the first frequency slice consumed by this
+              slot allocation. The slice index attribute corresponds to the 
+              value 'n' as defined in G.694.1, where
+              nominal central frequency = 193.1 + slice index x grid-spacing";
+      }
+      leaf bandwidth-index {
+         aos-base-extn:nickname "bwidx";
+         type uint32;
+         config true; // retrieved by get config but read only by capability
+         description
+             "count of the number of frequency slices consumed by this
+              allocation. The slice-count attributes corresponds to the 
+              value 'm/2' as defined by G.694.1. The slot granularity is defined
+              as twice the frequency slot granularity.";
+      }
+      leaf fix-spectrum {
+         aos-base-extn:nickname "fixspec";
+         type boolean;
+         config true;
+         description
+             "discribe if central frequency and bandwidth can be updated by user or not";
+      } 
+   }
+/*
+ none, rd-degree, rd-degree-express, rd-degree-terminal, 
+5 rd-degree-mux, rd-demarcation-cf, rd-demarcation-nf, rd-demarcation-2c, 
+9 rd-generic-demarcation, sp-degree,  sp-terminal, sp-mux-route, 
+13 sp-mux-broadcast, sp-generic-demarcation, sp-demarcation-2c-route, sp-demarcation-2c-broadcast,
+17 sp-demarcation-nf, sp-dual-grid, sp-mux-terminal-route, sp-mux-terminal-broadcast, 
+21 sp-mux-dual-grid, sp-degree-dual-grid, 
+23 any
+*/
+   typedef card-capability-type {
+       aos-base-extn:nickname "cardcapt";
+       type enumeration {
+           enum none {aos-base-extn:nickname none; value 1;}
+           enum mpo-capable {aos-base-extn:nickname mpo; value 2;}
+           enum add-drop-capable {aos-base-extn:nickname   adddrop; value 3;}
+           enum broadcast-capable {aos-base-extn:nickname bcast; value 4;}
+           enum dualgrid-capable {aos-base-extn:nickname dualgrid; value 5;}
+           enum bandmux-capable {aos-base-extn:nickname bandmux; value 6;}
+           enum twin-amp-capable {aos-base-extn:nickname twinamp; value 7;}
+           enum raman-capable {aos-base-extn:nickname raman; value 8;}
+           enum route-select-capable {aos-base-extn:nickname routesel; value 9;}
+           enum multinw-capable {aos-base-extn:nickname multinw; value 10;}
+           enum midports-capable {aos-base-extn:nickname midports; value 11;}
+       }
+    }
+
+   identity fiber-map-role-type {
+      aos-base-extn:nickname "fbroleid";
+      description "Base identity for the fiber-map-role-type";
+   }
+
+   identity none {
+      aos-base-extn:nickname "fbrolnon";
+      aos-base-extn:identity-num 1;
+      base fiber-map-role-type;
+      description "fiber-map-role none";
+   }
+   /*rd roles*/
+   identity rd-any {
+      aos-base-extn:nickname "rdany";
+      aos-base-extn:identity-num 2;
+      base fiber-map-role-type;
+      description "roadm any role";
+   }
+
+   identity rd-degree {
+      aos-base-extn:nickname "rddeg";
+      aos-base-extn:identity-num 3;
+      base fiber-map-role-type;
+      description "roadm degree role";
+   }
+
+   identity rd-network-disaggregation {
+      aos-base-extn:nickname "rdnwdis";
+      aos-base-extn:identity-num 4;
+      base fiber-map-role-type;
+      description "roadm network disaggregation degree role";
+   }
+
+   identity rd-demarcation-cf {
+      aos-base-extn:nickname "rddemcf";
+      aos-base-extn:identity-num 5;
+      base fiber-map-role-type;
+      description "client facing demarcation roadm role";
+   }
+
+   identity rd-demarcation-2c {
+      aos-base-extn:nickname "rddem2c";
+      aos-base-extn:identity-num 6;
+      base fiber-map-role-type;
+      description "demarcation roadm 2c role (splitter) setup";
+   }
+   /*sp roles*/
+   identity sp-degree {
+      aos-base-extn:nickname "spdegree";
+      aos-base-extn:identity-num 7;
+      base fiber-map-role-type;
+      description "splitter as degree role";
+   }
+   identity sp-terminal {
+      aos-base-extn:nickname "spterm";
+      aos-base-extn:identity-num 8;
+      base fiber-map-role-type;
+      description "splitter terminal role";
+   }
+   identity sp-mux {
+      aos-base-extn:nickname "spmux";
+      aos-base-extn:identity-num 9;
+      base fiber-map-role-type;
+      description "splitter mux role";
+   }
+   identity sp-mux-broadcast {
+      aos-base-extn:nickname "spmuxbc";
+      aos-base-extn:identity-num 10;
+      base fiber-map-role-type;
+      description "splitter mux broadcast role";
+   }
+   identity sp-demarcation-2c {
+      aos-base-extn:nickname "spdem2c";
+      aos-base-extn:identity-num 11;
+      base fiber-map-role-type;
+      description "splitter-demarcation-2c role";
+   }
+   identity sp-dual-grid {
+      aos-base-extn:nickname "spdualg";
+      aos-base-extn:identity-num 12;
+      base fiber-map-role-type;
+      description "splitter-dual-grid role";
+   }
+   identity sp-mux-multinw {
+      aos-base-extn:nickname "spmuxmn";
+      aos-base-extn:identity-num 27;
+      base fiber-map-role-type;
+      description "SP connected to multinw";
+   }
+   /*bdspm roles*/
+   identity bdspm-1-degree {
+      aos-base-extn:nickname "bdsp1deg";
+      aos-base-extn:identity-num 16;
+      base fiber-map-role-type;
+      description "BDSPM-1-Degree role";
+   }
+   identity bdspm-2-degree {
+      aos-base-extn:nickname "bdsp2deg";
+      aos-base-extn:identity-num 17;
+      base fiber-map-role-type;
+      description "BDSPM-2-Degree role";
+   }
+   identity bdspm-1-degree-ext {
+      aos-base-extn:nickname "bdsp1dgx";
+      aos-base-extn:identity-num 18;
+      base fiber-map-role-type;
+      description "BDSPM-1-Degree-Extended role";
+   }
+   identity bdspm-2-degree-ext {
+      aos-base-extn:nickname "bdsp2dgx";
+      aos-base-extn:identity-num 19;
+      base fiber-map-role-type;
+      description "BDSPM-2-Degree-Extended role";
+   }
+   identity bdspm-1-express {
+      aos-base-extn:nickname "bdsp1exp";
+      aos-base-extn:identity-num 21;
+      base fiber-map-role-type;
+      description "BDSPM-1 connected to RD1RS or BD22B";
+   }
+   identity bdspm-2-express {
+      aos-base-extn:nickname "bdsp2exp";
+      aos-base-extn:identity-num 22;
+      base fiber-map-role-type;
+      description "BDSPM-2 connected to RD1RS or BD22B";
+   }
+   /*multinw roles*/
+   identity multinw-1-degree {
+      aos-base-extn:nickname "mn1deg";
+      aos-base-extn:identity-num 13;
+      base fiber-map-role-type;
+      description "Multinw-1-Degree role";
+   }
+   identity multinw-2-degree {
+      aos-base-extn:nickname "mn2deg";
+      aos-base-extn:identity-num 20;
+      base fiber-map-role-type;
+      description "Multinw-2-Degree role";
+   }
+   identity multinw-demarcation {
+      aos-base-extn:nickname "mndem";
+      aos-base-extn:identity-num 15;
+      base fiber-map-role-type;
+      description "Multinw-Demarcation role";
+   }
+   identity multinw-disaggregate-degree {
+      aos-base-extn:nickname "mndisdeg";
+      aos-base-extn:identity-num 23;
+      base fiber-map-role-type;
+      description "Multinw disaggregate degree";
+   }
+   identity multinw-terminal {
+      aos-base-extn:nickname "mnterm";
+      aos-base-extn:identity-num 24;
+      base fiber-map-role-type;
+      description "Multinw connected to LC or OPPM";
+   }
+   identity multinw-add-drop {
+      aos-base-extn:nickname "mnad";
+      aos-base-extn:identity-num 25;
+      base fiber-map-role-type;
+      description "Multinw connected to FD or WBF";
+   }
+   identity multinw-add-drop-splitter {
+      aos-base-extn:nickname "mnads";
+      aos-base-extn:identity-num 26;
+      base fiber-map-role-type;
+      description "Multinw connected to SP";
+   }
+   identity multinw-oppm {
+      aos-base-extn:nickname "mnoppm";
+      aos-base-extn:identity-num 28;
+      base fiber-map-role-type;
+      description "Multinw connected to OPPM";
+   }
+   identity fiber-map-role-any {
+      aos-base-extn:nickname "anyfbr";
+      aos-base-extn:identity-num 14;
+      base fiber-map-role-type;
+      description "any fiber-map role";
+   }
+   /*last identity-num: 28*/
+
+
+   typedef fiber-map-role-extensible-type {
+      aos-base-extn:nickname "fbrmaprt";
+      type identityref {
+         base fiber-map-role-type;
+      }
+      description "Typedef of fiber-map-role-type that can be extended by 
+                   aos-domain-croma-cap.yang";
+   }
+       
+   /* grouping: fiber-map-role-group*/
+   grouping fiber-map-role-group {
+      leaf-list fiber-map-role {
+         aos-base-extn:nickname "fbrmapro";
+         config false;
+         type fiber-map-role-extensible-type;
+         description "fiber-map-role is used for fiber-map validateion";
+      }
+   }
+   
+   /* Define SLC equalization notification events */
+   grouping slc-equalize-notification-group {
+      leaf slc-equalize-status {
+        aos-base-extn:nickname "slceqsta";
+        aos-base-extn:transpose "event-info";
+        type slc-equalize-status-type;
+        description "The equalize status of in-service/equalize action on slc endpoint"; 
+      }
+      leaf slc-equalize-error {
+        aos-base-extn:nickname "slceqerr";
+        aos-base-extn:transpose "event-info"; 
+        type aos-dom-roadmtype:adjust-process-state-type;
+        description "The error code from underlying (ROADM) facility (OTSIA) of failed 
+                     in-service/equalize action on slc endpoint";
+      }
+      leaf slc-equalize-time {
+         aos-base-extn:nickname "slceqtim";  
+         aos-base-extn:transpose "event-info";       
+         type string;
+         description
+            "The timestamp of equalize action on under slc-aend or slc-zend.";
+      }
+      leaf slc-span-eq-entity {
+        aos-base-extn:nickname "slcspent";
+        aos-base-extn:transpose "event-info";
+        type string;
+        description "The spaneq entity to be invoked after slc equalization"; 
+      }
+      leaf from {
+        aos-base-extn:nickname "from";
+        aos-base-extn:transpose "event-info"; 
+        type string;
+        description "SLC equalization Ingress entity";
+      }
+      leaf to {
+         aos-base-extn:nickname "to";  
+         aos-base-extn:transpose "event-info";       
+         type string;
+         description "SLC equalization Egress entity.";
+      }
+   }
+   
+   typedef path-type {
+      aos-base-extn:nickname "pathtype";
+      type enumeration {
+         enum express    { aos-base-extn:nickname "express";value 1;}
+         enum add        { aos-base-extn:nickname "add";value 2;}
+         enum drop       { aos-base-extn:nickname "drop";value 3;}
+      }
+      description "path trace type";
+   }
+
+} /* end module aos-domain-croma-types */

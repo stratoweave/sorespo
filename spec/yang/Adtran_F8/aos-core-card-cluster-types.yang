@@ -1,0 +1,58 @@
+module aos-core-card-cluster-types {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-card-cluster-types";
+   prefix "acor-cclstt";
+   aos-base-extn:nickname cclstt;
+
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-common-types { prefix "common-types"; }
+
+   organization "Adva Optical Networking";
+   description  "Core CIM Card-Cluster Model.";
+
+   revision 2022-01-31 {
+      description "Model types for (connectivity) cluster of cards.";
+      reference "";
+   }
+
+   /* Define extensible enum and typedef for type of card-cluster */
+   identity card-cluster-identity {
+      aos-base-extn:nickname "cclstid";
+      description "Identity base for card-cluster-type.";
+   }
+
+   typedef card-cluster-type {
+      aos-base-extn:nickname "cclstt";
+      type identityref {
+         base "card-cluster-identity";
+      }
+      description "Typedef for card-cluster type.";
+   }
+
+   /* Key attributes for card cluster */
+   grouping card-cluster-key-group {
+      leaf cluster-type {
+         aos-base-extn:nickname "type";
+         type card-cluster-type;
+         description "Type of the card cluster.";
+      }
+      leaf cluster-name {
+         aos-base-extn:nickname "name";
+         type string {
+            length "1..8";
+            pattern '[-_.0-9a-z]+';
+         }
+         description "Name of the card cluster.";
+      }
+   }
+
+   grouping card-cluster-group {
+      leaf user-label {
+         aos-base-extn:nickname "usrlbl";
+         type common-types:user-label-type;
+         default "";
+         description "A meaningful string or label that a user can select.";
+      }
+   }
+}

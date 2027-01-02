@@ -1,0 +1,149 @@
+module aos-core-fiber-map-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-fiber-map-types";
+    prefix  "aos-core-fiber-map-types";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions       { prefix "aos-base-extn";}
+    import aos-core-common-types     { prefix "aos-common-types";}
+
+    organization      "Adva Optical Networking";
+    description       "AOS Core Fiber Map Import/Export Model.";
+    aos-base-extn:nickname fbrmptyp;
+
+    /* typedef definitions */
+    typedef policy-type {
+      aos-base-extn:nickname "policyty";
+      type enumeration {
+        enum strict      { aos-base-extn:nickname strict;   value 1;}
+        enum merge       { aos-base-extn:nickname merge;    value 2;}
+        enum exclusive   { aos-base-extn:nickname exclusve; value 3;}
+        enum best-effort { aos-base-extn:nickname bestefrt; value 4;}
+      }
+      description
+        "Error handling method for TL validation.
+           - strict - abort when connection exists, conflict or invalid json.
+           - merge - skip matching TL connections, 
+                     aborts for conflict or invlaid json.
+           - exclusive - skip matching TL connection, 
+                         drop conflicting connections,
+                         abort for invalid json.
+           - best-effort - skip matching TL connections, 
+                           skip conflicts,
+                           abort for invalid json.
+          Notes
+            1. conflict is when a ptp in a new planner TL is already a member 
+                        of an existing TL relationship or a different direction.
+            2. matching is when a new TL is exists exactly with same members,
+                        layer and direction.
+            3. skip allows continutes processing of the fiber map list. 
+                         Validation summary report will present connections that were skipped.
+            4. abort terminates fiber map list processing and logs result.";
+    }
+        
+    typedef file-status-type {
+    aos-base-extn:nickname "filestus";
+    type enumeration {
+      enum none    { aos-base-extn:nickname none;    value 1;}
+      enum invalid { aos-base-extn:nickname invalid; value 2;}
+      enum valid   { aos-base-extn:nickname valid;   value 3;}
+    }
+    default none; // none until validation is complete for the file
+    description
+      "The file state is unknown until the validation process completes.
+       A default value of none is set before the validation function is run.
+       The validation function completes with one of two possibilities:
+       valid or invalid. 
+       ***** THE PROCEDURE TO CLEAR INVALID IS NOT DEFINED!! *****
+       REMOVE THIS NOTICE AND REPLACE WITH THE INVALID CLEAR PROCEDURE
+       ONCE IT IS DEFINED."; 
+  }
+
+    /* grouping fiber-map-file-group */
+      grouping fiber-map-file-group {
+      uses aos-common-types:file-group;
+      leaf file-status {
+            description    "File validation status";
+            aos-base-extn:nickname "stat";
+            type file-status-type;
+            mandatory true;
+	    }
+    }/* end of grouping definition - fiber-map-file-group */
+
+    /* grouping fiber-map-validate-summary-group */
+    grouping fiber-map-validate-summary-group {
+  	    container summary  {
+         description    "Contains summary page for finished valiadtion action";
+         aos-base-extn:nickname "sum";
+         leaf-list missing-modules {
+                description    "Modules that were present in Network Planner archive file but were not present in mit.";
+                aos-base-extn:nickname "mism";
+                type string;
+            }
+
+            leaf-list unspecified-modules {
+                description    "Modules that were present in mit but were not present in Network Planner archive file.";
+                aos-base-extn:nickname "unsm";
+                type string;
+            }
+
+            leaf-list new-connections {
+                description    "New, successfully created connections.";
+                aos-base-extn:nickname "newc";
+                type string;
+            }
+
+            leaf-list deleted-connections {
+                description    "Successfully deleted connections that were present in mit.";
+                aos-base-extn:nickname "delc";
+                type string;
+            }
+
+            leaf-list unspecified-connections {
+                description    "Connections that were present in mit but were not present in Network Planner archive file.";
+                aos-base-extn:nickname "unsc";
+                type string;
+            }
+
+            leaf-list present-connections {
+                description    "Connections that were present in mit and were accepted with no modification.";
+                aos-base-extn:nickname "presc";
+                type string;
+            }
+
+            leaf error {
+                description    "Fatal error if any.";
+                aos-base-extn:nickname "err";
+                type string;
+            }
+
+            leaf-list warnings {
+                description    "Non-fatal warnings if any.";
+                aos-base-extn:nickname "war";
+                type string;
+            }
+	    }
+      leaf policy {
+            description    "Policy that was being choosen for validation.";
+            aos-base-extn:nickname "policy";
+            type policy-type;
+            mandatory true;
+        }
+
+      leaf file-name {
+            description    "The filename stem of the validated file";
+            aos-base-extn:nickname "name";
+            type string;
+            mandatory true;
+        }
+
+        leaf file-status {
+            description    "The outcome of the validation (valid or invalid)";
+            aos-base-extn:nickname "stat";
+            type file-status-type;
+            mandatory true;
+        }
+
+    }/* end of grouping definition - fiber-map-validate-summary */
+
+}/* module aos-core-fiber-map-types */ 

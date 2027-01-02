@@ -1,0 +1,45 @@
+module aos-core-eqpm-data {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-eqpm-data";
+    prefix "acor-eqpm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-pm-data          { prefix "pm-data"; }
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2021-05-28 {
+        description "Initial draft";
+    }
+
+    grouping display-name-group {
+        leaf name {  
+            type string; 
+            description "it expresses the display name of different types
+                 of eqh/eq shadow-list such as shelf/card (1/1), plug(1/1/c1).";
+        }
+    }
+
+    /* shelf/card/plug pm-data xpath definition */
+    augment /bulk:bulk-data/me-bulk:managed-element {
+        list shelf {
+            key name;
+            uses display-name-group;
+            uses pm-data:aos-core-pm-data-group;
+        }
+        list card {
+            key name;
+            uses display-name-group;
+            uses pm-data:aos-core-pm-data-group;
+        }
+        list plug {
+            key name;
+            uses display-name-group;
+            uses pm-data:aos-core-pm-data-group;
+        }
+    }
+
+} /* end of aos-core-eqpm-data module */

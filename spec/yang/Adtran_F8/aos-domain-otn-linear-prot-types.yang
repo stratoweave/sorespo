@@ -1,0 +1,69 @@
+module aos-domain-otn-linear-prot-types {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn-linear-prot-types";
+    prefix  "adom-otnlpgt";
+    aos-base-extn:nickname otnlpgt;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    //import ietf-yang-types     { prefix "yang"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Domain OTN Linear Protection Model type definition.";
+
+    /* typedefs */
+    typedef protection-class-subclass-type {
+       aos-base-extn:nickname "prtclt";
+       type enumeration {
+           enum snc-i     { aos-base-extn:nickname snci;value 1;}
+           enum snc-n     { aos-base-extn:nickname sncn;value 2;}
+           enum snc-s     { aos-base-extn:nickname sncs;value 3;}
+           enum cl-sncg-i { aos-base-extn:nickname clsncgi;value 4;}
+       }
+       description "Protection class and subclass types.
+           snc-i: ssf/ssd detected at ODUk link connection
+                  (server layer trail and server/ODUk adaptation);
+           snc-n: non-instrusive monitor trigger tsf/tsd of ODUkP trail
+                  or ODUkT sub-layers trails;
+           snc-s: ssf/ssd detected at at ODUkT sublayer trail (TCM);
+           cl-sncg-i: ssf/ssd detected at HO ODUkP SSF/SSD and HO ODUdPLM";
+    }
+/*
+    typedef protection-trigger-level-type {
+        aos-base-extn:nickname "trglvl";
+        type enumeration {
+            enum odu-ssf-ssd { aos-base-extn:nickname ssfssd;value 1;}
+            enum odu-tsf-tsd { aos-base-extn:nickname tsftsd;value 2;}
+            enum odukt-ssf-ssd { aos-base-extn:nickname ktsfsd;value 3;}
+            enum ho-odukp-ssf-sdd-plm { aos-base-extn:nickname sfsdplm;value 4;}
+        }
+    }
+*/
+    /* Defining otn-linear-protection-group */
+    grouping otn-linear-protection-group {
+       leaf protection-class-subclass {
+          aos-base-extn:nickname "prtclass";
+          type protection-class-subclass-type;
+          description
+             "The protection class, such as SNCP or trail protection,
+              and subclass, such as. SNC/N or SNC/I, that drive the
+              layer where the system evaluates protection triggers.";
+       }
+       leaf signal-degrade-trigger {
+          aos-base-extn:nickname "sdtrig";
+          type boolean;
+          default true;
+          description
+             "Indicates if the software considers the signal-degrade
+              defect at the monitoring layer a protection trigger.";
+       }
+
+/*
+       leaf trigger-level {
+           aos-base-extn:nickname "trglvl";
+           type protection-trigger-level-type;
+       }
+*/
+    } /* end of grouping */
+
+}/*** module aos-domain-otn-linear-prot-types.yang ***/ 

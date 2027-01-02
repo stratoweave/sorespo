@@ -1,0 +1,180 @@
+module aos-core-dcn-acl-types {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-dcn-acl-types";
+    yang-version 1.1;
+    prefix  "acor-dcnaclt";
+    aos-base-extn:nickname dcnaclt;
+
+    import ietf-inet-types       { prefix "inet";}
+    import ietf-yang-types       { prefix "yang";}
+    import aos-base-extensions   { prefix "aos-base-extn";}
+    import aos-core-common-types { prefix "aos-common";}
+
+    organization      "Adva Optical Networking";
+    description       "AOS Core Data Communications Network (DCN) Access Control List (ACL) model.";
+    reference         "RFC8519 YANG Data Model for Network Access Control Lists (ACLs).";
+
+    grouping access-control-list-group {
+
+        leaf name {
+           aos-base-extn:nickname "name";
+           type aos-common:key-string-pattern-type;
+        }
+
+    }
+
+    grouping access-control-entry-group {
+
+        leaf id {
+            aos-base-extn:nickname "id";
+            mandatory true;
+            type uint64 {
+                range "0..18446744073709551615";
+            }
+            description "Workaround to not-working list ordered-by-user in aos.
+                It is compatible with Cisco way of sorting entries by given id";
+        }
+
+        leaf description {
+            aos-base-extn:nickname "descr";
+            type aos-common:user-label-type;
+        }
+
+        leaf action {
+            aos-base-extn:nickname "action";
+            mandatory true;
+            type access-control-entry-action-type;
+        }
+
+        container source-port {
+            aos-base-extn:nickname "srcport";
+            uses port-group;
+        }
+
+        container destination-port {
+            aos-base-extn:nickname "dstport";
+            uses port-group;
+        }
+
+        leaf protocol {
+            aos-base-extn:nickname "protocol";
+            type uint8;
+        }
+
+        leaf packet-count {
+            aos-base-extn:nickname "pktcnt";
+            type yang:zero-based-counter64;
+            config false;
+        }
+
+        leaf byte-count {
+            aos-base-extn:nickname "bytecnt";
+            type yang:zero-based-counter64;
+            config false;
+        }
+
+    }
+
+    grouping access-control-entry-ipv4-group {
+
+        leaf source-ip-address {
+            aos-base-extn:nickname "srcip";
+            type inet:ipv4-prefix;
+        }
+
+        leaf destination-ip-address {
+            aos-base-extn:nickname "dstip";
+            type inet:ipv4-prefix;
+        }
+
+    }
+
+    grouping access-control-entry-ipv6-group {
+
+        leaf source-ip-address {
+            aos-base-extn:nickname "srcip";
+            type inet:ipv6-prefix;
+        }
+
+        leaf destination-ip-address {
+            aos-base-extn:nickname "dstip";
+            type inet:ipv6-prefix;
+        }
+
+    }
+
+
+    grouping port-group {
+        choice mode {
+            case range {
+                container range {
+                    aos-base-extn:nickname "range";
+                    leaf from {
+                        type inet:port-number;
+                    }
+                    leaf to {
+                        type inet:port-number;
+                    }
+                }
+            }
+            case greater-than-or-equal {
+                container gte {
+                    aos-base-extn:nickname "gte";
+                    description "greater-than-or-equal to value";
+                    leaf value {
+                        type inet:port-number;
+                    }
+                }
+            }
+            case less-than-or-equal {
+                container lte {
+                    aos-base-extn:nickname "lte";
+                    description "less-than-or-equal to value";
+                    leaf value {
+                        type inet:port-number;
+                    }
+                }
+            }
+            case equal {
+                container eq {
+                    aos-base-extn:nickname "eq";
+                    description "equal to value";
+                    leaf value {
+                        type inet:port-number;
+                    }
+                }
+            }
+            case not-equal {
+                container neq {
+                    aos-base-extn:nickname "neq";
+                    description "not-equal to value";
+                    leaf value {
+                        type inet:port-number;
+                    }
+                }
+            }
+        }
+    }
+
+
+    typedef access-control-entry-action-type {
+        aos-base-extn:nickname "action";
+        type enumeration {
+            enum accept {
+                aos-base-extn:nickname accept;
+                value 1;
+                description "Accept the packet.";
+            }
+            enum drop {
+                aos-base-extn:nickname drop;
+                value 2;
+                description "Drop packet without sending any ICMP error message.";
+            }
+            enum reject {
+                aos-base-extn:nickname reject;
+                value 3;
+                description "Drop the packet and send an ICMP error message to the source.";
+            }
+        }
+    }
+
+}

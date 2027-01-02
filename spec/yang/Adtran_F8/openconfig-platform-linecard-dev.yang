@@ -1,0 +1,21 @@
+module openconfig-platform-linecard-dev {
+
+  // namespace
+  namespace "http://www.advaoptical.com/openconfig/platform-linecard-dev";
+  
+  prefix "oc-platform-linecard-dev";
+
+  import openconfig-platform-linecard { prefix oc-linecard; }
+  import openconfig-platform { prefix oc-platform; }
+
+  revision "2019-02-28";
+
+  deviation  /oc-platform:components/oc-platform:component/oc-linecard:linecard/oc-linecard:config/oc-linecard:power-admin-state {
+    deviate not-supported;
+  }
+
+  deviation  /oc-platform:components/oc-platform:component/oc-linecard:linecard/oc-linecard:state/oc-linecard:power-admin-state {
+    deviate not-supported;
+  }
+
+}

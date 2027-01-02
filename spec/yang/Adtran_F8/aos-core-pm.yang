@@ -1,0 +1,344 @@
+module aos-core-pm {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-pm";
+    prefix "acor-pm";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-pm-types      { prefix "pm-type"; }
+    import aos-core-fm-types      { prefix "fm-type"; }
+    import aos-core-profile       { prefix "aos-profile"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       
+      "AOS Performance Monitoring Generic model.
+      
+      This YANG module contains the management data definitions for the
+      performance management of ADVA Network Elements based on ADVA OS.
+      
+      Reference Overview:
+            A number of base documents have been used to create the
+            aos-pm Module. list here .....";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2020-04-03 {
+        description "Modify get-pm-data input leaf to act like a filter";
+    }
+
+    revision 2016-07-20 {
+        description
+            "[artf231191] Add change-status to pm-profile";
+    }
+
+    typedef pm-profile-objectid-type {
+       type instance-identifier;
+    }
+
+  /* pm-profile-group */
+  grouping pm-profile-common-group {
+       uses aos-profile:profile-group;
+       uses pm-type:pm-profile-group;
+       list mon-spec-type {
+           key "mon-type location";
+           uses pm-type:mon-spec-type-group;
+           description
+                "Defines the types (i.e. counters, measurement values)
+                 monitored in this profile.";
+       }
+  } /* pm-profile-common-group */
+
+  /* pm-data-group */
+  grouping pm-data-group {
+       description
+            "This group contains attributes that are shared between
+            History and Current bins.";
+       leaf suspect-status {
+            type  pm-type:pm-suspect-status-type;
+            config false;
+            description "The suspect status for the collected performance
+                         monitoring data showing the suspect reason when applicable.";
+       }
+       list montype-monval {
+           uses pm-type:montype-monval-group;
+	   key "mon-type";
+           config false;
+       }
+  }/* end of pm-data-group */
+
+  /*  PM Current Data */
+  grouping pm-current-data-group {
+      uses pm-type:pm-current-data-group;
+      uses aos-profile:profile-group;
+      uses pm-data-group;
+  }
+
+  /* PM History Data */
+  grouping pm-history-data-group {
+      uses pm-type:pm-history-data-group;
+      uses aos-profile:profile-group;
+      uses pm-data-group;
+   }
+
+   /* re-usable container for pm-entity */
+   grouping pm-monitored-entity-group {
+       leaf monitored-entity-type {
+           type pm-type:pm-monitored-entity-type;    
+                config false;
+                description 
+                   "The type of monitoring point of this monitored entity.";
+       }
+       leaf-list used-pm-profiles{
+           type pm-profile-objectid-type;
+                description
+                    "A list of all performance monitoring profiles that this monitored entity
+                    or monitoring point instantiates. All the profiles in this list must
+                    contain the monitored-entity-type of this entity.";
+       }
+       /* instance based TCA */
+       list local-tca-spec {
+           key "bin-interval name";
+           uses aos-profile:profile-group;
+           leaf bin-interval {
+               type pm-type:bin-interval-type;
+           }
+           list tca-threshold-spec {
+               key "mon-type location";
+               uses pm-type:tca-threshold-spec-group;
+           }
+      }
+      /* instance based dynamic TCA */ 
+      list dynamic-tca-spec {
+          config false;
+          description
+             "Added to pm-monitored-entity trait by application to define and
+              expose instance-specific TCA thresholds for linked pm-profile which
+              depend on other data.
+              Attributes pm-monitored-entity/monitored-entity-type, bin-interval
+              and (profile-group/)name must reference a linked pm-profile 
+              (i.e. listed in pm-monitored-entity/used-pm-profiles).";
+
+          uses aos-profile:profile-group;
+
+          leaf bin-interval { /* 1sec, 1min , 15min, 24h etc */
+              type pm-type:bin-interval-type;
+              description
+                 "The binning interval to which the tca-threshold
+                  definition relates to.";
+          }
+
+          list tca-threshold-spec {
+              description
+                 "A list of TCA instance-specific threshold specifications.";
+
+              uses pm-type:tca-threshold-spec-group;
+              key "mon-type location";
+          }
+       }
+   }
+
+  grouping aos-core-pm-group {
+      container pm-monitored-entity {
+          presence "PM entity component.";
+          uses pm-monitored-entity-group;
+	  /* action to reset pm state */
+	  action reset-pm-stats {
+            input {
+              leaf profile-name {
+	           type string;
+	           mandatory true;
+	           description "name of the profile whose current or history
+	              pm data is being reset";
+	      }
+              leaf bin-interval {
+	           type pm-type:bin-interval-type;
+	           mandatory true;
+	           description "The binning interval e.g. 15min, 1day.";
+	      }
+              leaf clear-current-data {
+	            type boolean;
+	            description "True=clears current pm data of a pm profile name 
+		           and bin-interval";
+	      }
+              leaf bin-index {
+	            type uint16;
+	            description "The bin index applies to history index.
+		       bin-index = 0, it means delete all history data
+		       bin-index = 1, it keeps history data corresponds
+		       to bin-index=0 and deletes rest history data";
+	      }
+	    }
+	  }
+          action reset-all-pm-stats {
+             description
+                "Reset current-data and remove all history for all monitored 
+	         entities in object/trait.";
+          }
+      }
+  }
+
+  grouping pm-global-group {
+     container pm-global {
+         description
+          "PM related attributes and actions to be applied to the PM
+           not only of the object where this trait is attached to, but
+           to all its children.
+           Note that the object to which the trait is attached doesn't
+           necessarily support PM itself (e.g. managed-element).";
+         action reset-all-pm-stats {
+            description
+               "Reset current-data and remove all history incl. reference records
+                for all monitored entities.";
+         }
+         action store-reference {
+            description
+               "Store snapshot record with current values for reference for all
+                pm traits with a pm-monitored-entity-type for which a pm-profile
+                with bin-interval = reference exists.";
+         }
+     }
+  }
+
+  grouping pm-all-group {
+     container pm-all {
+        presence "pm-all operation";
+        description
+           "PM operations not only of the object where this trait is attached to,
+            but to all its children.";
+        list pm-all-bin-interval {
+           description "PM data for sub-tree for specific bin-interval.";
+           key "bin-interval";
+           uses pm-type:pm-all-bin-interval-group;
+
+           list pm-all-entity-current {
+              description "PM data for specific entity for specific bin-interval.";
+              key "entity-name";
+              uses pm-type:pm-all-entity-current-group;
+
+              list pm-current-data {
+                 key "bin-interval name";
+                 uses pm-current-data-group;
+              }
+           }
+        }
+        action reset-all-pm-stats {
+           description
+              "Reset current-data and remove all history for all monitored 
+	       entities in object/trait subtree.";
+        }
+     }
+  }
+
+   /*** dist-pm-profile ***/
+   grouping dist-pm-profile-group {
+       uses aos-profile:profile-group;
+       uses pm-type:dist-pm-profile-group;
+       list dist-mon-spec-type-lists {
+           key "dist-mon-type";
+           uses pm-type:dist-mon-spec-type-group;
+           description "";
+       }     
+    } 
+
+    //grouping definition of dist-pm-stats-entity
+    grouping dist-pm-stats-entity-group {
+        leaf entity-type {
+            type pm-type:dist-pm-mon-entity-type;    
+        }
+        leaf-list profile-list{
+            type instance-identifier;
+        }
+    }
+
+    grouping aos-core-pm-dist-group {
+        container dist-pm-stats-entity {
+	    presence "Distribution PM stats.";
+            uses dist-pm-stats-entity-group;
+	    /* action to reset pm state */
+	    action reset-pm-stats {
+              input {
+                leaf profile-name {
+	            type string;
+	            mandatory true;
+	            description "name of the profile whose current or history
+	              pm data is being reset";
+	        }
+                leaf bin-interval {
+	            type pm-type:bin-interval-type;
+	            mandatory true;
+	            description "The binning interval e.g. 15min, 1day.";
+	        }
+                leaf clear-current-data {
+	            type boolean;
+	            description "True=clears current pm data of a pm profile name 
+		           and bin-interval";
+	        }
+                leaf bin-index {
+	            type uint16;
+	            description "The bin index applies to history index.
+		       bin-index = 0, it means delete all history data
+		       bin-index = 1, it keeps history data corresponds
+		       to bin-index=0 and deletes rest history data";
+	        }
+	      }
+	    }
+            action reset-all-pm-stats {
+              description
+                "Reset current-data and remove all history for all monitored 
+	         entities in object/trait.";
+            }
+        }
+    }
+
+  /* ACTIONS */
+  rpc reset-pm-stats {
+     status deprecated;
+     input {
+          leaf target-entity {
+              type instance-identifier;
+              mandatory true;
+              description "Pointer to pm entity instance.";
+          }
+
+          leaf profile-name {
+	      type string;
+	      mandatory true;
+	      description "name of the profile whose current or history
+	           pm data is being reset";
+	  }
+          leaf bin-interval {
+	      type pm-type:bin-interval-type;
+	      mandatory true;
+	      description "The binning interval e.g. 15min, 1day.";
+	  }
+          leaf clear-current-data {
+	      type boolean;
+	      description "True=clears current pm data of a pm profile name 
+		           and bin-interval";
+	  }
+          leaf bin-index {
+	      type uint16;
+	      description "The bin index applies to history index.
+		   bin-index = 0, it means delete all history data
+		   bin-index = 1, it keeps history data corresponds
+		   to bin-index=0 and deletes rest history data";
+	  }
+      }
+  }
+
+  /* Notifications */
+   notification tca-notif {
+     leaf target-entity {
+         type instance-identifier;
+         mandatory true;
+         description "reference to pm entity instance.";
+     }
+     uses fm-type:fm-common-event-group;
+     container tca-data {
+        uses pm-type:tca-data-group;
+     }
+  }
+
+}/*** end of module aos-core-pm ***/ 

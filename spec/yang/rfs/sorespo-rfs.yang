@@ -43,6 +43,78 @@ module sorespo-rfs {
             }
         }
 
+        container optical-base-config {
+          presence "Optical base configuration for a terminal (ROADM).";
+          sw:rfs-transform sorespo.rfs.OpticalBaseConfig;
+          
+          leaf role {
+              type string;
+         
+          }
+       }
+      
+       list optical-channel {
+            description
+              "A single wavelength/spectrum-slot-group service on a
+               terminal (ROADM).";
+            key "card center-frequency";
+
+            sw:rfs-transform sorespo.rfs.OpticalChannel;
+
+            leaf card {
+                type string;
+                description "Card slot, e.g. 1/2";
+            }
+
+            leaf center-frequency {
+                type uint64;
+                description "Center frequency in MHz, e.g. 193100000 for 193.1 THz";
+            }
+
+            leaf client-port {
+                type string;
+                mandatory true;
+                description "Client port suffix on the card, e.g. c1..c12";
+            }
+
+            leaf width {
+                type uint64;
+                mandatory true;
+                description "Channel width in MHz, e.g. 75000 for 75 GHz";
+            }
+
+            leaf description {
+                type string;
+            }
+            leaf id {
+                type uint8;
+                mandatory true;
+            }
+
+            leaf admin-state {
+                type enumeration {
+                    enum enabled;
+                    enum disabled;
+                }
+                default enabled;
+            }
+            leaf connected {
+                type boolean;
+                default false;
+                description
+                  "Whether the network<->client SNC cross-connect should
+                   be provisioned. Kept separate from admin-state because
+                   this device appears to require the spslg/otsia
+                   facilities to already exist before an SNC can
+                   reference them: set this to false on first apply to
+                   create only the facilities, confirm they've come up,
+                   then flip to true and re-apply to add the SNC as a
+                   distinct follow-up transaction.";
+            }
+
+        
+        }
+
         list backbone-interface {
             key name;
 

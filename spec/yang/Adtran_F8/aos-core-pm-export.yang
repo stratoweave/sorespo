@@ -1,0 +1,30 @@
+module aos-core-pm-export {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-pm-export";
+   prefix  "acore-pm-export";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-core-sched           { prefix "core-sched"; }
+   import aos-core-pm-export-types { prefix "pmexp-types"; }
+   import aos-core-managed-element { prefix "me"; }
+
+   organization "Adva Optical Networking";
+   description  "AOS Core PM Export Operation Model.";
+
+   /*** sched-profile augments profile-system ***/
+   augment /me:managed-element/me:pm-global {
+      container pm-export {
+         presence "PM export component.";
+
+         uses pmexp-types:pm-export-group;
+         uses core-sched:sched-entity-group;
+
+         action export-pm {
+            description
+               "Trigger immediate unscheduled PM export.
+                Exported data incl. whole history of entities as specified in
+                attribute entity-type-filter.";
+         }
+      }
+   }
+}

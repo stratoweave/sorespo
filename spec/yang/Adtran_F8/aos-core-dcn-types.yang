@@ -1,0 +1,928 @@
+module aos-core-dcn-types {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-dcn-types";
+    yang-version 1.1;
+    prefix  "acor-dcnt";
+    aos-base-extn:nickname dcntyp;
+
+    import ietf-inet-types      { prefix "inet"; }
+    import aos-base-extensions  { prefix "aos-base-extn";}
+    import aos-core-fm-types    { prefix "fm-type"; }
+    import aos-core-ip-types    { prefix "core-ip-type"; }
+    import aos-core-pm-types    { prefix "pm-type"; }
+
+    organization      "Adva Optical Networking";
+    description       "AOS Core Data Communications Network (DCN) model.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+    }
+
+    // Type definitions
+
+   typedef tunnel-type {
+        aos-base-extn:nickname "tnltype";
+        type enumeration {
+            enum ipip             {aos-base-extn:nickname ipip;value 1;}
+            enum ip4ip6           {aos-base-extn:nickname v4v6;value 2;}
+            enum ip6ip4-manual    {aos-base-extn:nickname v6v4man;value 3;}
+            enum ip6ip4-auto6to4  {aos-base-extn:nickname v6v4auto;value 4;}
+            enum ip6ip4-isatap    {aos-base-extn:nickname v6v4tap;value 5;}
+            enum gre              {aos-base-extn:nickname gre;value 6;}
+        }
+        description "IP tunnel types.";
+    }
+
+
+   typedef ppp-mode-type {
+        aos-base-extn:nickname "pppmode";
+        type enumeration {
+            enum normal {aos-base-extn:nickname normal; value 1;}
+            enum server {aos-base-extn:nickname server; value 2;}
+            enum client {aos-base-extn:nickname client; value 3;}
+        }
+        description "PPP interface mode of operation.
+            Normal requires ip-address configuration on both sides.
+            Server provides ip-address to the remote side.
+            Client gets ip-address from the remote side.
+            A ppp link requires either normal modes on both ends,
+            or a server mode on the one side and a client mode on the another.";
+    }
+
+
+    typedef outgoing-address-type {
+        aos-base-extn:nickname "outaddr";
+        type enumeration {
+            enum system-ip-addr     {aos-base-extn:nickname sysipadr; value 1; status deprecated;}
+            enum outgoing-interface {aos-base-extn:nickname outif;    value 2;}
+            enum specific-interface {aos-base-extn:nickname specif;   value 3;}
+        }
+        description "Outgoing Address type.";
+    }
+
+
+    typedef mgmt-dcn-if-type {
+        aos-base-extn:nickname "type";
+        type enumeration {
+            enum ppp-interface {aos-base-extn:nickname ppp;  value 1;}
+            enum mgmt-lan      {aos-base-extn:nickname mlan; value 2;}
+        }
+        description "dcn interface type.";
+    }
+
+    // Groupings
+
+    grouping access-control-group {
+
+        leaf allowed-address {
+           aos-base-extn:nickname "ipaddr";
+           type inet:ip-prefix;
+           description "The valid IP V4 or V6 address of the interface.";
+        }
+
+    }
+
+
+    grouping  layer3-eth-interface-group {
+
+        leaf-list ip-addr-list {
+            aos-base-extn:nickname "adrs";
+            type core-ip-type:ip-address-w-prefix;
+        }
+
+        leaf-list active-ip-addr-list {
+            status deprecated;
+            aos-base-extn:nickname "actadrs";
+            type core-ip-type:ip-address-w-prefix;
+            config false;
+        }
+
+        leaf server-layer {
+            aos-base-extn:nickname "srvlayer";
+            type instance-identifier;
+            description "The OSI Layer pointer of an associated server.";
+        }
+
+        leaf l2-physical-address {
+            aos-base-extn:nickname "l2phyadr";
+            type string;
+            config false;
+            description "The Layer 2 physical address.";
+        }
+
+        leaf disable-ipv6 {
+            aos-base-extn:nickname "disable6";
+            type boolean;
+            default false;
+            description "Option to disable all IPv6-related functionalities
+                on this interface.";
+        }
+
+    }
+
+
+    grouping layer3-tunnel-interface-group {
+
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string;
+            description "Interface name.";
+        }
+
+        leaf alias {
+            aos-base-extn:nickname "alias";
+            type string;
+            description "Interface alias.";
+        }
+
+        leaf device-name {
+            aos-base-extn:nickname "dev";
+            mandatory true;
+            type string;
+            description "Device name, such as eth1, and so on.";
+        }
+
+        leaf mtu {
+            aos-base-extn:nickname "mtu";
+            type uint32 {
+                range "1280..1480";
+            }
+            description "Interface MTU.";
+            units "Byte";
+        }
+
+        leaf actual-mtu {
+            aos-base-extn:nickname "actmtu";
+            type uint32;
+            config false;
+            units "Byte";
+            description "Current value of the MTU.
+                It can differ from configured one due to underlying interface MTU and tunnel type.";
+        }
+
+        leaf tunnel-type {
+            aos-base-extn:nickname "tunltype";
+            mandatory true;
+            type tunnel-type;
+            description "Tunnel type.";
+        }
+
+        leaf hop-limit {
+            aos-base-extn:nickname "hoplimit";
+            type uint32 {
+                range "0..255";
+            }
+            description "Hop limit on the interface.";
+        }
+
+        leaf-list ip-addr-list {
+            aos-base-extn:nickname "adrs";
+            type core-ip-type:ip-address-w-prefix;
+        }
+
+        leaf-list active-ip-addr-list {
+            aos-base-extn:nickname "actadrs";
+            type core-ip-type:ip-address-w-prefix;
+            config false;
+            description "Ip address list used on this tunnel.
+                Ip addresses may be iherited from the underlying interface.";
+        }
+
+        leaf-list remote-ip-addr-list {
+            aos-base-extn:nickname "remadrs";
+            type core-ip-type:ip-address-w-prefix;
+        }
+
+        leaf server-layer {
+            aos-base-extn:nickname "srvlayer";
+            type instance-identifier;
+            description "The OSI Layer pointer of an associated server.";
+        }
+
+        leaf server-layer-ip-address {
+            aos-base-extn:nickname "srvaddr";
+            type inet:ip-address;
+            description "Server Layer IP Address.";
+        }
+
+        leaf link-local-ipv6-address {
+            aos-base-extn:nickname "llv6addr";
+            type inet:ip-address-no-zone;
+            config false;
+            description "The Link Local IPV6 address of this interface.";
+        }
+
+        leaf encapsulated-ingress-ip-address {
+            aos-base-extn:nickname "eningadr";
+            mandatory true;
+            type inet:ip-address-no-zone;
+            description "This field represents encapsulated ingress IP addresses
+                        that are associated with the tunnel interface.";
+        }
+
+        leaf encapsulated-egress-ip-address {
+            aos-base-extn:nickname "enegradr";
+            mandatory true;
+            type inet:ip-address-no-zone;
+            description "This field represents encapsulated egress IP addresses
+                        that are associated with the tunnel interface.";
+        }
+
+    }
+
+
+    grouping layer3-ppp-interface-group {
+
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string;
+            description "Interface name.";
+        }
+
+        leaf alias {
+            aos-base-extn:nickname "alias";
+            type string;
+            description "Interface alias.";
+        }
+
+        leaf mtu {
+            aos-base-extn:nickname "mtu";
+            type uint32 {
+                range "1280..1500";
+            }
+            default 1500;
+            description "Interface MTU.";
+            units "Byte";
+        }
+
+        leaf actual-mtu {
+            aos-base-extn:nickname "actmtu";
+            type uint32;
+            config false;
+            description "Negotiated value of the MTU.";
+            units "Byte";
+        }
+
+        leaf-list ip-addr-list {
+            aos-base-extn:nickname "adrs";
+            type core-ip-type:ip-address-w-prefix;
+        }
+
+        leaf-list active-ip-addr {
+            aos-base-extn:nickname "actadrs";
+            type core-ip-type:ip-address-w-prefix;
+            config false;
+        }
+
+        leaf remote-ip-addr {
+            aos-base-extn:nickname "radrs";
+            type inet:ipv4-address;
+            description "IP address to be set on the remote client-mode interface.
+               Used only in a server mode.";
+        }
+
+       leaf-list remote-ip-addr-list {
+            aos-base-extn:nickname "remadrs";
+            config false;
+            type core-ip-type:ip-address-w-prefix;
+            description "DEPRECATED, superseded by active-remote-ip-addr.
+                To be removed when not used anymore by the DCN application.";
+        }
+
+        leaf-list active-remote-ip-addr {
+            aos-base-extn:nickname "actradrs";
+            type core-ip-type:ip-address-w-prefix;
+            config false;
+            description "IP address active on the remote interface.";
+        }
+
+        leaf server-layer {
+            aos-base-extn:nickname "srvlayer";
+            type instance-identifier;
+            description "The OSI Layer pointer of an associated server.";
+        }
+
+        leaf mode {
+            aos-base-extn:nickname "mode";
+            type ppp-mode-type;
+            default normal;
+            description "The operation mode of the ppp interface.";
+        }
+
+    }
+
+
+    grouping outgoing-source-addr-group {
+
+        leaf addr-type {
+            aos-base-extn:nickname "atype";
+            type outgoing-address-type;
+            default outgoing-interface;
+            description "Allows specification of address type.";
+        }
+
+        leaf interface {
+            aos-base-extn:nickname "if";
+            type string;
+            description "Applicable when the addr-type is specific-interface.";
+        }
+    }
+
+
+    grouping dscp-override-group {
+        leaf enabled {
+            aos-base-extn:nickname "enabled";
+            type boolean;
+            default false;
+            description "Enable overwrite of the default value inserted into the DSCP
+                 field of the IP packet header for datagrams originated from this
+                 system-router";
+        }
+
+        leaf value {
+            aos-base-extn:nickname "value";
+            type uint8 {
+                range 0..63;
+            }
+            reference "RFC2474: Definition of the Differentiated Services Field (DS Field)
+                in the IPv4 and IPv6 Headers";
+            description "Implementors should note that the DSCP field is six bits wide.  
+                DS-compliant nodes MUST select PHBs by matching against the entire 6-bit
+                DSCP field, e.g., by treating the value of the field as a table index
+                which is used to select a particular packet handling mechanism which
+                has been implemented in that device.";
+        }
+
+        description "Six bits of the DS field are used as a codepoint (DSCP) to select 
+            the PHB a packet experiences at each node.";
+    }
+
+    // Identities
+
+    identity ip-ppp-interface {
+        aos-base-extn:nickname "pppif";
+        aos-base-extn:identity-num 901;
+        base "fm-type:fm-entity-identity";
+        description "PPP interace FM Entity Type";
+    }
+
+    identity link-down {
+        aos-base-extn:nickname "lnkdwn";
+        aos-base-extn:identity-num 901;
+        base "fm-type:fm-condition-identity";
+        description "Link down condition reported on PPP Inteface";
+    }
+
+   // PM interface identities
+
+    identity ip-sys-router-pm {
+        aos-base-extn:nickname "sysroute";
+        aos-base-extn:identity-num 901;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "System Router PM Entity Type";
+    }
+
+    identity ip-eth-if-pm {
+        aos-base-extn:nickname "ethif";
+        aos-base-extn:identity-num 902;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "Layer-3 Ethernet Intefave PM Entity Type";
+    }
+
+    identity ip-ppp-if-pm {
+        aos-base-extn:nickname "pppif";
+        aos-base-extn:identity-num 903;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "Point-to-Point Protcol PM Entity Type";
+    }
+
+    identity ip-tunnel-if-pm {
+        aos-base-extn:nickname "tunif";
+        aos-base-extn:identity-num 904;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "IP Tunnel Interface PM Entity Type";
+    }
+
+    // PM value identities
+
+    identity ipv4-forwarding {
+        aos-base-extn:nickname "v4fwd";
+        aos-base-extn:identity-num 901;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Forwarding Monitored Type";
+    }
+
+    identity ipv4-defaultttl {
+        aos-base-extn:nickname "v4ttl";
+        aos-base-extn:identity-num 902;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Default TTL";
+    }
+
+    identity ipv4-incoming-receive {
+        aos-base-extn:nickname "v4inrx";
+        aos-base-extn:identity-num 903;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Incoming Rx packets";
+    }
+
+    identity ipv4-incoming-hdr-errors {
+        aos-base-extn:nickname "v4inhdr";
+        aos-base-extn:identity-num 904;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Incoming Headers packets ";
+    }
+
+    identity ipv4-incoming-addr-errors {
+        aos-base-extn:nickname "v4inaddr";
+        aos-base-extn:identity-num 905;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Incoming address errors";
+    }
+
+    identity ipv4-forward-datagrams {
+        aos-base-extn:nickname "v4fwdtgm";
+        aos-base-extn:identity-num 906;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Forwarding Datagrams";
+    }
+
+    identity ipv4-incoming-unknown-protos {
+        aos-base-extn:nickname "v4inunk";
+        aos-base-extn:identity-num 907;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Incoming Unknown Protocols Packets";
+    }
+
+    identity ipv4-incoming-discards {
+        aos-base-extn:nickname "v4indisc";
+        aos-base-extn:identity-num 908;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Incoming discards";
+    }
+
+    identity ipv4-incoming-delivers {
+        aos-base-extn:nickname "v4indlvr";
+        aos-base-extn:identity-num 909;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Incomin delivered Monitored Type";
+    }
+
+    identity ipv4-outgoing-request {
+        aos-base-extn:nickname "v4outreq";
+        aos-base-extn:identity-num 910;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Outgoing request Monitored Type";
+    }
+
+    identity ipv4-outgoing-discards {
+        aos-base-extn:nickname "v4outdsc";
+        aos-base-extn:identity-num 911;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Outgoing Discards Monitored Type";
+    }
+
+    identity ipv4-no-outgoing-routes {
+        aos-base-extn:nickname "v4notgrt";
+        aos-base-extn:identity-num 912;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 No Outgoing Routes Monitored Type";
+    }
+
+    identity ipv4-reasm-timout {
+        aos-base-extn:nickname "v4rsmtmo";
+        aos-base-extn:identity-num 913;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Reassembly Timeout Monitored Type";
+    }
+
+    identity ipv4-reasm-reqds {
+        aos-base-extn:nickname "v4rsmrqd";
+        aos-base-extn:identity-num 914;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Reassembly Required Monitored Type";
+    }
+
+    identity ipv4-reasm-oks {
+        aos-base-extn:nickname "v4rsmok";
+        aos-base-extn:identity-num 915;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 reassembly OK Monitored Type";
+    }
+
+    identity ipv4-reasm-fails {
+        aos-base-extn:nickname "v4rsmfl";
+        aos-base-extn:identity-num 916;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 reassembly Fails Monitored Type";
+    }
+
+    identity ipv4-frag-oks {
+        aos-base-extn:nickname "v4frgok";
+        aos-base-extn:identity-num 917;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Fragmentation OKs Monitored Type";
+    }
+
+    identity ipv4-frag-fails {
+        aos-base-extn:nickname "v4frgfl";
+        aos-base-extn:identity-num 918;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Fragmentation Fails Monitored Type";
+    }
+
+    identity ipv4-frag-creates {
+        aos-base-extn:nickname "v4frgcrt";
+        aos-base-extn:identity-num 919;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV4 Fragmentation Created Monitored Type";
+    }
+
+    // IPV6 Mon types
+    identity ipv6-incoming-receive {
+        aos-base-extn:nickname "v6inrx";
+        aos-base-extn:identity-num 920;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming Rx packets";
+    }
+
+    identity ipv6-incoming-hdr-errors {
+        aos-base-extn:nickname "v6inhdr";
+        aos-base-extn:identity-num 921;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming Headers packets ";
+    }
+
+    identity ipv6-incoming-toobigmsg-errors {
+        aos-base-extn:nickname "v6inbgms";
+        aos-base-extn:identity-num 922;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming Too Big Message Errors ";
+    }
+
+    identity ipv6-incoming-noroutes {
+        aos-base-extn:nickname "v6innort";
+        aos-base-extn:identity-num 923;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming No Routes";
+    }
+
+    identity ipv6-incoming-addr-errors {
+        aos-base-extn:nickname "v6inaddr";
+        aos-base-extn:identity-num 924;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming Address errors";
+    }
+
+    identity ipv6-incoming-unknown-protos {
+        aos-base-extn:nickname "v6inunk";
+        aos-base-extn:identity-num 925;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming Unknown Protocols Packets";
+    }
+
+    identity ipv6-incoming-truncated-pkts {
+        aos-base-extn:nickname "v6intrpk";
+        aos-base-extn:identity-num 926;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming Truncated Packets";
+    }
+
+    identity ipv6-incoming-discards {
+        aos-base-extn:nickname "v6indisc";
+        aos-base-extn:identity-num 927;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming discards";
+    }
+
+    identity ipv6-incoming-delivers {
+        aos-base-extn:nickname "v6indlvr";
+        aos-base-extn:identity-num 928;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incomin delivered Monitored Type";
+    }
+
+    identity ipv6-outgoing-forward-datagrams {
+        aos-base-extn:nickname "v6fwdtgm";
+        aos-base-extn:identity-num 929;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Outgoing Forwarding Datagrams";
+    }
+
+    identity ipv6-outgoing-request {
+        aos-base-extn:nickname "v6outreq";
+        aos-base-extn:identity-num 930;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Outgoing request Monitored Type";
+    }
+
+    identity ipv6-outgoing-discards {
+        aos-base-extn:nickname "v6outdsc";
+        aos-base-extn:identity-num 931;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Outgoing Discards Monitored Type";
+    }
+
+    identity ipv6-no-outgoing-routes {
+        aos-base-extn:nickname "v6notgrt";
+        aos-base-extn:identity-num 932;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 No Outgoing Routes Monitored Type";
+    }
+
+    identity ipv6-reasm-timout {
+        aos-base-extn:nickname "v6rsmtmo";
+        aos-base-extn:identity-num 933;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Reassembly Timeout Monitored Type";
+    }
+
+    identity ipv6-reasm-reqds {
+        aos-base-extn:nickname "v6rsmrqd";
+        aos-base-extn:identity-num 934;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Reassembly Required Monitored Type";
+    }
+
+    identity ipv6-reasm-oks {
+        aos-base-extn:nickname "v6rsmok";
+        aos-base-extn:identity-num 935;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 reassembly OK Monitored Type";
+    }
+
+    identity ipv6-reasm-fails {
+        aos-base-extn:nickname "v6rsmfl";
+        aos-base-extn:identity-num 936;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 reassembly Fails Monitored Type";
+    }
+
+    identity ipv6-frag-oks {
+        aos-base-extn:nickname "v6frgok";
+        aos-base-extn:identity-num 937;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Fragmentation OKs Monitored Type";
+    }
+
+    identity ipv6-frag-fails {
+        aos-base-extn:nickname "v6frgfl";
+        aos-base-extn:identity-num 938;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Fragmentation Fails Monitored Type";
+    }
+
+    identity ipv6-frag-creates {
+        aos-base-extn:nickname "v6frgcrt";
+        aos-base-extn:identity-num 939;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Fragmentation Created Monitored Type";
+    }
+
+    identity ipv6-incoming-mcast-pkts {
+        aos-base-extn:nickname "v6inmcs";
+        aos-base-extn:identity-num 940;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming Multicast Pkts Monitored Type";
+    }
+
+    identity ipv6-outgoing-mcast-pkts {
+        aos-base-extn:nickname "v6outmcs";
+        aos-base-extn:identity-num 941;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Outgoing Multicast Pkts Monitored Type";
+    }
+
+    identity ipv6-incoming-octets {
+        aos-base-extn:nickname "v6inoct";
+        aos-base-extn:identity-num 942;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 incoming Octets Monitored Type";
+    }
+
+    identity ipv6-outgoing-octets {
+        aos-base-extn:nickname "v6outoct";
+        aos-base-extn:identity-num 943;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 outgoing Octets Monitored Type";
+    }
+
+    identity ipv6-incoming-mcast-octets {
+        aos-base-extn:nickname "v6inmoct";
+        aos-base-extn:identity-num 944;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming Multicast Octets Monitored Type";
+    }
+
+    identity ipv6-outgoing-mcast-octets {
+        aos-base-extn:nickname "v6oumoct";
+        aos-base-extn:identity-num 945;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 outgoing Multicast Octets Monitored Type";
+    }
+
+    identity ipv6-incoming-bcast-octets {
+        aos-base-extn:nickname "v6inboct";
+        aos-base-extn:identity-num 946;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming Broadcast Octets Monitored Type";
+    }
+
+    identity ipv6-outgoing-bcast-octets {
+        aos-base-extn:nickname "v6ouboct";
+        aos-base-extn:identity-num 947;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Outgoing Broadcast Octets Monitored Type";
+    }
+
+    identity ipv6-incoming-no-ect-pkts {
+        aos-base-extn:nickname "v6innect";
+        aos-base-extn:identity-num 948;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming NO ECT Pkts Monitored Type";
+    }
+
+    identity ipv6-incoming-no-ect1-pkts {
+        aos-base-extn:nickname "v6innec1";
+        aos-base-extn:identity-num 949;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming NO ECT1 Pkts Monitored Type";
+    }
+
+    identity ipv6-incoming-no-ect0-pkts {
+        aos-base-extn:nickname "v6innec0";
+        aos-base-extn:identity-num 950;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming NO ECT0 Pkts Monitored Type";
+    }
+
+    identity ipv6-incoming-ce-pkts {
+        aos-base-extn:nickname "v6ince";
+        aos-base-extn:identity-num 951;
+        base "pm-type:pm-monitored-identity-type";
+        description "IPV6 Incoming CE Pkts Monitored Type";
+    }
+
+    /** Interface PM Montypes **/
+     identity if-rx-packets {
+        aos-base-extn:nickname "rxpackt";
+        aos-base-extn:identity-num 952;
+        base "pm-type:pm-monitored-identity-type";
+        description "Total Pkts received on a  IF";
+    }
+
+    identity if-tx-packets {
+        aos-base-extn:nickname "txpackt";
+        aos-base-extn:identity-num 953;
+        base "pm-type:pm-monitored-identity-type";
+        description "Total Pkts transmitted on a  IF";
+    }
+
+    identity if-rx-bytes {
+        aos-base-extn:nickname "rxbytes";
+        aos-base-extn:identity-num 954;
+        base "pm-type:pm-monitored-identity-type";
+        description "Total bytes received on  IF";
+    }
+
+    identity if-tx-bytes {
+        aos-base-extn:nickname "txbytes";
+        aos-base-extn:identity-num 955;
+        base "pm-type:pm-monitored-identity-type";
+        description "Total bytes transmitted on  IF";
+    }
+
+    identity if-rx-errors {
+        aos-base-extn:nickname "rxerror";
+        aos-base-extn:identity-num 956;
+        base "pm-type:pm-monitored-identity-type";
+        description "Total bad pkts received on  IF";
+    }
+
+    identity if-tx-errors {
+        aos-base-extn:nickname "txerror";
+        aos-base-extn:identity-num 957;
+        base "pm-type:pm-monitored-identity-type";
+        description "Total bad pkts transmitted on  IF";
+    }
+
+    identity if-rx-dropped {
+        aos-base-extn:nickname "rxdrop";
+        aos-base-extn:identity-num 958;
+        base "pm-type:pm-monitored-identity-type";
+        description "Indicates no space in Linux buffers";
+    }
+
+    identity if-tx-dropped {
+        aos-base-extn:nickname "txdrop";
+        aos-base-extn:identity-num 959;
+        base "pm-type:pm-monitored-identity-type";
+        description "Indicates no space in Linux to transmit";
+    }
+
+    identity if-rx-multicast {
+        aos-base-extn:nickname "rxmcast";
+        aos-base-extn:identity-num 960;
+        base "pm-type:pm-monitored-identity-type";
+        description "Total no of multicast pkts received on  IF";
+    }
+
+    identity if-pkt-collision {
+        aos-base-extn:nickname "rxcol";
+        aos-base-extn:identity-num 961;
+        base "pm-type:pm-monitored-identity-type";
+        description "Total no of pkts collision on  IF";
+    }
+
+    identity if-rx-length-errors {
+        aos-base-extn:nickname "rxlenerr";
+        aos-base-extn:identity-num 962;
+        base "pm-type:pm-monitored-identity-type";
+        description "Total Pkts received on  IF";
+    }
+
+    identity if-rx-over-errors {
+        aos-base-extn:nickname "rxoverr";
+        aos-base-extn:identity-num 963;
+        base "pm-type:pm-monitored-identity-type";
+        description "Received ring bufer overflow errors on  IF";
+    }
+
+    identity if-rx-crc-errors {
+        aos-base-extn:nickname "rxcrce";
+        aos-base-extn:identity-num 964;
+        base "pm-type:pm-monitored-identity-type";
+        description "Received packets with crc errors on  IF";
+    }
+
+    identity if-rx-frame-errors {
+        aos-base-extn:nickname "rxfrmerr";
+        aos-base-extn:identity-num 965;
+        base "pm-type:pm-monitored-identity-type";
+        description "Received pkts with frame alignment error on  IF";
+    }
+
+    identity if-rx-fifo-errors {
+        aos-base-extn:nickname "rxfifoer";
+        aos-base-extn:identity-num 966;
+        base "pm-type:pm-monitored-identity-type";
+        description "Receiever FIFO overrun on a  IF";
+    }
+
+    identity if-rx-missed-errors {
+        aos-base-extn:nickname "rxmiser";
+        aos-base-extn:identity-num 967;
+        base "pm-type:pm-monitored-identity-type";
+        description "Receiever missed pkts on a  IF";
+    }
+    /* transmit errors */
+    identity if-tx-aborted-errors {
+        aos-base-extn:nickname "txabrter";
+        aos-base-extn:identity-num 968;
+        base "pm-type:pm-monitored-identity-type";
+        description "Transmit Aborted error on a IF";
+    }
+
+    identity if-tx-carrier-errors {
+        aos-base-extn:nickname "txcarrer";
+        aos-base-extn:identity-num 969;
+        base "pm-type:pm-monitored-identity-type";
+        description "Transmit Carrier errors on a IF";
+    }
+
+    identity if-tx-fifo-errors {
+        aos-base-extn:nickname "txfifoer";
+        aos-base-extn:identity-num 970;
+        base "pm-type:pm-monitored-identity-type";
+        description "Transmit FIFO errors on a IF";
+    }
+
+    identity if-tx-heartbeat-errors {
+        aos-base-extn:nickname "txhrtbt";
+        aos-base-extn:identity-num 971;
+        base "pm-type:pm-monitored-identity-type";
+        description "Transmit heartbeat errors on a IF";
+    }
+
+    identity if-tx-window-errors {
+        aos-base-extn:nickname "txwiner";
+        aos-base-extn:identity-num 972;
+        base "pm-type:pm-monitored-identity-type";
+        description "Transmit window errors on a IF";
+    }
+
+    /* CSLIP Errors */
+    identity if-rx-compressed {
+        aos-base-extn:nickname "rxcmpres";
+        aos-base-extn:identity-num 973;
+        base "pm-type:pm-monitored-identity-type";
+        description "Receive compression errors on a IF";
+    }
+
+    identity if-tx-compressed {
+        aos-base-extn:nickname "txcmpres";
+        aos-base-extn:identity-num 974;
+        base "pm-type:pm-monitored-identity-type";
+        description "Transmit compression errors on a IF";
+    }
+
+}

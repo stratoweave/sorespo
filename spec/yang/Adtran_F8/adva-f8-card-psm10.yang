@@ -1,0 +1,26 @@
+module adva-f8-card-psm10 {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-psm10";
+   prefix "f8-card-psm10";
+   aos-base-extn:nickname eqpsm10;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization "Adva Optical Networking";
+   description  "AOS model for PSM-Power Supply Cards PSM-DC10, PSM-AC10.";
+
+   identity psm-dc10-card {
+      aos-base-extn:nickname "psmdc10";
+      aos-base-extn:identity-num 633;
+      base "eq-type:card-type-identity";
+      description "PSM-DC10 variant PSU card identity type";
+   }
+   identity psm-ac10-card {
+      aos-base-extn:nickname "psmac10";
+      aos-base-extn:identity-num 634;
+      base "eq-type:card-type-identity";
+      description "PSM-AC10 variant PSU card identity type";
+   }
+}

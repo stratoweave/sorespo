@@ -1,0 +1,29 @@
+module adva-f8-card-mp2d3dta {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-mp2d3dta";
+    prefix "f8-card-mp2d3dta";
+    aos-base-extn:nickname mp2d3dta;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    description       "AOS model for T-MP-2D3DT-A 400G TeraFlex Card.";
+
+    identity t-mp-2d3dt-a {
+        aos-base-extn:nickname "mp2d3dta";
+        aos-base-extn:identity-num 563;
+        base "eq-type:card-type-identity";
+        description "Teraflex 400GBE AC1200 OTN multiplexer with AES encryption";
+    }
+
+    identity t-mp-2d3dt {
+        aos-base-extn:nickname "mp2d3dt";
+        aos-base-extn:identity-num 564;
+        base "eq-type:card-type-identity";
+        description "Teraflex 400GBE AC1200 OTN multiplexer w/o encryption";
+    }
+}

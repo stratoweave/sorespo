@@ -1,0 +1,874 @@
+module aos-core-common-types {
+
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-common-types";
+    prefix  "aos-core-common-types";
+    aos-base-extn:nickname cmnt;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {prefix "aos-base-extn";}
+    import ietf-inet-types { prefix "inet"; }
+    import ietf-yang-types { prefix "yang"; }
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS Core Common Types Model definitions.";
+
+    typedef uuidorzero {
+        aos-base-extn:nickname "uuidz";
+        type string {
+            length "0..36";
+        }
+        description
+           "The Universally Unique IDentifier (UUID) identifying a
+            virtual machine or a zero-length string. The UUID format is
+            defined in RFC 4122. The meaning of the zero-length string is
+            object-specific and must therefore be defined as part of the
+            description of any object which uses this syntax.
+	    UUID (32 alphanumeric characters and four hyphens),
+	    that equals into size 36 bytes, e.g.
+	    81dc8585-c06c-4b0e-85df-5a443c070985.";
+    }
+
+    typedef file-transfer-protocol {
+        aos-base-extn:nickname "prot";
+        type enumeration {
+            enum http    {value 1;}
+            enum https   {value 2;}
+            enum ftp     {value 3;}
+            enum sftp    {value 4;}
+            enum scp     {value 5;}
+            enum tftp    {value 6;}
+        }
+        description "File transfer protocol.";
+    }
+
+    typedef file-transfer-server-type {
+        aos-base-extn:nickname "srvrtype";
+        type enumeration {
+            enum ip-address  {value 1;}
+            enum host-name   {value 2;}
+            enum url         {value 3;}
+        }
+        description "File transfer server type.";
+    }
+
+   /* define re-usable grouping for FTP parameters which can be used by
+      model to transfer files e.g. security,log,srdm, smdm etc.
+   */
+    grouping file-transfer-params {
+
+        leaf  protocol {
+           aos-base-extn:nickname "prot";
+           type file-transfer-protocol;
+           description "File Transfer Protocol type.";
+        }
+
+        leaf server-type {
+           aos-base-extn:nickname "srvtype";
+           type file-transfer-server-type;
+           description "File Transfer Server type.";
+        }
+
+        leaf server-ip-address {
+           aos-base-extn:nickname "srvipaddr";
+           type inet:ip-address;
+           description "File Transfer Server IP Address.";
+        }
+
+        leaf server-host-name {
+           aos-base-extn:nickname "srvhost";
+           type inet:domain-name;
+           description "File Transfer Server host name.";
+        }
+
+ 	leaf server-url {
+           aos-base-extn:nickname "srvurl";
+           type inet:uri;
+           description "File Transfer Server URL.";
+        }
+
+        leaf server-user-id {
+           aos-base-extn:nickname "srvuid";
+           type string;
+           description "File Transfer Server User Id.";
+        }
+
+        leaf server-user-passwd {
+           aos-base-extn:nickname "srvpasswd";
+           type string;
+           description "File Transfer Server User Password.";
+        }
+        leaf vrf {
+           aos-base-extn:nickname "vrf";
+           type instance-identifier;
+           description "VRF for file transfer";
+        }
+
+    } /* end of file-transfer-params grouping */
+
+   /* define grouping for parameters which can be used by
+      model to transfer files
+   */
+    grouping file-transfer-params-v2 {
+        leaf  protocol {
+           aos-base-extn:nickname "prot";
+           type file-transfer-protocol;
+           description "File Transfer Protocol type.";
+        }
+        choice server-type {
+            case host-name {
+                leaf server-host-name {
+                    aos-base-extn:nickname "srvhost";
+                    type inet:host;
+                    description "File Transfer Server Host Name.";
+                }
+            }
+            case host-url {
+                leaf server-url {
+                    aos-base-extn:nickname "srvurl";
+                    type inet:uri;
+                    description "File Transfer Server URL.";
+                }
+            }
+        }
+        leaf server-user-id {
+           aos-base-extn:nickname "srvuid";
+           type string;
+           description "File Transfer Server User Id.";
+        }
+        leaf server-user-passwd {
+           aos-base-extn:nickname "srvpasswd";
+           type string;
+           description "File Transfer Server User Password.";
+        }
+        leaf vrf {
+           aos-base-extn:nickname "vrf";
+           type instance-identifier;
+           description "VRF for file transfer";
+        }
+   }
+
+   typedef vlan-id-type {
+       aos-base-extn:nickname "vlanid";
+       type uint16 {
+         range "1..4095";
+       }
+       description "The VLAN-ID that uniquely identifies a VLAN.
+           This is the 12-bit VLAN-ID used in the VLAN Tag header.";
+       reference
+           "[802.1q] 9.6";
+   }
+
+    typedef vlan-priority-type {
+        aos-base-extn:nickname "vlanprio";
+        type uint8 {
+            range "0..7";
+        }
+        description "Priority values from 0 to 7.";
+    }
+
+    typedef vlan-dei-type {
+        aos-base-extn:nickname "vlandei";
+        type uint8 {
+            range "0..1";
+        }
+        description "DEI values : 0 or 1.";
+   }
+
+   typedef vlan-stack-position-type {
+        aos-base-extn:nickname "vpostyp";
+        type enumeration {
+            enum outer   {aos-base-extn:nickname outer;value 1;}
+            enum inner-1 {aos-base-extn:nickname inner1;value 2;}
+            enum inner-2 {aos-base-extn:nickname inner2;value 3;}
+        }
+        description "VLAN Stack Position Type.";
+    }
+
+    grouping range-vid-type-group {
+        aos-base-extn:nickname "rvidtype";
+        leaf vid-low {
+            aos-base-extn:nickname "vidlow";
+            type uint16;
+            description "vid range low vid";
+        }
+        leaf vid-high {
+            aos-base-extn:nickname "vidhigh";
+            type uint16;
+            description "vid range hgih vid";
+        }
+    }
+
+    /* add new datatype to include vid = 0 */
+    typedef vlan-id-or-zero-type {
+       aos-base-extn:nickname "vidorzero";
+       type uint16 {
+         range "0..4095";
+       }
+       description "This is the 12-bit VLAN-ID used in the VLAN Tag header.
+            VID=0 as key for untagged packet as igmpsnooping group.";
+   }
+
+   typedef common-action-status-type {
+        aos-base-extn:nickname "rslt";
+        type enumeration {
+            enum initiated   {value 1;}
+            enum failed      {value 2;}
+            enum successful  {value 3;}
+            enum not-run     {aos-base-extn:nickname notrun;value 4;}
+        }
+        description "Common Action Status Type
+            initiated: User Action was initiated,
+            failed: User Action failed,
+            successful: User Action was successful,
+            not-run: User action did not run";
+   }
+
+    typedef any-json {
+        aos-base-extn:nickname "json";
+        type string;
+        description "This data type carries any free-form JSON document.";
+    }
+
+    typedef address-pointer {
+        aos-base-extn:nickname "addrptr";
+        type uint64;
+        description "64-bit Address Pointer";
+    }
+
+    /* time zone related typedefs */
+    typedef utc-offset-type {
+        aos-base-extn:nickname "utcoff";
+        type string {
+            pattern '([\+\-]\d{2}:\d{2})';
+        }
+        description
+            "The utc-offset-type is used to represent the UTC offset
+             in hours and minutes, e.g. +07:30, -05:00.
+	     utc-offset-type:- +/-hh:mm";
+    }
+
+    typedef hour-minute-format-type {
+        aos-base-extn:nickname "hmt";
+        type string {
+            pattern '\d{2}:\d{2}';
+        }
+        description
+         "The <HH-MM> type is used to represent the day time in hours and minutes.";
+    }
+
+    typedef month-time-format {
+        aos-base-extn:nickname "montim";
+        type string {
+            pattern '\d{2}:\d{2}:\d{2}:\d{2}';
+        }
+        description
+         "The mon-time-format type is used to represent the time in
+          month format, primarily for the purpose of day light saving.
+	  month-time-format:- MM:DD:hh:mm (Month:Day:Hour:Minute)";
+   }
+
+   /* to provide YYYY-MM-DD granularity */
+   typedef year-month-date-format-type {
+        aos-base-extn:nickname "ymdfmt";
+        type string {
+            pattern '\d{4}-\d{2}-\d{2}';
+        }
+        description
+         "The yyyy-mm-dd type is used to represent the time in
+          YYYY-MM-DD format.";
+   }
+
+   typedef week-days-type {
+        aos-base-extn:nickname "wkday";
+        type enumeration {
+            enum sunday   {aos-base-extn:nickname "sun"; value 1; }
+            enum monday   {aos-base-extn:nickname "mon"; value 2; }
+            enum tuesday  {aos-base-extn:nickname "tue"; value 3; }
+            enum wednesday {aos-base-extn:nickname "wed"; value 4; }
+            enum thursday {aos-base-extn:nickname "thur";value 5; }
+            enum friday   {aos-base-extn:nickname "fri"; value 6; }
+            enum saturday {aos-base-extn:nickname "sat"; value 7; }
+        }
+        description
+         "The type is used to represent the week days.";
+   }
+
+   typedef key-string-pattern-type {
+        aos-base-extn:nickname "keyptrn";
+	    type string {
+             length "1..24";
+             pattern "[0-9a-zA-Z_-]{1,24}";
+        }
+        description "List with key data type as string.";
+   }
+
+    /* Management protocol */
+    identity mgmt-protocol-identity {
+        aos-base-extn:nickname "mp";
+        description "Base identity for management protocols.";
+    }
+
+    typedef mgmt-protocol-type {
+        aos-base-extn:nickname "mpt";
+        type identityref {
+            base "mgmt-protocol-identity";
+        }
+        description
+            "Data type for management protocols.";
+    }
+
+    identity cli {
+        aos-base-extn:nickname "cli";
+        aos-base-extn:identity-num 1;
+        base "mgmt-protocol-identity";
+        description
+            "Command Line Interface (CLI).";
+    }
+
+    identity rest {
+        aos-base-extn:nickname "rest";
+        aos-base-extn:identity-num 2;
+        base "mgmt-protocol-identity";
+        description
+            "Representational State Transfer (REST).";
+    }
+
+    identity netconf {
+        aos-base-extn:nickname "netconf";
+        aos-base-extn:identity-num 3;
+        base "mgmt-protocol-identity";
+        description
+            "Netconf protocol session.";
+    }
+
+    identity gui {
+        aos-base-extn:nickname "gui";
+        aos-base-extn:identity-num 4;
+        base "mgmt-protocol-identity";
+        description
+            "GUI session.";
+    }
+
+    identity scp {
+        aos-base-extn:nickname "scp";
+        aos-base-extn:identity-num 5;
+        base "mgmt-protocol-identity";
+        description
+            "scppush session.";
+    }
+
+    identity streaming-telemetry {
+        aos-base-extn:nickname "stel";
+        aos-base-extn:identity-num 6;
+        base "mgmt-protocol-identity";
+        description
+            "gNMI streaming telemetry client session.";
+    }
+
+    identity system {
+        aos-base-extn:nickname "sys";
+        aos-base-extn:identity-num 7;
+        base "mgmt-protocol-identity";
+        description
+            "Message sent internally by the system.";
+    }
+
+    identity sftp {
+        aos-base-extn:nickname "sftp";
+        aos-base-extn:identity-num 8;
+        base "mgmt-protocol-identity";
+        description
+            "SFTP server session.";
+    }
+
+    grouping remote-host-grouping {
+
+        leaf host-name-ip-address {
+            aos-base-extn:nickname "host";
+            // The type is changed from inet:host to inet:ip-address because
+            // the NE code generator does not handle unions (which inet:host
+            // is). Once support for unions is implemented the type should be
+            // changed back to inet:host.
+            type inet:ip-address;
+            description "Host name or IP address of the remote host. If the
+                user has connected via serial port then the value is set
+	            to 0.0.0.0";
+        }
+
+        leaf host-port {
+            aos-base-extn:nickname "rp";
+            type inet:port-number;
+            description "Remote host port number. If the remote host port is
+                not applicable (e.g. serial port connection, SNMP) the value
+                is set to 0.";
+        }
+
+        leaf local-port {
+            aos-base-extn:nickname "lp";
+            type enumeration {
+                enum serial {
+                    description "Serial port";
+                    value 1;
+                }
+                enum network {
+                    description "Any other port";
+                    value 2;
+                }
+            }
+
+            description "The local port through which the user has connected.
+                In case of NC - always 'network'";
+        }
+
+        leaf mgmt-protocol {
+            aos-base-extn:nickname "mgmtp";
+            type mgmt-protocol-type;
+            description "Management protocol used to connect to the remote host.";
+        }
+    }
+
+    /* re-usable group */
+    grouping geo-location-group {
+
+       leaf latitude {
+           aos-base-extn:nickname "lat";
+           type decimal64 {
+                fraction-digits 8;
+            }
+       description "Latitude in signed decimal degree format";
+       }
+
+       leaf longitude {
+           aos-base-extn:nickname "lon";
+           type decimal64 {
+                fraction-digits 8;
+            }
+           description "Longitude in signed decimal degree format";
+       }
+    }
+
+    /* Grouping for software activation parameters */
+    grouping activation-params {
+        leaf validation-timer {
+            aos-base-extn:nickname "valtmr";
+            type uint32 {
+                range "1..1440";
+            }
+            units "minute";
+        }
+        leaf validation-timer-enabled {
+            aos-base-extn:nickname "valtmren";
+            type boolean;
+        }
+        leaf activate-now {
+            aos-base-extn:nickname "now";
+            type boolean;
+        }
+        leaf schedule-activation-time {
+            aos-base-extn:nickname "acttm";
+            type yang:date-and-time;
+        }
+    } /* End of grouping for software activation parameters */
+
+   typedef mac-address-scope-type {
+        aos-base-extn:nickname "masct";
+        type enumeration {
+            enum global   {aos-base-extn:nickname "global";value 1;}
+            enum local    {aos-base-extn:nickname "local";value 2;}
+        }
+        description "Mac address scope typedef";
+   }
+
+    typedef cim-type-reference {
+        aos-base-extn:nickname "ctypref";
+        type inet:uri;
+        description "Reference (URI) to a CIM type in the model.";
+    }
+
+    typedef header-field-type {
+        aos-base-extn:nickname "hdfldtyp";
+        type enumeration {
+            enum outer-vid    {value 1; aos-base-extn:nickname "outvid";}
+            enum inner-vid    {value 2; aos-base-extn:nickname "innvid";}
+            enum src-mac      {value 3; aos-base-extn:nickname "srcmac";}
+            enum dst-mac      {value 4; aos-base-extn:nickname "dstmac";}
+            enum src-ip       {value 5; aos-base-extn:nickname "srcip";}
+            enum dst-ip       {value 6; aos-base-extn:nickname "dstip";}
+            enum ip-protocol  {value 7; aos-base-extn:nickname "ippro";}
+            enum src-port     {value 8; aos-base-extn:nickname "srcprt";}
+            enum dst-port     {value 9; aos-base-extn:nickname "dstprt";}
+            enum mpls-label   {value 10; aos-base-extn:nickname "mplslbl";}
+            enum src-mac-and-dst-mac    {value 11; aos-base-extn:nickname "sada";}
+            enum src-ip-and-dst-ip      {value 12; aos-base-extn:nickname "sipdip";}
+            enum src-port-and-dst-port  {value 13; aos-base-extn:nickname "spdp";}
+        }
+    }
+
+    typedef user-label-type {
+        aos-base-extn:nickname "usrlblt";
+        type string {
+            length "0..256";
+        }
+        description "Type for user label attributes.";
+    }
+
+    /* common grouping defined to return response to Netconf client for
+       action that uses async job */
+    grouping async-action-result-group {
+        container response {
+	    aos-base-extn:nickname "resp";
+            leaf description {
+	        aos-base-extn:nickname "desc";
+               type string;
+            }
+            leaf location {
+	        aos-base-extn:nickname "loc";
+                type instance-identifier;
+                description "Xpath of the entity to monitor progress of async job";
+            }
+        }
+    }
+
+    /* AOS OID definition */
+     typedef adva-object-identifier {
+        aos-base-extn:nickname "aobjectid";
+        type string {
+           pattern '\.?(([0-1](\.[1-3]?[0-9]))|(2\.(0|([1-9]\d*))))'
+                 + '(\.(0|([1-9]\d*)))*';
+	}
+     }
+
+     typedef adva-object-identifier-128 {
+        aos-base-extn:nickname "aobjid128";
+        type adva-object-identifier {
+           pattern '\.?\d+(\.\d*){1,127}';
+        }
+     }
+
+    /* X509 certificate data types */
+    typedef x509-cert-version-type {
+       aos-base-extn:nickname "ver";
+       type enumeration {
+           enum certv1  { aos-base-extn:nickname v1;value 1;}
+           enum certv2  { aos-base-extn:nickname v2;value 2;}
+           enum certv3  { aos-base-extn:nickname v3;value 3;}
+       }
+    }
+
+    typedef public-key-algorithm-type {
+       aos-base-extn:nickname "pubkey";
+       type enumeration {
+           enum rsa-2048 { aos-base-extn:nickname rsa2048;value 1;}
+           enum rsa-4096 { aos-base-extn:nickname rsa4096;value 2;}
+	   enum rsa-3072 { aos-base-extn:nickname rsa3072; value 3;}
+       }
+    }
+
+    typedef certificate-signature-algorithm-type {
+       aos-base-extn:nickname "certsig";
+       type enumeration {
+           enum rsa-sha256 { aos-base-extn:nickname rsasha256;value 1;}
+           enum rsa-sha384 { aos-base-extn:nickname rsasha384;value 2;}
+           enum rsa-sha512 { aos-base-extn:nickname rsasha512;value 3;}
+       }
+    }
+
+    /* x509 common certificate fields */
+    grouping x509-common-cert-grouping {
+        leaf country {
+            aos-base-extn:nickname "cntry";
+            type string;
+            description "Country of certificate's owner.";
+        }
+        leaf state {
+            aos-base-extn:nickname "state";
+            type string;
+            description "State (or province) of certificate's owner.";
+        }
+        leaf locality {
+            aos-base-extn:nickname "loclty";
+            type string;
+            description "City of certificate's owner.";
+        }
+        leaf org {
+            aos-base-extn:nickname "org";
+            type string;
+            description "Organization that owns the certificate.";
+        }
+        leaf org-unit {
+            aos-base-extn:nickname "orgunt";
+            type string;
+            description "Owner's organizational unit (e.g. Finance).";
+        }
+        leaf name {
+            aos-base-extn:nickname "name";
+            type string;
+            description "Owner's name.";
+        }
+        leaf email {
+            aos-base-extn:nickname "email";
+            type string;
+            description "Owner's email address.";
+        }
+    }
+
+/* RFC5280 X509 standard extension identifiers */
+    typedef x509v3-ext-id-type {
+        aos-base-extn:nickname "x509ext";
+        type enumeration {
+            enum authority-key-identifier {
+                aos-base-extn:nickname "authkid";
+                value 1;
+                description "id-ce 35";
+            }
+            enum subject-key-identifier {
+                aos-base-extn:nickname "subkid";
+                value 2;
+                description "id-ce 14";
+            }
+            enum key-usage {
+                aos-base-extn:nickname "keyusg";
+                value 3;
+                description "id-ce 15";
+            }
+            enum certificate-policies {
+                aos-base-extn:nickname "crtplc";
+                value 4;
+                description "id-ce 32";
+            }
+            enum policy-mappings {
+                aos-base-extn:nickname "plcmap";
+                value 5;
+                description "id-ce 33";
+            }
+            enum subject-alternative-name {
+                aos-base-extn:nickname "subaltnm";
+                value 6;
+                description "id-ce 17";
+            }
+            enum issuer-alternative-name {
+                aos-base-extn:nickname "issaltnm";
+                value 7;
+                description "id-ce 18";
+            }
+            enum subject-directory-attributes {
+                aos-base-extn:nickname "subdirat";
+                value 8;
+                description "id-ce 9";
+            }
+            enum basic-constraints {
+                aos-base-extn:nickname "bascon";
+                value 9;
+                description "id-ce 19";
+            }
+            enum name-constraints {
+                aos-base-extn:nickname "namcon";
+                value 10;
+                description "id-ce 30";
+            }
+            enum policy-constraints {
+                aos-base-extn:nickname "pcycon";
+                value 11;
+                description "id-ce 36";
+            }
+            enum extended-key-usage {
+                aos-base-extn:nickname "extkeyus";
+                value 12;
+                description "id-ce 37";
+            }
+            enum crl-distribution-points {
+                aos-base-extn:nickname "crldstpt";
+                value 13;
+                description "id-ce 31";
+            }
+            enum inhibit-anypolicy {
+                aos-base-extn:nickname "inanypcy";
+                value 14;
+                description "id-ce 54";
+            }
+            enum freshest-crl {
+                aos-base-extn:nickname "";
+                value 15;
+                description "id-ce 46";
+            }
+      }
+      description
+            "X509v3 standard extension identifiers defined in RFC5280";
+    }
+
+    grouping x509v3-extension-group {
+
+        leaf extension-id {
+            aos-base-extn:nickname "extid";
+            type x509v3-ext-id-type;
+            description "The id of the extension";
+        }
+        leaf critical {
+            aos-base-extn:nickname "crit";
+            type boolean;
+            mandatory true;
+            description "Defines if extension is critical";
+        }
+        leaf-list extension-data {
+            aos-base-extn:nickname "data";
+            type string;
+            description 'Describes each option as string [<param>] [<value>]';
+        }
+    }
+
+    /* standard x509 certificate contents */
+    grouping x509-standard-certificate-group {
+        leaf serial-number {
+            aos-base-extn:nickname "srl";
+            type string;
+            description "A unique serial number that identifies the certificate.";
+        }
+        leaf version {
+            aos-base-extn:nickname "ver";
+            type x509-cert-version-type;
+            description "X509 version (e.g. v1, v2, v3).";
+        }
+        container subject {
+            aos-base-extn:nickname "subject";
+            uses x509-common-cert-grouping;
+            description "Details of the X509 certificate subject.";
+        }
+        container issuer {
+            aos-base-extn:nickname "issuer";
+            uses x509-common-cert-grouping;
+            description "Details of the X509 certificate issuer.";
+        }
+        container validity {
+            aos-base-extn:nickname "vldty";
+            leaf valid-from {
+                aos-base-extn:nickname "from";
+                type yang:date-and-time;
+	            description "Date from which the certificate is valid.";
+	        }
+            leaf valid-until {
+                aos-base-extn:nickname "until";
+                type yang:date-and-time;
+	            description "Date tuntil which the certificate is valid.";
+	        }
+        }
+        leaf public-key-algorithm {
+            aos-base-extn:nickname "pubkalg";
+            type public-key-algorithm-type;
+	        default rsa-2048;
+            description "RSA-2048, RSA-4096.";
+        }
+        leaf public-key {
+            aos-base-extn:nickname "pubkey";
+            type string;
+            description "Public key.";
+        }
+        list standard-extensions {
+            aos-base-extn:nickname "x509exts";
+            uses x509v3-extension-group;
+            key "extension-id";
+            description "Unique list of x509v3-extension-group objects";
+        }
+        leaf cert-signature-algorithm {
+           aos-base-extn:nickname "sigalg";
+           type certificate-signature-algorithm-type;
+	       default rsa-sha256;
+           description "RSA-SHA256, RSA-SHA384, RSA-SHA512.";
+        }
+        leaf cert-signature {
+           aos-base-extn:nickname "sig";
+           type string;
+           description "Certificate Signature";
+        }
+        leaf md5-fingerprint {
+           aos-base-extn:nickname "md5fp";
+           type string;
+           description "MD5 fingerprint for the certificate.";
+        }
+        leaf sha1-fingerprint {
+            aos-base-extn:nickname "sha1fp";
+            type string;
+            description "SHA-1 fingerprint for the certificate";
+        }
+        leaf sha256-fingerprint {
+            aos-base-extn:nickname "sh256fp";
+            type string;
+            description "SHA-256 fingerprint for the certificate";
+        }
+    }
+
+    /* definitions for common file description */
+    typedef file-name-type {
+       aos-base-extn:nickname "fltype";
+           type string {
+               pattern "[0-9a-zA-Z_.-]+";
+               length "1..128";
+           }
+    }
+
+    typedef remote-file-path {
+       aos-base-extn:nickname "rfilep";
+           type string {
+               length "1..224";
+           }
+           description "A typedef for the file path on the remote server. This could be a combination of
+                        the path and the filename or the filename only.";
+    }
+
+    /* grouping file */
+    grouping file-group {
+	   leaf name {
+           aos-base-extn:nickname "name";
+	       type string;
+	   }
+       leaf description {
+           aos-base-extn:nickname "descr";
+           type string;
+       }
+	   leaf creation-time {
+           aos-base-extn:nickname "crdat";
+	       type yang:date-and-time;
+	   }
+    }
+
+
+     /* Certificate application identity  */
+
+    identity certificate-application-identity {
+        aos-base-extn:nickname "certapp";
+        description
+            "Base identity for Application using certificate.";
+    }
+
+    identity tls-web-server {
+        aos-base-extn:nickname "websrv";
+        aos-base-extn:identity-num "1";
+        base certificate-application-identity;
+        description
+            "Certificate used for TLS web server";
+    }
+
+    typedef certificate-application-type {
+        aos-base-extn:nickname "certapp";
+        type identityref {
+            base certificate-application-identity;
+        }
+        description
+            "This enumeration data type defines application uses certificate.";
+    }
+
+    grouping request-status-group {
+        leaf status-code {
+            aos-base-extn:nickname "cde";
+            type uint16;
+            description "Status code";
+        }
+
+        leaf status-reason {
+            aos-base-extn:nickname "rsn";
+            type string;
+            description "Status reason";
+        }
+    }
+
+}/*** module aos-core-common-types ***/

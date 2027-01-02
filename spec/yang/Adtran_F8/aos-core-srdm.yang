@@ -1,0 +1,625 @@
+module aos-core-srdm {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-srdm";
+    prefix  "acor-dbmgt";
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-srdm-types       { prefix "srdm-type"; }
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-equipment        { prefix "eq"; }    
+    import aos-core-managed-element  { prefix "me"; }    
+    import aos-core-event-types      { prefix "evt-type"; }
+    import aos-core-fm               { prefix "fm"; }            
+    import aos-core-sched            { prefix "sched"; }
+    import ietf-yang-types           { prefix "yang"; }
+    import aos-core-volatile-cfg-types { prefix "volatile-trigger-types"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Native Yang Core System Recovery & Database 
+                       Management SRDM) Model.";
+
+    revision "2022-01-30" {
+        description "Add DB integrity model";
+        reference "";
+    }
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    augment /me:managed-element {
+      container dbmgt {
+        presence "Database sub-system";
+	action backup-current {
+        input {
+            leaf format {
+                type srdm-type:db-backup-type;
+                status deprecated;
+                default binary;
+                description "backup db always in binary format."; 
+            }
+            leaf database-only {
+                type boolean;
+                status deprecated;
+                default false;
+                description "if false, backs up databse and app specific data
+                     such as license, ssl certificate, configured ip-address.";
+            }
+        }
+        output {
+             uses aos-core-common:async-action-result-group;
+          }
+	}
+	action restore-db {
+           description  "Restore database.";
+           output {
+             uses aos-core-common:async-action-result-group;
+           }
+	}
+	action activate {
+	input {
+            leaf accept-serial-id {
+                type boolean;
+                default false;
+                description "true will override the serial id mismatch between
+                     serial id stored in db with serial id of the shelf.It
+                     avoid 2nd step to accept serial id hence avoids 2nd
+                     EC restart after db has been activated. Default behavior
+                     is same as previous release";
+            }
+        }
+        output {
+             uses aos-core-common:async-action-result-group;
+        }
+	}
+	action db-copy-to {
+	input {
+            leaf remote-file {
+                type string;
+                mandatory true;
+            }
+            container to-file-info {
+                uses aos-core-common:file-transfer-params;
+            }
+        }/* end of input */
+        output {
+             uses aos-core-common:async-action-result-group;
+          }
+	}
+	action db-copy-from {
+	input {
+            leaf remote-file {
+                type string;
+                mandatory true;
+            }
+            container from-file-info {
+               uses aos-core-common:file-transfer-params;
+            }
+        }/* end of input */
+        output {
+             uses aos-core-common:async-action-result-group;
+          }
+	}
+	action restore-factory-defaults {
+           description  "Restore database to factory defaults.";
+	}
+	action controller-factory-reset {
+	   description  "Reset the Element Controller to factory state.";
+	}
+	action restore-system-defaults {
+           description  "Restore database to system defaults.";
+	}
+	action reset-system-defaults {
+           description  "Reset system defaults.";
+	}
+	action save-as-system-defaults {
+           description  "Save database as system defaults.";
+           output {
+             uses aos-core-common:async-action-result-group;
+           }
+	}
+	action system-default-copy-to {
+	input {
+            leaf remote-file {
+                type string;
+                mandatory true;
+            }
+            container to-file-info {
+               uses aos-core-common:file-transfer-params;
+            }
+        }
+        output {
+             uses aos-core-common:async-action-result-group;
+          }
+	}
+	action system-default-copy-from {
+	input {
+            leaf remote-file {
+                type string;
+                mandatory true;
+            }
+            container from-file-info {
+               uses aos-core-common:file-transfer-params;
+            }
+        }
+        output {
+             uses aos-core-common:async-action-result-group;
+          }
+	}
+	action remove-staging-db {
+           description  "Remove database file in staging.";
+	}
+        action remove-standby-db {
+           description "Remove database file in standby.";
+        }
+        container database-mirror {
+             leaf mirror-storage {
+                 type instance-identifier;
+                 description "Equipment that will house the mirror,
+                 for example, a backup main controller card.";
+             }
+             uses srdm-type:database-mirror-group;
+             /* uses FM trait to report alarms */
+             uses fm:alarms-and-conditions-group;
+        }
+	container db-security {
+	   presence "Database Security subsystem.";
+	   config false;
+           /* action */
+           action copy-database-certificate-from {
+             input {
+               leaf type {
+                   type srdm-type:db-security-type;
+	           mandatory true;
+               }
+               leaf filename {
+	           type string;
+	           mandatory true;
+	           description "Mandatory PKCS #12 certificate and private key file";
+	       }
+               container db-cert-transfer-params {
+                  uses aos-core-common:file-transfer-params;
+               }
+             }/* end of input */
+             output {
+                uses aos-core-common:async-action-result-group;
+             }
+	   }
+           action remove-database-certificate {
+             input {
+               leaf type {
+	           mandatory true;
+                   type srdm-type:db-security-type;
+	       }
+	     }
+           }
+	   list db-certificate {
+              config false;
+	      key type;
+              uses srdm-type:db-certificate-group; 
+              uses aos-core-common:x509-standard-certificate-group;
+              action activate-database-certificate {
+	         description "Activate certificate file transferred on staging.";
+                 input {
+                   leaf password {
+	               type string;
+	               description "It is PKCS #12 password.The password can 
+		       be empty.";
+	           }
+                 }
+              }
+	   }
+        }
+        list scheduled-db-backup {
+           key id;
+           uses srdm-type:scheduled-db-backup-group;
+           uses sched:sched-profile-helper-group;
+           uses sched:sched-entity-group;
+
+           action backup-now {
+              description "Trigger immediate unscheduled DB backup.";
+       
+              output {
+                 uses aos-core-common:async-action-result-group;
+              }
+           }
+        }
+        list volatile-config-trigger {
+            uses volatile-trigger-types:volatile-config-trigger-group;
+	    key source;
+	    config false;
+        }
+      }/* end of container definition - dbmgt */
+    }
+
+    /* database has 3 banks - active, standy, staging */
+    augment /me:managed-element/eq:card {
+        list database {
+            uses srdm-type:database-group;
+            key "location";
+	    config false;
+        } 
+    } /* end of card augment */
+    
+
+    /* ACTIONS */
+    rpc backup-current {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "instance/xpath of srdm object.";
+            }
+            leaf format {
+                type srdm-type:db-backup-type;
+                default binary;
+                description "backup db always in binary format."; 
+            }
+            leaf database-only {
+                type boolean;
+                default false;
+                description "if false, backs up databse and app specific data
+                     such as license, ssl certificate, configured ip-address.";
+            }
+        }
+        output {
+             uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc backup-current */
+
+    /* always in staging bank */
+    rpc restore-db {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+        }
+        output {
+             uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc restore-db */
+
+    rpc activate {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+
+            leaf accept-serial-id {
+                type boolean;
+                default false;
+                description "true will override the serial id mismatch between
+                     serial id stored in db with serial id of the shelf.It
+                     avoid 2nd step to accept serial id hence avoids 2nd
+                     EC restart after db has been activated. Default behavior
+                     is same as previous release";
+            }
+        }
+    }/* end of rpc activate */
+
+    /* always into staging bank */
+    rpc db-copy-to {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+	    leaf remote-file {
+		type string; 
+	    }
+            container to-file-info {
+                uses aos-core-common:file-transfer-params;
+            }
+
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc db-copy-to  */
+
+    /* always from staging bank */
+    rpc db-copy-from {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+	    leaf remote-file {
+		type string; 
+		mandatory true;
+	    }
+
+            container from-file-info {
+               uses aos-core-common:file-transfer-params;
+            }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc db-copy-from */
+
+    rpc restore-factory-defaults {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+        }
+    }/* end of rpc restore-factory-defaults  */
+
+    rpc controller-factory-reset {
+    }/* end of rpc controller-factory-reset  */
+
+    rpc restore-system-defaults {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+        }
+    }/* end of rpc restore-system-defaults  */
+
+    rpc reset-system-defaults {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+        }
+    }/* end of rpc reset-system-defaults  */
+
+    rpc save-as-system-defaults {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+        }
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc save-as-system-defaults  */
+
+    /* xfer system-default-copy-to remote from staging bank */
+    rpc system-default-copy-to {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+	    leaf remote-file {
+		type string; 
+	    }
+            container to-file-info {
+               uses aos-core-common:file-transfer-params;
+            }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* system-default-copy-to */
+
+    /* xfer system-default-copy-from remote to staging bank */
+    rpc system-default-copy-from {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+	    leaf remote-file {
+		type string; 
+	    }
+            container from-file-info {
+               uses aos-core-common:file-transfer-params;
+            }
+        }
+        output {
+          uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc activate */
+
+    /*remove database from staging bank.Can't remove from active or stdby */
+    rpc remove-staging-db {
+        status deprecated;
+        input {
+            leaf target-entity { 
+                type instance-identifier;
+                mandatory true;
+                description "Pointer srdm object.";
+            }
+        }
+    }/* end of rpc remove-staging-db */
+
+    /* NOTIFICATIONS */
+    notification backup-current-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "reference to srdm object.";
+        }
+	uses evt-type:common-event-grouping;
+	leaf status {
+	  type aos-core-common:common-action-status-type;
+	  description "notification includes status of action response.";
+	}
+    }
+
+    notification restore-db-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "reference to srdm object.";
+        }
+	uses evt-type:common-event-grouping;
+	leaf status {
+	  type aos-core-common:common-action-status-type;
+	  description " notification includes status of action response.";
+	}
+    }
+
+    notification activate-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "reference to srdm object.";
+        }
+	uses evt-type:common-event-grouping;
+	leaf status {
+	  type aos-core-common:common-action-status-type;
+	  description " notification includes status of action response.";
+	}
+    }
+
+    notification restore-factory-defaults-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "reference to srdm object.";
+        }
+	uses evt-type:common-event-grouping;
+	leaf status {
+	  type aos-core-common:common-action-status-type;
+	  description " notification includes status of action response.";
+	}
+    }
+
+    notification controller-factory-reset-notif {
+    	uses evt-type:common-event-grouping;
+        leaf status {
+          type aos-core-common:common-action-status-type;
+          description " notification includes status of action response.";
+        }
+    }
+
+    notification restore-system-defaults-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "reference to srdm object.";
+        }
+	uses evt-type:common-event-grouping;
+	leaf status {
+	  type aos-core-common:common-action-status-type;
+	  description " notification includes status of action response.";
+	}
+    }
+
+    notification save-as-system-defaults-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "reference to srdm object.";
+        }
+	uses evt-type:common-event-grouping;
+	leaf status {
+	  type aos-core-common:common-action-status-type;
+	  description " notification includes status of action response.";
+	}
+    }
+
+    notification reset-system-defaults-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "reference to srdm object.";
+        }
+	uses evt-type:common-event-grouping;
+	leaf status {
+	  type aos-core-common:common-action-status-type;
+	  description "notification includes status of action response.";
+	}
+    }
+
+    notification copy-database-certificate-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "xpath to db-security.";
+	}
+	uses evt-type:common-event-grouping;
+	leaf status {
+	   type aos-core-common:common-action-status-type;
+	   description "notification includes status of copy file actions.";
+	}
+	leaf type {
+	  type srdm-type:db-security-type;
+	  description "notification includes cert type - authentication or
+	     encryption.";
+          }
+    }
+
+    notification remove-database-certificate-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "xpath to db-security.";
+        }
+	uses evt-type:common-event-grouping;
+
+	leaf type {
+	    type srdm-type:db-security-type;
+	    description "notification includes cert type - authentication or
+	       encryption.";
+	}
+    }
+
+    notification activate-database-certificate-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "xpath to db-certifcate.";
+        }
+	uses evt-type:common-event-grouping;
+    }
+
+    notification scheduled-db-backup-notif {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "reference to srdm object.";
+        }
+	uses evt-type:common-event-grouping;
+        uses srdm-type:scheduled-db-backup-group;
+    }
+
+    notification restore-db-mirror-notif {
+        uses evt-type:common-event-grouping;
+
+        leaf status {
+          type aos-core-common:common-action-status-type;
+        }
+        leaf mirror-storage {
+            type instance-identifier;
+        }
+        leaf restore-mode {
+            type srdm-type:mirror-restore-mode-type;
+        }
+        leaf timestamp {
+            type yang:date-and-time;
+        }
+    }
+}/*** module aos-core-srdm ***/ 

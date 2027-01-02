@@ -1,0 +1,21 @@
+module adva-f8-eq-ftm7 {
+    
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-eq-ftm7";
+   prefix "f8-eq-ftm7";
+   aos-base-extn:nickname eqftm7;
+
+    
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+   description       "AOS model for fan FTM-7 card.";
+
+   identity ftm-7-card {
+      aos-base-extn:nickname "ftm7";
+      aos-base-extn:identity-num 54;
+      base "eq-type:card-type-identity";
+      description "FTM-7 equipment identity type";
+   }
+}

@@ -1,0 +1,41 @@
+module adva-f8-card-fd-48e {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-48e";
+    prefix "f8-card-fd-48e";
+    aos-base-extn:nickname fd48e;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for FD-48E AWG filter card.";
+
+    identity fd-48e-card {
+        aos-base-extn:nickname "fd48e";
+        aos-base-extn:identity-num 14;
+        base "eq-type:card-type-identity";
+        description "AWG filter FD-48E Card identity type";
+    }
+    identity fd-48e-2-card {
+        aos-base-extn:nickname "fd48e2";
+        aos-base-extn:identity-num 61;
+        base "eq-type:card-type-identity";
+        description "AWG filter FD-48E-2 Card identity type";
+    }
+     identity fd-48e-3-card {
+        aos-base-extn:nickname "fd48e3";
+        aos-base-extn:identity-num 651;
+        base "eq-type:card-type-identity";
+        description "AWG filter FD-48E-3 Card identity type";
+    }
+    identity fd-48e-w-card {
+        aos-base-extn:nickname "fd48ew";
+        aos-base-extn:identity-num 62;
+        base "eq-type:card-type-identity";
+        description "AWG filter FD-48E-W Card identity type";
+    }
+
+}/*** module adva-f8-card-fd-48e ***/ 

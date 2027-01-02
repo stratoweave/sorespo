@@ -1,0 +1,23 @@
+module adva-f8-card-rd4bs {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-rd4bs";
+    prefix "f8-card-rd4bs";
+    aos-base-extn:nickname rd4bs;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for RD-4BS card.";
+
+    identity rd-4bs {
+        aos-base-extn:nickname "rd4bs";
+        aos-base-extn:identity-num 621; //extensible enum
+        base "eq-type:card-type-identity";
+        description "RD-4BS ROADM Card identity type";
+    }
+}/*** module adva-f8-card-rd4bs-card ***/ 

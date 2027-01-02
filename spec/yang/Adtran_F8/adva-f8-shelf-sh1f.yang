@@ -1,0 +1,32 @@
+module adva-f8-shelf-sh1f {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-shelf-sh1f";
+   prefix "adva-f8-shelf-sh1f";
+   aos-base-extn:nickname f8sh1f;
+
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization      "Adva Optical Networking";
+   description       "AOS model for F8 shelf types sh1f.";
+
+   identity shelf-sh1f {
+      aos-base-extn:nickname "sh1f";
+      aos-base-extn:identity-num 615;
+      base "eq-type:shelf-eq-type-identity";
+      description
+         "1HU Shelf front access for power, adaptor 
+          brackets, side air shields.";
+   }
+
+   identity connector-module-10 {
+      aos-base-extn:nickname "cm10";
+      aos-base-extn:identity-num 631;
+      base "eq-type:card-type-identity";
+      description
+         "CM-10 module is integral part of SH1.
+          But modeled as a (non-replaceable) card.";
+   }
+}

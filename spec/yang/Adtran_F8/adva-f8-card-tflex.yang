@@ -1,0 +1,87 @@
+module adva-f8-card-tflex {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-tflex";
+    prefix "f8-card-tflex";
+    aos-base-extn:nickname eqtflex;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    description       "AOS-F8 AC1200 TeraFlex Card models.";
+
+    identity t-mp-2d12ct-a {
+        aos-base-extn:nickname "mp2d12a";
+        aos-base-extn:identity-num 310;
+        base "eq-type:card-type-identity";
+        description "Teraflex AC1200 OTN multiplexer with AES encryption";
+    }
+
+    identity t-mp-2d12ct {
+        aos-base-extn:nickname "mp2d12";
+        aos-base-extn:identity-num 311;
+        base "eq-type:card-type-identity";
+        description "Teraflex AC1200 OTN multiplexer";
+    }
+
+    identity t-mp-m8dct {
+        aos-base-extn:nickname "mpm8dct";
+        aos-base-extn:identity-num 584;
+        base "eq-type:card-type-identity";
+        description "Teraflex AC1200 Core Channel OTN multiplexer w/o encryption";
+    }
+
+    identity t-mp-2d8dct {
+        aos-base-extn:nickname "mp2d8dct";
+        aos-base-extn:identity-num 585;
+        base "eq-type:card-type-identity";
+        description "Teraflex AC1200 OTN multiplexer w/o encryption";
+    }
+
+    identity t-mp-2d8dct-l {
+        aos-base-extn:nickname "mp2d8dl";
+        aos-base-extn:identity-num 641;
+        base "eq-type:card-type-identity";
+        description "Teraflex AC1200 OTN multiplexer w/o encryption, L-band";
+    }
+
+     identity t-mp-m8dct-l {
+        aos-base-extn:nickname "mpm8dctl";
+        aos-base-extn:identity-num 642;
+        base "eq-type:card-type-identity";
+        description "Teraflex AC1200 Core Channel OTN multiplexer w/o encryption, L-band";
+    }
+
+    // port mode identities
+    identity pmode-100g-200g-300g-400g-500g-600g-hybrid {
+        aos-base-extn:nickname "hybr600g";
+        aos-base-extn:identity-num 20;
+        base "eq-type:port-mode-identity";
+        description "TeraFlex Card line side port mode identity type";
+    }
+
+    // port mode identities
+    identity pmode-100g-200g-300g-400g-500g-600g-700g-800g-900g-1200g-hybrid {
+        aos-base-extn:nickname "hybr12cg";
+        aos-base-extn:identity-num 51;
+        base "eq-type:port-mode-identity";
+        description "TeraFlex Card line side port mode identity type";
+    }
+
+    /* submarine and terrestrial card model */
+    identity terrestrial {
+        aos-base-extn:nickname "terrest";
+        aos-base-extn:identity-num 6;
+        base "eq-type:card-mode-identity";
+        description "Teraflex card mode - terrestrial .";
+    }
+    identity submarine {
+        aos-base-extn:nickname "subm";
+        aos-base-extn:identity-num 7;
+        base "eq-type:card-mode-identity";
+        description "Teraflex card mode - submarine .";
+    }
+}

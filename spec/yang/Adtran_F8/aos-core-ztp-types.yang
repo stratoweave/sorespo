@@ -1,0 +1,301 @@
+module aos-core-ztp-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ztp-types";
+    prefix  "acor-ztpt";
+    aos-base-extn:nickname ztpt;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import ietf-yang-types     { prefix "yang"; }
+    import ietf-inet-types     { prefix "inet"; }
+    import aos-core-fm-types   { prefix "fm-type"; }
+    import aos-core-security-types { prefix "security-types"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Native Yang common types for Zero Touch Provisioning Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* typedefs */
+    typedef ztp-state-type {
+       aos-base-extn:nickname "ztpst";
+       type enumeration {
+           enum init  { aos-base-extn:nickname init;value 1;}
+           enum in-progress { aos-base-extn:nickname inprg;value 2;}
+           enum failed { aos-base-extn:nickname failed;value 3;}
+           enum completed { aos-base-extn:nickname complt;value 4;}
+       }
+    }
+
+    typedef ztp-sub-state-type {
+       aos-base-extn:nickname "ztpsbst";
+       type enumeration {
+           enum init  { aos-base-extn:nickname init;value 1;}
+           enum dhcp-in-progress { aos-base-extn:nickname dhinprg;value 2;}
+           enum dhcp-complete { aos-base-extn:nickname dhcmplt;value 3;}
+           enum waiting-for-captive-portal-input { aos-base-extn:nickname wfcpi;value 4;}
+           enum aborted { aos-base-extn:nickname abortd;value 5;}
+           enum authentication-in-progress { aos-base-extn:nickname autprg;value 6;}
+           enum authentication-successful { aos-base-extn:nickname autscs;value 7;}
+           enum authentication-failed { aos-base-extn:nickname autfld;value 8;}
+           enum loading-boot-image { aos-base-extn:nickname ldbtimg;value 9;}
+           enum boot-image-download-failed { aos-base-extn:nickname btimgfl;value 10;}
+           enum configuration-in-progress { aos-base-extn:nickname cfgprg;value 11;}
+           enum configuration-failed { aos-base-extn:nickname cfgfl;value 12;}
+           enum configuration-successful { aos-base-extn:nickname cfgscs;value 13;}
+       }
+    }
+
+    typedef prov-type {
+        aos-base-extn:nickname "provt";
+        type enumeration {
+            enum ensemble-ztp { aos-base-extn:nickname ensembl;value 1;}
+            //enum netconf-ztp  { aos-base-extn:nickname netcnf;value 2;}
+            //enum ltp          { aos-base-extn:nickname ltp;value 3;}
+            //enum usb          { aos-base-extn:nickname usb;value 2;}
+        }
+    }
+
+    typedef cms-type {
+        aos-base-extn:nickname "cms";
+        type enumeration {
+            enum binary { aos-base-extn:nickname binary;value 1;}
+        }
+    }
+
+    typedef script-type {
+        aos-base-extn:nickname "script";
+        type enumeration {
+            enum binary { aos-base-extn:nickname binary;value 1;}
+        }
+    }
+
+    typedef configuration-handling-type {
+        aos-base-extn:nickname "cfg";
+        type enumeration {
+            enum binary { aos-base-extn:nickname merge;value 1;}
+        }
+    }
+
+    identity hash-algorithm-type-identity {
+        aos-base-extn:nickname "hashalg";
+        description "AOS base extension of hashing algorith.";
+    }
+
+    identity sha-256 {
+        aos-base-extn:nickname "sha256";
+        aos-base-extn:identity-num 1;
+        base "hash-algorithm-type-identity";
+    }
+
+    typedef hash-algorithm-type {
+        aos-base-extn:nickname "hashalg";
+        type identityref {
+            base "hash-algorithm-type-identity";
+        }
+    }
+
+    /* Defining bootstrap-server-info-group */
+    grouping bootstrap-server-info-group {
+       leaf address {
+           aos-base-extn:nickname "addr";
+           type inet:host;
+       }
+       leaf port {
+           aos-base-extn:nickname "port";
+           type inet:port-number;
+       }
+       leaf trust-anchor {
+           aos-base-extn:nickname "tanchor";
+           type cms-type;
+       }
+    } 
+
+    /* Defining image-verification-info-group */
+    grouping image-verification-info-group {
+       leaf hash-algorithm {
+           aos-base-extn:nickname "hashalg";
+           type hash-algorithm-type;
+       }
+       leaf hash-value {
+           aos-base-extn:nickname "hash";
+           type yang:hex-string;
+       }
+    } 
+
+    /* Defining boot-image-group */
+    grouping boot-image-group {
+       leaf os-name {
+           aos-base-extn:nickname "os";
+           type string;
+       }
+       leaf os-version {
+           aos-base-extn:nickname "osver";
+           type string;
+       }
+       leaf-list download-uri {
+           aos-base-extn:nickname "dnduri";
+           type inet:uri;
+       }
+    } 
+
+    /* Defining onboarding-info-group */
+    grouping onboarding-info-group {
+       leaf config-handling {
+           aos-base-extn:nickname "cfghndl";
+           config false;
+           type configuration-handling-type;
+       }
+    } 
+
+    /* Defining ztp-group */
+    grouping ztp-group {
+       leaf enabled {
+           aos-base-extn:nickname "enbld";
+           type boolean;
+	   default false;
+       }
+       /* netconf or ensemble prov order is not needed. dhcp-offer shall return
+          whether netconf-ztp or ensemble-ztp shall be supported. Based on
+          dhcp-offer, ztp app shall create corresponding netconf-ztp or ensemble
+          -ztp trait */
+       /*
+       leaf-list prov-type-order {
+           aos-base-extn:nickname "prvordr";
+           type prov-type;
+       }
+       */
+    }
+
+    /* Defining ensemble-group */
+    grouping ensemble-group {
+       leaf state {
+           aos-base-extn:nickname "state";
+           type ztp-state-type;
+           config false;
+       }
+       leaf sub-state {
+           aos-base-extn:nickname "subst";
+           type ztp-sub-state-type;
+           config false;
+       }
+       /* captive-portal/splash-screen is not supported in 1st release. commenting
+          this attr from model. */
+       /*
+       leaf captive-portal-enabled {
+           aos-base-extn:nickname "cpenbld";
+           type boolean;
+       }
+       */
+       leaf auth-server-uri {
+           aos-base-extn:nickname "authsrv";
+           type inet:uri;
+       }
+       leaf auth-server-timeout {
+           aos-base-extn:nickname "tmout";
+           type uint32;
+           units "second";
+           default 10;
+       }
+       leaf auth-server-token {
+           aos-base-extn:nickname "authtkn";
+           type string {
+               length "0..64";
+           }
+       }
+       leaf dhcp-learnt-url-address {
+           aos-base-extn:nickname "dhcpurl";
+           config false;
+           type string;
+       }
+       container server-certificate {
+           aos-base-extn:nickname "srvcert";
+           config false;
+           uses security-types:x509-key-pair-group;
+           uses security-types:x509-certificate-group;
+       }
+       container client-certificate {
+           aos-base-extn:nickname "cltcert";
+           config false;
+           uses security-types:x509-key-pair-group;
+           uses security-types:x509-certificate-group;
+       }
+    }
+
+    /* LTP typedefs */
+    typedef ltp-control-type {
+       aos-base-extn:nickname "ltpctrl";
+       type enumeration {
+           enum enabled  { aos-base-extn:nickname enbld;value 1;}
+           enum disabled { aos-base-extn:nickname dsbld;value 2;}
+       }
+    }
+
+    /* Defining ltp-group */
+    grouping ltp-group {
+       leaf accept-dhcp-bootfile {
+           aos-base-extn:nickname "dhcpboot";
+           type ltp-control-type;
+           default enabled;
+       }
+
+       leaf ltp-status-failed {
+           aos-base-extn:nickname "ltpsts";
+           config false;
+           type boolean;
+       }
+    }
+
+    /* ztp fm entity */
+    /* extensible enum for fm entity types */
+    identity ztp-fm {
+        aos-base-extn:nickname "ztp";
+        aos-base-extn:identity-num 350;
+        base "fm-type:fm-entity-identity";
+        description "ZTP FM Entity Type.";
+    }
+
+    /* ZTP fm condition types */
+    identity ztp-in-progress {
+        aos-base-extn:nickname "ztpprg";
+        aos-base-extn:identity-num 325;
+        base "fm-type:fm-condition-identity";
+        description "ZTP process in progress.";
+    }
+
+    identity ztp-failed {
+        aos-base-extn:nickname "ztpfld";
+        aos-base-extn:identity-num 326;
+        base "fm-type:fm-condition-identity";
+        description "ZTP process failed.";
+    }
+
+
+   /* LTP fm entity */
+   /* extensible enum for LTP fm entity type */
+   identity ltp-fm {
+       aos-base-extn:nickname "ltp";
+       aos-base-extn:identity-num 6051;
+       base "fm-type:fm-entity-identity";
+       description "LTP FM Entity Type.";
+   }
+
+   /* LTP fm condition types */
+    identity ltp-in-progress {
+        aos-base-extn:nickname "ltpinprg";
+        aos-base-extn:identity-num 5336;
+        base "fm-type:fm-condition-identity";
+        description "LTP process in progress.";
+    }
+
+    identity ltp-failed {
+        aos-base-extn:nickname "ltpfail";
+        aos-base-extn:identity-num 5337;
+        base "fm-type:fm-condition-identity";
+        description "LTP process failed.";
+    }
+
+}/*** module aos-core-ztp-types ***/ 

@@ -1,0 +1,21 @@
+module adva-f8-card-mp2d8cta {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-mp2d8cta";
+    prefix "f8-card-mp2d8cta";
+    aos-base-extn:nickname eqmp2d8;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";
+    description       "AOS model for T-MP-2D8CT(/-A) TeraFlex Card.";
+
+    identity t-mp-2d8ct {
+        aos-base-extn:nickname "mp2d8";
+        aos-base-extn:identity-num 565;
+        base "eq-type:card-type-identity";
+        description "8x100G client Teraflex AC1200 OTN multiplexer";
+    }
+}

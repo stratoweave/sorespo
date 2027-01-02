@@ -1,0 +1,86 @@
+module aos-core-linear-prot-types {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-linear-prot-types";
+   prefix "acor-linear-prtt";
+   aos-base-extn:nickname lnrprtt;
+
+    /* LINKAGE (IMPORTS / INCLUDES) */
+    import aos-base-extensions        { prefix "aos-base-extn";}
+    import aos-core-prot-types        { prefix "prot-types"; }
+    
+    organization      "Adva Optical Networking";      
+
+    description 
+        "This YANG module contains the management data definitions of 
+         core linear protection.";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision "2017-05-17" {
+        description
+            "new revision according new model";
+        reference
+            "";
+    }
+
+    /* protection-group-state extensible enum for bi-direction protection */
+    identity farend-lockout-state-identity {
+       aos-base-extn:nickname "flockout";
+       aos-base-extn:identity-num 113;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-sf-p-state-identity {
+       aos-base-extn:nickname "fsfp";
+       aos-base-extn:identity-num 114;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-force-switch-state-identity {
+       aos-base-extn:nickname "ffrce";
+       aos-base-extn:identity-num 115;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-sf-w-state-identity {
+       aos-base-extn:nickname "fsfw";
+       aos-base-extn:identity-num 116;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-sd-state-identity {
+       aos-base-extn:nickname "fsd";
+       aos-base-extn:identity-num 117;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-wtr-state-identity {
+       aos-base-extn:nickname "fwtr";
+       aos-base-extn:identity-num 118;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-no-request-state-identity {
+       aos-base-extn:nickname "fnr";
+       aos-base-extn:identity-num 119;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-do-not-revert-state-identity {
+       aos-base-extn:nickname "fdnr";
+       aos-base-extn:identity-num 120;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-reverse-request-state-identity {
+       aos-base-extn:nickname "frreq";
+       aos-base-extn:identity-num 121;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-exercise-state-identity {
+       aos-base-extn:nickname "fexer";
+       aos-base-extn:identity-num 122;
+       base "prot-types:protection-group-state-identity";
+    }   
+    identity farend-manual-switch-state-identity {
+       aos-base-extn:nickname "fman";
+       aos-base-extn:identity-num 123;
+       base "prot-types:protection-group-state-identity";
+    }
+
+} /* end of aos-core-linear-prot-types */
+

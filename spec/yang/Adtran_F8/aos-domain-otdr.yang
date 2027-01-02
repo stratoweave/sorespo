@@ -1,0 +1,537 @@
+module aos-domain-otdr {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otdr";
+    prefix "adom-otdr";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-managed-element  { prefix "me";}
+    import aos-core-facility         { prefix "fac";}
+    import aos-core-common-types     { prefix "aos-core-common";}
+    import aos-domain-otdr-types     { prefix "otdr-types";}
+    import aos-core-event-types      { prefix "evt-type";}
+    import aos-core-sched            { prefix "core-sched"; }
+
+    organization  "Adva Optical Networking";
+    description   "AOS Domain for OTDR (Optical Time-Domain
+                  Reflectometer).";
+
+   revision "2022-02-24" {
+       description "Added yang-version 1.1";
+       reference "";
+   }
+
+   revision 2019-04-15 { description "first edition"; }
+
+   /* ******************************************************************/
+   /* augment and container statements                                 */
+   /* One otdr entity per fiber connection.                            */
+   /* ******************************************************************/
+
+   /* profile-system contains otdr-profile */
+   augment /me:managed-element/me:profile-system {
+      list otdr-profile {
+         uses otdr-types:otdr-profile-group;
+         uses otdr-types:custom-otdr-profile-group;
+	 key name;
+      }
+    }
+
+   /* port contains otdr */
+   augment /me:managed-element/fac:interface/fac:physical-interface {
+      container otdr {
+          presence "OTDR measurement subsystem.";
+          uses otdr-types:otdr-group;
+          uses otdr-types:otdr-status-group;
+          leaf los-trigger-measurement {
+	      type instance-identifier;
+	      description "For los trigger, user can select 
+	         short/medium/long profile type or user created 
+		 profile URI.";
+          }
+          leaf measurement-port-association {  
+	      type union {
+	          type instance-identifier;
+                  type string {
+                      length "0..128";
+	          }
+	      }
+	      default "";
+	      description "This attr represents the associated port on 
+	         which OTDR measurement happens. String is used when 
+		 there is no association and user wants to connect 
+		 a fiber and label it. One use case is 3rd party OMS 
+		 fiber can be connected and OTDR module can do 
+		 measurement on the fiber span. In case MPA configured 
+		 to ADVA traffic port, LOS on the port is monitored 
+		 to support LOS trigger based measurement";
+          }
+          leaf-list otdr-profiles {
+              type instance-identifier;
+              description
+                "A list of reference to global/node level OTDR profiles";
+          }
+          leaf-list sched-profiles {
+	      type instance-identifier; 
+              description
+	          "One or more OTDR profile user can add from 
+		   otdr-profiles list to be used for scheduled 
+		   measurement";
+          }
+	  /* actions */
+          action otdr-start {
+            input {
+              leaf profile {
+                  type otdr-types:otdr-profile-type;
+	          description "Profile is optional attr, if not supplied
+	             all 3 built-in-profiles short/medium/long 
+		     and custom for possibly more user created 
+		     otdr profiles.If profile-type is custom, 
+		     user needs to provide profile-name xpath";
+	      }
+              leaf profile-name {
+                  type instance-identifier;
+	          description "Xpath to custom profile";
+              }
+            }/* end of input */
+          }
+          action otdr-stop { 
+            description "Stop on-going otdr measurement.";
+          }
+          action save-otdr-baseline { 
+            input {
+              leaf profile {
+                  type otdr-types:otdr-profile-type;
+	          mandatory true;
+	          description "Profile is mandatory. User must provide 
+		     profile-type to baseline. If profile-type is 
+		     custom, then user needs to provide the instance 
+		     of profile attribute";
+	      }
+              leaf profile-name {
+                  type instance-identifier;
+	          description "Xpath to custom profile";
+              }
+            }
+          }
+          action copy-otdr-report-to {
+            input {
+	      leaf remote-file {
+		  type string;
+		  mandatory true; 
+	      }
+              leaf file-name {
+                  type string;
+                  mandatory true;
+	      }
+              container to-file-info {
+                uses aos-core-common:file-transfer-params;
+	      }
+            }/* end of input */
+            output {
+              uses aos-core-common:async-action-result-group;
+	    }
+          }
+	  /* uses sched-entity for schedule otdr measurement */
+          uses core-sched:sched-entity-group;
+	  container otdr-result {
+	    presence "OTDR measurement result";
+	    config false;
+            list otdr-event {
+	       config false;
+               uses otdr-types:otdr-event-group;
+               key "event-type profile-type";
+            }
+	  }
+          list otdr-file-info {
+	       config false;
+               uses otdr-types:otdr-file-info-group;
+	       key name;
+	  }
+      }
+      container tx-otdr {
+          presence "TX OTDR measurement subsystem.";
+          uses otdr-types:otdr-group;
+          uses otdr-types:otdr-status-group;
+          leaf los-trigger-measurement {
+	      type instance-identifier;
+	      description "For los trigger, user can select short/medium/long
+	         profile type or user created profile URI.";
+          }
+          leaf measurement-port-association {  
+	      type union {
+	          type instance-identifier;
+                  type string {
+                      length "0..128";
+	          }
+	      }
+	      default "";
+          }
+          leaf-list otdr-profiles {
+              type instance-identifier;
+              description
+                "A list of reference to global/node leve OTDR profiles";
+          }
+          leaf-list sched-profiles {
+	      type instance-identifier; 
+              description
+	          "One or more OTDR profile user can configure to be used 
+                   for scheduled measurement.";
+          }
+	  /* actions */
+          action otdr-start {
+            input {
+              leaf profile {
+                  type otdr-types:otdr-profile-type;
+	          description "Profile is optional attr, if not supplied
+	             all 3 built-in-profiles short/medium/long and custom 
+		     for possibly more user created otd profiles. If 
+		     profile-type is custom,user needs to provide 
+		     profile-name xpath";
+	      }
+              leaf profile-name {
+                  type instance-identifier;
+	          description "Xpath to custom profile";
+              }
+            }/* end of input */
+          }
+          action otdr-stop { 
+            description "Stop on-going otdr measurement.";
+          }
+          action save-otdr-baseline { 
+            input {
+              leaf profile {
+                  type otdr-types:otdr-profile-type;
+	          mandatory true;
+	          description "Profile is mandatory. User must provide 
+		     profile-type to baseline. If profile-type 
+		     is custom, then user needs to provide the 
+		     instance of profile attribute";
+	      }
+              leaf profile-name {
+                  type instance-identifier;
+	          description "Xpath to custom profile";
+              }
+            }
+          }
+          action copy-otdr-report-to {
+            input {
+	      leaf remote-file {
+		  type string;
+		  mandatory true; 
+	      }
+              leaf file-name {
+                  type string;
+                  mandatory true;
+	      }
+              container to-file-info {
+                uses aos-core-common:file-transfer-params;
+	      }
+            }/* end of input */
+            output {
+              uses aos-core-common:async-action-result-group;
+	    }
+          }
+	  /* uses sched-entity for schedule otdr measurement */
+          uses core-sched:sched-entity-group;
+	  container otdr-result {
+	    presence "OTDR measurement result";
+	    config false;
+            list otdr-event {
+	         config false;
+                 uses otdr-types:otdr-event-group;
+                 key "event-type profile-type";
+             }
+	  }
+          list otdr-file-info {
+	       config false;
+               uses otdr-types:otdr-file-info-group;
+	       key name;
+	  }
+      }
+      container rx-otdr {
+          presence "RX OTDR measurement subsystem.";
+          uses otdr-types:otdr-group;
+          uses otdr-types:otdr-status-group;
+          leaf los-trigger-measurement {
+	      type instance-identifier;
+	      description "For los trigger, user can select 
+	         short/medium/long profile type or user created 
+		 profile URI.";
+          }
+          leaf measurement-port-association {  
+	      type union {
+	          type instance-identifier;
+                  type string {
+                      length "0..128";
+	          }
+	      }
+	      default "";
+          }
+          leaf-list otdr-profiles {
+              type instance-identifier;
+              description
+                "A list of reference to global/node leve OTDR profiles";
+          }
+          leaf-list sched-profiles {
+	      type instance-identifier; 
+              description
+	          "One or more OTDR profile user can configure to be used 
+                   for scheduled measurement.";
+          }
+	  /* actions */
+          action otdr-start {
+            input {
+              leaf profile {
+                  type otdr-types:otdr-profile-type;
+	          description "Profile is optional attr, if not supplied
+	             all 3 built-in-profiles short/medium/long and 
+		     custom for possibly more user created otd profiles.
+		     If profile-type is custom, user needs to provide 
+		     profile-name xpath";
+	      }
+              leaf profile-name {
+                  type instance-identifier;
+	          description "Xpath to custom profile";
+              }
+            }/* end of input */
+          }
+          action otdr-stop { 
+            description "Stop on-going otdr measurement.";
+          }
+          action save-otdr-baseline { 
+            input {
+              leaf profile {
+                  type otdr-types:otdr-profile-type;
+	          mandatory true;
+	          description "Profile is mandatory. User must provide 
+		     profile-type to baseline. If profile-type is 
+		     custom, then user needs to provide the instance 
+		     of profile attribute";
+	      }
+              leaf profile-name {
+                  type instance-identifier;
+	          description "Xpath to custom profile";
+              }
+            }
+          }
+          action copy-otdr-report-to {
+            input {
+	      leaf remote-file {
+		  type string;
+		  mandatory true; 
+	      }
+              leaf file-name {
+                  type string;
+                  mandatory true;
+	      }
+              container to-file-info {
+                uses aos-core-common:file-transfer-params;
+	      }
+            }/* end of input */
+            output {
+              uses aos-core-common:async-action-result-group;
+	    }
+          }
+	  /* uses sched-entity for schedule otdr measurement */
+          uses core-sched:sched-entity-group;
+	  container otdr-result {
+	    presence "OTDR measurement result";
+	    config false;
+            list otdr-event {
+	        config false;
+                uses otdr-types:otdr-event-group;
+                key "event-type profile-type";
+            }
+	  }
+          list otdr-file-info {
+	       config false;
+               uses otdr-types:otdr-file-info-group;
+	       key name;
+	  }
+      }
+      list built-in-profiles {
+          description "It is built-in otdr profile based on underlying
+              otdr component - sub-module or pluggable";
+          uses otdr-types:otdr-profile-group;
+          uses otdr-types:builtin-otdr-profile-group;
+	  key name;
+	  config false;
+      }
+   } /*  port contains otdr */
+
+   /* actions */
+   rpc otdr-start {
+      status deprecated;
+      input {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "xpath to otdr object.";
+        }
+        leaf profile {
+            type otdr-types:otdr-profile-type;
+	    description "Profile is optional attr, if not supplied
+	        all 3 built-in-profiles short/medium/long and 
+		custom for possibly more user created otd profiles.
+		If profile-type is custom, user needs to provide 
+		profile-name xpath";
+	}
+        leaf profile-name {
+            type instance-identifier;
+	    description "Xpath to custom profile";
+        }
+      }/* end of input */
+   }
+
+   rpc otdr-stop { 
+      status deprecated;
+      input {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "xpath to otdr object.";
+        }
+      }/* end of input */
+   }
+
+   rpc save-otdr-baseline { 
+      status deprecated;
+      input {
+        leaf target-entity { 
+            type instance-identifier;
+            mandatory true;
+            description "xpath to otdr object.";
+        }
+        leaf profile {
+            type otdr-types:otdr-profile-type;
+	    mandatory true;
+	    description "Profile is mandatory. User must provide 
+	        profile-type to baseline. If profile-type is custom,
+		then user needs to provide the instance of profile 
+		attribute";
+	}
+        leaf profile-name {
+            type instance-identifier;
+	    description "Xpath to custom profile";
+        }
+      }
+   }
+
+   /* Copy current otdr report file from CC->EC staging->remote server */
+    rpc copy-otdr-report-to {
+        status deprecated;
+        input {
+           leaf target-entity { 
+               type instance-identifier;
+               mandatory true;
+               description "xpath to otdr object.";
+           }
+	   leaf remote-file {
+	       type string;
+	       mandatory true; 
+               description "Name of the file saved on remote server.";
+	   }
+           leaf file-name {
+               mandatory true;
+               type string;
+               description "Name of the file stored on node.";
+	   }
+           container to-file-info {
+              uses aos-core-common:file-transfer-params;
+           }
+        }/* end of input */
+        output {
+          uses aos-core-common:async-action-result-group;
+	}
+    }/* end of rpc copy-otdr-report-to  */
+
+    /* notifications */
+    notification otdr-start-notification {
+        leaf target-entity {
+           type instance-identifier;
+	   mandatory true;
+           description "xpath to otdr node.";
+        }
+        leaf profile-type {
+	   type instance-identifier;
+	   description "Notification shall contain corresponding 
+	      profile type short/medium/long profile type or 
+	      user created profile URI.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    notification otdr-stop-notification {
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath to otdr entity .";
+        }
+        leaf profile-type {
+	   type instance-identifier;
+	   description "Notification shall contain corresponding 
+	      profile type short/medium/long profile type 
+	      or user created profile URI.";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification otdr-measurement-notification {
+        leaf target-entity {
+           type instance-identifier;
+	   mandatory true;
+           description "xpath to otdr entity .";
+        }
+        leaf filename {
+	    type string;
+        }
+        leaf profile-type {
+	   type instance-identifier;
+	   description "Notification shall contain corresponding 
+	       profile type short/medium/long profile type or 
+	       user created profile URI.";
+        }
+        uses evt-type:common-event-grouping;
+   }
+   notification otdr-measurement-failed-notification {
+      leaf target-entity {
+          type instance-identifier;
+	  mandatory true;
+          description "xpath to otdr entity .";
+      }
+      leaf profile-type {
+	  type instance-identifier;
+	  description "Notification shall contain corresponding profile 
+	      type short/medium/long profile type or user created 
+	      profile URI.";
+      }
+      uses evt-type:common-event-grouping;
+   }
+   notification otdr-measurement-progress-notification {
+      leaf target-entity {
+          type instance-identifier;
+	  mandatory true;
+          description "xpath to otdr entity .";
+      }
+      leaf profile-type {
+	  type instance-identifier;
+	  description "Notification shall contain corresponding profile type 
+	      short/medium/long profile type or user created profile URI.";
+       }
+       leaf operating-status-percent-complete {
+           type decimal64 {
+               fraction-digits 2;
+           }
+           description
+              "While the OTDR measurement is running, this attribute shows
+               the completion rate in percentage in steps of 1 to 100. When the
+               OTDR measurement process is not running or complete the value is
+               zero (0). When the OTDR measurement starts, the
+               operating-status-percent-complete value is one (1). The application
+               increases the value as the estimate of completion progresses to
+               that of complete (100%).";
+       }
+       uses evt-type:common-event-grouping;
+   }
+
+} /* end module aos-domain-otdr */
+

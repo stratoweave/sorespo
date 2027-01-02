@@ -1,0 +1,171 @@
+module aos-core-ip-bgp {
+
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ip-bgp";
+    prefix  "aos-core-ip-bgp";
+
+    import aos-core-ip-bgp-types    { prefix "aos-core-ip-bgp-types"; }
+    import aos-core-ip-bfd-types       { prefix "aos-core-ip-bfd-types"; }
+    import aos-core-ip-bfd          { prefix "aos-core-ip-bfd";}   
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-dcn              { prefix "dcn"; }
+    import aos-core-service          { prefix "svc"; }
+    import aos-core-ip-types         { prefix "aos-core-ip-types"; }
+    import aos-core-ip               { prefix "acor-ip"; }
+    import aos-core-fm               { prefix "aos-core-fm"; }
+
+    organization "ADVA Optical Networking Sp. z o.o.";
+
+    contact
+        "Web:   <http://www.advaoptical.com>
+
+        Editors:  Maciej Lipski (mlipski@advaoptical.com)";
+
+    description
+        "This module contains the YANG definition for OSPF protocols.";
+
+
+    revision 2020-07-22 {
+      description "Initial draft";
+    }
+
+    grouping bgp-instance-group {
+        container bgp {
+            description "BGP Protocol Instance"; 
+            
+            presence "BGP Protocol Instance";
+
+            uses aos-core-ip-bgp-types:bgp-group;
+            uses aos-core-ip-bgp-types:administrative-distance-group;
+            container graceful-restart {
+                presence "Graceful Restart";
+                description
+                    "graceful restart.";
+                uses aos-core-ip-bgp-types:graceful-restart-group;
+            }
+            container best-path-selection {
+                presence "Best Path Selection";
+                description
+                    "best path selection.";
+                uses aos-core-ip-bgp-types:best-path-selection-group;
+
+            }
+            list address-family {
+                description
+                    "BGP Address Family.";
+
+                key "address-family";
+                
+                uses aos-core-ip-bgp-types:address-family-group;
+                
+                list redistribute-routes {
+                    description
+                        "Redistribut Routes.";
+                    key "route-type";
+                    uses aos-core-ip-bgp-types:redistribute-routes-group;
+                }
+
+                container advertise-prefix {
+                    presence "Advertise Prefix";
+                    description
+                        "Advertise prefix RIB.";
+
+                    uses aos-core-ip-bgp-types:advertise-prefix-group;
+                }
+            }
+
+            list neighbor {
+                description
+                    "BGP neighbor.";
+
+                key "remote-address";
+
+                uses aos-core-ip-bgp-types:neighbor-group;
+                uses aos-core-ip-bgp-types:neighbor-group-timers-config-group;
+                uses aos-core-ip-bgp-types:neighbor-maximum-prefix-limit-group;
+
+                uses aos-core-ip-bfd:bfd-enabled-group;
+                uses aos-core-ip-types:update-source-ip-group;
+
+                uses aos-core-fm:alarms-and-conditions-group;
+
+                container authentication {
+                    presence "Authentication";
+                    uses aos-core-ip-bgp-types:authentication-group;
+                }
+
+                container ebgp {
+                    presence "ebgp";
+                    description
+                        "eBGP attributes.";
+                    uses aos-core-ip-bgp-types:ebgp-group;
+                }
+                container ibgp {
+                    presence "ibgp";
+                    description
+                        "iBGP attributes.";
+                    container route-reflector {
+                        presence "Route Reflector";
+                        description
+                            "Route Reflector attributes.";
+                        uses aos-core-ip-bgp-types:route-reflector-group;
+                    }
+                }
+
+                container peer-graceful-restart {
+                    presence "Peer Graceful Restart";
+                    description
+                        "Peer Graceful Restart.";
+                    uses aos-core-ip-bgp-types:peer-graceful-restart-group;
+                }
+
+                list neighbor-address-family {
+                    description
+                        "Neighbor Address Family.";
+                    key "address-family";
+
+                    uses aos-core-ip-bgp-types:neighbor-address-family-group;
+
+                    container next-hop {
+                        presence "Next Hop";
+                        uses aos-core-ip-bgp-types:next-hop;
+                    }
+                    container route-policy {
+                        presence "Route Policy";
+                        description
+                            "BGP Route Policy.";
+
+                        uses acor-ip:route-policy-group;
+                    }
+                }
+            }
+        }
+    }
+
+
+    augment "/me:managed-element/dcn:system-router/dcn:control-plane-protocols" {
+        uses bgp-instance-group;
+    }
+
+    augment "/me:managed-element/svc:subnetwork/svc:snc/acor-ip:virtual-router-function/acor-ip:control-plane-protocols" {
+        uses bgp-instance-group;
+    }
+    augment "/me:managed-element/svc:subnetwork/svc:snc/acor-ip:virtual-router-function/acor-ip:routing-policy" {
+        list ext-community-set {
+            description
+                 "List of ext-community.";
+            key "name";
+            uses aos-core-ip-bgp-types:ext-community-set-group;
+        }
+    }
+    augment "/me:managed-element/svc:subnetwork/svc:snc/acor-ip:virtual-router-function/acor-ip:routing-policy/acor-ip:policy-definition/acor-ip:policy-statement/acor-ip:conditions" {
+        container match-ext-community-set {
+            presence "match ext-community-setp";
+            description
+                 "match ext-community-set.";
+            leaf match-ext-community-set {
+                 type instance-identifier;
+                 description "match a ext-community-set.";
+            }
+        }
+    }
+}

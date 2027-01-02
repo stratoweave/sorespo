@@ -1,0 +1,40 @@
+module openconfig-transport-types-dev {
+
+  // namespace
+  namespace "http://www.advaoptical.com/openconfig/tranport-types-dev";
+  
+   prefix "oc-opt-types-dev";
+
+  import openconfig-transport-types { prefix oc-opt-types; }
+
+  revision "2019-05-15" {
+    description
+      "Add identifiers for 500G and 600G references.";
+    reference "0.6.0";
+  }
+  
+
+
+  identity PROT_500GE {
+    base oc-opt-types:TRIBUTARY_PROTOCOL_TYPE;
+    description "500G protocol";
+  }
+
+identity PROT_600GE {
+    base oc-opt-types:TRIBUTARY_PROTOCOL_TYPE;
+    description "600G protocol";
+  }
+
+  identity TRIB_RATE_500G {
+    base oc-opt-types:TRIBUTARY_RATE_CLASS_TYPE;
+    description
+      "500G tributary signal rate";
+  }
+  
+  identity TRIB_RATE_600G {
+    base oc-opt-types:TRIBUTARY_RATE_CLASS_TYPE;
+    description
+      "600G tributary signal rate";
+  }
+
+}

@@ -1,0 +1,1334 @@
+module aos-domain-otn-oduckpa-types {
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otn-oduckpa-types";
+   prefix "adom-oduckpat";
+   aos-base-extn:nickname oduckpt;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn";}
+   import aos-core-facility-types  { prefix "fac-type";}
+   import aos-domain-otn-types       { prefix "otn-type";}
+   import aos-core-fm-types   {prefix "fm-types";}
+   import aos-core-pm-types   {prefix "pm-types";}
+
+   organization      "Adva Optical Networking";
+   description       "AOS generic model for cards using the proprietary B100G implementations.";
+
+   /* start - core-fac:layer-type extension for proprietary Denali Functions */
+   /* Proprietary 16QAM modulation operating at 200G */
+   identity lr-och-transport-unitc2pa {
+      aos-base-extn:nickname "otuc2pa";
+      aos-base-extn:identity-num 50;
+      base "fac-type:layer-identity";
+   }
+   /* Proprietary 16QAM multiplexer. Always operates with 2 x ODU4 contained */
+   identity lr-och-data-unitc2pa {
+      aos-base-extn:nickname "oduc2pa";
+      aos-base-extn:identity-num 51;
+      base "fac-type:layer-identity";
+   }  
+   /* Proprietary 16QAM modulation operating at 200G. */
+   identity lr-och-transport-lanec1pa {
+      aos-base-extn:nickname "otlc1pa";
+      aos-base-extn:identity-num 61;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec1p5a {
+      aos-base-extn:nickname "otlc1p5a";
+      aos-base-extn:identity-num 52;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec2pa {
+      aos-base-extn:nickname "otlc2pa";
+      aos-base-extn:identity-num 62;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec2p5a {
+      aos-base-extn:nickname "otlc2p5a";
+      aos-base-extn:identity-num 63;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec3pa {
+      aos-base-extn:nickname "otlc3pa";
+      aos-base-extn:identity-num 64;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec3p5a {
+      aos-base-extn:nickname "otlc3p5a";
+      aos-base-extn:identity-num 65;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec4pa {
+      aos-base-extn:nickname "otlc4pa";
+      aos-base-extn:identity-num 66;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec4p5a {
+      aos-base-extn:nickname "otlc4p5a";
+      aos-base-extn:identity-num 67;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec5pa {
+      aos-base-extn:nickname "otlc5pa";
+      aos-base-extn:identity-num 68;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec5p5a {
+      aos-base-extn:nickname "otlc5p5a";
+      aos-base-extn:identity-num 69;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-transport-lanec6pa {
+      aos-base-extn:nickname "otlc6pa";
+      aos-base-extn:identity-num 70;
+      base "fac-type:layer-identity";
+   }
+
+   /*Proprietary 8QAM inverse multiplexer. Always operates with 2 x otlc1p5a */
+   /*Proprietary Teraflex 300g layer rate, Does not require inverse muxing */
+   identity lr-och-transport-unitc3pa {
+      aos-base-extn:nickname "otuc3pa";
+      aos-base-extn:identity-num 53;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-data-unitc3pa {
+      aos-base-extn:nickname "oduc3pa";
+      aos-base-extn:identity-num 54;
+      base "fac-type:layer-identity";
+   }
+
+   /* Proprietary operating at 400G. */
+   identity lr-och-transport-unitc4pa {
+      aos-base-extn:nickname "otuc4pa";
+      aos-base-extn:identity-num 55;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-data-unitc4pa {
+      aos-base-extn:nickname "oduc4pa";
+      aos-base-extn:identity-num 56;
+      base "fac-type:layer-identity";
+   }
+
+   /* Proprietary operating at 500G. */
+   identity lr-och-transport-unitc5pa {
+      aos-base-extn:nickname "otuc5pa";
+      aos-base-extn:identity-num 57;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-data-unitc5pa {
+      aos-base-extn:nickname "oduc5pa";
+      aos-base-extn:identity-num 58;
+      base "fac-type:layer-identity";
+   }
+   /* Proprietary operating at 600G. */
+   identity lr-och-transport-unitc6pa {
+      aos-base-extn:nickname "otuc6pa";
+      aos-base-extn:identity-num 59;
+      base "fac-type:layer-identity";
+   }
+
+   identity lr-och-data-unitc6pa {
+      aos-base-extn:nickname "oduc6pa";
+      aos-base-extn:identity-num 60;
+      base "fac-type:layer-identity";
+   }
+
+   /* Proprietary operating at 700G. */
+   identity lr-och-transport-unitc7pa {
+      aos-base-extn:nickname "otuc7pa";
+      aos-base-extn:identity-num 71;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-data-unitc7pa {
+      aos-base-extn:nickname "oduc7pa";
+      aos-base-extn:identity-num 72;
+      base "fac-type:layer-identity";
+   }
+
+   /* Proprietary operating at 800G. */
+   identity lr-och-transport-unitc8pa {
+      aos-base-extn:nickname "otuc8pa";
+      aos-base-extn:identity-num 73;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-data-unitc8pa {
+      aos-base-extn:nickname "oduc8pa";
+      aos-base-extn:identity-num 74;
+      base "fac-type:layer-identity";
+   }
+
+   /* Proprietary operating at 900G. */
+   identity lr-och-transport-unitc9pa {
+      aos-base-extn:nickname "otuc9pa";
+      aos-base-extn:identity-num 75;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-data-unitc9pa {
+      aos-base-extn:nickname "oduc9pa";
+      aos-base-extn:identity-num 76;
+      base "fac-type:layer-identity";
+   }
+
+   /* Proprietary operating at 1000G. */
+   identity lr-och-transport-unitc10pa {
+      aos-base-extn:nickname "otuc10pa";
+      aos-base-extn:identity-num 77;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-data-unitc10pa {
+      aos-base-extn:nickname "oduc10pa";
+      aos-base-extn:identity-num 78;
+      base "fac-type:layer-identity";
+   }
+
+   /* Proprietary operating at 1100G. */
+   identity lr-och-transport-unitc11pa {
+      aos-base-extn:nickname "otuc11pa";
+      aos-base-extn:identity-num 79;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-data-unitc11pa {
+      aos-base-extn:nickname "oduc11pa";
+      aos-base-extn:identity-num 80;
+      base "fac-type:layer-identity";
+   }
+
+   /* Proprietary operating at 1200G. */
+   identity lr-och-transport-unitc12pa {
+      aos-base-extn:nickname "otuc12pa";
+      aos-base-extn:identity-num 81;
+      base "fac-type:layer-identity";
+   }
+   identity lr-och-data-unitc12pa {
+      aos-base-extn:nickname "oduc12pa";
+      aos-base-extn:identity-num 82;
+      base "fac-type:layer-identity";
+   }
+
+   /* start - core-tpty:fec-type-identity extension for proprietary Denali 
+      Functions */
+   /* SD-FEC 15% low-gain, AC100 compatible, only supported for 100G mode */
+   identity sdfec-acacia-logain-ac100 {
+      aos-base-extn:nickname "fecac100";
+      aos-base-extn:identity-num 850;
+      base "fac-type:fec-type-identity";
+      description "Acacia SD-FEC 15% low-gain, AC100 compatible";
+   }
+   /* SD-FEC 15% low-gain, 1 iteration, AC100 compatible, only supported for 100G mode */
+   identity sdfec-acacia-logain-ac100-1iteration {
+      aos-base-extn:nickname "fecac1i1";
+      aos-base-extn:identity-num 858;
+      base "fac-type:fec-type-identity";
+      description "Acacia SD-FEC 15% low-gain, 1 iteration, AC100 compatible";
+   }
+   /* Acacia SD-FEC 15% 5 iterations  */
+   identity sdfec-acacia-logain {
+      aos-base-extn:nickname "fecaclg";
+      aos-base-extn:identity-num 852;
+      base "fac-type:fec-type-identity";
+      description "Acacia SD-FEC 15%, 5 iterations, Denali compatible";
+   }
+   /* Acacia SD-FEC 15% 3 iterations  */
+   identity sdfec-acacia15-3iterations {
+      aos-base-extn:nickname "feca15i3";
+      aos-base-extn:identity-num 854;
+      base "fac-type:fec-type-identity";
+      description "Acacia SD-FEC 15%, 3 iterations, Denali compatible";
+   }
+   /* Acacia SD-FEC 15% 1 iteration  */
+   identity sdfec-acacia15-1iteration {
+      aos-base-extn:nickname "feca15i1";
+      aos-base-extn:identity-num 859;
+      base "fac-type:fec-type-identity";
+      description "Acacia SD-FEC 15%, 1 iteration, Denali compatible";
+   }
+   /* Acacia SD-FEC 25% 5 iterations  */
+   identity sdfec-acacia-higain {
+      aos-base-extn:nickname "fecachg";
+      aos-base-extn:identity-num 851;
+      base "fac-type:fec-type-identity";
+      description "Acacia SD-FEC 25%, 5 iterations, Denali compatible";
+   }
+   /* Acacia SD-FEC 25% @ 1 iteration  */
+   identity sdfec-acacia25-1iteration {
+      aos-base-extn:nickname "feca25i1";
+      aos-base-extn:identity-num 853;
+      base "fac-type:fec-type-identity";
+      description "Acacia SD-FEC 25%, 1 iterations, Denali compatible";
+   }
+   /* for AC1000 */
+   /* Acacia SD-FEC 27% with low latency */
+   identity sdfec-acacia27-low-latency {
+      aos-base-extn:nickname "feca27ll";
+      aos-base-extn:identity-num 855;
+      base "fac-type:fec-type-identity";
+   }
+   identity sdfec-acacia15-7iterations {
+      aos-base-extn:nickname "feca15i7";
+      aos-base-extn:identity-num 856;
+      base "fac-type:fec-type-identity";
+   }
+   identity sdfec-acacia27-7iterations {
+      aos-base-extn:nickname "feca27i7";
+      aos-base-extn:identity-num 857;
+      base "fac-type:fec-type-identity";
+   }
+   identity sd-b-20 {
+      aos-base-extn:nickname "sdb20";
+      aos-base-extn:identity-num 860;
+      description
+         "SDFEC with 20% OH as defined on CFP2/224G/#DCTCB/SM/LC
+          as mode 7 (QPSK) or mode8 (16QAM).";
+      base "fac-type:fec-type-identity";
+   }
+   /* end - core-fac:layer-type extensions for proprietary Denali functions */
+
+   /* start - pm-types:pm-monitored-entity-identity-type extensions for 
+      Denali functions */  
+   identity pm-otuc2pa  {
+      aos-base-extn:nickname "otuc2pa";
+      aos-base-extn:identity-num 850;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTUC2PA PM entity";
+   }
+   
+   identity pm-oduc2pa  {
+      aos-base-extn:nickname "oduc2pa";
+      aos-base-extn:identity-num 851;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU3PA PM entity";
+   }  
+   
+   identity pm-otlc1pa  {
+      aos-base-extn:nickname "otlc1pa";
+      aos-base-extn:identity-num 861;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC1PA PM entity";
+   }
+   identity pm-otlc1p5a  {
+      aos-base-extn:nickname "otlc1p5a";
+      aos-base-extn:identity-num 852;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC1P5A PM entity";
+   }
+   identity pm-otlc2pa  {
+      aos-base-extn:nickname "otlc2pa";
+      aos-base-extn:identity-num 862;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC2PA PM entity";
+   }
+   identity pm-otlc2p5a  {
+      aos-base-extn:nickname "otlc2p5a";
+      aos-base-extn:identity-num 863;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC2P5A PM entity";
+   }
+   identity pm-otlc3pa  {
+      aos-base-extn:nickname "otlc3pa";
+      aos-base-extn:identity-num 864;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC3PA PM entity";
+   }
+   identity pm-otlc3p5a  {
+      aos-base-extn:nickname "otlc3p5a";
+      aos-base-extn:identity-num 865;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC3P5A PM entity";
+   }
+   identity pm-otlc4pa  {
+      aos-base-extn:nickname "otlc4pa";
+      aos-base-extn:identity-num 866;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC4PA PM entity";
+   }
+   identity pm-otlc4p5a  {
+      aos-base-extn:nickname "otlc4p5a";
+      aos-base-extn:identity-num 867;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC4P5A PM entity";
+   }
+   identity pm-otlc5pa  {
+      aos-base-extn:nickname "otlc5pa";
+      aos-base-extn:identity-num 868;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC5PA PM entity";
+   }
+   identity pm-otlc5p5a  {
+      aos-base-extn:nickname "otlc5p5a";
+      aos-base-extn:identity-num 869;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC5P5A PM entity";
+   }
+   identity pm-otlc6pa  {
+      aos-base-extn:nickname "otlc6pa";
+      aos-base-extn:identity-num 870;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTLC6PA PM entity";
+   }
+
+   identity pm-otuc3pa  {
+      aos-base-extn:nickname "otuc3pa";
+      aos-base-extn:identity-num 853;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU3PA PM entity";
+   } 
+
+   identity pm-oduc3pa  {
+      aos-base-extn:nickname "oduc3pa";
+      aos-base-extn:identity-num 854;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU3PA PM entity";
+   }  
+
+   identity pm-otuc4pa  {
+      aos-base-extn:nickname "otuc4pa";
+      aos-base-extn:identity-num 855;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU4PA PM entity";
+   } 
+
+   identity pm-oduc4pa  {
+      aos-base-extn:nickname "oduc4pa";
+      aos-base-extn:identity-num 856;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU4PA PM entity";
+   }  
+
+   identity pm-otuc5pa  {
+      aos-base-extn:nickname "otuc5pa";
+      aos-base-extn:identity-num 857;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU5PA PM entity";
+   } 
+
+   identity pm-oduc5pa  {
+      aos-base-extn:nickname "oduc5pa";
+      aos-base-extn:identity-num 858;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU5PA PM entity";
+   }  
+
+   identity pm-otuc6pa  {
+      aos-base-extn:nickname "otuc6pa";
+      aos-base-extn:identity-num 859;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU6PA PM entity";
+   } 
+
+   identity pm-oduc6pa  {
+      aos-base-extn:nickname "oduc6pa";
+      aos-base-extn:identity-num 860;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "ODU6PA PM entity";
+   }  
+
+   identity pm-otuc7pa  {
+      aos-base-extn:nickname "otuc7pa";
+      aos-base-extn:identity-num 871;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU7PA PM entity";
+   } 
+
+   identity pm-otuc8pa  {
+      aos-base-extn:nickname "otuc8pa";
+      aos-base-extn:identity-num 872;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU8PA PM entity";
+   } 
+
+   identity pm-otuc9pa  {
+      aos-base-extn:nickname "otuc9pa";
+      aos-base-extn:identity-num 873;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU9PA PM entity";
+   } 
+
+   identity pm-otuc10pa  {
+      aos-base-extn:nickname "otuc10pa";
+      aos-base-extn:identity-num 874;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU10PA PM entity";
+   } 
+
+   identity pm-otuc11pa  {
+      aos-base-extn:nickname "otuc11pa";
+      aos-base-extn:identity-num 875;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU11PA PM entity";
+   } 
+
+   identity pm-otuc12pa  {
+      aos-base-extn:nickname "otuc12pa";
+      aos-base-extn:identity-num 876;
+      base "pm-types:pm-monitored-entity-identity-type";
+      description "OTU12PA PM entity";
+   } 
+   /* end - pm-types:pm-monitored-entity-identity-type extensions for Denali functions */   
+   
+   /* start - pm-types:pm-monitored-identity-type extensions for Denali functions */
+   identity differential-group-delay  {
+      aos-base-extn:nickname "dgd";
+      aos-base-extn:identity-num 850;
+      base "pm-types:pm-monitored-identity-type";
+      description "Differential Group Delay is related to 
+           Polarization Mode Dispersion (PMD). PMD monitors the performance 
+	   of dual polarization  modulation signals operating on a single 
+	   wavelength. PMD introduces frequency dependent pulse spreading, 
+	   statistically applied over the length of the fiber connection. 
+	   PMD is caused by slight imperfections or asymmetries in the fiber 
+	   core and causes light in one polarization axis to travel at a 
+	   different rate than light in the orthogonal axis.";
+   }
+   
+   identity differential-group-delay-lo  {
+      aos-base-extn:nickname "dgdl";
+      aos-base-extn:identity-num 854;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest dgd in mon interval.";
+   }
+
+    identity differential-group-delay-lo-timestamp {
+       aos-base-extn:nickname "dgdlts";
+       aos-base-extn:identity-num 10229;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the lowest dgd.";
+    }
+
+   identity differential-group-delay-lo-fine-grain  {
+      aos-base-extn:nickname "dgdlf";
+      aos-base-extn:identity-num 10209;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest dgd in mon interval based on sub-second sampling rate.";
+   }
+
+   identity differential-group-delay-lo-fine-grain-timestamp  {
+      aos-base-extn:nickname "dgdlfts";
+      aos-base-extn:identity-num 10197;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the lowest dgd in mon interval based on sub-second sampling rate.";
+   }
+
+   identity differential-group-delay-mean  {
+      aos-base-extn:nickname "dgdm";
+      aos-base-extn:identity-num 855;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean dgd in mon interval.";
+   }
+
+   identity differential-group-delay-hi  {
+      aos-base-extn:nickname "dgdh";
+      aos-base-extn:identity-num 856;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest dgd in mon interval.";
+   }
+
+    identity differential-group-delay-hi-timestamp  {
+       aos-base-extn:nickname "dgdhts";
+       aos-base-extn:identity-num 10230;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the highest dgd.";
+    }
+
+   identity differential-group-delay-hi-fine-grain  {
+      aos-base-extn:nickname "dgdhf";
+      aos-base-extn:identity-num 10210;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest dgd in mon interval based on sub-second sampling rate.";
+   }
+
+   identity differential-group-delay-hi-fine-grain-timestamp  {
+      aos-base-extn:nickname "dgdhfts";
+      aos-base-extn:identity-num 10198;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the highest dgd in mon interval based on sub-second sampling rate.";
+   }
+
+   identity signal-to-noise-ratio {
+      aos-base-extn:nickname "snr";
+      aos-base-extn:identity-num 851;
+      base "pm-types:pm-monitored-identity-type";
+      description "Signal to noise ration computed by the receiver DSP 
+                   from the constellation map.";
+   }
+
+   identity signal-to-noise-ratio-lo  {
+      aos-base-extn:nickname "snrl";
+      aos-base-extn:identity-num 857;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest snr in mon interval.";
+   }
+
+    identity signal-to-noise-ratio-lo-timestamp  {
+       aos-base-extn:nickname "snrlts";
+       aos-base-extn:identity-num 10231;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the lowest snr.";
+    }
+
+   identity signal-to-noise-ratio-lo-fine-grain  {
+      aos-base-extn:nickname "snrlf";
+      aos-base-extn:identity-num 10211;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest snr in mon interval based on sub-second sampling rate.";
+   }
+
+   identity signal-to-noise-ratio-lo-fine-grain-timestamp  {
+      aos-base-extn:nickname "snrlfts";
+      aos-base-extn:identity-num 10185;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the lowest snr in mon interval based on sub-second sampling rate.";
+   }
+
+   identity signal-to-noise-ratio-mean  {
+      aos-base-extn:nickname "snrm";
+      aos-base-extn:identity-num 858;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean snr in mon interval.";
+   }
+
+   identity signal-to-noise-ratio-hi  {
+      aos-base-extn:nickname "snrh";
+      aos-base-extn:identity-num 859;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest snr in mon interval.";
+   }
+
+   identity signal-to-noise-ratio-hi-timestamp {
+      aos-base-extn:nickname "snrhts";
+      aos-base-extn:identity-num 10232;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the highest snr.";
+   }
+
+   identity signal-to-noise-ratio-hi-fine-grain  {
+      aos-base-extn:nickname "snrhf";
+      aos-base-extn:identity-num 10212;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest snr in mon interval based on sub-second sampling rate.";
+   }
+
+   identity signal-to-noise-ratio-hi-fine-grain-timestamp {
+      aos-base-extn:nickname "snrhfts";
+      aos-base-extn:identity-num 10186;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the highest snr in mon interval based on sub-second sampling rate.";
+   }
+
+
+   identity chromatic-dispersion-compensation {
+      aos-base-extn:nickname "cdc";
+      aos-base-extn:identity-num 852;
+      base "pm-types:pm-monitored-identity-type";
+      description "Chromatic dispersion compensation applied by the receiver.";
+   }
+
+   identity chromatic-dispersion-compensation-lo  {
+      aos-base-extn:nickname "cdcl";
+      aos-base-extn:identity-num 860;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest cdc in mon interval.";
+   }
+
+    identity chromatic-dispersion-compensation-lo-timestamp  {
+       aos-base-extn:nickname "cdclts";
+       aos-base-extn:identity-num 10233;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the lowest cdc.";
+    }
+
+    identity chromatic-dispersion-compensation-lo-fine-grain  {
+       aos-base-extn:nickname "cdclf";
+       aos-base-extn:identity-num 10200;
+       base "pm-types:pm-monitored-identity-type";
+       description "Lowest cdc in mon interval based on sub-second sampling rate.";
+    }
+
+   identity chromatic-dispersion-compensation-lo-fine-grain-timestamp  {
+      aos-base-extn:nickname "cdclfts";
+      aos-base-extn:identity-num 10187;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the lowest cdc in mon interval based on sub-second sampling rate.";
+   }
+
+   identity chromatic-dispersion-compensation-mean  {
+      aos-base-extn:nickname "cdcm";
+      aos-base-extn:identity-num 861;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean cdc in mon interval.";
+   }
+
+   identity chromatic-dispersion-compensation-hi  {
+      aos-base-extn:nickname "cdch";
+      aos-base-extn:identity-num 862;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest cdc in mon interval.";
+   }
+
+    identity chromatic-dispersion-compensation-hi-timestamp  {
+       aos-base-extn:nickname "cdchts";
+       aos-base-extn:identity-num 10234;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the highest cdc.";
+    }
+
+    identity chromatic-dispersion-compensation-hi-fine-grain  {
+       aos-base-extn:nickname "cdchf";
+       aos-base-extn:identity-num 10199;
+       base "pm-types:pm-monitored-identity-type";
+       description "Highest cdc in mon interval based on sub-second sampling rate.";
+    }
+
+   identity chromatic-dispersion-compensation-hi-fine-grain-timestamp  {
+      aos-base-extn:nickname "cdchfts";
+      aos-base-extn:identity-num 10188;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the highest cdc in mon interval based on sub-second sampling rate.";
+   }
+
+   identity carrier-frequency-offset {
+      aos-base-extn:nickname "cfot";
+      aos-base-extn:identity-num 853;
+      base "pm-types:pm-monitored-identity-type";
+      description "carrier frequency offset measured by the receiver.";
+   }
+
+   identity carrier-frequency-offset-lo  {
+      aos-base-extn:nickname "cfotl";
+      aos-base-extn:identity-num 863;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest cfot in mon interval.";
+   }
+
+   identity carrier-frequency-offset-mean  {
+      aos-base-extn:nickname "cfotm";
+      aos-base-extn:identity-num 864;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean cfot in mon interval.";
+   }
+
+   identity carrier-frequency-offset-hi  {
+      aos-base-extn:nickname "cfoth";
+      aos-base-extn:identity-num 865;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest cfot in mon interval.";
+   }
+
+   identity q-factor {
+      aos-base-extn:nickname "qfact";
+      aos-base-extn:identity-num 866;
+      base "pm-types:pm-monitored-identity-type";
+      description "Q-factor measured by the receiver.";
+   }
+
+   identity q-factor-lo  {
+      aos-base-extn:nickname "qfactl";
+      aos-base-extn:identity-num 867;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest qfact in mon interval.";
+   }
+
+    identity q-factor-lo-timestamp {
+       aos-base-extn:nickname "qfactlts";
+       aos-base-extn:identity-num 10235;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the lowest qfact.";
+    }
+
+    identity q-factor-lo-fine-grain  {
+       aos-base-extn:nickname "qfactlf";
+       aos-base-extn:identity-num 10201;
+       base "pm-types:pm-monitored-identity-type";
+       description "Lowest qfact in mon interval based on sub-second sampling rate.";
+    }
+
+   identity q-factor-lo-fine-grain-timestamp {
+      aos-base-extn:nickname "qfactlfts";
+      aos-base-extn:identity-num 10189;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the lowest qfact in mon interval based on sub-second sampling rate.";
+   }
+
+   identity q-factor-mean  {
+      aos-base-extn:nickname "qfactm";
+      aos-base-extn:identity-num 868;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean qfact in mon interval.";
+   }
+
+   identity q-factor-hi  {
+      aos-base-extn:nickname "qfacth";
+      aos-base-extn:identity-num 869;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest qfact in mon interval.";
+   }
+
+    identity q-factor-hi-timestamp {
+       aos-base-extn:nickname "qfacthts";
+       aos-base-extn:identity-num 10236;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the highest qfact.";
+    }
+
+    identity q-factor-hi-fine-grain  {
+       aos-base-extn:nickname "qfacthf";
+       aos-base-extn:identity-num 10202;
+       base "pm-types:pm-monitored-identity-type";
+       description "Highest qfact in mon interval based on sub-second sampling rate.";
+    }
+
+   identity q-factor-hi-fine-grain-timestamp {
+      aos-base-extn:nickname "qfacthfts";
+      aos-base-extn:identity-num 10190;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the highest qfact in mon interval based on sub-second sampling rate.";
+   }
+
+   identity sop-tracking {
+      aos-base-extn:nickname "sopt";
+      aos-base-extn:identity-num 870;
+      base "pm-types:pm-monitored-identity-type";
+      description "State of Polarization tracking measured by the receiver.";
+   }
+
+   identity sop-tracking-lo  {
+      aos-base-extn:nickname "soptl";
+      aos-base-extn:identity-num 871;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest sop tracking in mon interval.";
+   }
+
+    identity sop-tracking-lo-timestamp  {
+      aos-base-extn:nickname "soptlts";
+      aos-base-extn:identity-num 10237;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the lowest sop tracking.";
+    }
+
+    identity sop-tracking-lo-fine-grain  {
+       aos-base-extn:nickname "soptlf";
+       aos-base-extn:identity-num 10203;
+       base "pm-types:pm-monitored-identity-type";
+       description "Lowest sop tracking in mon interval based on sub-second sampling rate.";
+    }
+
+    identity sop-tracking-lo-fine-grain-timestamp  {
+      aos-base-extn:nickname "soptlfts";
+      aos-base-extn:identity-num 10191;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the lowest sop tracking in mon interval based on sub-second sampling rate.";
+   }
+
+   identity sop-tracking-mean  {
+      aos-base-extn:nickname "soptm";
+      aos-base-extn:identity-num 872;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean sop tracking in mon interval.";
+   }
+
+   identity sop-tracking-hi  {
+      aos-base-extn:nickname "sopth";
+      aos-base-extn:identity-num 873;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest sop tracking in mon interval.";
+   }
+
+    identity sop-tracking-hi-timestamp  {
+      aos-base-extn:nickname "sopthts";
+      aos-base-extn:identity-num 10238;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest sop tracking.";
+    }
+
+    identity sop-tracking-hi-fine-grain  {
+       aos-base-extn:nickname "sopthf";
+       aos-base-extn:identity-num 10204;
+       base "pm-types:pm-monitored-identity-type";
+       description "Highest sop tracking in mon interval based on sub-second sampling rate.";
+    }
+
+    identity sop-tracking-hi-fine-grain-timestamp  {
+      aos-base-extn:nickname "sopthfts";
+      aos-base-extn:identity-num 10192;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest sop tracking in mon interval based on sub-second sampling rate.";
+   }
+
+   identity optical-signal-to-noise-ratio {
+      aos-base-extn:nickname "osnr";
+      aos-base-extn:identity-num 874;
+      base "pm-types:pm-monitored-identity-type";
+      description "Optical Signal to noise ration computed by the receiver DSP 
+                   from the constellation map.";
+   }
+
+   identity optical-signal-to-noise-ratio-lo  {
+      aos-base-extn:nickname "osnrl";
+      aos-base-extn:identity-num 875;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest osnr in mon interval.";
+   }
+
+    identity optical-signal-to-noise-ratio-lo-timestamp  {
+       aos-base-extn:nickname "osnrlts";
+       aos-base-extn:identity-num 10239;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the lowest osnr.";
+    }
+
+    identity optical-signal-to-noise-ratio-lo-fine-grain  {
+       aos-base-extn:nickname "osnrlf";
+       aos-base-extn:identity-num 10205;
+       base "pm-types:pm-monitored-identity-type";
+       description "Lowest osnr in mon interval based on sub-second sampling rate.";
+    }
+
+   identity optical-signal-to-noise-ratio-lo-fine-grain-timestamp  {
+      aos-base-extn:nickname "osnrlfts";
+      aos-base-extn:identity-num 10193;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the lowest osnr in mon interval based on sub-second sampling rate.";
+   }
+
+   identity optical-signal-to-noise-ratio-mean  {
+      aos-base-extn:nickname "osnrm";
+      aos-base-extn:identity-num 876;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean osnr in mon interval.";
+   }
+
+   identity optical-signal-to-noise-ratio-hi  {
+      aos-base-extn:nickname "osnrh";
+      aos-base-extn:identity-num 877;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest osnr in mon interval.";
+   }
+
+    identity optical-signal-to-noise-ratio-hi-timestamp  {
+      aos-base-extn:nickname "osnrhts";
+      aos-base-extn:identity-num 10240;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the highest osnr.";
+    }
+
+    identity optical-signal-to-noise-ratio-hi-fine-grain  {
+       aos-base-extn:nickname "osnrhf";
+       aos-base-extn:identity-num 10206;
+       base "pm-types:pm-monitored-identity-type";
+       description "Highest osnr in mon interval based on sub-second sampling rate.";
+    }
+
+    identity optical-signal-to-noise-ratio-hi-fine-grain-timestamp  {
+      aos-base-extn:nickname "osnrhfts";
+      aos-base-extn:identity-num 10194;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the highest osnr in mon interval based on sub-second sampling rate.";
+    }
+
+   identity q-factor-margin {
+      aos-base-extn:nickname "qfacmg";
+      aos-base-extn:identity-num 878;
+      base "pm-types:pm-monitored-identity-type";
+      description "Q-factor margin measured by the receiver.";
+   }
+
+   identity q-factor-margin-lo  {
+      aos-base-extn:nickname "qfacmgl";
+      aos-base-extn:identity-num 879;
+      base "pm-types:pm-monitored-identity-type";
+      description "Lowest qfact margin in mon interval.";
+   }
+
+   identity q-factor-margin-mean  {
+      aos-base-extn:nickname "qfacmgm";
+      aos-base-extn:identity-num 880;
+      base "pm-types:pm-monitored-identity-type";
+      description "Mean qfact margin in mon interval.";
+   }
+
+   identity q-factor-margin-hi  {
+      aos-base-extn:nickname "qfacmgh";
+      aos-base-extn:identity-num 881;
+      base "pm-types:pm-monitored-identity-type";
+      description "Highest qfact margin in mon interval.";
+   }
+
+   identity sop-error-seconds {
+      aos-base-extn:nickname "sopes";
+      aos-base-extn:identity-num 899;
+      base "pm-types:pm-monitored-identity-type";
+      description "State of Polarization tracking error seconds.";
+   }
+
+   identity polarization-dependent-loss {
+      aos-base-extn:nickname "pdl";
+      aos-base-extn:identity-num 882;
+      base "pm-types:pm-monitored-identity-type";
+      description "Polarization dependent loss due to unequal loss on the two 
+          signal polarizations";
+   }
+   identity polarization-dependent-loss-lo {
+      aos-base-extn:nickname "pdll";
+      aos-base-extn:identity-num 883;
+      base "pm-types:pm-monitored-identity-type";
+      description "Polarization dependent loss low value.";
+   }
+
+    identity polarization-dependent-loss-lo-timestamp {
+       aos-base-extn:nickname "pdllts";
+       aos-base-extn:identity-num 10241;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the polarization dependent loss low value.";
+    }
+
+   identity polarization-dependent-loss-lo-fine-grain {
+      aos-base-extn:nickname "pdllf";
+      aos-base-extn:identity-num 10207;
+      base "pm-types:pm-monitored-identity-type";
+      description "Polarization dependent loss low value based on sub-second sampling rate.";
+   }
+
+   identity polarization-dependent-loss-lo-fine-grain-timestamp {
+      aos-base-extn:nickname "pdllfts";
+      aos-base-extn:identity-num 10195;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the polarization dependent loss low value based on sub-second sampling rate.";
+   }
+
+   identity polarization-dependent-loss-mean {
+      aos-base-extn:nickname "pdlm";
+      aos-base-extn:identity-num 884;
+      base "pm-types:pm-monitored-identity-type";
+      description "Polarization dependent loss average value.";
+   }
+   identity polarization-dependent-loss-hi {
+      aos-base-extn:nickname "pdlh";
+      aos-base-extn:identity-num 885;
+      base "pm-types:pm-monitored-identity-type";
+      description "Polarization dependent loss high value.";
+   }
+
+    identity polarization-dependent-loss-hi-timestamp {
+       aos-base-extn:nickname "pdlhts";
+       aos-base-extn:identity-num 10242;
+       base "pm-types:pm-monitored-identity-type";
+       description "Timestamp of the polarization dependent loss high value.";
+    }
+
+   identity polarization-dependent-loss-hi-fine-grain {
+      aos-base-extn:nickname "pdlhf";
+      aos-base-extn:identity-num 10208;
+      base "pm-types:pm-monitored-identity-type";
+      description "Polarization dependent loss high value based on sub-second sampling rate.";
+   }
+
+   identity polarization-dependent-loss-hi-fine-grain-timestamp {
+      aos-base-extn:nickname "pdlhfts";
+      aos-base-extn:identity-num 10196;
+      base "pm-types:pm-monitored-identity-type";
+      description "Timestamp of the polarization dependent loss high value based on sub-second sampling rate.";
+   }
+
+
+   /* end -pm-types:pm-monitored-identity-type extensions for Denali functions */
+
+     
+   // FM Monitored Entity types
+   /* start - fm-types:fm-entity-identity extensible identity */
+
+   identity fm-otuc2pa  {
+      aos-base-extn:nickname "otuc2pa";
+      aos-base-extn:identity-num 850;
+      base "fm-types:fm-entity-identity";
+      description "OTUC2PA FM entity";
+   }   
+    
+    identity fm-oduc2pa  {
+      aos-base-extn:nickname "oduc2pa";
+      aos-base-extn:identity-num 851;
+      base "fm-types:fm-entity-identity";
+      description "OdUC2PA FM entity";
+   }   
+
+   identity fm-otlc1pa  {
+      aos-base-extn:nickname "otlc1pa";
+      aos-base-extn:identity-num 861;
+      base "fm-types:fm-entity-identity";
+      description "OTUC1PA FM entity";
+   }   
+
+   identity fm-otlc1p5a  {
+      aos-base-extn:nickname "otlc1p5a";
+      aos-base-extn:identity-num 852;
+      base "fm-types:fm-entity-identity";
+      description "OTUC1P5A FM entity";
+   }   
+
+   identity fm-otlc2pa  {
+      aos-base-extn:nickname "otlc2pa";
+      aos-base-extn:identity-num 862;
+      base "fm-types:fm-entity-identity";
+      description "OTUC2PA FM entity";
+   }   
+
+   identity fm-otlc2p5a  {
+      aos-base-extn:nickname "otlc2p5a";
+      aos-base-extn:identity-num 863;
+      base "fm-types:fm-entity-identity";
+      description "OTUC2P5A FM entity";
+   }   
+
+   identity fm-otlc3pa  {
+      aos-base-extn:nickname "otlc3pa";
+      aos-base-extn:identity-num 864;
+      base "fm-types:fm-entity-identity";
+      description "OTUC3PA FM entity";
+   }   
+
+   identity fm-otlc3p5a  {
+      aos-base-extn:nickname "otlc3p5a";
+      aos-base-extn:identity-num 865;
+      base "fm-types:fm-entity-identity";
+      description "OTUC3P5A FM entity";
+   }   
+
+   identity fm-otlc4pa  {
+      aos-base-extn:nickname "otlc4pa";
+      aos-base-extn:identity-num 866;
+      base "fm-types:fm-entity-identity";
+      description "OTUC4PA FM entity";
+   }   
+
+   identity fm-otlc4p5a  {
+      aos-base-extn:nickname "otlc4p5a";
+      aos-base-extn:identity-num 867;
+      base "fm-types:fm-entity-identity";
+      description "OTUC4P5A FM entity";
+   }   
+
+   identity fm-otlc5pa  {
+      aos-base-extn:nickname "otlc5pa";
+      aos-base-extn:identity-num 868;
+      base "fm-types:fm-entity-identity";
+      description "OTUC5PA FM entity";
+   }   
+
+   identity fm-otlc5p5a  {
+      aos-base-extn:nickname "otlc5p5a";
+      aos-base-extn:identity-num 869;
+      base "fm-types:fm-entity-identity";
+      description "OTUC5P5A FM entity";
+   }   
+
+   identity fm-otlc6pa  {
+      aos-base-extn:nickname "otlc6pa";
+      aos-base-extn:identity-num 870;
+      base "fm-types:fm-entity-identity";
+      description "OTUC6PA FM entity";
+   }
+
+   identity fm-otuc3pa  {
+      aos-base-extn:nickname "otuc3pa";
+      aos-base-extn:identity-num 853;
+      base "fm-types:fm-entity-identity";
+      description "OTUC3PA FM entity";
+   }   
+
+   identity fm-oduc3pa  {
+      aos-base-extn:nickname "oduc3pa";
+      aos-base-extn:identity-num 854;
+      base "fm-types:fm-entity-identity";
+      description "ODUC3PA FM entity";
+   }   
+
+   identity fm-otuc4pa  {
+      aos-base-extn:nickname "otuc4pa";
+      aos-base-extn:identity-num 855;
+      base "fm-types:fm-entity-identity";
+      description "OTUC4PA FM entity";
+   }   
+
+   identity fm-oduc4pa  {
+      aos-base-extn:nickname "oduc4pa";
+      aos-base-extn:identity-num 856;
+      base "fm-types:fm-entity-identity";
+      description "ODUC4PA FM entity";
+   }   
+
+   identity fm-otuc5pa  {
+      aos-base-extn:nickname "otuc5pa";
+      aos-base-extn:identity-num 857;
+      base "fm-types:fm-entity-identity";
+      description "OTUC5PA FM entity";
+   }   
+
+   identity fm-oduc5pa  {
+      aos-base-extn:nickname "oduc5pa";
+      aos-base-extn:identity-num 858;
+      base "fm-types:fm-entity-identity";
+      description "ODUC5PA FM entity";
+   }   
+
+   identity fm-otuc6pa  {
+      aos-base-extn:nickname "otuc6pa";
+      aos-base-extn:identity-num 859;
+      base "fm-types:fm-entity-identity";
+      description "OTUC6PA FM entity";
+   }   
+
+   identity fm-oduc6pa  {
+      aos-base-extn:nickname "oduc6pa";
+      aos-base-extn:identity-num 860;
+      base "fm-types:fm-entity-identity";
+      description "ODUC6PA FM entity";
+   }   
+
+   identity fm-otuc7pa  {
+      aos-base-extn:nickname "otuc7pa";
+      aos-base-extn:identity-num 871;
+      base "fm-types:fm-entity-identity";
+      description "OTUC7PA FM entity";
+   }   
+
+   identity fm-otuc8pa  {
+      aos-base-extn:nickname "otuc8pa";
+      aos-base-extn:identity-num 872;
+      base "fm-types:fm-entity-identity";
+      description "OTUC8PA FM entity";
+   }   
+
+   identity fm-otuc9pa  {
+      aos-base-extn:nickname "otuc9pa";
+      aos-base-extn:identity-num 873;
+      base "fm-types:fm-entity-identity";
+      description "OTUC9PA FM entity";
+   }   
+
+   identity fm-otuc10pa  {
+      aos-base-extn:nickname "otuc10pa";
+      aos-base-extn:identity-num 874;
+      base "fm-types:fm-entity-identity";
+      description "OTUC10PA FM entity";
+   }   
+
+   identity fm-otuc11pa  {
+      aos-base-extn:nickname "otuc11pa";
+      aos-base-extn:identity-num 875;
+      base "fm-types:fm-entity-identity";
+      description "OTUC11PA FM entity";
+   }   
+
+   identity fm-otuc12pa  {
+      aos-base-extn:nickname "otuc12pa";
+      aos-base-extn:identity-num 876;
+      base "fm-types:fm-entity-identity";
+      description "OTUC12PA FM entity";
+   }   
+  /* end - fm-types:fm-entity-identity extensible identity */
+ 
+   /** List of conditions supported within the denali application **/
+   /* start - fm-condition-type extensions for denili application */
+
+   identity loss-of-modem-sync {
+      aos-base-extn:nickname "msloss";
+      aos-base-extn:identity-num 850;
+      base "fm-types:fm-condition-identity";
+      description "Proprietary modem synchronization failure.";
+   }
+   
+   identity loss-of-coupling-alignment {
+      aos-base-extn:nickname "caloss";
+      aos-base-extn:identity-num 851;
+      base "fm-types:fm-condition-identity";
+      description "Coupled operation failure. Could be excessive skew";
+   }
+   
+   identity auto-chromatic-dispersion-compensation-failure {
+      aos-base-extn:nickname "cdcfail";
+      aos-base-extn:identity-num 852;
+      base "fm-types:fm-condition-identity";
+      description "Automatic chromatic dispersion compensation failed to compensate input CD ";
+   }   
+
+   /* FM condition identities for PM TCAs */
+   identity tca-chromatic-dispersion-compensation-lo {
+      aos-base-extn:nickname "tcdcl";
+      aos-base-extn:identity-num 4852;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-chromatic-dispersion-compensation-hi {
+      aos-base-extn:nickname "tcdch";
+      aos-base-extn:identity-num 2852;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-carrier-frequency-offset-lo {
+      aos-base-extn:nickname "tcfotl";
+      aos-base-extn:identity-num 4853;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-carrier-frequency-offset-hi {
+      aos-base-extn:nickname "tcfoth";
+      aos-base-extn:identity-num 2853;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-signal-to-noise-ratio-lo {
+      aos-base-extn:nickname "tsnrl";
+      aos-base-extn:identity-num 4851;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-differential-group-delay-hi {
+      aos-base-extn:nickname "tdgdh";
+      aos-base-extn:identity-num 2850;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-q-factor-lo {
+      aos-base-extn:nickname "tqfactl";
+      aos-base-extn:identity-num 4866;
+      base "fm-types:fm-condition-identity";
+   }
+
+   identity tca-polarization-dependent-loss-hi {
+      aos-base-extn:nickname "tpdlh";
+      aos-base-extn:identity-num 4867;
+      base "fm-types:fm-condition-identity";
+      description "Polarization dependent loss high TCA.";
+   }
+
+   identity tca-state-of-polarization-change-rate-hi {
+      aos-base-extn:nickname "tsopth";
+      aos-base-extn:identity-num 4868;
+      base "fm-types:fm-condition-identity";
+      description "State of Polarization change rate high TCA.";
+   }
+
+   identity tca-optical-signal-to-noise-ratio-lo {
+      aos-base-extn:nickname "tosnrl";
+      aos-base-extn:identity-num 4869;
+      base "fm-types:fm-condition-identity";
+      description "Optical signal to noise ratio low TCA.";
+   }
+
+   /* end - fm-condition-type extensions for denali application */
+
+   /*
+      The och-transport-unit-c2pa motrait is intended to decorate a 
+      CTP as described in the 80000030834 “AOS Common Facility & Service 
+      Application [REF5]. The functions of the och-transport-unit motrait
+      are derived from the proprietary behavior of the Denali ASIC 
+      that map to functionally compatible behavior described by OTN G.709 and G.798
+      including OTUk_TT functions and OCh/OTUk_A functions as 
+      described in the Denali API reference.
+   */
+   
+  grouping och-transport-unit-ckpa-group {
+      description "common grouping for otu-c2pa/c3pa/c4pa/c5pa/c6pa.";
+      
+      uses fac-type:fec-configuration-group;
+      uses otn-type:degraded-signal-defect-configuration-group;
+   } /*** och-transport-unit-ckpa-group ***/   
+
+} /* end of module aos-domain-otn-oduckpa-types */

@@ -1,0 +1,588 @@
+module aos-core-fm-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-fm-types";
+    prefix "acor-fmt";
+    aos-base-extn:nickname fmtype;
+
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import ietf-yang-types       { prefix "yang"; }
+    import aos-core-common-types { prefix "aos-types"; }
+
+    organization      "Adva Optical Networking";
+
+    description
+      "AOS Fault/Alarm Monitoring Generic model.
+
+      This YANG module contains the management data definitions for the
+      fault/alarm monitoring on ADVA OS.
+
+      Reference Overview:
+            A number of base documents have been used to create the
+            aos-fm Module. list here .....";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2013-07-08 {
+        description
+         "Initial revision";
+        reference
+         "ADVA OS Fault/Alarm Monitoring YANG Module, July 2013";
+    }
+
+   //
+   // Type definitions related to Adva OS Fault Monitoring
+   //
+    identity fm-condition-identity {
+	aos-base-extn:nickname "condtyp";
+        description
+         "This base identity is the shell enumeration to various
+         enumeration extensions for FM condition types (e.g. LOS, LOF, etc.).";
+    }
+
+    typedef fm-condition-type {
+	aos-base-extn:nickname "condtyp";
+        type identityref {
+        base "fm-condition-identity";
+       }
+    }
+
+    identity fm-entity-identity {
+	aos-base-extn:nickname "fmenttyp";
+        description
+         "This base identity type is the shell enumeration to various
+          enumeration extensions for FM monitored layers/entity types
+          (e.g. PCS, MAC, FP, Policer etc.)..";
+    }
+
+    typedef fm-entity-type {
+	aos-base-extn:nickname "fmenttyp";
+        type identityref {
+            base "fm-entity-identity";
+        }
+    }
+
+    identity service-affecting-identity {
+        aos-base-extn:nickname "srvafct";
+        description
+         "This base identity type is the shell enumeration to various
+          enumeration extensions for service affecting types.";
+    }
+
+    identity nsa {
+	aos-base-extn:nickname "nsa";
+	aos-base-extn:identity-num 1;
+        base "service-affecting-identity";
+        description "Non Service-Affecting condition type.";
+    }
+
+    identity sa {
+	aos-base-extn:nickname "sa";
+	aos-base-extn:identity-num 2;
+        base "service-affecting-identity";
+        description "Service-Affecting condition type.";
+    }
+
+    typedef service-affecting-type {
+        aos-base-extn:nickname "srvafct";
+        type identityref {
+            base "service-affecting-identity";
+        }
+    }
+
+    identity notification-code-identity {
+	aos-base-extn:nickname "ntfncode";
+        description
+         "This base notification code type is the shell enumeration
+          to various enumeration extensions for notification codes.";
+    }
+    identity critical {
+	aos-base-extn:nickname "cr";
+	aos-base-extn:identity-num 1;
+        base "notification-code-identity";
+        description "Critical alarms use this severity/notification code
+              when reported.";
+    }
+    identity major {
+	aos-base-extn:nickname "mj";
+	aos-base-extn:identity-num 2;
+        base "notification-code-identity";
+        description "Major alarms use this severity/notification code
+              when reported.";
+    }
+    identity minor {
+	aos-base-extn:nickname "mn";
+	aos-base-extn:identity-num 3;
+        base "notification-code-identity";
+        description "Minor alarms use this severity/notification code
+              when reported.";
+    }
+    identity warning {
+	aos-base-extn:nickname "wn";
+	aos-base-extn:identity-num 4;
+        base "notification-code-identity";
+        description "Warning alarms use this severity/notification code
+              when reported.";
+    }
+    identity not-alarmed {
+	aos-base-extn:nickname "na";
+	aos-base-extn:identity-num 5;
+        base "notification-code-identity";
+        description "Not alarmed notifications use this
+              severity/notification code when reported.";
+    }
+    identity not-reported {
+	aos-base-extn:nickname "nr";
+	aos-base-extn:identity-num 6;
+        base "notification-code-identity";
+        description "Not reported alarms/conditions.";
+    }
+    identity clear {
+	aos-base-extn:nickname "cl";
+	aos-base-extn:identity-num 7;
+        base "notification-code-identity";
+        description "cleared alarm/condition.";
+    }
+    typedef notification-code-type {
+	aos-base-extn:nickname "ntfncode";
+        type identityref {
+            base "notification-code-identity";
+        }
+    }
+
+    identity direction-identity {
+	aos-base-extn:nickname "dirn";
+        description "This extensible construct provides the base for
+                 direction.";
+    }
+
+    identity transmit {
+	aos-base-extn:nickname "tx";
+	aos-base-extn:identity-num 1;
+        base "direction-identity";
+        description "monitored type for transmit direction";
+    }
+
+    identity receive {
+	aos-base-extn:nickname "rx";
+	aos-base-extn:identity-num 2;
+        base "direction-identity";
+        description "monitored type for receive direction";
+    }
+
+    identity bi-direction {
+	aos-base-extn:nickname "bidir";
+	aos-base-extn:identity-num 3;
+        base "direction-identity";
+        description "monitored type for both direction";
+    }
+
+    identity no-direction {
+	aos-base-extn:nickname "na";
+	aos-base-extn:identity-num 4;
+        base "direction-identity";
+        description "monitored type where direction is not applicable";
+    }
+
+    // Extensible enumeration type direction
+    typedef direction-type {
+	aos-base-extn:nickname "dirn";
+        type identityref {
+            base "direction-identity";
+        }
+    }
+
+    // Location extensible enum identity
+    identity location-identity {
+	aos-base-extn:nickname "locn";
+        description "This extensible construct provides the base for
+                 location.";
+    }
+
+    identity near-end {
+	aos-base-extn:nickname "nend";
+	aos-base-extn:identity-num 1;
+        base "location-identity";
+        description "monitored type for near-end location";
+    }
+
+    identity far-end {
+	aos-base-extn:nickname "fend";
+	aos-base-extn:identity-num 2;
+        base "location-identity";
+        description "monitored type for near-end location";
+    }
+
+    identity no-location {
+	aos-base-extn:nickname "na";
+	aos-base-extn:identity-num 3;
+        base "location-identity";
+        description "Location is not applicable for monitored type";
+    }
+
+    // Extensible enumeration type for location
+    typedef location-type {
+	aos-base-extn:nickname "locn";
+        type identityref {
+            base "location-identity";
+        }
+    }
+
+   /* soak time identity */
+    identity soak-time-identity {
+	aos-base-extn:nickname "soak";
+        description "This extensible construct provides the base for
+                 various activation and deactivation time for alrm soaking
+		 period.";
+    }
+
+    identity sktm-0s {
+        aos-base-extn:nickname "sktm0s";
+	aos-base-extn:identity-num 1;
+        base "soak-time-identity";
+        description "0 seconds soak-time.";
+    }
+    identity sktm-0p5s {
+        aos-base-extn:nickname "sktm0p5s";
+	aos-base-extn:identity-num 2;
+        base "soak-time-identity";
+        description "0.5 seconds soak-time.";
+    }
+    identity sktm-1s {
+        aos-base-extn:nickname "sktm1s";
+	aos-base-extn:identity-num 3;
+        base "soak-time-identity";
+    }
+    identity sktm-1p5s {
+        aos-base-extn:nickname "sktm1p5s";
+	aos-base-extn:identity-num 4;
+        base "soak-time-identity";
+    }
+    identity sktm-2s {
+        aos-base-extn:nickname "sktm2s";
+	aos-base-extn:identity-num 5;
+        base "soak-time-identity";
+    }
+    identity sktm-2p5s {
+        aos-base-extn:nickname "sktm2p5s";
+	aos-base-extn:identity-num 6;
+        base "soak-time-identity";
+    }
+    identity sktm-3s {
+        aos-base-extn:nickname "sktm3s";
+	aos-base-extn:identity-num 7;
+        base "soak-time-identity";
+    }
+    identity sktm-3p5s {
+        aos-base-extn:nickname "sktm3p5s";
+	aos-base-extn:identity-num 8;
+        base "soak-time-identity";
+    }
+    identity sktm-4s {
+        aos-base-extn:nickname "sktm4s";
+	aos-base-extn:identity-num 9;
+        base "soak-time-identity";
+    }
+    identity sktm-4p5s {
+        aos-base-extn:nickname "sktm4p5s";
+	aos-base-extn:identity-num 10;
+        base "soak-time-identity";
+    }
+    identity sktm-5s {
+        aos-base-extn:nickname "sktm5s";
+	aos-base-extn:identity-num 11;
+        base "soak-time-identity";
+    }
+    identity sktm-5p5s {
+        aos-base-extn:nickname "sktm5p5s";
+	aos-base-extn:identity-num 12;
+        base "soak-time-identity";
+    }
+    identity sktm-6s {
+        aos-base-extn:nickname "sktm6s";
+	aos-base-extn:identity-num 13;
+        base "soak-time-identity";
+    }
+    identity sktm-6p5s {
+        aos-base-extn:nickname "sktm6p5s";
+	aos-base-extn:identity-num 14;
+        base "soak-time-identity";
+    }
+    identity sktm-7s {
+        aos-base-extn:nickname "sktm7s";
+	aos-base-extn:identity-num 15;
+        base "soak-time-identity";
+    }
+    identity sktm-7p5s {
+        aos-base-extn:nickname "sktm7p5s";
+	aos-base-extn:identity-num 16;
+        base "soak-time-identity";
+    }
+    identity sktm-8s {
+        aos-base-extn:nickname "sktm8s";
+	aos-base-extn:identity-num 17;
+        base "soak-time-identity";
+    }
+    identity sktm-8p5s {
+        aos-base-extn:nickname "sktm8p5s";
+	aos-base-extn:identity-num 18;
+        base "soak-time-identity";
+    }
+    identity sktm-9s {
+        aos-base-extn:nickname "sktm9s";
+	aos-base-extn:identity-num 19;
+        base "soak-time-identity";
+    }
+    identity sktm-9p5s {
+        aos-base-extn:nickname "sktm9p5s";
+	aos-base-extn:identity-num 20;
+        base "soak-time-identity";
+    }
+    identity sktm-10s {
+        aos-base-extn:nickname "sktm10s";
+	aos-base-extn:identity-num 21;
+        base "soak-time-identity";
+    }
+
+    // Extensible enumeration type for location
+    typedef soak-time-type {
+	aos-base-extn:nickname "soak";
+        type identityref {
+            base "soak-time-identity";
+        }
+    }
+
+    // grouping of attributes that are shared between several MOCs
+    // - alarm-profile, condition-data, alarm-data
+    grouping condition-attributes-group {
+        leaf condition {
+	    aos-base-extn:nickname "condtyp";
+            type fm-condition-type;
+            description
+                "The condition acronym that this AlarmProfile applies to.";
+        }
+
+        leaf condition-description { /* TBD: metadata ? */
+	    aos-base-extn:nickname "condescr";
+            type string;
+            description
+                "The descriptive text for this condition.";
+        }
+
+        leaf direction {
+	    aos-base-extn:nickname "dirn";
+            type direction-type;
+            description
+                "Defines the direction type for this condition.";
+        }
+
+        leaf location {
+	    aos-base-extn:nickname "locn";
+            type location-type;
+            description
+                "Defines the location type for this condition.";
+        }
+
+        leaf ne-condition-timestamp {
+	    aos-base-extn:nickname "detectm";
+            type yang:date-and-time;
+            description "Time when condition was first raised - pre-soaking.";
+        }
+
+        leaf entity-display-name {
+            aos-base-extn:nickname "ednm";
+            type string;
+            description "Display name of the MO instance/Trait instance that
+                raised the alarm or condition.";
+        }
+
+    }/* End of grouping condition-attributes-group */
+
+    // grouping of attributes that are shared between AlarmDataME
+    // contained by ME and AlarmData contained by alarm reporting MO instance.
+    // AlarmData contained by reporting MO instance wins when it comes to
+    // class naming (no suffix),
+    // and the search optimized AlarmData gets the ME suffix
+    // (indicating that the alarm has been mirrored on ME level for
+    // easy retrieval).
+    // They both share the following group:
+    grouping alarm-group {
+
+        uses condition-attributes-group;
+
+        leaf service-affecting {
+           aos-base-extn:nickname "srvafct";
+           type service-affecting-type;
+           description
+               "An indication whether this condition is the cause of a
+                service outage. The possible values are nsa and sa.";
+        }
+
+        leaf notification-code {
+           aos-base-extn:nickname "ntfncode";
+           type notification-code-type;
+           description "Defines the notification type for this condition.";
+        }
+
+        leaf additional-info {
+           aos-base-extn:nickname "addinfo";
+            type aos-types:any-json;
+            description
+                "An optional additional information field that system can
+                 send with an alarm.";
+        }
+
+        leaf ne-notification-timestamp {
+           aos-base-extn:nickname "repttim";
+            type yang:date-and-time;
+            description "The first time the NE sent the notification.";
+        }
+    }
+
+    // reusable fm-entity
+    grouping fm-group {
+        leaf entity {
+	    aos-base-extn:nickname "entname";
+            type fm-entity-type;
+            description
+                   "The type of the monitored entity that this group's
+	           attributes relate to.";
+        }
+    }
+
+    /*** grouping  AlarmProfile ***/
+    grouping alarm-profile-group {
+
+        leaf entity {
+	   aos-base-extn:nickname "ent";
+           type fm-entity-type;
+           description "The type of the monitored entity that this group's
+		 attributes relate to.";
+        }
+
+        leaf condition {
+	   aos-base-extn:nickname "condtyp";
+           type fm-condition-type;
+           description "The condition acronym that this AlarmProfile applies to.";
+        }
+
+        leaf service-affecting {
+           aos-base-extn:nickname "srvafct";
+           type service-affecting-type;
+           description "A boolean that describes if this condition is causing
+		 service outage.";
+        }
+
+        leaf notification-code {
+	   aos-base-extn:nickname "ntfncode";
+           type notification-code-type;
+           description "The notification code includes severity and NR, NA.";
+        }
+
+    } /* grouping alarm-profile-group */
+
+    /** grouping fm-common-event-group duration **/
+    grouping fm-common-event-group {
+        leaf event-id {
+            aos-base-extn:nickname "evtid";
+            type string;
+            description
+                "Globally unique event id per system. String must contain
+                 only decimal digits so a valid number can be constructed
+                 out of it.";
+        }
+
+        anyxml event-info {
+            aos-base-extn:nickname "evtinf";
+            description "Detailed event information encoded as 
+                         event-specific JSON.";
+        }
+
+        leaf application-id {
+            aos-base-extn:nickname "appid";
+            type uint16;
+            description "Id of the application that raised the event."; 
+        }
+		
+	leaf application-name {
+            aos-base-extn:nickname "appnm";
+            type string;
+            description "Name of the application that raised the event."; 
+        }
+
+
+        leaf entity-display-name {
+            aos-base-extn:nickname "ednm";
+            type string;
+            description "Full Display name of the MO instance/Trait 
+                         instance that raised the event."; 
+        }
+
+        leaf description {
+            aos-base-extn:nickname "descr";
+            type string; 
+            description "Description of the event";
+        }
+
+    }
+
+    /** grouping fm-system to include activation deactivation time duration **/
+    grouping fm-system-group {
+
+       leaf alm-act {
+           aos-base-extn:nickname "act";
+           type soak-time-type;
+           default "sktm-2p5s";
+       }
+
+       leaf alm-deact {
+           aos-base-extn:nickname "dact";
+           type soak-time-type;
+           default "sktm-10s";
+       }
+
+    }
+
+    /* alm-summary MOT definition */
+    grouping alm-summary-group {
+
+       leaf critical-alm-count {
+            aos-base-extn:nickname "totcr";
+	    type int16;
+            description "Count of Critical alarms on NE or Shelf.";
+       }
+
+       leaf major-alm-count {
+            aos-base-extn:nickname "totmj";
+	    type int16;
+            description "Count of Major alarms on NE or Shelf.";
+       }
+
+       leaf minor-alm-count {
+            aos-base-extn:nickname "totmn";
+	    type int16;
+            description "Count of Minor alarms on NE or Shelf.";
+       }
+
+       leaf warn-alm-count {
+            aos-base-extn:nickname "totwarn";
+	    type int16;
+            description "Count of Warnings on NE or Shelf.";
+       }
+
+       leaf na-alm-count {
+            aos-base-extn:nickname "totna";
+	    type int16;
+            description "Count of Not Alarms (NA) alarms on NE or Shelf.";
+       }
+
+       leaf nr-alm-count {
+            aos-base-extn:nickname "totnr";
+	    type int16;
+            description "Count of Not Reported (NR) alarms on NE or Shelf.";
+       }
+    } /* alm-summary-group */
+
+}/*** end of module aos-core-fm-types ***/

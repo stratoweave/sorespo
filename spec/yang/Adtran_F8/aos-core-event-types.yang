@@ -1,0 +1,200 @@
+module aos-core-event-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-event-types";
+    prefix  "acor-evtt";
+    aos-base-extn:nickname evttyp;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types           { prefix "yang"; }
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-common-types     { prefix "aos-core-common"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Event model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /*Extensible Network System event originator*/
+    identity origin {
+        aos-base-extn:nickname "nsorg";
+        description "Extensible Network System event originator.";
+    }
+
+    identity managed-element {
+        aos-base-extn:nickname "me";
+        aos-base-extn:identity-num  651; 
+        base "origin";
+        description "Event was originated on a Managed Element";
+    }
+
+    typedef origin-type {
+        aos-base-extn:nickname "orgtp";
+        type identityref {
+            base "origin";
+        }
+        description "Event origin type";
+    }
+
+    /**
+     ** Category should be defined in a way that can be common for 
+        events and logs.
+     ** Should not contain the -log suffix.
+     **
+     */
+    /* Extensible event and log category */
+    identity event-category {
+        aos-base-extn:nickname "evtctg";
+        description 
+            "Base event type category that may be extended 
+             for different categories of events.";
+    }
+
+    identity all-event {
+        aos-base-extn:nickname "all";
+        aos-base-extn:identity-num  601;
+        base "event-category";
+        description "Any Category - includes all of the above.";
+    }
+	
+    identity event {
+        aos-base-extn:nickname "evt";
+        aos-base-extn:identity-num  602;
+        base "event-category";
+        description "General Event Category.";
+    }
+	
+    identity audit {
+        aos-base-extn:nickname "aud";
+        aos-base-extn:identity-num  603;
+        base "event-category";
+        description "Audit Event Category.";
+    }
+
+    identity security {
+        aos-base-extn:nickname "sec";
+        aos-base-extn:identity-num  604;
+        base "event-category";
+        description "Security Event Category.";
+    }
+	
+	identity gui {
+        aos-base-extn:nickname "gui";
+        aos-base-extn:identity-num  606;
+        base "event-category";
+        description "GUI only Event Category.";
+    }
+
+    identity alarm {
+        aos-base-extn:nickname "alm";
+        aos-base-extn:identity-num  605;
+        base "event-category";
+        description "Alarm Event Category.";
+    }
+
+    typedef event-category-type {
+        aos-base-extn:nickname "evtctgtp";
+        type identityref {
+            base "event-category";
+        }
+        description "Event category type";
+    }
+
+    /** Common event attribute grouping */
+    grouping common-event-grouping {
+	
+        leaf event-id {
+            aos-base-extn:nickname "evtid";
+            type string;
+            description "Globally unique event ID for each system. This string
+            must contain only numbers and be able to construe a valid number.";
+        }
+
+        anyxml event-info {
+            aos-base-extn:nickname "evtinf";
+            description "Detailed event information is encoded as 
+                         event-specific JSON.";
+        }
+
+        leaf application-id {
+            aos-base-extn:nickname "appid";
+            type uint16;
+            description "ID of the application that raised the event."; 
+        }
+		
+	leaf application-name {
+            aos-base-extn:nickname "appnm";
+            type string;
+            description "Name of the application that raised the event."; 
+        }
+
+
+        leaf entity-display-name {
+            aos-base-extn:nickname "ednm";
+            type string;
+            description "Full display name of the managed object instance
+                        or trait instance that raised the event."; 
+        }
+
+        leaf description {
+            aos-base-extn:nickname "descr";
+            type string; 
+            description "Description of the event";
+        }
+    }
+	
+    grouping basic-notification-grouping {
+        
+        leaf event-name {
+            aos-base-extn:nickname "evtnm";
+            type string;
+            description "Event or notification name.";
+        }
+
+        leaf entity-id {
+            aos-base-extn:nickname "entid";
+            type instance-identifier;
+            description "Reference to the managed object instance
+                         or trait instance that raised the event."; 
+        }
+     
+        leaf event-entity-type {
+            aos-base-extn:nickname "evtenttp";
+            type aos-core-common:cim-type-reference;
+            description "The entity type that raised the event.";
+        }	 
+
+        leaf category {
+            aos-base-extn:nickname "ctg";
+            type event-category-type;
+            description "The event category.";
+        }
+		
+        leaf event-time-stamp {
+            aos-base-extn:nickname "evttm";
+            type yang:date-and-time;
+            description "Event time stamp.";
+        }		
+    }
+
+    /** User Info grouping carried in some event categories, audit, security */ 
+    grouping user-info-grouping {
+	
+        leaf id {
+            aos-base-extn:nickname "id";
+            type instance-identifier;
+            description "URI pointing to the user which caused the request 
+                         that generated the event.";
+        }
+	leaf user-name {
+            aos-base-extn:nickname "un";
+            type string;
+            description "The user name of the above user";
+        }
+
+    }
+
+} /*** module aos-core-event-types ***/ 

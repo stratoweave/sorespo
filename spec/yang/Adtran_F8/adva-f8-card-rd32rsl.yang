@@ -1,0 +1,23 @@
+module adva-f8-card-rd32rsl {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-rd32rsl";
+    prefix "f8-card-rd32rsl";
+    aos-base-extn:nickname rd32rsl;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for RD-32RS-L card.";
+
+    identity rd-32rs-l {
+        aos-base-extn:nickname "rd32rsl";
+        aos-base-extn:identity-num 640; //extensible enum
+        base "eq-type:card-type-identity";
+        description "RD-32RS-L l-band ROADM Card identity type";
+    }
+}/*** module adva-f8-card-rd32rsl-card ***/ 

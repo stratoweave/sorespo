@@ -1,0 +1,760 @@
+module aos-core-pm-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-pm-types";
+    prefix "acor-pmt";
+    aos-base-extn:nickname pmtype;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import ietf-yang-types             { prefix "yang"; }
+    import aos-base-extensions         { prefix "aos-base-extn";}
+    import aos-core-fm-types           { prefix "fm-types"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       
+      "AOS Performance Monitoring Generic model.
+      
+      This YANG module contains the management data definitions for the
+      performance management of ADVA Network Elements based on ADVA OS.
+      
+      Reference Overview:
+            A number of base documents have been used to create the
+            aos-pm Module. list here .....";
+
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2016-07-20 {
+        description
+            "[artf231191] Add change-status to pm-profile";
+    }
+
+    //
+    // Type definitions related to Adva OS Performance Monitoring
+    //
+    /* Suspect reasons for current/history bins. The first reason encountered
+       by the PM process will be the one returned in the suspect reason, i.e. 
+       only the suspect-no-reason can be overwritten by a real reason.
+       Exception is suspect-invalid-values that has lower priority and may
+       be overwritten by any other reason. 
+    */
+
+    identity pm-suspect-reasons {
+	aos-base-extn:nickname "suspct";
+        description 
+            "AOS base for extending different reasons for PM bins.";
+    }
+    
+    identity suspect-admin-state {
+	aos-base-extn:nickname "adm";
+	aos-base-extn:identity-num 1;
+        base "pm-suspect-reasons";
+        description 
+            "The Admin state is entered and may influence
+            how a PM bins is evaluated.";
+    }
+
+    identity suspect-tod-change {
+	aos-base-extn:nickname "tod";
+	aos-base-extn:identity-num 2;
+        base "pm-suspect-reasons";
+        description 
+            "The time of day clock has been adjusted with more than 
+            1/10th of the interval length for intervals below 1 min.
+            For 15min, 24h and 1week the time is 10 seconds. 
+            The elapsed time of the bin can be used to further 
+            detail how many seconds that were either lost or added.";
+    }
+
+    identity suspect-pm-halted {
+	aos-base-extn:nickname "hlt";
+	aos-base-extn:identity-num 3;
+        base "pm-suspect-reasons";
+        description 
+            "PM monitoring has been halted before end of interval.";
+    }
+
+    identity suspect-partial-interval {
+	aos-base-extn:nickname "prtl";
+	aos-base-extn:identity-num 4;
+        base "pm-suspect-reasons";
+        description 
+            "PM monitoring has been started after the normal interval start time
+            and as such will not contain data for the full interval.";
+    }
+
+    identity suspect-no-reasons {
+	aos-base-extn:nickname "allok";
+	aos-base-extn:identity-num 5;
+        base "pm-suspect-reasons";
+        description 
+            "The PM bin is OK and no suspect reasons are present.";
+    }
+   
+    identity suspect-invalid-values {
+	aos-base-extn:nickname "inv";
+	aos-base-extn:identity-num 6;
+        base "pm-suspect-reasons";
+        description
+            "Invalid values where present during collection of one or
+             more values in the bin.
+             Note that this doesn't mean that there invalid values in
+             bin. If during the bin interval both valid and invalid
+             values were processed for a mon-type the bin will have a
+             valid value, but this suspect-flag will be used.
+             Prio of this suspect reason: lower than any other besides
+             suspect-no-reasons.";
+    }
+
+   typedef pm-suspect-status-type {
+	aos-base-extn:nickname "suspct";
+        type identityref { 
+           base "pm-suspect-reasons";
+        }
+        description 
+            "This data type indicates whether the measurement interval
+            has been marked as suspect.
+            The object is set to suspect-no-reasons at the start of a 
+	    measurement interval. It is set to another descriptive suspect 
+	    reason when there is a discontinuity in the performance 
+	    measurements during the measurement interval.";
+      reference
+         "[MEF SOAM PM IA] R39, R40, 41 and R42";
+    }
+   
+    /* Flexible type to present monitored values at the management interface */
+    typedef pm-monval-type {
+        aos-base-extn:nickname pmvalt;
+        type union {
+            type int64;
+            type decimal64 { fraction-digits 6; }
+            type decimal64 { fraction-digits 18; }
+            /*type yang:date-and-time;*/
+            type string { length 0; }
+        }
+        description
+            "Type for montype values in PM bins providing different 
+            numeric options. An empty string is used for invalid values.";
+    }
+
+    //
+    // Global PM related typedefs: shared between TcaProfile and PmProfile
+    //
+
+    identity activity-scheduling-identity-type {
+	aos-base-extn:nickname "schidn";
+        description "Activity scheduling identity type.";
+    }
+
+    identity immediate {
+	aos-base-extn:nickname "imdt";
+	aos-base-extn:identity-num 1;
+        base "activity-scheduling-identity-type";
+        description "Activity performed immediately after creation.";
+    }
+
+    identity scheduled {
+	aos-base-extn:nickname "schd";
+	aos-base-extn:identity-num 2;
+        base "activity-scheduling-identity-type";
+        description "Activity performed in a scheduled period.";
+    }
+
+    typedef activity-scheduling-type {
+	aos-base-extn:nickname "schtyp";
+        type identityref {
+            base "activity-scheduling-identity-type";
+        }
+        description "Activity scheduling type.";
+    }
+
+      
+    identity pm-monitored-identity-type {
+	aos-base-extn:nickname "montyp";
+        description "Extensible construct for controlling all 
+                     enumerated PM monTypes.";
+    }
+
+    // Extensible enumeration type pm-monitored-type
+    typedef pm-monitored-type {
+	aos-base-extn:nickname "montyp";
+        type identityref {
+            base "pm-monitored-identity-type";
+        }
+    }
+   
+    identity tca-processing-identity-type {
+	aos-base-extn:nickname "tcaproc";
+        description "TCA processing identity type.";
+    }
+
+    identity tca-disabled {
+	aos-base-extn:nickname "disabl";
+	aos-base-extn:identity-num 1;
+        base "tca-processing-identity-type";
+        description "PM value has no TCA.";
+    }
+
+    identity high-threshold {
+	aos-base-extn:nickname "high";
+	aos-base-extn:identity-num 2;
+        base "tca-processing-identity-type";
+        description "TCA raised against high threshold.";
+    }
+
+    identity low-threshold {
+	aos-base-extn:nickname "low";
+	aos-base-extn:identity-num 3;
+        base "tca-processing-identity-type";
+        description "TCA raised against low threshold.";
+    }
+
+    identity value-range {
+	aos-base-extn:nickname "valrng";
+	aos-base-extn:identity-num 4;
+        base "tca-processing-identity-type";
+        description "TCA raised against range, i.e. low+high thresholds.";
+    }
+
+    typedef tca-processing-type {
+	aos-base-extn:nickname "tcaproc";
+        type identityref {
+            base "tca-processing-identity-type";
+        }
+        description "TCA processing type.";
+    }
+
+    // Extensible enumeration type pm-monitored-entity-identity-type 
+    identity pm-monitored-entity-identity-type {
+	aos-base-extn:nickname "pmidn";
+        description "Extensible construct for the PM monitored entities."; 
+    }
+
+    typedef pm-monitored-entity-type {
+	aos-base-extn:nickname "pment";
+        type identityref {
+        base "pm-monitored-entity-identity-type";
+    }
+    description
+         "This extensible enumeration data type provides the shell 
+          enumeration to various extensions for PM monitored layers/entity 
+          types (e.g. PCS, MAC, FP, Policer etc.)..";
+    }
+
+    identity bin-interval-identity-type {
+	aos-base-extn:nickname "intv";
+        description "This extensible construct provides the base for
+                 bin intervals.";
+    }
+
+    identity interval-1sec {
+	aos-base-extn:nickname "s1";
+	aos-base-extn:identity-num 1;
+        base "bin-interval-identity-type";
+        description "Historic PM bins are generated every 1 second interval.";
+    }
+
+    identity interval-1min {
+	aos-base-extn:nickname "m1";
+	aos-base-extn:identity-num 2;
+        base "bin-interval-identity-type";
+        description "Historic PM bins are generated every 1 minute interval.";
+    }
+
+    identity interval-5min {
+	aos-base-extn:nickname "m5";
+	aos-base-extn:identity-num 3;
+        base "bin-interval-identity-type";
+        description "Historic PM bins are generated every 5 minute interval.";
+    }
+
+    identity interval-10min {
+	aos-base-extn:nickname "m10";
+	aos-base-extn:identity-num 4;
+        base "bin-interval-identity-type";
+        description "Historic PM bins are generated every 10 minute interval.";
+    }
+
+    identity interval-15min {
+	aos-base-extn:nickname "m15";
+	aos-base-extn:identity-num 5;
+        base "bin-interval-identity-type";
+        description "Historic PM bins are generated every 15 minute interval.";
+    }
+
+    identity interval-60min {
+	aos-base-extn:nickname "m60";
+	aos-base-extn:identity-num 8;
+        base "bin-interval-identity-type";
+        description "Historic PM bins are generated every 60 minute interval.";
+    }
+
+    identity interval-24hour {
+	aos-base-extn:nickname "day";
+	aos-base-extn:identity-num 6;
+        base "bin-interval-identity-type";
+        description "Historic PM bins are generated every 24 hour interval.";
+    }
+
+    identity interval-7day {
+	aos-base-extn:nickname "week";
+	aos-base-extn:identity-num 9;
+        base "bin-interval-identity-type";
+        description "Historic PM bins are generated every 7 days / 1 week interval.";
+    }
+
+    identity interval-indefinite {
+	aos-base-extn:nickname "nint";
+	aos-base-extn:identity-num 7;
+        base "bin-interval-identity-type";
+        description "The current bin never produces historic bins. Counters 
+        are effectively becoming 'rollover type', gauges have their 
+        average/min/max calculated since last reset of PM bin.";
+    }
+
+    identity interval-reference {
+	aos-base-extn:nickname "ref";
+	aos-base-extn:identity-num 10;
+        base "bin-interval-identity-type";
+        description "Historic PM bins for reference are generated on user request.";
+    }
+
+   typedef bin-interval-type {
+        aos-base-extn:nickname "bintv";
+        type identityref {
+        base "bin-interval-identity-type";
+       }
+   }
+   identity dist-pm-mon-entity-identity-type {
+	aos-base-extn:nickname "disidt";
+        description "Extensible construct for the distribution PM identity 
+             type."; 
+   }
+
+   typedef dist-pm-mon-entity-type {
+	aos-base-extn:nickname "disentt";
+        type identityref {
+            base "dist-pm-mon-entity-identity-type";
+        }
+        description "";
+   }   
+    
+    identity dist-pm-mon-identity-type {
+	aos-base-extn:nickname "dismoidt";
+        description "Extensible construct for the distribution PM mon 
+             identity type."; 
+    }
+
+    typedef dist-pm-mon-type {
+	aos-base-extn:nickname "dismotyp";
+        type identityref {
+            base "dist-pm-mon-identity-type";
+        }
+        description "";
+    }  
+
+   /* start group definitions */
+   grouping montype-monval-group {
+
+        leaf mon-type {
+            aos-base-extn:nickname "montyp";
+            type pm-monitored-type;
+            description
+                 "The list element containing montype (e.g. ES, UAS etc.)
+                 that are collected in this PM bin.";
+        }
+
+        leaf mon-val {
+             aos-base-extn:nickname "monvl";
+             type pm-monval-type;
+             description
+                 "The list element montype value that are collected in
+                  this PM bin. 
+                  Capabilities will specify unit and scale of this 
+                  value for each mon-type.";
+        }
+   } /* group montype-monval */
+
+   grouping mon-spec-type-group {
+       leaf mon-type {
+	 aos-base-extn:nickname "montyp";
+         type pm-monitored-type;
+         description "Name of Mon types e.g. cv,es,ses";
+       }
+
+       leaf location {
+	 aos-base-extn:nickname "locn";
+         type fm-types:location-type;
+         //default "fm-types:near-end";
+         description "location nend or fend associated with mon type";
+       }
+
+       leaf tca-type {
+           aos-base-extn:nickname "tcatyp";
+           default tca-disabled;
+           type tca-processing-type;
+           description "Type of processing the TCA for this PM value,
+	        can be either no TCA processing, processed as high threshold,
+	        as low threshold or as a range (low+high).";
+       }
+
+       leaf tca-low-threshold {
+	    aos-base-extn:nickname "thrl";
+            type pm-monval-type;
+            description
+               "The low threshold that should be used by TCA being 
+               specified. 
+               Capabilities will specify unit and scale of this 
+               value for each mon-type.";
+        }
+
+       leaf tca-high-threshold {
+	    aos-base-extn:nickname "thrh";
+            type pm-monval-type;
+            description
+               "The high threshold that should be used by TCA being 
+               specified. 
+               Capabilities will specify unit and scale of this 
+               value for each mon-type.";
+        }
+
+       leaf tca-threshold-min {
+	    aos-base-extn:nickname "thrmin";
+            type pm-monval-type;
+            description
+                "The lower limit of the range for the configuration of 
+                TCA thresholds tca-low-threshold and tca-high-threshold. 
+                Capabilities will specify unit and scale of this 
+                value for each mon-type.";
+       }
+
+       leaf tca-threshold-max {
+	    aos-base-extn:nickname "thrmax";
+            type pm-monval-type;
+            description
+                "The upper limit of the range for the configuration of 
+                TCA thresholds tca-low-threshold and tca-high-threshold. 
+                Capabilities will specify unit and scale of this 
+                value for each mon-type.";
+       }
+   } 
+
+   grouping tca-threshold-spec-group {
+       leaf mon-type {
+          aos-base-extn:nickname "montyp";
+          type pm-monitored-type;
+          description "Name of Mon types e.g. cv,es,ses";
+       }
+
+       leaf location {
+          aos-base-extn:nickname "locn";
+          type fm-types:location-type;
+          //default "fm-types:near-end";
+          description "location nend or fend associated with mon type";
+       }
+
+       leaf tca-low-threshold {
+          aos-base-extn:nickname "thrl";
+          type pm-monval-type;
+          description
+             "The low threshold that should be used by TCA being 
+              specified. 
+              Capabilities will specify unit and scale of this 
+              value for each mon-type.";
+       }
+
+       leaf tca-high-threshold {
+          aos-base-extn:nickname "thrh";
+          type pm-monval-type;
+          description
+             "The high threshold that should be used by TCA being 
+              specified. 
+              Capabilities will specify unit and scale of this 
+              value for each mon-type.";
+       }
+
+   }
+
+   grouping tca-data-group {
+       leaf condition { 
+	   aos-base-extn:nickname "condtyp";
+           type fm-types:fm-condition-type;
+           description "The FM condition type associated with the TCA.";
+       }
+
+       leaf bin-interval { 
+	   aos-base-extn:nickname "bintv";
+           type bin-interval-type;
+           description "The bin interval for which TCA is raised.";
+       }
+
+       leaf location {
+	   aos-base-extn:nickname "locn";
+           type fm-types:location-type;
+           description "location nend or fend associated with mon type";
+       }
+
+       leaf prov-threshold {
+	   aos-base-extn:nickname "provth";
+           type pm-monval-type;
+           description
+                "The provisioned threshold that was crossed.";
+        }
+
+        leaf mon-val {
+	    aos-base-extn:nickname "monvl";
+            type pm-monval-type;
+            description "The measured current value.";
+       }
+
+       leaf tca-timestamp {
+           aos-base-extn:nickname "tm";
+           type yang:date-and-time;
+       }
+   } 
+
+   grouping pm-current-data-group {
+
+        leaf bin-interval {
+	   aos-base-extn:nickname "bintv";
+	   type bin-interval-type;
+	   description " The binning interval.";
+	}
+
+        leaf elapsed-time {
+	    aos-base-extn:nickname "elpsd";
+            type uint32; 
+            units "second";
+            description "Elapsed time for current performance monitoring.";
+        }
+
+   }
+
+   grouping pm-history-data-group {
+
+        leaf bin-interval {
+	   aos-base-extn:nickname "bintv";
+	   type bin-interval-type;
+	   description " The binning interval.";
+	}
+
+        leaf bin-index {
+             aos-base-extn:nickname "idx";
+	     type uint16;
+	     description "The bin index.";
+	}
+
+        leaf start-time {
+	    aos-base-extn:nickname "stime";
+            type yang:date-and-time; 
+            description "Start time stamp for this historic bin.";
+        }
+   }
+
+   /* pm-profile group */
+   grouping pm-profile-group {
+
+       leaf pm-monitored-entity-type {
+	    aos-base-extn:nickname "pment";
+            type pm-monitored-entity-type;
+            description "The type of monitoring point that supports this profile.
+                         Only  managed objects having this type in the performance
+                         monitoring trait can reference this profile.
+                         Several profiles can share the same pm-monitored-entity-type.";
+       }
+
+       leaf bin-interval { /* 1sec, 1min , 15min, 24h etc */
+	    aos-base-extn:nickname "bintv";
+            type bin-interval-type;
+            description "The binning interval or a value that indicates an indefinite.
+                 If the bin-interval is not indefinite, this setting defines
+                 the time span for measurement evaluation. After the bin-interval
+                 expires, a historic bin is allocated. A new bin-interval
+                 then starts immediately unless the bin-interval uses
+                 a repetition-period.";
+       }
+
+       leaf repetition-period {
+            aos-base-extn:nickname "repper";
+            type uint16;
+            units "minute";
+            description "Use this optional attribute to specify a period of historic
+                         binning that differs from the bin-interval or measurement time.
+                         If this attribute is absent or 0, which is the usual case,
+                         the measurements are continuous. A new bin-interval starts
+                         immediately after the previous interval ends.
+                         If the repetition-period setting is greater than bin-interval,
+                         measurements will stop at the end of the bin-interval.
+                         The software creates the historic bin, but new measurements
+                         (bin-interval) will start only after the repetition-period expires.
+                         This delay is caused by the previous bin-interval start setting.
+                         For example, setting a bintv = 5min and repper = 20min leaves
+                         a 15-minute gap between bin-intervals during which no measurements
+                         are performed. Values > 0 and <= bin-interval are not allowed.";
+       }
+
+       leaf max-bin {
+	    aos-base-extn:nickname "mxbn";
+            type uint16;
+            description "The max bin count.";
+       }
+
+       leaf tca-transient-condition {
+            aos-base-extn:nickname "tc";
+            type boolean;
+            default true;
+            description "Specifies whether the corresponding TCAs generate
+                         transient or standing conditions. 
+                         If they generate transient conditions then tca-notif notifications
+                         will be used for the alerst.
+                         Otherwise, the system will generate a condition using the 
+                         corresponding alarm profile which contains e.g. the severity.
+                         The system handles standing condition TCAs in the fault
+                         management domain.";
+       }
+    } /* pm-profile-group */
+
+    /* pm distribution model */
+    grouping dist-stats-group {
+        leaf num-samples-lt-min {
+            aos-base-extn:nickname "pdsltmin";
+            type pm-monval-type;
+            description "";
+        }
+        
+        leaf num-samples-gt-max {
+            aos-base-extn:nickname "pdsgtmax";
+            type pm-monval-type;
+            description "";
+        }	
+
+         leaf num-dist-bins {
+            aos-base-extn:nickname "pdsbinum";
+            type uint32;
+            description "";
+        }
+    }/*end of dist-stats-group */   
+
+    grouping dist-mon-spec-type-group {
+       leaf dist-mon-type {
+	 aos-base-extn:nickname "dismotp";
+         type dist-pm-mon-type;
+         description "";
+       }
+        
+       leaf-list lower-bound-value {
+           aos-base-extn:nickname "dislowb";
+           description "";
+           ordered-by user;
+           type pm-monval-type; 
+       }     
+       
+    } /* End of grouping dist-pm-mon-spec-type-group */   
+    grouping dist-pm-profile-group {
+       leaf entity-type {
+	   aos-base-extn:nickname "disenty";
+           type dist-pm-mon-entity-type;
+           description "";
+       }
+       leaf interval { 
+	   aos-base-extn:nickname "pdsintv";
+           type bin-interval-type;
+           description "";
+       }
+
+       leaf repetition-period {
+            aos-base-extn:nickname "repper";
+            type uint16;
+            units "minute";
+       }
+
+       leaf max-history-bin {
+	   aos-base-extn:nickname "pdsmaxhb";
+           type uint32;
+           description "max history bin count.";
+       }
+    } /* MOC dist-pm-profile */  
+
+    grouping dist-pm-current-data-group {
+        leaf interval {
+	    aos-base-extn:nickname "pdscurit";
+	    type bin-interval-type;
+	    description "";
+	 }
+         leaf dist-mon-type {
+	     aos-base-extn:nickname "pdscurmt";
+	     type dist-pm-mon-type;
+	     description "";
+	 }
+         leaf suspect-status {
+	     aos-base-extn:nickname "pdscurss";
+	     type pm-suspect-status-type;
+             default "suspect-no-reasons";
+	     description "";
+	 }        
+    }
+
+    grouping dist-pm-history-data-group {
+        leaf interval {
+	    aos-base-extn:nickname "pdshisit";
+	    type bin-interval-type;
+	    description "";
+	    }
+        
+        leaf dist-mon-type {
+	    aos-base-extn:nickname "pdshismt";
+	    type dist-pm-mon-type;
+	    description "";
+	    }
+        
+        leaf bin-index {
+	    aos-base-extn:nickname "pdshisbi";
+	    type int32;
+	    description "";
+	    }
+        
+        leaf suspect-status {
+	    aos-base-extn:nickname "pdshisss";
+	    type pm-suspect-status-type;
+            default "suspect-no-reasons";
+	    description "";
+	    }  
+
+         leaf start-time {
+           aos-base-extn:nickname "stime";
+            type yang:date-and-time; 
+           description "Start time stamp for this historic bin.";
+        }       
+    }
+
+    grouping dist-pm-stats-bin-data-group {
+        leaf lower-bound-value {
+	    aos-base-extn:nickname "pdsbdlb";
+            type pm-monval-type;    
+            description "";
+        }
+        leaf num-dist-samples {
+	    aos-base-extn:nickname "pdsbdsam";
+            type uint64;    
+            description "";
+        }       
+    }/* End of moclass-def dist-pm-stats-bin-data-group */    
+
+    grouping pm-all-bin-interval-group {
+       leaf bin-interval { 
+          aos-base-extn:nickname "bintv";
+          type bin-interval-type;
+          description "The bin interval for PM sub-tree function is applied.";
+       }
+    }
+
+    grouping pm-all-entity-current-group {
+       leaf entity-name {
+          aos-base-extn:nickname "entnm";
+          type string;
+          description
+             "Display name of entity in the sub-tree for which PM data is stored.";
+       }
+    }
+}/* module aos-core-pm-types */ 

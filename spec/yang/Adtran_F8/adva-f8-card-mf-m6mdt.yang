@@ -1,0 +1,21 @@
+module adva-f8-card-mf-m6mdt {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-mf-m6mdt";
+    prefix "f8-card-mf-m6mdt";
+    aos-base-extn:nickname mfm6mdt;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn"; }
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization      "Adva Optical Networking";
+    description       "AOS model for MF-M6MDT MetroFlex 800 Card.";
+
+    identity mf-m6mdt {
+        aos-base-extn:nickname "mfm6mdt";
+        aos-base-extn:identity-num 620;
+        base "eq-type:card-type-identity";
+        description "MetroFlex 800 OTN transponder/muxponder";
+    }
+}

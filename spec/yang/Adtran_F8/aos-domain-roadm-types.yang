@@ -1,0 +1,628 @@
+module aos-domain-roadm-types {
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-roadm-types";
+   prefix  "adom-roadmt";
+   aos-base-extn:nickname roadmtyp;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions {prefix "aos-base-extn"; }
+   import ietf-yang-types     {prefix "yang"; }
+   import aos-core-fm-types   {prefix "fm-types";}
+   import aos-core-event-types   { prefix "evt-types"; }
+   import aos-core-sched-types   { prefix "sched-type"; }
+   import aos-core-state-types   {prefix "state-types";}
+
+   organization "Adva Optical Networking";
+   description  "AOS Domain ROADM Model (Configuration Management types).";
+   revision 2019-08-29 {
+      description "revision 0.1";
+   }
+
+   /** Defining attributes for pre-emphasis group **/
+   grouping pre-emphasis-control-group {
+  
+      leaf pre-emphasis-control-enable {
+         aos-base-extn:nickname "pecenbl";
+         type boolean;
+         default false;
+         description "Enables or disables the entire Optical Spectrum Pre-Emphasis process on the NE or on the specific
+         optical port when the attribute is set to true by the user on the NE or the port OMS layer respectively. 
+         The default value is false";
+      }
+      leaf pre-emphasis-adjustment-enable  {
+         aos-base-extn:nickname "peadjen";
+         type boolean;
+         default true;
+         description "Enables or disables all optical power adjustment requests from the Optical Spectrum 
+         Pre-Emphasis process from being processed.";
+      }         
+   }
+   /* extend power-adjust category*/
+   identity power-adjust {
+      aos-base-extn:nickname "pwrlog";
+      aos-base-extn:identity-num 9;
+      base "evt-types:event-category";
+      description 
+         "Roadm power-adjust or equalize function related notifcation 
+          are logged in power-adjust log category.";
+   }
+
+   /* roadm power adjust schedule operation */
+   identity roadm-power-adjust {
+      aos-base-extn:nickname "pwradj";
+      aos-base-extn:identity-num 1;
+      base "sched-type:sched-operation-identity";
+      description "Roadm power-adjust schedule-operation.";
+   }
+
+   /** Defining attributes for slot-config group **/
+   grouping slot-config-group {
+      leaf slot-width {
+         aos-base-extn:nickname "sltwdth";
+         mandatory true;
+         type uint32;
+         units "GHz";
+         description 
+            "The slot-width value at the ROADM otsi allows the system to configure the slot width that used for the filter function through the WSS component for the specific carrier.";
+      }
+   }
+
+   typedef powerset-config-type {
+      aos-base-extn:nickname "psetconf";
+      type enumeration {
+         enum enable  { aos-base-extn:nickname enable;value 1;}
+         enum disable { aos-base-extn:nickname disable;value 2;}
+      }
+      description
+         "1) disable does not allow powerset by the user; therefore, setting of the setpoint value is not allowed. Attenuation is fixed at minimum-attenuation. disable is the default value.
+         2)  enable allows the users to set a valid setpoint value.";
+   }
+
+   typedef equalize-config-type {
+      aos-base-extn:nickname "eqlzconf";
+      type enumeration {
+         enum enable  { aos-base-extn:nickname enable;value 1;}
+         enum disable { aos-base-extn:nickname disable;value 2;}
+      }
+      description
+         "1) disable does not allow equalizeset by the user; therefore, setting of the setpoint value is not allowed. Attenuation is fixed at minimum-attenuation.
+         2)  enable allows the users to set a valid setpoint value. enable is the default value";
+   }  
+
+   /** Defining attributes for carrier-power-management group **/
+   grouping carrier-power-management-group {
+      leaf powerset-configuration {
+         aos-base-extn:nickname "psetconf";
+         type powerset-config-type;
+         default disable;
+         description
+            "1) disable does not allow powerset by the user; therefore, setting of the setpoint value is not allowed. Attenuation is fixed at minimum-attenuation. disable is the default value
+            2)  enable allows the users to set a valid setpoint value.";
+      }
+      leaf equalize-configuration {
+         aos-base-extn:nickname "eqlzconf";
+         type equalize-config-type;
+         default enable;
+         description
+         "1) disable does not allow equalizeset by the user; therefore, setting of the setpoint value is not allowed. Attenuation is fixed at minimum-attenuation.
+         2)  enable allows the users to set a valid setpoint value. enable is the default value";
+      }       
+      leaf setpoint-psd {
+         aos-base-extn:nickname "stpntpsd";
+         type int32;
+         units "dBm/GHz/10";
+         description 
+            "The setpoint-psd (setpoint-power-spectral-density) is a user-configurable value on an OMS that is the target optical power for all OTSi on the OMS. This value is used by the adjustment process (Equalization or Power Set) 
+            for processing power adjustment requests for OTSiA and for OMS. To support flexible-grid systems (with mixed-bandwidth signals), the setpoint value is represented as a Power Spectral Density (PSD) value in units of dBm/GHz on the OMS. This value is converted to the optical power in units of dBm as a read only value for each individual provisioned OTSi on each OMS, and is based on the OTSi provisioned slotwidth. 
+            The setpoint-psd is in units of dBm/GHz/10 and its increment value (granularity) is 0.1 dBm/GHz. 
+            The OMS setpoint-psd value is passed to the module which stores the value and converts it to the optical power
+            in units of dBm for each individual OTSi when attempting a power adjustment on the OTSiA or on the OMS."; 
+      }   
+      leaf setpoint {
+         aos-base-extn:nickname "setpnt";
+         type int32;
+         units "dBm/10";
+         description 
+            "The setpoint is a read only value that provides an optical power of the OTSi in dBm. The setpoint value for a specific OTSi on a specific OMS is calculated by the software function from the setpoint-psd value on the OMS. 
+            The followings are general equations for calculating the setpoint[dBm] from the setpoint-psd [dBm/GHz]:
+            -  In logarithmic units:
+            setpoint[dBm] = setpoint-psd[dBm/GHz] + 10*log10(slotwidth[GHz)]
+            -  In linear units:
+            setpoint[dBm] = 10*log10(setpoint-psd[mW/GHz] * slotwidth[GHz]).";
+      }
+      leaf offset {
+         aos-base-extn:nickname "offset";
+         type int32 {
+            range "10..30";
+         }
+         default 10;
+         units "dB/10";
+         description 
+            "The Offset configuration value allows the system to set the 
+             boundaries above and below the individual OTSi setpoint within which an OTSi
+             power is considered equalized (i.e, the OTSi is equalized if the OTSi power falls
+             within the window created by the boundaries setpoint + offset and setpoint - offset).";
+      }
+      leaf setpoint-deviation {
+        aos-base-extn:nickname "sptdev";
+        type int32 {
+           range "-60..60";
+        }
+        default 0;
+        units "dB/10";
+        description 
+           "The setpoint-deviation value allows the system to configure a deviation from the OTSi setpoint value to which the specific OTSi is equalized. When a power adjustment is performed on the specific OTSi, the OTSi power will be equalized to the calculated value setpoint + setpoint-deviation.";
+      }
+      leaf pre-emphasis-adjustment-value  {
+        aos-base-extn:nickname "premadjv";
+        type int32 {
+           range "-20..20";
+        }
+        default 0;
+        units "dB/10";
+        config false;
+        description 
+           "The Optical Spectrum Pre-emphasis adjustment value that is applied to each optical carrier Set Point value
+           on the source ROADM optical port connected to the degree interface is calculated using the OPR value received 
+           from the sink ROADM module for the specific optical carrier (as measured by the OCM function that monitors the
+           sink ROADM degree interface port input) and the local Optical Power Transmitted (OPT) value for the optical
+           carrier (as measured by the OCM function that monitors the source ROADM degree interface port output).";
+      }      
+      leaf attenuation {
+         aos-base-extn:nickname "attval";
+         type union {
+            type int32;
+            type string;
+         }
+         units "dB/10";
+         config false;
+      }    
+      leaf path-loss {
+         aos-base-extn:nickname "pathloss";
+         type union {
+           type int32;
+           type string;
+         }
+         units "dB/10";
+         config false;
+         description 
+            "The path-loss PM is a gauge PM metric that applies to the client and 
+	         the network OTSi. path-loss is the insertion loss for the established 
+	          path from input port to output port. The path-loss PM is reported on 
+	          demand for the current value.";
+      }
+      leaf min-attenuation {
+         aos-base-extn:nickname "minattn";
+         type union {
+            type int16;
+            type string;
+         }
+         units "dB/10";
+         config false;
+      }    
+      leaf mpo-connected {
+         aos-base-extn:nickname "mpocnctd";
+         type boolean;
+         description "This attribute is applied to the Client OMS of the RD-12RS, RD-32RS-2 and RD-4BS:
+          1) when the card usecase is add-drop-network-connected or add-drop-client-connected, the attribute is false
+          and it is not configurable.  2) when the card usecase is degree the attribute is false and it is configurable.";
+      }  
+   }
+
+   /* grouping to keep outstanding adjustment request.   */
+   /* Also to be sent in notification                    */
+   grouping adjustment-common-group {
+      leaf id {
+          aos-base-extn:nickname "id";
+          type uint16;
+          aos-base-extn:transpose "event-info";
+          description 
+            "Request id for each adjustment request. It is rolling number.";
+      }
+      leaf time-stamp {
+          aos-base-extn:nickname "ts";
+          type yang:date-and-time;
+          aos-base-extn:transpose "event-info";
+          description "Time-stamp for adjustment result.";
+      }
+   }
+
+   /* grouping to notify data from adjustments (equalize and powerset) */
+   /* to be sent with notification                                     */ 
+   grouping adjustment-data-group {     
+      leaf  beginning-carrier-power {
+         aos-base-extn:nickname "optb";
+         type int32;
+         units "dBm/10";
+         aos-base-extn:transpose "event-info";
+         description "Beginning carrier power level.";
+      }
+
+      leaf ending-carrier-power {
+         aos-base-extn:nickname "opte";
+         type int32;
+         units "dBm/10";
+         aos-base-extn:transpose "event-info";
+         description "Ending carrier power level.";
+      }
+
+      leaf attenuation-value {
+         aos-base-extn:nickname "attvalue";
+         type int32;
+         units "dB/10";
+         aos-base-extn:transpose "event-info";
+         description "Attenuation Value.";
+      }                
+   }
+
+   /* Specific FMs at ROADM opt layer*/
+   identity fiber-connection-attenuation-high  {
+      aos-base-extn:nickname "fcatthi";
+      aos-base-extn:identity-num 885;
+      base "fm-types:fm-condition-identity";
+      description 
+        "The fiber-connection-attenuation-high alarm is raised when the loss
+         through fiber connection (e.g. the MPO fiber connection Source 
+         OPT - Sink OPR) exceeds the high loss threshold. The fiber connection 
+         attenuation value is calculated and represented on the receive (sink) 
+         side of each fiber connection (e.g. within the MPO cable connection).  
+         Example: The alarm is reported at ROADM client PTP (representing the
+         MPO connector) when the insertion loss through the fiber connection is
+         at or above the high loss declare threshold (1.4 dB) for any of the 
+         receive fiber connections of the MPO port."; 
+   } 
+   /* Specific FMs at ROADM facility*/
+//  NGB-157333 moved optsf to OTN application
+//   identity optical-power-transmit-signal-fail  {
+//      aos-base-extn:nickname "optsf";
+//      aos-base-extn:identity-num 886;
+//      base "fm-types:fm-condition-identity";
+//      description 
+//         "The optical-power-transmit-signal-fail alarm is an optical signal loss
+//         at the transmit direction of OMS, OTSiA, and OTSi; and it is specific 
+//         to ROADM family products.  The alarm is reported when the optical 
+//         power measured at the optical port transmit/output is equal to or below
+//         the OPT-SF threshold. The cOPT-SF correlated is reported when the
+//         dOPT-SF defect is detected and the AI_GFDIP input is not true 
+//         :cOPT-SF <- dOPT-SF and (not AI_GFDI-P)"; 
+//   }
+
+   identity blocked-power-failure  {
+      aos-base-extn:nickname "blkpwrf";
+      aos-base-extn:identity-num 887;
+      base "fm-types:fm-condition-identity";
+      description 
+         "The blocked-power-failure alarm indicates that the WSS component is 
+         configured to block all optical carriers, but a valid optical power 
+         is measured by the IPD at the optical port transmit output. This 
+         defect indicates a likely failure of the WSS component that affects 
+         one or more carriers."; 
+   }
+
+ //  NGB-157333 moved tsim to OTN application
+ //  identity transmitter-structure-identifier-mismatch  {
+ //     aos-base-extn:nickname "tsim";
+ //     aos-base-extn:identity-num 888;
+ //     base "fm-types:fm-condition-identity";
+ //     description 
+ //       "The Transmitter Structure Identifier Mismatch correlated defect (cTSIM) 
+ //       is reported when the dTSIM defect is declared and the SSF input is not 
+ //       true. The dTSIM defect defect is declared when the expected TSI (ExTSI)
+ //       does not match the accepted received TSI information (AcTSI)."; 
+ //  }
+ 
+   /* fm condition identities for carrier */
+   identity adjust-process {
+      aos-base-extn:nickname "adjproc";
+       aos-base-extn:identity-num 889;
+       base "fm-types:fm-condition-identity";
+       description 
+          "This standing condition is raised when an optical channel power
+          adjustment request is being processed. The standing condition 
+          remains active while an optical channel power adjustment request is
+          in process;and it will clear when the process is complete.  
+          The optical power adjustment processes is internal to the ROADM NE 
+          that includes equalize and/or powerset actions.";
+   }
+
+   identity adjust-power {
+      aos-base-extn:nickname "adjpwr";
+      aos-base-extn:identity-num 890;
+      base "fm-types:fm-condition-identity";
+      description 
+         "This standing condition is raised when optical power adjustments are
+         being made for an optical power adjustment request. The standing 
+         condition remains active while power adjustments are being made; 
+         and it clears when the last power adjustments is 
+         completed for this request.";
+   }
+ 
+   identity adjust-in-progress {
+      aos-base-extn:nickname "adjip";
+      aos-base-extn:identity-num 5125;
+      base "fm-types:fm-condition-identity";
+      description 
+         "adjust-in-progress is a standing condition to track operation of the
+         ROADM adjust process. When it is raised on OTSiA, the ROADM entity is 
+         performing the adjust process. When it clears, the adjust process 
+         is complete and the adjust-process-state will be set to a stable
+         process result value  (see the enum values below).";  
+   }
+   
+//  NGB-157333 moved ocitx to OTN application
+//   identity transmit-oci {
+//      aos-base-extn:nickname "ocitx";
+//      aos-base-extn:identity-num 5265;
+//      base "fm-types:fm-condition-identity";
+//      description 
+//         "transmit-oci is raised by the otsia entity when the connection
+//          function does not contain a cross connection for one or more of
+//          the contained otsi entities. Consequent actions shall block all
+//          otsi's when any within the otsia are are without a cross connect.";
+//   }
+
+   /*otsia carrier-group*/
+   grouping otsia-carrier-group {
+   
+      leaf node-in-path {
+         aos-base-extn:nickname "nodeinp";
+         mandatory true;
+         type uint16 {
+            range "1..100";
+         }
+      description 
+         "The node-in-path value allows the user/system to configure the 
+         numbered instance of the ROADM module in the end-to-end optical 
+         service path for the OTSiA. This value is utilized by the carrier 
+         power control processes that utilize the Scheduled Optical
+         Control function to ensure that the carrier power levels are adjusted
+         (if needed) in the order from the service source to the service end.";
+      }
+   }
+
+   typedef carrier-blocked-state-type {
+      aos-base-extn:nickname "carblkst";
+      type enumeration {
+         enum blocked      { aos-base-extn:nickname blkd;value 1;}
+         enum unblocked    { aos-base-extn:nickname ublkd;value 2;}
+         enum unavailable  { aos-base-extn:nickname unavail;value 3;}
+      }
+      description
+         "The carrier-block-state allows the users/software to query the 
+          status of the optical carrier at the otsi layer.  
+          1 - The blocked blkd state indicates the carrier is blocked 
+              through the WSS component; thus no optical signal is present
+              at the associated otsi layer. 
+          2-  The unblocked ublkd state indicates the carrier optical signal
+              is unblocked through the WSS component.
+          3-  unavailable state is used when no carrier-blocked-state-type can be
+              determined, like when a card is pre-provisioned.";  
+   }
+
+   typedef adjust-process-state-type  {
+      aos-base-extn:nickname "adjpstt";
+      type enumeration {
+         enum not-applicable     { aos-base-extn:nickname napp;   value 1;}
+         enum switch-in-progress { aos-base-extn:nickname swip;   value 2;}
+         enum adjust-in-progress { aos-base-extn:nickname adjip;  value 3;}
+         enum switch-pass        { aos-base-extn:nickname swpass; value 4;}
+         enum switch-fail        { aos-base-extn:nickname swfail; value 5;}
+         enum adjust-pass        { aos-base-extn:nickname adjpass;value 6;}
+         enum adjust-fail        { aos-base-extn:nickname adjfail;value 7;}
+         enum deny               { aos-base-extn:nickname deny;   value 8;}
+         enum busy               { aos-base-extn:nickname busy;   value 9;}
+         enum pe-adjust-begin   { aos-base-extn:nickname peadjbgn; value 10;}
+         enum pe-adjust-end     { aos-base-extn:nickname peadjend; value 11;}
+         enum pe-adjust-message-timeout{ aos-base-extn:nickname peadjtot;value 12;}         
+         
+      }  
+      description 
+         "adjust-process-state-type  enumerates the result states of the ROADM
+         power-adjustment process:
+         1) not-applicable – initial condition, the module is initialized and 
+            no switch or adjustment action has taken place.
+         2) switch-in-progress - a switch activity is in progress (create or 
+            destroy path).
+         3) adjust-in-progress - an adjustment activity is in
+            progress on an established path.
+         4) switch-pass - switch activity completed successfully.
+         5) switch-fail- switch activity failed.
+         6) adjust-pass–adjustment = activity completed successfully.
+         7) adjust-fail–adjustment = activity failed.
+         8) deny–request is denied due to unsatisfied preliminary conditions to
+            carry out activity.
+         9) busy–request is denied due to duplicate activity in progress or
+            insufficient resources to currently handle request.
+         10) pe-adjust-begin (pre-emphasis power adjustment begin) is triggered
+             when an OTSiA's in-service admin state change process begins.
+         11) pe-power-adjustment-end (pre-emphasis power adjustment end)
+             is triggered when an OTSiA's in-service admin state change
+             process ends.
+         12) pe-adjust-message-timeout is used by Croma when it is not 
+             receiving pe-power-adjustment-end message after having received 
+             pe-power-adjustment-begin message.";
+      }                
+
+   /*otsi-carrier-group*/
+   grouping otsi-carrier-group {
+      leaf carrier-block-state {
+         aos-base-extn:nickname "carblkst";
+         type carrier-blocked-state-type; 
+         default unblocked;
+         config false;
+      }
+   }
+
+   /*calculated-performance-metric-group*/
+   grouping calculated-pm-group {
+      /* the information reporting in this grouping shall be moved to pm entities */
+      /* as described by WDMDEV-331929                                            */
+      leaf calculated-instantaneous-opr {
+         aos-base-extn:nickname "oprcal";
+         type union {
+           type int32;
+           type string;
+         }
+         units "dB/10";
+         config false;
+         status deprecated; /* not supported beginning F8 R8.1.1 */
+         description "calculated instantaneous optical channel power receive.";
+      }
+      leaf calculated-instantaneous-opt {
+         aos-base-extn:nickname "optcal";
+         type union {
+           type int32;
+           type string;
+         }
+         units "dB/10";
+         config false;
+         status deprecated; /* not supported beginning F8 R8.1.1 */
+         description "calculated instantaneous optical channel power transmit.";      
+      }
+   }
+
+   /* type definition for application-type*/
+   typedef application-type {
+      aos-base-extn:nickname "appltyp";
+      type enumeration {
+         enum degree      { aos-base-extn:nickname deg;value 1;}
+         enum add-drop   { aos-base-extn:nickname adrp ;value 2;}
+         enum undefined   { aos-base-extn:nickname undf;value 3;}
+      }
+      description
+        "1 - In a degree ROADM application the roadm card is connected to the
+             network transmission fiber pair via its network port. 
+         2 - In an add/drop application the roadm card interfaces an add/drop
+             structure via its network or the client ports.
+         3 - undefined ";  
+   }
+
+   /* grouping: card-application-group*/
+   grouping card-application-group {
+      leaf application {
+         aos-base-extn:nickname "appltyp";
+         type application-type;
+         description "Discovery results used by span equalization";
+         status deprecated; /* deprecated status - set in 5.5.1 */
+      }
+   } 
+
+   /* type definition for usecase*/
+   typedef usecase-type {
+      aos-base-extn:nickname "uscstyp";
+      type enumeration {
+         enum degree           
+            { aos-base-extn:nickname degree; value 1;}
+         enum add-drop-network-connected 
+            { aos-base-extn:nickname adrpnw; value 2;}
+         enum add-drop-client-connected  
+            { aos-base-extn:nickname adrpcl; value 3;}
+         enum undefined           
+            { aos-base-extn:nickname undef; value 4;}
+         enum bd-n1-degree-amp-n2-degree-amp
+            { aos-base-extn:nickname b1da2da; value 5;}
+         enum bd-n1-degree-amp-n2-degree
+            { aos-base-extn:nickname b1da2d; value 15;}
+         enum bd-n1-degree-n2-degree-amp
+            { aos-base-extn:nickname b1d2da; value 16;}
+         enum bd-n1-degree-n2-degree
+            { aos-base-extn:nickname b1d2d; value 17;}
+         enum eq-n1-degree-amp-n2-degree-amp  
+            { aos-base-extn:nickname eq1da2da; value 6;}
+         enum eq-n1-degree-amp-n2-degree  
+            { aos-base-extn:nickname eq1da2d; value 7;}
+         enum eq-n1-degree-n2-degree-amp 
+            { aos-base-extn:nickname eq1d2da; value 8;}
+         enum eq-n1-degree-n2-degree
+            { aos-base-extn:nickname eq1d2d; value 18;}
+         enum term-n1-degree-amp-n2-add-drop           
+            { aos-base-extn:nickname t1da2ad; value 9;}
+         enum term-n1-degree-amp-n2-add-drop-amp
+            { aos-base-extn:nickname t1da2ada; value 10;}
+         enum term-n1-add-drop-n2-degree-amp           
+            { aos-base-extn:nickname t1ad2da; value 11;}
+         enum term-n1-add-drop-amp-n2-degree-amp
+            { aos-base-extn:nickname t1ada2da; value 12;}
+         enum term-n1-degree-n2-add-drop           
+            { aos-base-extn:nickname t1d2ad; value 19;}
+         enum term-n1-degree-n2-add-drop-amp
+            { aos-base-extn:nickname t1d2ada; value 20;}
+         enum term-n1-add-drop-n2-degree         
+            { aos-base-extn:nickname t1ad2d; value 21;}
+         enum term-n1-add-drop-amp-n2-degree
+            { aos-base-extn:nickname t1ada2d; value 22;}
+         enum demarc-n1-degree-n2-add-drop           
+            { aos-base-extn:nickname d1d2ad; value 13;}
+         enum demarc-n1-add-drop-n2-degree
+            { aos-base-extn:nickname d1ad2d; value 14;}
+      }
+      description "
+      1. A degree ROADM is connected to the network transmission fiber pair 
+         via its network port.
+      2. A directionless ROADM add-drop structure with each client port connected 
+         to a different degree and the network port connected 
+         to a single add-drop path. 
+      3. A directional ROADM add-drop structure with multiple add-drop signals
+         connected to the ROADM clients and the ROADM network port connected
+         to a single degree.
+      4. rd-1rs only: default use case after card provision and no fiber map.
+      5. rd-1rs only: blocker, both n1 and n2 ports are connected to bd-2-2b.
+      6. rd-1rs only: equalizer, both n1 and n2 ports are connected to degree amplifier.
+      7. rd-1rs only: equalizer, n1 connected to degree amp, n2 has manual degree set.
+      8. rd-1rs only: equalizer, n2 connected to degree amp, n1 has manual degree set.
+      9. rd-1rs only: terminal, n1 connected to degree amp, n2 connected to add-drop.
+      10. rd-1rs only: terminal, n1 connected to degree amp, n2 connected to add-drop amp.
+      11. rd-1rs only: terminal, n1 connected to add-drop, n2 connected to degree amp.
+      12. rd-1rs only: terminal, n1 connected to add-drop amp, n2 connected to degree amp.
+      13. rd-1rs only: service demarcation, n1 connected to degree roadm, n2 connected to add-drop.
+      14. rd-1rs only: service demarcation, n1 connected to add-drop, n2 connected to degree roadm.
+      15. rd-1rs only: blocker, n1 connected to degree amp, n2 has manual degree set.
+      16. rd-1rs only: blocker, n2 connected to degree amp, n1 has manual degree set.
+      17. rd-1rs only: blocker, both n1 and n2 have manual degree set.
+      18. rd-1rs only: equalizer, both n1 and n2 have manual degree set.
+      19. rd-1rs only: terminal, n1 connected to degree no-amp, n2 connected to add-drop.
+      20. rd-1rs only: terminal, n1 connected to degree no-amp, n2 connected to add-drop amp.
+      21. rd-1rs only: terminal, n1 connected to add-drop, n2 connected to degree no-amp.
+      22. rd-1rs only: terminal, n1 connected to add-drop amp, n2 connected to degree no-amp.";
+   }
+
+   /* grouping: card-usecase-group*/
+   grouping card-usecase-group {
+      leaf usecase {
+         aos-base-extn:nickname "uscstyp";
+         type usecase-type;
+         description "Discovery results used by ROADM cat2 conditional
+                      logic to select default PM TCA threshold profiles.";
+      }
+   } 
+
+   /* type definition for asenoise*/
+   typedef asenoise-type {
+      aos-base-extn:nickname "asenoise";
+      type enumeration {
+         enum enable  { aos-base-extn:nickname enable; value 1;}
+         enum disable { aos-base-extn:nickname disable; value 2;}
+      }
+      description "
+      1. enable: enable ASE noise loading.
+      2. disable: disable ASE noise loading";
+   }
+
+   /* grouping: ase-noise-mode-group*/
+   grouping ase-noise-mode-group {
+      leaf ase-noise-loading {
+         aos-base-extn:nickname "asenoise";
+         type asenoise-type;
+         default disable;
+      }
+   } 
+
+   /* ROADM specific secondary state */
+    identity adjustment {
+        aos-base-extn:nickname "adj";
+        aos-base-extn:identity-num 9;
+        base "state-types:secondary-state-identity";
+        description "Secondary state for: 
+        - ADJUST-PROCESS standing condition.
+        - ADJUST-POWER standing condition.";
+    }
+}

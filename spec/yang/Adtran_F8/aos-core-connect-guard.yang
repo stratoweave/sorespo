@@ -1,0 +1,954 @@
+module aos-core-connect-guard {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-connect-guard";
+    prefix  "acor-cg";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-managed-element  { prefix "me"; }
+    import aos-core-equipment        { prefix "eq"; }            
+    import aos-core-pm               { prefix "pm"; }    
+    import aos-core-fm               { prefix "fm"; }    
+    import aos-core-event-types      { prefix "evt-type"; }
+    import aos-core-log-types        { prefix "log-type"; }
+    import aos-core-connect-guard-types { prefix "conn-guard-types"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Connect Guard Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* create re-usable crypto-service-group */
+    grouping crypto-service-group {
+        container crypto-service {
+           presence "Encryption subsystem.";
+           leaf crypto-password {
+               type string;
+           }
+           leaf secure-entity {
+	       type instance-identifier;
+               description "reference to secure entity.";
+           }
+       }
+    }
+
+    augment /me:managed-element/eq:card {
+         container connect-guard {
+	    presence "Connect Guard subsystem.";
+            leaf crypto-password {
+               type string;
+            }
+	    uses conn-guard-types:connect-guard-group;
+            uses fm:alarms-and-conditions-group;
+            /* connect-guard actions */
+            action reset-crypto-parameters {
+              description "Erase encryption parameters from CSM.";
+              input {
+                leaf crypto-password {
+                    type string;
+	            mandatory true;
+                    description "crypto user password for module."; 
+                }
+              }
+            }
+
+            action force-self-test {
+              description "On demand self-test on crypto moduel.";
+              input {
+                leaf crypto-password {
+                    type string;
+	            mandatory true;
+                    description "crypto user password for module."; 
+                }
+              }
+            }
+
+            action sync-crypto-config {
+               description "Synchronize crypto config data with csm submodule";
+               input {
+                 leaf crypto-password {
+                     type string;
+	             mandatory true;
+                     description "crypto user password for module."; 
+                 }
+              }
+            }
+
+            /* module s/w upgrade proxy actions */
+            action crypto-install {
+              input {
+                leaf-list pkg-name {
+		    type string;
+		    min-elements 1;
+                 }
+                 leaf accept-identical {
+                     type boolean;
+                     default false;
+                     description "True will override the efficient mode to allow 
+		       software to be installed on active bank which is 
+		       identical to standy bank.";
+                 }
+              }
+              output {
+                uses aos-core-common:async-action-result-group;
+              }
+            }
+
+            /* crypto-activate s/w */
+            action crypto-activate {
+              input {
+                leaf crypto-password {
+                    type string;
+	            mandatory true;
+                    description "crypto user password for module."; 
+                }
+                container crypto-activation-params {
+                   uses aos-core-common:activation-params;
+                }
+              }
+            }
+
+            /* crypto-accept s/w */
+            action crypto-accept {
+               input {
+                 leaf crypto-password {
+                     type string;
+	             mandatory true;
+                     description "crypto user password for module."; 
+                 }
+               }
+            }/* end of rpc crypto-accept */
+
+            /* crypto-revert s/w */
+            action crypto-revert {
+              input {
+                leaf crypto-password {
+                    type string;
+	            mandatory true;
+                    description "crypto user password for module."; 
+                }
+              }
+            }
+
+            /* crypto-cancel-activation */
+            action crypto-cancel-activation {
+              input {
+                leaf crypto-password {
+                    type string;
+	            mandatory true;
+                    description "crypto user password for module."; 
+                }
+              }
+            }
+            list self-test-report {
+                uses conn-guard-types:self-test-report-group;
+                config false;
+                key "id";
+            }
+	    list crypto-user {
+	        key index;
+                leaf crypto-password {
+                    type string;
+                }
+                leaf index {
+                    type uint32;
+                }
+                leaf secure-user {
+                    type instance-identifier;
+		    description "Local user - reference to user with crypto-user 
+		        role.";
+		}
+                leaf remote-secure-user {
+                    type string;
+		    description "Remote user with crypto-user role.";
+		}
+                uses fm:alarms-and-conditions-group;
+                /* crypto-user actions */
+                action change-crypto-user-password {
+                  description "Change cryptouser's password.";
+                    input {
+                      leaf crypto-password {
+                          type string;
+	                  mandatory true;
+                          description "crypto user password for module."; 
+                      }
+                      leaf new-password {
+                          type string;
+                          mandatory true;
+                          description "cryptouser new password.";
+                      }
+                      leaf new-password-repeated {
+                          type string;
+                          mandatory true;
+                          description "cryptouser new password (repeated).";
+                      }
+                  }
+              }
+            }
+	    list dh-key-exchange-profile {
+	        uses conn-guard-types:dh-key-exchange-profile-group;
+                leaf crypto-password {
+                    type string;
+                }
+		key name;
+		container pace {
+	           presence "PACE protocol used for key-exchange.";
+                   uses fm:alarms-and-conditions-group;
+                   action change-authentication-password {
+                     description "Change authentication password user for 
+		       key-exchange using pace protocol.";
+                     input {
+                       leaf crypto-password {
+                           type string;
+	                   mandatory true;
+                           description "crypto user password for module."; 
+                       }
+	               uses conn-guard-types:pace-dh-hybrid-1-auto-group;
+                     }
+                   }
+		}
+	        container dh-hybrid-1-auto {
+	           presence "dh-hybrid-1-auto protocol used for key-exchange.";
+                   uses fm:alarms-and-conditions-group;
+                   action change-authentication-password {
+                     description "Change authentication password user for 
+		        key-exchange using dh-hybrid-1-auto protocol.";
+                      input {
+                        leaf crypto-password {
+                            type string;
+	                    mandatory true;
+                            description "crypto user password for module."; 
+                        }
+	                uses conn-guard-types:pace-dh-hybrid-1-auto-group;
+                      }
+                   }
+		}
+	        container key-import-kex-profile {
+	           presence "QKD key import function.";
+	           uses conn-guard-types:key-import-grouping;
+               leaf crypto-password {
+                    type string;
+               }
+    		}
+	    }
+	    list secure-entity {
+	        key id;
+	        uses conn-guard-types:secure-entity-group;
+                leaf crypto-password {
+                    type string;
+                }
+                leaf key-exchange-channel {
+	            type instance-identifier;
+                }
+                leaf key-exchange-profile {
+                    type instance-identifier;
+                    mandatory true;
+	        }
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+                /* action on secure entity for fips key exchange */
+                action start-key-pairing {
+                  description "instance of secure-entity object"; 
+                  input {
+                    leaf crypto-password {
+                        type string;
+                        description "crypto user password for module."; 
+                    }
+                  }
+                }
+
+                action accept-key {
+                  description "instance of secure-entity object"; 
+                  input {
+                    leaf crypto-password {
+                        type string;
+                        description "crypto user password for module."; 
+                    }
+                  }
+                }
+
+                action restart-keyxchg {
+                  description "initiated key exchange on secure-entity"; 
+                  input {
+                    leaf crypto-password {
+                        type string;
+	                mandatory true;
+                        description "crypto user password for module."; 
+                    }
+                  }
+                }
+
+                action reset-keyxchg-fail-count {
+                  description "reset key exchange failed count on secure-entity object"; 
+                  input {
+                    leaf crypto-password {
+                        type string;
+	                mandatory true;
+                        description "crypto user password for module."; 
+                    }
+                  }
+                }
+                container key-import-secure-entity {
+                    presence "QKD Key Import Secure Entity.";
+                    uses conn-guard-types:key-import-secure-entity-grouping;
+                    uses fm:alarms-and-conditions-group;
+                    uses pm:aos-core-pm-group;
+                    leaf crypto-password {
+                        type string;
+                    }
+                }
+	    }
+	    list log {
+                uses log-type:log-group;
+                key "category";
+            }
+       } /* end of connect-guard container */
+     } /*end of card augment */
+
+    /* ACTIONS */
+    /* connect-guard actions */
+    rpc reset-crypto-parameters {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of connect-guard object"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+        }
+    }/* end of rpc reset-crypto-parameters */
+
+    /* enable/disable force-self-test */
+    rpc force-self-test {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                description "instance of connect-guard object"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+        }
+    }
+
+    /* sync-crypto-config - push config from host to sub-module, CSM */
+    rpc sync-crypto-config {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                description "Xpath of connect-guard object"; 
+            }
+        }
+    }
+
+    /* module s/w upgrade proxy actions */
+    rpc crypto-install {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of connect-guard object"; 
+            }
+            leaf-list pkg-name {
+		type string;
+		min-elements 1;
+            }
+            leaf accept-identical {
+                type boolean;
+                default false;
+                description "True will override the efficient mode to allow 
+		   software to be installed on active bank which is 
+		   identical to standy bank.";
+            }
+        }/* end of input */
+        output {
+           uses aos-core-common:async-action-result-group;
+        }
+    }/* end of rpc crypto-install */
+
+    /* crypto-activate s/w */
+    rpc crypto-activate {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of connect-guard object"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+            container crypto-activation-params {
+                uses aos-core-common:activation-params;
+            }
+        }/* end of input */
+    }/* end of rpc crypto-activate */
+
+    /* crypto-accept s/w */
+    rpc crypto-accept {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of connect-guard object"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+        }/* end of input */
+    }/* end of rpc crypto-accept */
+
+    /* crypto-revert s/w */
+    rpc crypto-revert {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of connect-guard object"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+        }/* end of input */
+    }/* end of rpc crypto-revert */
+
+    /* crypto-cancel-activation */
+    rpc crypto-cancel-activation {
+        status deprecated;
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of connect-guard object"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+        }/* end of input */
+    }/* end of rpc crypto-cancel-activation */
+
+    /* crypto-user actions */
+    rpc change-crypto-user-password {
+        status deprecated;
+        description "Change cryptouser's password.";
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of crypto-user instance"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+            leaf new-password {
+                type string;
+                mandatory true;
+                description "cryptouser new password.";
+            }
+            leaf new-password-repeated {
+                type string;
+                mandatory true;
+                description "cryptouser new password (repeated).";
+            }
+        }
+    }
+
+    /* secure-entity actions */
+    /* action on secure entity for fips key exchange */
+    rpc start-key-pairing {
+        status deprecated;
+        description "instance of secure-entity object"; 
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                description "instance of secure-entity object"; 
+            }
+            leaf crypto-password {
+                type string;
+                description "crypto user password for module."; 
+            }
+        }
+    }/* end of rpc start-key-pairing */
+
+    rpc accept-key {
+        status deprecated;
+        description "instance of secure-entity object"; 
+        input {
+            leaf target-entity {
+                type instance-identifier;
+                description "instance of secure-entity object"; 
+            }
+            leaf crypto-password {
+                type string;
+                description "crypto user password for module."; 
+            }
+        }
+    }/* end of rpc accept-key */
+
+    /* action on secure entity using pace key exchange */
+    rpc restart-keyxchg {
+        status deprecated;
+        description "initiated key exchange on secure-entity"; 
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of secure-entity object"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+        }
+    }
+
+    rpc reset-keyxchg-fail-count {
+        status deprecated;
+        description "reset key exchange failed count on secure-entity object"; 
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of secure-entity object"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+        }
+    }
+
+    /* PACE and dh-hybrid-auto-1 container action */
+    rpc change-authentication-password {
+        status deprecated;
+        description "Change authentication password user for key-exchange using
+	     pace or dh-hybrid-1-auto protocol.";
+        input {
+            leaf target-entity {
+                type instance-identifier;
+	        mandatory true;
+                description "instance of dh-hybrid-1-auto object"; 
+            }
+            leaf crypto-password {
+                type string;
+	        mandatory true;
+                description "crypto user password for module."; 
+            }
+	    uses conn-guard-types:pace-dh-hybrid-1-auto-group;
+        }
+    }
+
+    /* NOTIFICATIONS */
+    notification crypto-password-changed {
+        description
+            "Notified whenever crypto-password for crypto-user is
+             changed via action change-crypto-user-password.";
+
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "instance of secure-entity object"; 
+        }
+
+	uses evt-type:common-event-grouping;
+    }
+
+    notification crypto-access-failed {
+        description
+            "Notified whenever an access to crypto-functions by a
+             crypto-user is denied due to wrong crypto-password.";
+
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "instance of secure-entity object"; 
+        }
+
+	uses evt-type:common-event-grouping;
+    }
+
+    notification key-exchange-failure {
+        description
+            "Notified whenever a key exchange fails unless it is
+             the third failure in a row which instead raises condition
+             key-exchange-degrade.";
+
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "instance of secure-entity object"; 
+        }
+
+	uses evt-type:common-event-grouping;
+    }
+
+    notification key-exchange-fail-count-reset {
+        description
+            "Notified whenever the key-exchange failure counter was
+             reset by user-action reset-keyxchg-fail-count.";
+	
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "instance of secure-entity object"; 
+        }
+
+	uses evt-type:common-event-grouping;
+    }
+
+    notification key-exchange-auth-changed {
+        description
+           "Notified when key exchange authentication changes,
+            e.g. when authentication password is changed (pace)";
+
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "instance of secure-entity object"; 
+        }
+
+	uses evt-type:common-event-grouping;
+    }
+
+    /* fips related transient notification (TC) on secure-entity */
+    notification key-pair-completed {
+        description
+            "Notified whenever fingerprint key-pair is completed.";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "instance of secure-entity object"; 
+        }
+	uses evt-type:common-event-grouping;
+    }
+    notification key-pair-accepted {
+        description
+            "Notified whenever fingerprint key-pair is accepted.";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "instance of secure-entity object"; 
+        }
+	uses evt-type:common-event-grouping;
+    }
+    notification crypto-parameters-reset-completed {
+        description
+            "Notified whenever reset-crypto-parameters action is completed.";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "instance of secure-entity object"; 
+        }
+	uses evt-type:common-event-grouping;
+    }/* end of rpc reset-crypto-parameters */
+
+    /* connect-guard config change notification */
+    notification connect-guard-config-change {
+        description
+           "Configuration change notifcation for connect-guard - 
+	    includes update.";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of connect-guard"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+
+	leaf cryp-operation {
+	  type conn-guard-types:crypto-operation-type;
+	  description "Crypto operation type";
+	}
+        leaf encryption-mode {
+           type conn-guard-types:encryption-mode-type;
+        } 
+    }
+
+    /* crypto-user config change notification */
+    notification crypto-user-config-change {
+        description
+           "Configuration change notifcation for crypto-user - 
+	    includes create, update, delete.";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of crypto-user"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+
+	leaf cryp-operation {
+	  type conn-guard-types:crypto-operation-type;
+	  description "Crypto operation type";
+	}
+        leaf index {
+           type uint32;
+        }
+        leaf secure-user {
+           type instance-identifier;
+           description "Indicates a local user with the crypto role assigned.";
+        }
+        leaf remote-secure-user {
+           type string;
+           description "Indicates a remote user (e.g. TACACS or RADIUS)
+               with the crypto role assigned.";
+        }
+    }
+
+    /* key-exchange-profile config change notification */
+    notification key-exchange-profile-config-change {
+        description
+           "Configuration change notifcation for key-exchange-profile - 
+	    includes create, update, delete.";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of key-exchange-profile"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+
+	leaf cryp-operation {
+	  type conn-guard-types:crypto-operation-type;
+	  description "Crypto operation type";
+	}
+        leaf name {
+          type string;
+        }
+        leaf mode {
+	  type conn-guard-types:key-exchange-mode-type;
+        }
+        leaf keypair-length {
+          type conn-guard-types:keypair-length-type;
+        }
+    }
+
+    /* secure-entity config change notification */
+    notification secure-entity-change {
+        description
+           "Configuration change notifcation for secure entity - 
+	    includes create, update, delete.";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of secure-entity"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+
+	leaf cryp-operation {
+	  type conn-guard-types:crypto-operation-type;
+	  description "Crypto operation type";
+	}
+        leaf key-lifetime {
+            type conn-guard-types:key-lifetime-duration-type;
+       }
+       leaf keyxchg-interval {
+           type uint32;
+       }
+       leaf data-path-cipher {
+           type conn-guard-types:cipher-type;
+       }
+    }
+
+    /* crypto-service config change notification */
+    notification crypto-service-config-change {
+        description
+           "Configuration change notifcation for crypto service entity - 
+	    includes create, update, delete.";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of crypto-service"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+
+	leaf cryp-operation {
+	  type conn-guard-types:crypto-operation-type;
+	  description "Crypto operation type";
+	}
+        leaf secure-entity {
+	   type instance-identifier;
+	}
+     }
+     
+     /* connect-gurad MO condition notifications */
+     notification connect-guard-condition {
+        description "Defect reported on connect guard entity - 
+	    includes defect type, defect status and detection time";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of connect-guard"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+        uses conn-guard-types:cg-defect-grouping;
+     }
+
+     /* crypto-user MO condition notifications */
+     notification crypto-user-condition {
+        description "Defect reported on crypto-user entity - 
+	    includes defect type, defect status and detection time";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of crypto-user"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+        uses conn-guard-types:cg-defect-grouping;
+     }
+
+     /* pace MO condition notification */
+     notification pace-condition {
+        description "Defect reported on pace entity - 
+	    includes defect type, defect status and detection time";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of pace"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+        uses conn-guard-types:cg-defect-grouping;
+     }
+
+     /* dh-hybrid-1-auto MO condition notification */
+     notification dh-hybrid-1-auto-condition {
+        description "Defect reported on dh-hybrid-1-auto entity - 
+	    includes defect type, defect status and detection time";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of dh-hybrid-1-auto"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+        uses conn-guard-types:cg-defect-grouping;
+     }
+
+     /* secure-entity MO condition notifications */
+     notification secure-entity-condition {
+        description "Defect reported on secure-entity - 
+	    includes defect type, defect status and detection time";
+        leaf target-entity {
+            type instance-identifier;
+	    mandatory true;
+            description "xpath of secure-entity"; 
+        }
+	uses evt-type:common-event-grouping;
+	uses evt-type:basic-notification-grouping;
+        uses conn-guard-types:cg-defect-grouping;
+     }
+
+     /* kme-timeout transient notification (TC) on key-import-kex-profile */
+     notification kme-timeout {
+        description "KME timedout shall be logged in crypto-log.";
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath of key-import-kex-profile entity";
+        }
+	uses evt-type:common-event-grouping;
+     }
+
+     /* kme-http-status-response */
+     notification kme-http-status-response {
+        description
+            "KME http status shall be logged in crypto-log.";
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath of key-import-kex-profile entity";
+        }
+	uses evt-type:common-event-grouping;
+     }
+
+     /* tls-alert */
+     notification tls-alert {
+        description
+            "KME TLS alert notification .";
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath of key-import-kex-profile entity";
+        }
+        uses evt-type:common-event-grouping;
+     }
+
+     /* tls-accept-kme-connection */
+     notification tls-accept-kme-connection {
+        description
+            "KME TLS accept connection notification .";
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath of key-import-kex-profile entity";
+        }
+        uses evt-type:common-event-grouping;
+     }
+     
+     /* tls-reject-kme-credentials */
+    notification tls-reject-kme-credentials {
+        description
+            "KME TLS reject credentials notification .";
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath of key-import-kex-profile entity";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+    /* notification on key-import-secure-entity  */
+    notification key-import-failure {
+        description
+            "Key import failure notification .";
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath of key-import-secure-entity";
+        }
+        uses evt-type:common-event-grouping;
+    }
+    notification key-import-timeout {
+        description
+            "Key import timeout notification .";
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "xpath of key-import-secure-entity";
+        }
+        uses evt-type:common-event-grouping;
+    }
+
+}/*** module aos-core-connect-guard ***/ 

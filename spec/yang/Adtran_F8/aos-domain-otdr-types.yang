@@ -1,0 +1,348 @@
+module aos-domain-otdr-types {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otdr-types";
+    prefix  "adom-otdrt";
+    aos-base-extn:nickname otdrt;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions     { prefix "aos-base-extn";}
+    import ietf-yang-types         { prefix "yang";         }
+    import aos-core-profile        { prefix "core-profile"; }
+    import aos-core-sched-types    { prefix "sched-type";   }
+    import aos-core-facility-types { prefix "core-fac";     }
+   
+    organization    "Adva Optical Networking";
+    
+    description     "AOS Domain common types for OTDR (Optical Time-Domain 
+                     Reflectometer) based on vendor specific plug equipment.";
+
+
+    typedef otdr-event-type {
+        aos-base-extn:nickname "oevtt";
+        type enumeration {
+            enum loss                { aos-base-extn:nickname loss; value 1;}
+            enum reflection          { aos-base-extn:nickname reflect; value 2;}
+            enum loss-and-reflection { aos-base-extn:nickname losnrefl; value 3;}
+            enum end-of-fiber        { aos-base-extn:nickname eofbr; value 4;}
+        }
+    }
+
+    typedef otdr-profile-type {
+        aos-base-extn:nickname "otdrprft";
+        type enumeration {
+            enum short           { aos-base-extn:nickname short; value 1;}
+            enum medium          { aos-base-extn:nickname medium; value 2;}
+            enum long            { aos-base-extn:nickname long; value 3;}
+            enum custom          { aos-base-extn:nickname custom; value 4;}
+        }
+    }
+
+    typedef otdr-oper-status-type {
+        aos-base-extn:nickname "ostst";
+        type enumeration {
+            enum idle             { aos-base-extn:nickname idle; value 1;}
+            enum scan-pending     { aos-base-extn:nickname pend; value 2;}
+            enum scan-in-progress { aos-base-extn:nickname inprg; value 3;}
+        }
+    }
+
+    typedef otdr-result-status-type {
+        aos-base-extn:nickname "oresult";
+        type enumeration {
+            enum none    { aos-base-extn:nickname none;   value 1;}
+            enum success { aos-base-extn:nickname succes; value 2;}
+            enum success-high-reflection { aos-base-extn:nickname suchirfl; value 3;}
+            enum aborted { aos-base-extn:nickname aborted; value 4;}
+            enum error   { aos-base-extn:nickname error;  value 5;}
+        }
+    }
+
+   /* extend base sched operation with sched otdr scan operation */
+   identity otdr-scan {
+       aos-base-extn:nickname "otdrscan";
+       aos-base-extn:identity-num 2;
+       base "sched-type:sched-operation-identity";
+       description "OTDR Scan schedule-operation.";
+   }
+
+   /* extend base port-type for internal otdr port-type */
+   identity otdr-port {
+      aos-base-extn:nickname "otdr";
+      aos-base-extn:identity-num 12;
+      base "core-fac:port-identity";
+      description "OTDR Port.";
+   }   
+
+    /* Defining otdr-event-group */
+    grouping otdr-event-group {
+
+       leaf timestamp {
+           aos-base-extn:nickname "ts";
+           type yang:date-and-time;
+       }
+
+       leaf event-type {
+           aos-base-extn:nickname "evttype";
+           type otdr-event-type;
+       }
+
+       leaf profile-type {
+           aos-base-extn:nickname "type";
+           type otdr-profile-type;
+       }
+
+       leaf distance {
+           aos-base-extn:nickname "dist";
+           type decimal64 {
+               fraction-digits 4;
+           }
+           units "kilometer";
+       }
+
+       leaf loss-distance-uncertainty {
+           aos-base-extn:nickname "lodiun";
+           type decimal64 {
+               fraction-digits 4;
+           }
+           units "kilometer";
+       }
+
+       leaf reflection-distance-uncertainty {
+           aos-base-extn:nickname "refdun";
+           type decimal64 {
+               fraction-digits 4;
+           }
+           units "kilometer";
+       }
+
+       leaf loss-magnitude {
+           aos-base-extn:nickname "lssmag";
+           type decimal64 {
+               fraction-digits 2;
+           }
+           units "dB";
+       }
+
+       leaf reflection-magnitude {
+           aos-base-extn:nickname "rflmag";
+           type decimal64 {
+               fraction-digits 2;
+           }
+           units "dB";
+       }
+
+       leaf attenuation {
+           aos-base-extn:nickname "attenu";
+           type decimal64 {
+               fraction-digits 3;
+           }
+           units "dB/km";
+       }
+       leaf cummulative-loss {
+           aos-base-extn:nickname "closs";
+           type decimal64 {
+               fraction-digits 2;
+           }
+           units "dB";
+       }
+
+    } /* otdr-event-group */
+
+    /* otdr-status-group */
+    grouping otdr-status-group {
+
+       leaf operating-status {
+           aos-base-extn:nickname "status";
+           type otdr-oper-status-type;
+       }
+
+       leaf operating-status-percent-complete {
+           aos-base-extn:nickname "pctcmp";
+           type decimal64 {
+               fraction-digits 2;
+           }
+           description
+              "While the OTDR measurement is running, this attribute shows
+               the completion rate in percentage in steps of 1 to 100. When the
+               OTDR measurement process is not running or complete the value is
+               zero (0). When the OTDR measurement starts, the
+               operating-status-percent-complete value is one (1). The application
+               increases the value as the estimate of completion progresses to
+               that of complete (100%).";
+       }
+
+       leaf last-measurement-status {
+           aos-base-extn:nickname "lstmes";
+           type otdr-result-status-type;
+       }
+    } /* otdr-status-group-group */
+
+    /* Defining otdr-profile-group */
+    grouping otdr-profile-group {
+
+       uses core-profile:profile-group;
+       leaf profile-type {
+           aos-base-extn:nickname "type";
+           type otdr-profile-type;
+       }
+
+       leaf event-loss-threshold {
+           aos-base-extn:nickname "evlsth";
+           type decimal64 {
+               fraction-digits 2;
+               range "0..5";
+           }
+           units "dB";
+           default 0.25;
+       }
+
+       leaf reflection-events-threshold {
+           aos-base-extn:nickname "rfevth";
+           type decimal64 {
+               fraction-digits 2;
+               range "-70..0";
+           }
+           units "dB";
+           default -70;
+       }
+
+       leaf measurement-time {
+           aos-base-extn:nickname "mtime";
+           type uint16 {
+               range "0..360";
+           }
+           units "second";
+           default 10;
+       }
+
+      leaf span-length {
+          aos-base-extn:nickname "spanlen";
+          type decimal64{
+               range "0..200";
+               fraction-digits 1;
+          }
+           units "kilometer";
+          default 80;
+      }
+
+      leaf window-offset {
+           aos-base-extn:nickname "wdoft";
+           type uint8 {
+               range "0..200";
+           }
+           units "kilometer";
+           default 0;
+      }
+
+      leaf refractive-index {
+           aos-base-extn:nickname "refidx";
+           type decimal64 {
+               fraction-digits 4;
+               range "1..2";
+           }
+           default 1.4687;
+      }
+
+      leaf backscatter-coefficient {
+           aos-base-extn:nickname "bksctr";
+           type decimal64 {
+               fraction-digits 1;
+               range "-100..0";
+           }
+           default -82;
+           units "dB/ns";
+      }
+
+    } /* otdr-profile-group */
+
+    grouping custom-otdr-profile-group {
+       leaf pulse-width {
+           aos-base-extn:nickname "pwdth";
+           type decimal64 {
+               fraction-digits 3;
+               range "0.003..100";
+           }
+           units "microsecond";
+           default 1;
+       }
+       leaf resolution {
+           aos-base-extn:nickname "resolu";
+           type decimal64{
+               fraction-digits 1;
+               range "0.4..100";
+           }
+           units "meter";
+           default 20;
+      }
+      leaf window-size {
+           aos-base-extn:nickname "wdsiz";
+           type uint8 {
+               range "0..200";
+           }
+           units "kilometer";
+           default 80;
+      }
+    } /* custom-otdr-profile-group */
+
+    grouping builtin-otdr-profile-group {
+       leaf pulse-width {
+           aos-base-extn:nickname "pwdth";
+	   type union {
+	       type string;
+               type decimal64 {
+                   fraction-digits 3;
+                   range "0.003..100";
+               }
+	   }
+       }
+       leaf resolution {
+           aos-base-extn:nickname "resolu";
+	   type union {
+	       type string;
+               type decimal64{
+                   fraction-digits 1;
+                   range "0.4..100";
+               }
+	   }
+      }
+      leaf window-size {
+           aos-base-extn:nickname "wdsiz";
+	   type union {
+	       type string;
+               type uint8 {
+                   range "0..200";
+               }
+	   }
+      }
+    } /* builtin-otdr-profile-group */
+
+    /* otdr-file-info-group file */
+    grouping otdr-file-info-group {
+	leaf name {
+            aos-base-extn:nickname "name";
+	    type string;
+            description 
+               "The name of the file with the results of an OTDR measurement.
+                The following file naming pattern is used to generate unique
+                file names within the NE:
+                PORT-<DNM>-OTDR-<PROF>_YYYY-DDTHH-MM-SS.sor";
+	}
+        leaf description {
+            aos-base-extn:nickname "descr";
+            type string;
+        }
+	leaf creation-time {
+            aos-base-extn:nickname "crdat";
+	    type yang:date-and-time;
+	}
+    }
+
+    /* otdr group */
+    grouping otdr-group {
+	leaf los-trigger {
+            aos-base-extn:nickname "lostrg";
+	    type boolean;
+	    default true;
+	}
+    }
+
+}/*** module aos-domain-otdr-types ***/ 

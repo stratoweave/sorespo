@@ -1,0 +1,2782 @@
+module aos-core-ethernet-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-ethernet-types";
+    prefix "acor-etht";
+    aos-base-extn:nickname ethtypes;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import ietf-yang-types     { prefix "yang"; }
+    import aos-core-profile    { prefix "profile"; }
+    import aos-core-snmp-types       { prefix "snmp-type"; }
+    import aos-core-facility-types   { prefix "fac-type"; }
+    import aos-core-rsm-types        { prefix "rsm-type"; }
+    import aos-core-pm-types         { prefix "pm-type"; }
+    import aos-core-fm-types         { prefix "fm-type"; }
+    import aos-core-common-types     { prefix "aos-core-common-types"; }
+    import aos-core-volatile-cfg-types  { prefix "volatile-type";}
+
+    organization      "Adva Optical Networking";
+
+    description       "AOS Generic Ethernet model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* Ethernet specific FEC type */
+    identity bjfec {
+      aos-base-extn:nickname "bjfec";
+      aos-base-extn:identity-num 3;
+      base "fac-type:fec-type-identity";
+      description "FEC as defined by IEEE802.3-bj";
+    }
+
+    identity rs-fec {
+      aos-base-extn:nickname "rsfec";
+      aos-base-extn:identity-num 4;
+      base "fac-type:fec-type-identity";
+      description "FEC as defined by IEEE802.3-bj for 100GBASE-R PCS PMA 4 lanes";
+    }
+
+    identity rs544-fec {
+      aos-base-extn:nickname "rs544";
+      aos-base-extn:identity-num 5;
+      base "fac-type:fec-type-identity";
+      description "RS(544,514)  50/100GE/200/400gE, used in general for PAM4: 
+          for 50/100/200/400GAUI. It is mandatory for 400G client";
+    }
+
+    /* Ethernet layer rates -
+      lr-gb -> for rates up to 1gb --> maps to ety motrait
+      lr-10gb-ethernet -> for 10gb ethernet --> maps to ety4 motrait
+      lr-40gb-ethernet -> for 40gb ethernet --> maps to ety5 motrait
+      lr-100gb-ethernet -> for 100gb ethernet --> maps to ety6 motrait
+      lr-25gb-ethernet -> for 25gb ethernet --> maps to ety25g motrait
+      lr-400gb-ethernet -> for 400gb ethernet --> maps to ety400 motrait
+      lr-200gb-ethernet -> for 200gb ethernet --> maps to ety200 motrait
+      lr-800gb-ethernet -> for 400gb ethernet --> maps to ety400 motrait
+      lr-eth -> for mac layer --> maps to eth-mac motrait
+      lr-eth-flow -> for ethernet flow layer --> maps to ethernet snc
+    */
+   
+    /* Identity-num for ETYk layer rates */
+    /* 1gb and lower rates */
+    identity lr-ety {
+       aos-base-extn:nickname "ety"; 
+       aos-base-extn:identity-num 300;
+       base "fac-type:layer-identity";
+    }
+
+    /* 10gb */
+    identity lr-ety4 {
+        aos-base-extn:nickname "ety4"; 
+        aos-base-extn:identity-num 301;
+        base "fac-type:layer-identity";
+    }
+
+    /* 40gb */
+    identity lr-ety5 {
+        aos-base-extn:nickname "ety5"; 
+        aos-base-extn:identity-num 302;
+        base "fac-type:layer-identity";
+    }
+
+    /* 100gb */
+    identity lr-ety6 {
+        aos-base-extn:nickname "ety6"; 
+        aos-base-extn:identity-num 303;
+        base "fac-type:layer-identity";
+    }
+
+    /* vlan-layer */
+    identity lr-vlan {
+        aos-base-extn:nickname "vlan"; 
+        aos-base-extn:identity-num 304;
+        base "fac-type:layer-identity";
+    }
+
+    /* 25gb */
+    identity lr-ety25g {
+        aos-base-extn:nickname "ety25g"; 
+        aos-base-extn:identity-num 305;
+        base "fac-type:layer-identity";
+    }
+
+    /* 400gb */
+    identity lr-ety400 {
+        aos-base-extn:nickname "ety400"; 
+        aos-base-extn:identity-num 306;
+        base "fac-type:layer-identity";
+    }
+
+    /* 200gb */
+    identity lr-ety200 {
+        aos-base-extn:nickname "ety200";
+        aos-base-extn:identity-num 307;
+        base "fac-type:layer-identity";
+    }
+
+    /* 800gb */
+    identity lr-ety800 {
+        aos-base-extn:nickname "ety800"; 
+        aos-base-extn:identity-num 308;
+        base "fac-type:layer-identity";
+    }
+
+    /* Identity-num for ETCk layer rate */
+    /* 1gb and lower rates */
+    identity lr-etc {
+       aos-base-extn:nickname "etc"; 
+       aos-base-extn:identity-num 320;
+       base "fac-type:layer-identity";
+    }
+
+    /* 10gb */
+    identity lr-etc4 {
+        aos-base-extn:nickname "etc4"; 
+        aos-base-extn:identity-num 321;
+        base "fac-type:layer-identity";
+    }
+
+    /* 40gb */
+    identity lr-etc5 {
+        aos-base-extn:nickname "etc5"; 
+        aos-base-extn:identity-num 322;
+        base "fac-type:layer-identity";
+    }
+
+    /* 100gb */
+    identity lr-etc6 {
+        aos-base-extn:nickname "etc6"; 
+        aos-base-extn:identity-num 323;
+        base "fac-type:layer-identity";
+    }
+
+    /* 25gb */
+    identity lr-etc25g {
+        aos-base-extn:nickname "etc25g"; 
+        aos-base-extn:identity-num 324;
+        base "fac-type:layer-identity";
+    }
+
+    /* 400gb */
+    identity lr-etc400 {
+        aos-base-extn:nickname "etc400"; 
+        aos-base-extn:identity-num 325;
+        base "fac-type:layer-identity";
+    }
+
+    /* 800gb */
+    identity lr-etc800 {
+        aos-base-extn:nickname "etc800"; 
+        aos-base-extn:identity-num 309;
+        base "fac-type:layer-identity";
+    }
+
+    /* 100GBASE-ZR */
+    identity lr-eth100zr {
+        aos-base-extn:nickname "eth100zr"; 
+        aos-base-extn:identity-num 328;
+        base "fac-type:layer-identity";
+    }
+
+    /* 200gb */
+    identity lr-etc200 {
+        aos-base-extn:nickname "etc200";
+        aos-base-extn:identity-num 326;
+        base "fac-type:layer-identity";
+    }
+
+    /* Identity-num for MAC layer rate */
+    identity lr-eth {
+        aos-base-extn:nickname "mac"; 
+        aos-base-extn:identity-num 350;
+        base "fac-type:layer-identity";
+    }
+
+    /* Identity-num for Ethernet flow layer rate */
+    identity lr-eth-flow {
+        aos-base-extn:nickname "flow"; 
+        aos-base-extn:identity-num 310;
+        base "fac-type:layer-identity";
+    }
+
+    /* Identity-num for Ethernet mgmt tunnel layer rate */
+    identity lr-eth-mgmt-tunnel {
+        aos-base-extn:nickname "mgmt"; 
+        aos-base-extn:identity-num 311;
+        base "fac-type:layer-identity";
+    }
+
+   /* Extending base SNMP if-identity for ethernet layer rate */ 
+   /* ifType extensible enum - ethernet base types starts from 10 */
+   identity if-ethernet-csmacd {
+      aos-base-extn:nickname "eth";
+      aos-base-extn:identity-num 10;
+      base "snmp-type:if-identity";
+      description
+          "it is ifType=etherneteCsmacd(6) defined in RFC-3635. it maps
+           to AOS lr-eth(mac) layer rate.";
+   }
+
+    typedef vlan-member-type {
+        aos-base-extn:nickname "vlanmbr"; 
+        type string {
+                length "1..9";
+            }
+        description "Supported VLAN member types are : 
+          1) X (Vlan X with all priorities)
+          2) X-* (Vlan X with all priorities)
+          3) X1:X2 (range of vlans from X1 to X2, all priorities)
+          ";
+    }
+
+    typedef vlan-id-type {
+        aos-base-extn:nickname "vlanid"; 
+        type uint16 {
+            range "1..4095";
+        }
+        description "Valid 12 bits value that provides Vlan Id.";
+    }
+
+	typedef vlan-tag-type {
+        aos-base-extn:nickname "vlantag"; 
+        type string {
+            length "1..6";
+            pattern
+                '([1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-3][0-9][0-9][0-9]|40[0-8][0-9]|409[0-5])(-[0-7])?';
+        }
+        description "VLAN-PIR, VLAN[1, 4095], Non PRI or PRI[0, 7]";
+    }
+
+    /*
+    typedef vlan-tag-type {
+        aos-base-extn:nickname "vlantag"; 
+        type string {
+            length "1..6";
+            pattern
+                '([1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-3][0-9][0-9][0-9]|40[0-8][0-9]|409[0-5])(-[0-7])';
+        }
+        description "VLAN-PIR, VLAN[1, 4095], PRI[0, 7]";
+    }
+    */
+
+    typedef vlan-list-type {
+        aos-base-extn:nickname "vlanlist"; 
+        type string {
+            length "0..1024";
+        }
+        description "VLAN-1,VLAN-2,VLAN-LOW:VLAN-HIGH";
+    }
+
+    typedef vlan-range-type {
+        aos-base-extn:nickname "vlanrng"; 
+        type string {
+        // range specified as [lower]..[upper]
+        pattern '^(409[0-4]|40[0-8][0-9]|[1-3][0-9]{3}|'    +
+              '[1-9][0-9]{1,2}|[1-9])\.\.(409[0-5]|'        +
+              '40[0-8][0-9]|[1-3][0-9]{3}|[1-9][0-9]{1,2}|' +
+              '[1-9])$';
+        }
+        description
+         "Type definition representing a range of single-tagged
+         VLANs. A range is specified as x..y where x and y are
+         valid VLAN IDs (1 <= vlan-id <= 4095). The range is
+         assumed to be inclusive, such that any VLAN-ID matching
+         x <= VLAN-ID <= y falls within the range.";
+    }
+
+    typedef master-slave-config-type {
+        aos-base-extn:nickname "mtslcfgt";
+        type enumeration {
+            enum manual-master   {aos-base-extn:nickname master;  value 1;}
+            enum manual-slave    {aos-base-extn:nickname slave;   value 2;}
+            enum auto-negotiated {aos-base-extn:nickname autoneg; value 3;}
+        }
+        description
+            "How clock master/slave status is configured.
+             Can be auto-negotiated between peers or manually set.";
+    }
+
+    typedef master-slave-type {
+        aos-base-extn:nickname "mtslt";
+        type enumeration {
+            enum master {aos-base-extn:nickname master; value 1;}
+            enum slave  {aos-base-extn:nickname slave;  value 2;}
+        }
+        description
+            "Clock master/slave status.";
+    }
+
+    typedef vlan-tag-ether-type {
+        aos-base-extn:nickname "vtagtyp"; 
+        type enumeration {
+            enum c-tag-type {aos-base-extn:nickname ctag;value 1;}
+            enum s-tag-type {aos-base-extn:nickname stag;value 2;}
+        }
+        description "VLAN tag ether type.";
+    }
+
+    typedef ether-type {
+        aos-base-extn:nickname "ethtyp"; 
+        type uint16; 
+        description "Ether type - add valid ranges - TBD.";
+    }
+ 
+    typedef vlan-priority-type {
+        aos-base-extn:nickname "vlanprio"; 
+        type uint8 {
+            range "0..7";
+        }
+        description "Priority values from 0 to 7.";
+    }
+
+    typedef vlan-dei-type {
+        aos-base-extn:nickname "vlandei"; 
+        type uint8 {
+            range "0..1";
+        }
+        description "DEI values : 0 or 1.";
+    }
+
+    typedef phy-type {
+        aos-base-extn:nickname "phy"; 
+        type enumeration {
+            enum lan {aos-base-extn:nickname lan;value 1;}
+            enum wan {aos-base-extn:nickname wan;value 2;}
+        }
+        description "Phy type supported at MAC layer.";
+    }
+
+    typedef shaping-type {
+        aos-base-extn:nickname "shapetyp"; 
+        type identityref {
+            base "shaping-type-identity";
+        }
+    }
+
+    identity shaping-type-identity {
+        aos-base-extn:nickname "shapetyp"; 
+    }
+
+    identity port-based {
+        aos-base-extn:nickname "portbase"; 
+        aos-base-extn:identity-num 1;
+        base "shaping-type-identity";
+    }
+
+    identity flow-based {
+        aos-base-extn:nickname "flowbase"; 
+        aos-base-extn:identity-num 2;
+        base "shaping-type-identity";
+    }
+
+    identity eth-if-speed-identity {
+        aos-base-extn:nickname "ethspeed"; 
+        description "This extensible identity allows for enumerations for
+                     Ethernet Speed types.";
+    }
+
+    identity eth-speed-none {
+        aos-base-extn:nickname "nospeed"; 
+        aos-base-extn:identity-num 1;
+        base "eth-if-speed-identity";
+        description "Interface speed not set.";
+    }
+
+    identity eth-speed-negotiating {
+        aos-base-extn:nickname "speedneg"; 
+        aos-base-extn:identity-num 2;
+        base "eth-if-speed-identity";
+        description "Interface speed negotiating.";
+    }
+
+    identity eth-speed-10Mbps {
+        aos-base-extn:nickname "eth10m"; 
+        aos-base-extn:identity-num 3;
+        base "eth-if-speed-identity";
+        description "Interface speed of 10Mbps.";
+    }
+
+    identity eth-speed-100Mbps {
+        aos-base-extn:nickname "eth100m"; 
+        aos-base-extn:identity-num 4;
+        base "eth-if-speed-identity";
+        description "Interface speed of 100Mbps.";
+    }
+
+    identity eth-speed-1Gbps {
+        aos-base-extn:nickname "eth1g"; 
+        aos-base-extn:identity-num 5;
+        base "eth-if-speed-identity";
+        description "Interface speed of 1Gbps.";
+    }
+
+    identity eth-speed-10Gbps {
+        aos-base-extn:nickname "eth10g"; 
+        aos-base-extn:identity-num 6;
+        base "eth-if-speed-identity";
+        description "Interface speed of 10Gbps.";
+    }
+
+    identity eth-speed-25Gbps {
+        aos-base-extn:nickname "eth25g"; 
+        aos-base-extn:identity-num 7;
+        base "eth-if-speed-identity";
+        description "Interface speed of 25Gbps.";
+    }
+
+    identity eth-speed-100Gbps {
+        aos-base-extn:nickname "eth100g"; 
+        aos-base-extn:identity-num 8;
+        base "eth-if-speed-identity";
+        description "Interface speed of 100Gbps.";
+    }
+
+    identity eth-speed-auto-speed-detect {
+        aos-base-extn:nickname "autspeed"; 
+        aos-base-extn:identity-num 9;
+        base "eth-if-speed-identity";
+        description "Interface speed - detects interface speed automatically.";
+    }
+
+    identity eth-speed-40Gbps {
+        aos-base-extn:nickname "eth40g"; 
+        aos-base-extn:identity-num 10;
+        base "eth-if-speed-identity";
+        description "Interface speed of 40Gbps.";
+    }
+
+    identity eth-speed-auto {
+        aos-base-extn:nickname "auto";
+        aos-base-extn:identity-num 11;
+        base "eth-if-speed-identity";
+    }
+
+    identity eth-speed-2p5gps {
+        aos-base-extn:nickname "eth2p5g";
+        aos-base-extn:identity-num 12;
+        base "eth-if-speed-identity";
+    }
+
+    identity eth-speed-5Gps {
+        aos-base-extn:nickname "eth5g";
+        aos-base-extn:identity-num 13;
+        base "eth-if-speed-identity";
+    }
+
+    typedef eth-if-speed-type {
+        aos-base-extn:nickname "ethspeed"; 
+        type identityref {
+            base "eth-if-speed-identity";
+        }
+        description "This type provides the extensible enumerations for
+                     Ethernet physical media speed.";
+    }
+
+    identity eth-mdix-identity {
+        aos-base-extn:nickname "mdix"; 
+        description "This extensible identity allows for enumerations for
+                     Ethernet MDIX types.";
+    }
+    identity eth-mdix-auto {
+        aos-base-extn:nickname "mdixauto"; 
+        aos-base-extn:identity-num 1;
+        base "eth-mdix-identity";
+        description "MDIX Type auto crossover.";
+    }
+    identity eth-mdix-crossed {
+        aos-base-extn:nickname "cross"; 
+        aos-base-extn:identity-num 2;
+        base "eth-mdix-identity";
+        description "MDIX Type crossed .";
+    }
+    identity eth-mdix-uncrossed {
+        aos-base-extn:nickname "uncross"; 
+        aos-base-extn:identity-num 3;
+        base "eth-mdix-identity";
+        description "MDIX Type crossed .";
+    }
+    identity eth-mdix-na {
+        aos-base-extn:nickname "mdixna"; 
+        aos-base-extn:identity-num 4;
+        base "eth-mdix-identity";
+        description "MDIX Type - not applicable.";
+    }
+    typedef eth-mdix-type {
+        aos-base-extn:nickname "mdix"; 
+        type identityref {
+            base "eth-mdix-identity";
+        }
+        description "This type provides the extensible enumerations for
+                     Ethernet physical MDIX.";
+    }
+
+    identity eth-duplex-mode-identity {
+        aos-base-extn:nickname "ethmode"; 
+        description "This extensible identity allows for enumerations for
+                     Ethernet Duplex types.";
+    }
+    identity eth-duplex-mode-na {
+        aos-base-extn:nickname "dupna"; 
+        aos-base-extn:identity-num 1;
+        base "eth-duplex-mode-identity";
+        description "Duplex Mode - not applicable.";
+    }
+    identity eth-duplex-mode-half-duplex {
+        aos-base-extn:nickname "duphalf"; 
+        aos-base-extn:identity-num 2;
+        base "eth-duplex-mode-identity";
+        description "Duplex Mode - half duplex.";
+    }
+    identity eth-duplex-mode-full-duplex {
+        aos-base-extn:nickname "dupfull"; 
+        aos-base-extn:identity-num 3;
+        base "eth-duplex-mode-identity";
+        description "Duplex Mode - full duplex.";
+    }
+    typedef eth-duplex-mode-type {
+        aos-base-extn:nickname "ethmode"; 
+        type identityref {
+            base "eth-duplex-mode-identity";
+        }
+        description "This type provides the extensible enumerations for
+                     Ethernet Duplex Mode.";
+    }
+
+    identity eth-traffic-service-identity {
+        aos-base-extn:nickname "svctype"; 
+        description 
+              "Extensible identity for Ethernet Service Type enumerations.";
+    }
+    identity all-to-one {
+        aos-base-extn:nickname "trans"; 
+        aos-base-extn:identity-num 1;
+        base "eth-traffic-service-identity";
+        description "Ethernet Service Type - transparent.";
+    }
+    identity service-multiplexing {
+        aos-base-extn:nickname "muxedlan"; 
+        aos-base-extn:identity-num 2;
+        base "eth-traffic-service-identity";
+        description "Ethernet Service Type - VLAN multiplexing.";
+    }
+    typedef eth-traffic-service-type {
+        aos-base-extn:nickname "svctype"; 
+        type identityref {
+            base "eth-traffic-service-identity";
+        }
+        description "This type provides the extensible enumerations for
+                     Ethernet Service types.";
+    }
+
+    identity afp-control-identity {
+        aos-base-extn:nickname "afpctrl"; 
+        description 
+              "Extensible identity for Ethernet AFP Type enumerations.";
+    }
+    identity afp-no-tag {
+        aos-base-extn:nickname "ntag"; 
+        aos-base-extn:identity-num 1;
+        base "afp-control-identity";
+        description "Ethernet AFP Type - transparent.";
+    }
+    identity afp-ctag-only {
+        aos-base-extn:nickname "ctag"; 
+        aos-base-extn:identity-num 2;
+        base "afp-control-identity";
+        description "Ethernet AFP Type - C-TAG only.";
+    }
+    identity afp-stag-only {
+        aos-base-extn:nickname "stag"; 
+        aos-base-extn:identity-num 3;
+        base "afp-control-identity";
+        description "Ethernet AFP Type - S-TAG only.";
+    }
+    identity afp-any {
+        aos-base-extn:nickname "any"; 
+        aos-base-extn:identity-num 4;
+        base "afp-control-identity";
+        description "Ethernet AFP Type - includes untagged and any 
+                     tagged framess.";
+    }
+    identity afp-stag-ctag {
+        aos-base-extn:nickname "stagctag"; 
+        aos-base-extn:identity-num 5;
+        base "afp-control-identity";
+        description "Ethernet AFP Type - S-TAG and C-TAG.";
+    }
+    typedef afp-control-type {
+        aos-base-extn:nickname "afpctrl"; 
+        type identityref {
+            base "afp-control-identity";
+        }
+        description "This type provides the extensible enumerations for
+                     Ethernet Acceptable Frame Policy types.";
+    }
+
+    identity tag-control-identity {
+        aos-base-extn:nickname "tagctrl"; 
+        description "Extensible identity for Tag Control types."; 
+    }
+    identity none {
+        aos-base-extn:nickname "none"; 
+        aos-base-extn:identity-num 1;
+        base "tag-control-identity";
+        description "Tag Control Type - None";
+    }
+    identity push-tag {
+        aos-base-extn:nickname "push"; 
+        aos-base-extn:identity-num 2;
+        base "tag-control-identity";
+        description "Tag Control Type - Push VID (12 bits), PRIO(3 bits)";
+    }
+    identity push-vid {
+        aos-base-extn:nickname "pushvid"; 
+        aos-base-extn:identity-num 3;
+        base "tag-control-identity";
+        description "Tag Control Type - Push VID (12 bits), copy PRIO(3 bits)";
+    }
+    identity swap-tag {
+        aos-base-extn:nickname "swaptag"; 
+        aos-base-extn:identity-num 4;
+        base "tag-control-identity";
+        description "Tag Control Type - Swap VID (12 bits), PRIO(3 bits)";
+    }
+    identity swap-vid {
+        aos-base-extn:nickname "swapvid"; 
+        aos-base-extn:identity-num 5;
+        base "tag-control-identity";
+        description "Tag Control Type - Swap VID (12 bits), keep PRIO(3 bits)";
+    }
+
+    /*** TBD - add PUSHISID ***/
+    typedef tag-control-type {
+        aos-base-extn:nickname "tagctrl"; 
+        type identityref {
+            base "tag-control-identity";
+        }
+        description "This type provides the extensible enumerations for
+                     Tag Control types.";
+    }
+
+    typedef vlan-stack-position-type {
+        aos-base-extn:nickname "vpostyp"; 
+        type enumeration {
+            enum outer   {aos-base-extn:nickname outer;value 1;}
+            enum inner-1 {aos-base-extn:nickname inner1;value 2;}
+            enum inner-2 {aos-base-extn:nickname inner2;value 3;}
+        }
+        description "VLAN Stack Position Type.";
+    }
+
+    typedef cos-type {
+        aos-base-extn:nickname "cos"; 
+        type uint8 {
+            range "0..7";
+        }
+        description "Class of Service values from 0 to 7.";
+    }
+
+    /* Queue type identity */
+    identity queue-identity {
+        aos-base-extn:nickname "qtype";
+        description "AOS base for extending different port type.";
+    }
+
+    identity traffic-queue {
+        aos-base-extn:nickname "tm";
+        aos-base-extn:identity-num 1;
+        base "queue-identity";
+        description "Ethernet traffic queue type.";
+    }
+
+    typedef queue-type {
+        aos-base-extn:nickname "qtype";
+        type identityref {
+            base "queue-identity";
+        }
+
+        description "This enumeration data type defines the queue type entity.";
+    }    
+
+    typedef link-status-type {
+        aos-base-extn:nickname "lnktyp"; 
+        type enumeration {
+            enum link-up       {aos-base-extn:nickname up;    value 1;}
+            enum link-down     {aos-base-extn:nickname down;  value 2;}
+            enum link-active   {aos-base-extn:nickname act;   value 3;}
+            enum link-deactive {aos-base-extn:nickname deact; value 4;}
+        }
+        description "Link status type.";
+    }
+
+    typedef rate-mode-type {
+        aos-base-extn:nickname "ratetyp"; 
+        type enumeration {
+            enum information-rate  {aos-base-extn:nickname info; value 1;}
+            enum line-rate         {aos-base-extn:nickname line; value 2;}
+        }
+        description "Link status type.";
+    }
+    
+    typedef loopback-position-type {
+        aos-base-extn:nickname "lpbkpos";
+        type enumeration {
+            enum outer       {aos-base-extn:nickname out;    value 1;}
+            enum inner       {aos-base-extn:nickname in;     value 2;}
+        }
+    }
+
+    typedef loopback-swap-type{
+        aos-base-extn:nickname "lbstyp";
+        type enumeration {
+            enum none      {aos-base-extn:nickname none; value 1;}
+            enum swap-dasa {aos-base-extn:nickname sdasa;value 2;}
+            enum swap-da-override-sa {aos-base-extn:nickname sdaovsa; value 3;}
+            enum swap-ip {aos-base-extn:nickname sip;value 4;}
+            enum swap-tcp-udp-port {aos-base-extn:nickname sport; value 5;}
+        }
+    }
+
+    typedef bank-type {
+        aos-base-extn:nickname "bktype";
+        type bits {
+          bit ethernet;
+          bit ipv4;
+          bit ipv6;
+        }
+    }
+
+    typedef maintainence-signal-type {
+       aos-base-extn:nickname "maint";
+       type enumeration {
+           enum local-fault {aos-base-extn:nickname lfs; value 1;}
+           enum idle        {aos-base-extn:nickname idle; value 2;}
+       }
+       description "Client transmit maintenance signal configuration values.";
+    }
+
+    /* Resource Type Identities */
+    identity buffer-size {
+        aos-base-extn:nickname "rbufsz";
+        aos-base-extn:identity-num 301;
+        base "rsm-type:resource-identity"; 
+        description "Resource type - Buffer size";
+    }
+
+    identity num-queues {
+        aos-base-extn:nickname "rnumq";
+        aos-base-extn:identity-num 302;
+        base "rsm-type:resource-identity"; 
+        description "Resource type - Number of queues";
+    }
+
+    identity num-flow-points {
+        aos-base-extn:nickname "rnumfp";
+        aos-base-extn:identity-num 303;
+        base "rsm-type:resource-identity"; 
+        description "Resource type - Number of flow points";
+    }
+
+    identity num-egress-bandwidth {
+        aos-base-extn:nickname "regbwid";
+        aos-base-extn:identity-num 305;
+        base "rsm-type:resource-identity"; 
+        description "Resource type - Egress bandwidth";
+    }
+
+    identity num-subnetwork-connection {
+        aos-base-extn:nickname "rnumsnc";
+        aos-base-extn:identity-num 306;
+        base "rsm-type:resource-identity"; 
+        description "Resource type - Number of subnetwork connection";
+    }
+
+    identity num-acl-profile {
+        aos-base-extn:nickname "raclprof";
+        aos-base-extn:identity-num 310;
+        base "rsm-type:resource-identity"; 
+        description "Resource type - Number of Acl profile";
+    }
+    
+    identity num-bandwidth-profile {
+        aos-base-extn:nickname "rbwprof";
+        aos-base-extn:identity-num 311;
+        base "rsm-type:resource-identity"; 
+        description "Resource type - Number of Bandwidth profile";
+    }
+
+    identity num-buffersize-profile {
+        aos-base-extn:nickname "rbsprof";
+        aos-base-extn:identity-num 312;
+        base "rsm-type:resource-identity"; 
+        description "Resource type - Number of Buffersize profile";
+    }
+
+    identity num-membership-range-profile {
+        aos-base-extn:nickname "rmsrprof";
+        aos-base-extn:identity-num 313;
+        base "rsm-type:resource-identity"; 
+        description "Resource type - Number of Membership range profile";
+    }
+
+    /* volatile-trigger-identity */
+    identity link-down {
+        aos-base-extn:nickname "linktrg";
+        aos-base-extn:identity-num 2;
+        base "volatile-type:volatile-trigger-identity";
+        description "Link down on etyK as volatile trigger.";
+    }
+
+    /* Core Ethernet PM Monitored Entity Types */
+    /*** Add pm-monitored-entity-identity extensible enum for 
+       - ety  layer for 1G
+       - ety4 layer for 10G
+       - ety5 layer for 40G
+       - ety25g layer for 25G
+       - ety6 layer for 100G
+       - ety400 layer for 400G
+       - ety800 layer for 800G
+       - etc6 layer for 100G PCS
+       - etc400 layer for 400G PCS
+       - etc800 layer for 800G PCS
+       - eth-mac   layer all rates
+    ***/
+
+    /* Start of ETY PM Entities */
+    identity ety-pm {
+        aos-base-extn:nickname "ety";
+        aos-base-extn:identity-num 301;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETY3(1G) phy adaptation.";
+    }
+
+    identity ety4-pm {
+        aos-base-extn:nickname "ety4";
+        aos-base-extn:identity-num 302;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETY4(10G) phy adaptation.";
+    }
+
+    identity ety5-pm {
+        aos-base-extn:nickname "ety5";
+        aos-base-extn:identity-num 303;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETY5(40G) phy adaptation.";
+    }
+
+    identity ety25g-pm {
+        aos-base-extn:nickname "ety25g";
+        aos-base-extn:identity-num 308;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETY25G(25G) phy adaptation.";
+    }
+
+    identity ety6-pm {
+        aos-base-extn:nickname "ety6";
+        aos-base-extn:identity-num 304;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETY6(100G) phy adaptation.";
+    }
+
+    identity ety400-pm {
+        aos-base-extn:nickname "ety400";
+        aos-base-extn:identity-num 309;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETY400(400G) phy adaptation.";
+    }
+
+    identity ety800-pm {
+        aos-base-extn:nickname "ety800";
+        aos-base-extn:identity-num 349;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETY800(800G) phy adaptation.";
+    }
+
+    identity ety200-pm {
+        aos-base-extn:nickname "ety200";
+        aos-base-extn:identity-num 5013;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETY200(200G) phy adapation.";
+    }
+
+    identity eth100zr-pm {
+        aos-base-extn:nickname "eth100zr";
+        aos-base-extn:identity-num 312;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETH100ZR layer.";
+    }
+    /* End of ETY PM Entities */
+
+    /* Start of ETC and MAC PM Entities */
+    identity etc6-pm {
+        aos-base-extn:nickname "etc6";
+        aos-base-extn:identity-num 310;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETC6(100G) PCS layer.";
+    }
+
+    identity etc400-pm {
+        aos-base-extn:nickname "etc400";
+        aos-base-extn:identity-num 311;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETC400(400G) PCS layer.";
+    }
+
+    identity etc800-pm {
+        aos-base-extn:nickname "etc800";
+        aos-base-extn:identity-num 394;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding ETC800(800G) PCS layer.";
+    }
+
+    identity eth-mac-pm {
+        aos-base-extn:nickname "mac";
+        aos-base-extn:identity-num 305;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding Eth MAC Trait.";
+    }
+    /* End of ETC and MAC PM Entities */
+
+    identity que-pm {
+        aos-base-extn:nickname "que";
+        aos-base-extn:identity-num 306;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding queue Trait.";
+    }
+
+    identity fp-pm {
+        aos-base-extn:nickname "fp";
+        aos-base-extn:identity-num 307;
+        base "pm-type:pm-monitored-entity-identity-type";
+        description "PM identity corresponding flow-point Trait.";
+    }
+
+    /* PM Monitored Types for ETY-k layer. Not all mon-types
+       are supported on all ETY-k layer rates. Supported mon types for
+       a layer rate shall come from capability. We define superset here 
+    */
+
+   identity rx-pcs-cv-error {
+      aos-base-extn:nickname "rxcverr";
+      aos-base-extn:identity-num 10127;
+       base "pm-type:pm-monitored-identity-type";
+      description
+         "Received Physical coding sublayer (pcs) code violation errors detected at the monitoring point is the number of 8B/10B code errors over 15min/24hour interval";
+   }
+
+   identity tx-pcs-cv-error {
+      aos-base-extn:nickname "txcverr";
+      aos-base-extn:identity-num 10128;
+       base "pm-type:pm-monitored-identity-type";
+      description
+         "Transmitted Physical coding sublayer (pcs) code violation errors 
+         detected at the monitoring point is the number of 8B/10B code errors over 
+         15min/24hour interval.";
+   }
+
+   identity rx-pcs-disp-err  {
+      aos-base-extn:nickname "rxdsperr";
+      aos-base-extn:identity-num 10129;
+       base "pm-type:pm-monitored-identity-type";
+      description
+         "Received physical coding sublayer (pcs) disparity error detected at the monitoring point is the number of 8B/10B running disparity errors over 15min/24hour interval.";
+   }
+
+   identity tx-pcs-disp-err  {
+      aos-base-extn:nickname "txdsperr";
+      aos-base-extn:identity-num 10130;
+       base "pm-type:pm-monitored-identity-type";
+      description
+         "Transmit physical coding sublayer (pcs) disparity error detected at the monitoring point is the number of 8B/10B running disparity errors over 15min/24hour interval.";
+   }
+
+    identity rx-error-block {
+        aos-base-extn:nickname "rxerrblk";
+        aos-base-extn:identity-num 303;
+        base "pm-type:pm-monitored-identity-type";
+        description "Errored blocked count.";
+    }
+
+    identity rx-error-bip {
+        aos-base-extn:nickname "rxerrbip";
+        aos-base-extn:identity-num 304;
+        base "pm-type:pm-monitored-identity-type";
+        description "Errored BIP count.";
+    }
+
+    identity tx-error-block {
+        aos-base-extn:nickname "txerrblk";
+        aos-base-extn:identity-num 305;
+        base "pm-type:pm-monitored-identity-type";
+        description "Errored blocked count in tx direction.";
+    }
+
+    identity tx-error-bip {
+        aos-base-extn:nickname "txerrbip";
+        aos-base-extn:identity-num 306;
+        base "pm-type:pm-monitored-identity-type";
+        description "bip error count in tx direction.";
+    }
+
+    /* PM Monitored Types for Eth (mac)layer. It is RMON counters defined 
+       RFC-2819.  Not all RMON counter may be supportede on all products.
+       It may depend on the h/w capability. In AOS common model we defined
+       the full RMON eth stats. 
+    */
+    identity byte-sent {
+        aos-base-extn:nickname "txbyte";
+        aos-base-extn:identity-num 309;
+        base "pm-type:pm-monitored-identity-type";
+        description "Number of bytes transmitted in good and bad Ethernet frames over 15min/24hour interval";
+    }
+
+    identity byte-rcvd {
+        aos-base-extn:nickname "rxbyte";
+        aos-base-extn:identity-num 310;
+        base "pm-type:pm-monitored-identity-type";
+        description "Number of bytes received in good and bad Ethernet frames over 15min/24hour interval";
+    }
+
+    identity frame-sent {
+        aos-base-extn:nickname "txframe";
+        aos-base-extn:identity-num 311;
+        base "pm-type:pm-monitored-identity-type";
+        description "Number of transmitted good and bad Ethernet frames over 15min/24hour interval.";
+    }
+
+    identity frame-rcvd {
+        aos-base-extn:nickname "rxframe";
+        aos-base-extn:identity-num 312;
+        base "pm-type:pm-monitored-identity-type";
+        description "Number of received good and bad Ethernet frames over 15min/24hour interval. ";
+    }
+
+    identity total-byte-rcvd {
+        aos-base-extn:nickname "totrxbyt";
+        aos-base-extn:identity-num 313;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of bytes received";
+    }
+
+    identity total-byte-sent {
+        aos-base-extn:nickname "tottxbyt";
+        aos-base-extn:identity-num 314;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of bytes transmitted";
+    }
+
+    identity broadcast-frame-rcvd {
+        aos-base-extn:nickname "rxbframe";
+        aos-base-extn:identity-num 315;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of broadcast frames received";
+    }
+
+    identity multicast-frame-rcvd {
+        aos-base-extn:nickname "rxmframe";
+        aos-base-extn:identity-num 316;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of multicast frames received";
+    }
+
+    identity broadcast-frame-sent {
+        aos-base-extn:nickname "txbframe";
+        aos-base-extn:identity-num 317;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of broadcast frames transmitted";
+    }
+
+    identity multicast-frame-sent {
+        aos-base-extn:nickname "txmframe";
+        aos-base-extn:identity-num 318;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of multicast frames transmitted";
+    }
+
+    identity rx-crc-errored-pkt {
+        aos-base-extn:nickname "rxcrcerr";
+        aos-base-extn:identity-num 319;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of packets received with CRC error";
+    }
+
+    identity oversized-frame-discarded {
+        aos-base-extn:nickname "ovrszdis";
+        aos-base-extn:identity-num 320;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of oversized frames discarded";
+    }
+
+    identity oversized-pkt-rcvd {
+        aos-base-extn:nickname "rxovrsz";
+        aos-base-extn:identity-num 321;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of oversized pkts received";
+    }
+
+    identity undersized-pkt-rcvd {
+        aos-base-extn:nickname "rxunder";
+        aos-base-extn:identity-num 322;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of undersized pkts received";
+    }
+
+    identity drop-event {
+        aos-base-extn:nickname "dropevt";
+        aos-base-extn:identity-num 323;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of drop events";
+    }
+
+    identity jabber-rcv {
+        aos-base-extn:nickname "rxjbr";
+        aos-base-extn:identity-num 324;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of jabbers  received";
+    }
+
+    identity fragment-rcv {
+        aos-base-extn:nickname "rxfrag";
+        aos-base-extn:identity-num 325;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of fragments  received";
+    }
+
+    identity collision-rcv {
+        aos-base-extn:nickname "rxcolsn";
+        aos-base-extn:identity-num 326;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of collision detected by receiver";
+    }
+
+    identity pkts-rcv {
+        aos-base-extn:nickname "rxpkt";
+        aos-base-extn:identity-num 327;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of pkts received";
+    }
+
+    identity octets-rcv {
+        aos-base-extn:nickname "rxoct";
+        aos-base-extn:identity-num 328;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of octets frame received";
+    }
+
+    identity pkts64-octets-rcv {
+        aos-base-extn:nickname "rxoct64";
+        aos-base-extn:identity-num 329;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of 1 to 64 octets frame received";
+    }
+
+    identity pkts65to127-octets-rcv {
+        aos-base-extn:nickname "rx65t127";
+        aos-base-extn:identity-num 330;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of 65 to 127 octets frame received";
+    }
+
+    identity pkts128to255-octets-rcv {
+        aos-base-extn:nickname "rx128255";
+        aos-base-extn:identity-num 331;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of 128 to 255 octets frame received";
+    }
+
+    identity pkts256to511-octets-rcv {
+        aos-base-extn:nickname "rx256511";
+        aos-base-extn:identity-num 332;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of 256 to 511 octets frame received";
+    }
+
+    identity pkts512to1023-octets-rcv {
+        aos-base-extn:nickname "rx512t1k";
+        aos-base-extn:identity-num 333;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of 512 to 1023 octets frame received";
+    }
+    
+    identity pkts1024to1518-octets-rcv {
+        aos-base-extn:nickname "rx1k1p5";
+        aos-base-extn:identity-num 334;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of 1023 to 1518 octets frame received";
+    }
+
+    identity pkts1519tomtu-octets-rcv {
+        aos-base-extn:nickname "rx1p5mtu";
+        aos-base-extn:identity-num 335;
+        base "pm-type:pm-monitored-identity-type";
+        description "total num of 1519 to max MTU size octets frame received";
+    }
+
+    identity incoming-network-utilization {
+        aos-base-extn:nickname "rxnwutil";
+        aos-base-extn:identity-num 336;
+        base "pm-type:pm-monitored-identity-type";
+        description "incoming pkts throughput";
+    }
+
+    identity outgoing-network-utilization {
+        aos-base-extn:nickname "txnwutil";
+        aos-base-extn:identity-num 337;
+        base "pm-type:pm-monitored-identity-type";
+        description "outgoing pkts throughput";
+    }
+
+    identity incoming-network-utilization-lo {
+        aos-base-extn:nickname "rxnwutl";
+        aos-base-extn:identity-num 350;
+        base "pm-type:pm-monitored-identity-type";
+        description "incoming pkts throughput low";
+    }
+
+    identity incoming-network-utilization-mean {
+        aos-base-extn:nickname "rxnwutm";
+        aos-base-extn:identity-num 351;
+        base "pm-type:pm-monitored-identity-type";
+        description "incoming pkts throughput mean";
+    }
+
+    identity incoming-network-utilization-hi {
+        aos-base-extn:nickname "rxnwuth";
+        aos-base-extn:identity-num 352;
+        base "pm-type:pm-monitored-identity-type";
+        description "incoming pkts throughput high";
+    }
+
+    identity outgoing-network-utilization-lo {
+        aos-base-extn:nickname "txnwutl";
+        aos-base-extn:identity-num 353;
+        base "pm-type:pm-monitored-identity-type";
+        description "outgoing pkts throughput low";
+    }
+
+    identity outgoing-network-utilization-mean {
+        aos-base-extn:nickname "txnwutm";
+        aos-base-extn:identity-num 354;
+        base "pm-type:pm-monitored-identity-type";
+        description "outgoing pkts throughput mean";
+    }
+
+    identity outgoing-network-utilization-hi {
+        aos-base-extn:nickname "txnwuth";
+        aos-base-extn:identity-num 355;
+        base "pm-type:pm-monitored-identity-type";
+        description "outgoing pkts throughput high";
+    }
+
+    identity tx-crc-errored-pkt {
+        aos-base-extn:nickname "txcrcerr";
+        aos-base-extn:identity-num 338;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of packets transmitted with CRC error";
+    }
+
+    identity octets-send {
+        aos-base-extn:nickname "txoct";
+        aos-base-extn:identity-num 341;
+        base "pm-type:pm-monitored-identity-type";
+        description "total number of octets frame transmitted";
+    }
+
+    identity unicast-frame-rcvd {
+        aos-base-extn:nickname "rxuframe";
+        aos-base-extn:identity-num 342;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of unicast frames received";
+    }
+
+    identity unicast-frame-sent {
+        aos-base-extn:nickname "txuframe";
+        aos-base-extn:identity-num 343;
+        base "pm-type:pm-monitored-identity-type";
+        description "number of unicast frames transmitted";
+    }
+
+    identity average-bit-rate-rcvd {
+        aos-base-extn:nickname "rxavgr";
+        aos-base-extn:identity-num 344;
+        base "pm-type:pm-monitored-identity-type";
+        description "average bit rate received";
+    }
+
+    identity average-bit-rate-sent {
+        aos-base-extn:nickname "txavgr";
+        aos-base-extn:identity-num 345;
+        base "pm-type:pm-monitored-identity-type";
+        description "average bit rate transmitted";
+    }
+
+    identity byte-random-early-discard-dropped {
+        aos-base-extn:nickname "breddp";
+        aos-base-extn:identity-num 346;
+        base "pm-type:pm-monitored-identity-type";
+        description "bytes random early discard dropped";
+    }
+
+    identity frame-random-early-discard-dropped {
+        aos-base-extn:nickname "freddp";
+        aos-base-extn:identity-num 347;
+        base "pm-type:pm-monitored-identity-type";
+        description "frames random early discard dropped";
+    }
+
+    identity byte-tail-dropped {
+        aos-base-extn:nickname "btaildp";
+        aos-base-extn:identity-num 348;
+        base "pm-type:pm-monitored-identity-type";
+        description "bytes tail dropped";
+    }
+
+    identity frame-tail-dropped {
+        aos-base-extn:nickname "ftaildp";
+        aos-base-extn:identity-num 349;
+        base "pm-type:pm-monitored-identity-type";
+        description "frames tail dropped";
+    }
+
+    identity afp-tagged-frame-dropped {
+        aos-base-extn:nickname "tagdp";
+        aos-base-extn:identity-num 360;
+        base "pm-type:pm-monitored-identity-type";
+        description "afp tagged frame dropped";
+    }
+
+    identity afp-untagged-frame-dropped {
+        aos-base-extn:nickname "untagdp";
+        aos-base-extn:identity-num 361;
+        base "pm-type:pm-monitored-identity-type";
+        description "afp untagged frame dropped";
+    }
+
+    identity afp-pri-tagged-frame-dropped {
+        aos-base-extn:nickname "pritagdp";
+        aos-base-extn:identity-num 362;
+        base "pm-type:pm-monitored-identity-type";
+        description "afp priority tagged frame dropped";
+    }
+
+    identity frame-priority-dropped {
+        aos-base-extn:nickname "fprd";
+        aos-base-extn:identity-num 363;
+        base "pm-type:pm-monitored-identity-type";
+        description "frame priority dropped";
+    }
+
+    identity incoming-frame-discarded {
+        aos-base-extn:nickname "infrmd";
+        aos-base-extn:identity-num 10096;
+        base "pm-type:pm-monitored-identity-type";
+    }
+
+    identity outgoing-frame-discarded {
+        aos-base-extn:nickname "outfrmd";
+        aos-base-extn:identity-num 10097;
+        base "pm-type:pm-monitored-identity-type";
+    }
+
+    /* Core Ethernet Phy FM Monitored Entity Types */
+    /* Add fm-entity-identity extensible enum for 
+       - ety-fm layer for 1G
+       - ety4-fm layer for 10G
+       - ety5-fm layer for 40G
+       - ety25g-fm layer for 25G
+       - ety6-fm layer for 100G
+       - ety400-fm layer for 400G
+       - ety800-fm layer for 800G
+       - etc6-fm layer for 100G PCS
+       - etc400-fm layer for 400G PCS
+       - etc800-fm layer for 800G PCS
+       - eth-mac layer for all layer rates/speed
+    */
+    identity ety-fm {
+        aos-base-extn:nickname "ety";
+        aos-base-extn:identity-num 301;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ETY3(1G) phy adaptation.";
+    }
+
+    identity ety4-fm {
+        aos-base-extn:nickname "ety4";
+        aos-base-extn:identity-num 302;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ETY4(10G) phy adaptation.";
+    }
+
+    identity ety5-fm {
+        aos-base-extn:nickname "ety5";
+        aos-base-extn:identity-num 303;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ETC5(40G) phy adaptation.";
+    }
+
+    identity ety6-fm {
+        aos-base-extn:nickname "ety6";
+        aos-base-extn:identity-num 304;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ETC4(100G) phy adaptation.";
+    }
+
+    identity eth-mac-fm {
+        aos-base-extn:nickname "mac";
+        aos-base-extn:identity-num 305;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding Eth-MAC.";
+    }
+
+    identity ety25g-fm {
+        aos-base-extn:nickname "ety25g";
+        aos-base-extn:identity-num 306;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ety25g(25G) phy adaptation.";
+    }
+
+    identity ety400-fm {
+        aos-base-extn:nickname "ety400";
+        aos-base-extn:identity-num 6004;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ety400(400G) phy adaptation.";
+    }
+
+    identity ety800-fm {
+        aos-base-extn:nickname "ety800";
+        aos-base-extn:identity-num 311;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ety800(800G) phy adaptation.";
+    }
+
+    identity etc6-fm {
+        aos-base-extn:nickname "etc6";
+        aos-base-extn:identity-num 307;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ETC4(100G) PCS layer.";
+    }
+
+    identity etc400-fm {
+        aos-base-extn:nickname "etc400";
+        aos-base-extn:identity-num 308;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding etc400(400G) PCS layer.";
+    }
+
+    identity etc800-fm {
+        aos-base-extn:nickname "etc800";
+        aos-base-extn:identity-num 312;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding etc800(800G) PCS layer.";
+    }
+
+    identity eth100zr-fm {
+        aos-base-extn:nickname "eth100zr";
+        aos-base-extn:identity-num 309;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ETH100ZR layer.";
+    }
+
+    identity ety200-fm {
+        aos-base-extn:nickname "ety200";
+        aos-base-extn:identity-num 6041;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ety200(200G) phy adapation.";
+    }
+
+    identity clkcfg-fm {
+        aos-base-extn:nickname "clkcfg";
+        aos-base-extn:identity-num 310;
+        base "fm-type:fm-entity-identity";
+        description "FM identity corresponding ety clock-configuration.";
+    }
+
+    /* FM condition types for ETY-k/ETC-k/phy layer. Not all condition-types
+       are supported on all ETY-k/ETC-k/phy layer rates. Supported cond types 
+       for a layer rate shall come from capability. We define superset here 
+    */
+
+    identity cold-reboot-required {
+        aos-base-extn:nickname "coldrr";
+        aos-base-extn:identity-num 300;
+        base "fm-type:fm-condition-identity";
+        description "cold-reboot-required.";
+    }
+
+    identity link-fail {
+        aos-base-extn:nickname "lnkfail";
+        aos-base-extn:identity-num 301;
+        base "fm-type:fm-condition-identity";
+        description "Link Down Alarm.";
+    }
+
+    identity rx-link-fault {
+        aos-base-extn:nickname "rxlnkflt";
+        aos-base-extn:identity-num 5263;
+        base "fm-type:fm-condition-identity";
+        description "Receive Link Fault indicates detection of the link fail sequence in the incoming signal. For 1GBE, the link fail sequence may be defined to be /V/ or /C/ sequence.";
+    }
+
+    identity tx-link-fault {
+        aos-base-extn:nickname "txlnkflt";
+        aos-base-extn:identity-num 5264;
+        base "fm-type:fm-condition-identity";
+        description "Transmit Link Fault indicates detection of the link fail sequence in the demapped signal. For 1GBE, the link fail sequence may be defined to be /V/ or /C/ sequence.";
+    }
+        
+    identity link-down-cable-fault {
+        aos-base-extn:nickname "lnkcbl";
+        aos-base-extn:identity-num 302;
+        base "fm-type:fm-condition-identity";
+        description "Link Down Alarm - due to cable Fault.";
+    }
+
+    identity link-down-cable-rmvd {
+        aos-base-extn:nickname "lnkrmv";
+        aos-base-extn:identity-num 303;
+        base "fm-type:fm-condition-identity";
+        description "Link Down Alarm - due to Cable Removed.";
+    }
+
+    identity link-down-autoneg-fail {
+        aos-base-extn:nickname "lnkneg";
+        aos-base-extn:identity-num 304;
+        base "fm-type:fm-condition-identity";
+        description "Link Down Alarm - due to Auto negation failure.";
+    }
+
+    identity link-down-noroot-cause {
+        aos-base-extn:nickname "lnknorc";
+        aos-base-extn:identity-num 305;
+        base "fm-type:fm-condition-identity";
+        description "Link Down Alarm - No Root cause Identified.";
+    }
+
+    identity fend-duplex-mode-unknown {
+        aos-base-extn:nickname "fedupunk";
+        aos-base-extn:identity-num 306;
+        base "fm-type:fm-condition-identity";
+        description "Duplex Node of Far End Device Unknown.";
+    }
+
+    /* TBD - is it alarm or Standing Condition or TCA */
+    identity jabber-thold-exced {
+        aos-base-extn:nickname "jabth";
+        aos-base-extn:identity-num 307;
+        base "fm-type:fm-condition-identity";
+        description "Receive Jabber Alarm.";
+    }
+
+    identity rx-local-fault {
+        aos-base-extn:nickname "rxlfs";
+        aos-base-extn:identity-num 309;
+        base "fm-type:fm-condition-identity";
+        description "detection of link fault sequence in rx direction.";
+    }
+
+    identity tx-local-fault {
+        aos-base-extn:nickname "txlfs";
+        aos-base-extn:identity-num 310;
+        base "fm-type:fm-condition-identity";
+        description "detection of link fault sequence in tx direction.";
+    }
+
+    identity loss-of-block-lock {
+        aos-base-extn:nickname "lob";
+        aos-base-extn:identity-num 311;
+        base "fm-type:fm-condition-identity";
+        description "Loss of block lock Lane for single lane 1GE,
+             10GE,40GE,100GE.";
+    }
+
+    identity hi-ber {
+        aos-base-extn:nickname "hiber";
+        aos-base-extn:identity-num 312;
+        base "fm-type:fm-condition-identity";
+        description "detection of High BER condition.";
+    }
+
+    identity loss-of-alignment {
+        aos-base-extn:nickname "loa";
+        aos-base-extn:identity-num 313;
+        base "fm-type:fm-condition-identity";
+        description "loss of alignment.";
+    }
+
+    /* define defects defects per lane -
+       4*10GE - multilane
+       10*10GE - multilane
+       4*25GE - multilane
+       super set defects for each lane are defined below. supported 
+       condition-type will be defined in capability instance data based 
+       card type, rates shall be suppored per lane
+     */
+
+    identity loss-of-block-lock-lane {
+        aos-base-extn:nickname "lobl";
+        aos-base-extn:identity-num 314;
+        base "fm-type:fm-condition-identity";
+        description "Loss of lane block.";
+    }
+
+    identity loss-of-lane-alignment-marker-lane {
+        aos-base-extn:nickname "laml";
+        aos-base-extn:identity-num 316;
+        base "fm-type:fm-condition-identity";
+        description "Loss of lane alignment marker.";
+    }
+
+    /* Alarm reported on MAC (eth-mac fm-entity) */
+    identity link-down-deactivated {
+        aos-base-extn:nickname "lnkdact";
+        aos-base-extn:identity-num 317;
+        base "fm-type:fm-condition-identity";
+        description "Link Down Alarm - Deactivated.";
+    }
+
+    /* TBD - is it alarm or Standing Condition or TCA */
+    identity negotiated-bw-exceed {
+        aos-base-extn:nickname "negbwexd";
+        aos-base-extn:identity-num 318;
+        base "fm-type:fm-condition-identity";
+        description "Negotiated bandwidh Exceeded Alarm .";
+    }
+
+    identity masterslave-cfg-fault {
+        aos-base-extn:nickname "mtslcfgf";
+        aos-base-extn:identity-num 327;
+        base "fm-type:fm-condition-identity";
+        description
+            "Wrong clock master/slave configuration, e.g. interface and
+             its peer have manually set it to the same value (e.g. both master).";
+    }
+
+    identity loopback-active {
+        aos-base-extn:nickname "lpbkact";
+        aos-base-extn:identity-num 321;
+        base "fm-type:fm-condition-identity";
+        description "Loopback Alarm .";
+    }
+
+    identity mea-phy-changed {
+        aos-base-extn:nickname "phychg";
+        aos-base-extn:identity-num 322;
+        base "fm-type:fm-condition-identity";
+        description "MEA Phy changed Alarm .";
+    }
+
+    /* TCA for performance of PHY */
+    identity tca-rx-error-block {
+        aos-base-extn:nickname "trxerblk";
+        aos-base-extn:identity-num 7000;
+        base "fm-type:fm-condition-identity";
+        description "TCA for errored blocked count.";
+    }
+
+    identity tca-rx-error-bip {
+        aos-base-extn:nickname "trxerbip";
+        aos-base-extn:identity-num 7001;
+        base "fm-type:fm-condition-identity";
+        description "TCA for errored BIP count.";
+    }
+
+    identity tca-tx-error-block {
+        aos-base-extn:nickname "ttxerblk";
+        aos-base-extn:identity-num 7002;
+        base "fm-type:fm-condition-identity";
+        description "TCA for errored blocked count in tx direction.";
+    }
+
+    identity tca-tx-error-bip {
+        aos-base-extn:nickname "ttxerbip";
+        aos-base-extn:identity-num 7003;
+        base "fm-type:fm-condition-identity";
+        description "TCA for bip error count in tx direction.";
+    }
+
+    /* TCA for performance of MAC. */
+    identity tca-byte-sent {
+        aos-base-extn:nickname "ttxbyte";
+        aos-base-extn:identity-num 7004;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of bytes transmitted";
+    }
+
+    identity tca-byte-rcvd {
+        aos-base-extn:nickname "trxbyte";
+        aos-base-extn:identity-num 7005;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of bytes received";
+    }
+
+    identity tca-frame-sent {
+        aos-base-extn:nickname "ttxframe";
+        aos-base-extn:identity-num 7006;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of frames transmitted";
+    }
+
+    identity tca-frame-rcvd {
+        aos-base-extn:nickname "trxframe";
+        aos-base-extn:identity-num 7007;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of frames received";
+    }
+
+    identity tca-total-byte-rcvd {
+        aos-base-extn:nickname "ttorxbyt";
+        aos-base-extn:identity-num 7008;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of bytes received";
+    }
+
+    identity tca-total-byte-sent {
+        aos-base-extn:nickname "ttotxbyt";
+        aos-base-extn:identity-num 7009;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of bytes transmitted";
+    }
+
+    identity tca-broadcast-frame-rcvd {
+        aos-base-extn:nickname "trxbfram";
+        aos-base-extn:identity-num 7010;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of broadcast frames received";
+    }
+
+    identity tca-multicast-frame-rcvd {
+        aos-base-extn:nickname "trxmfram";
+        aos-base-extn:identity-num 7011;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of multicast frames received";
+    }
+
+    identity tca-broadcast-frame-sent {
+        aos-base-extn:nickname "ttxbfram";
+        aos-base-extn:identity-num 7012;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of broadcast frames transmitted";
+    }
+
+    identity tca-multicast-frame-sent {
+        aos-base-extn:nickname "ttxmfram";
+        aos-base-extn:identity-num 7013;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of multicast frames transmitted";
+    }
+
+    identity tca-rx-crc-errored-pkt {
+        aos-base-extn:nickname "trxcrcer";
+        aos-base-extn:identity-num 7014;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of packets received with CRC error";
+    }
+
+    identity tca-oversized-frame-discarded {
+        aos-base-extn:nickname "tovszdis";
+        aos-base-extn:identity-num 7015;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of oversized frames discarded";
+    }
+
+    identity tca-oversized-pkt-rcvd {
+        aos-base-extn:nickname "trxovrsz";
+        aos-base-extn:identity-num 7016;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of oversized pkts received";
+    }
+
+    identity tca-undersized-pkt-rcvd {
+        aos-base-extn:nickname "trxunder";
+        aos-base-extn:identity-num 7017;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of undersized pkts received";
+    }
+
+    identity tca-drop-event {
+        aos-base-extn:nickname "tdropevt";
+        aos-base-extn:identity-num 7018;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of drop events";
+    }
+
+    identity tca-fragment-rcv {
+        aos-base-extn:nickname "trxfrag";
+        aos-base-extn:identity-num 7019;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of fragments  received";
+    }
+
+    identity tca-collision-rcv {
+        aos-base-extn:nickname "trxcolsn";
+        aos-base-extn:identity-num 7020;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of collision detected by receiver";
+    }
+
+    identity tca-pkts-rcv {
+        aos-base-extn:nickname "trxpkt";
+        aos-base-extn:identity-num 7021;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of pkts received";
+    }
+
+    identity tca-octets-rcv {
+        aos-base-extn:nickname "trxoct";
+        aos-base-extn:identity-num 7022;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of octets frame received";
+    }
+
+    identity tca-pkts64-octets-rcv {
+        aos-base-extn:nickname "trxoct64";
+        aos-base-extn:identity-num 7023;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of 1 to 64 octets frame received";
+    }
+
+    identity tca-pkts65to127-octets-rcv {
+        aos-base-extn:nickname "tr65t127";
+        aos-base-extn:identity-num 7024;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of 65 to 127 octets frame received";
+    }
+
+    identity tca-pkts128to255-octets-rcv {
+        aos-base-extn:nickname "tr128255";
+        aos-base-extn:identity-num 7025;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of 128 to 255 octets frame received";
+    }
+
+    identity tca-pkts256to511-octets-rcv {
+        aos-base-extn:nickname "tr256511";
+        aos-base-extn:identity-num 7026;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of 256 to 511 octets frame received";
+    }
+
+    identity tca-pkts512to1023-octets-rcv {
+        aos-base-extn:nickname "tr512t1k";
+        aos-base-extn:identity-num 7027;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of 512 to 1023 octets frame received";
+    }
+    
+    identity tca-pkts1024to1518-octets-rcv {
+        aos-base-extn:nickname "tr1k1p5";
+        aos-base-extn:identity-num 7028;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of 1023 to 1518 octets frame received";
+    }
+
+    identity tca-pkts1519tomtu-octets-rcv {
+        aos-base-extn:nickname "tr1p5mtu";
+        aos-base-extn:identity-num 7029;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total num of 1519 to max MTU size octets frame received";
+    }
+
+    identity tca-tx-crc-errored-pkt {
+        aos-base-extn:nickname "ttxcrcer";
+        aos-base-extn:identity-num 7030;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of packets transmitted with CRC error";
+    }
+
+    identity tca-octets-send {
+        aos-base-extn:nickname "ttxoct";
+        aos-base-extn:identity-num 7031;
+        base "fm-type:fm-condition-identity";
+        description "TCA for total number of octets frame transmitted";
+    }
+
+    identity tca-unicast-frame-rcvd {
+        aos-base-extn:nickname "trxufram";
+        aos-base-extn:identity-num 7032;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of unicast frames received";
+    }
+
+    identity tca-unicast-frame-sent {
+        aos-base-extn:nickname "ttxufram";
+        aos-base-extn:identity-num 7033;
+        base "fm-type:fm-condition-identity";
+        description "TCA for number of unicast frames transmitted";
+    }
+
+    identity tca-average-bit-rate-rcvd {
+        aos-base-extn:nickname "trxavgr";
+        aos-base-extn:identity-num 7034;
+        base "fm-type:fm-condition-identity";
+        description "TCA for average bit rate received";
+    }
+
+    identity tca-average-bit-rate-sent {
+        aos-base-extn:nickname "ttxavgr";
+        aos-base-extn:identity-num 7035;
+        base "fm-type:fm-condition-identity";
+        description "TCA for average bit rate transmitted";
+    }
+
+    identity tca-byte-random-early-discard-dropped {
+        aos-base-extn:nickname "tbreddp";
+        aos-base-extn:identity-num 7036;
+        base "fm-type:fm-condition-identity";
+        description "TCA for bytes random early discard dropped";
+    }
+
+    identity tca-frame-random-early-discard-dropped {
+        aos-base-extn:nickname "tfreddp";
+        aos-base-extn:identity-num 7037;
+        base "fm-type:fm-condition-identity";
+        description "TCA for frames random early discard dropped";
+    }
+
+    identity tca-byte-tail-dropped {
+        aos-base-extn:nickname "tbtaildp";
+        aos-base-extn:identity-num 7038;
+        base "fm-type:fm-condition-identity";
+        description "TCA for bytes tail dropped";
+    }
+
+    identity tca-frame-tail-dropped {
+        aos-base-extn:nickname "tftaildp";
+        aos-base-extn:identity-num 7039;
+        base "fm-type:fm-condition-identity";
+        description "TCA for frames tail dropped";
+    }
+
+    identity tca-afp-tagged-frame-dropped {
+        aos-base-extn:nickname "ttagdp";
+        aos-base-extn:identity-num 7040;
+        base "fm-type:fm-condition-identity";
+        description "TCA for afp tagged frame dropped";
+    }
+
+    identity tca-afp-untagged-frame-dropped {
+        aos-base-extn:nickname "tuntagdp";
+        aos-base-extn:identity-num 7041;
+        base "fm-type:fm-condition-identity";
+        description "TCA for afp untagged frame dropped";
+    }
+
+    identity tca-afp-pri-tagged-frame-dropped {
+        aos-base-extn:nickname "tprtagdp";
+        aos-base-extn:identity-num 7042;
+        base "fm-type:fm-condition-identity";
+        description "TCA for afp priority tagged frame dropped";
+    }
+
+    identity tca-frame-priority-dropped {
+        aos-base-extn:nickname "tfprd";
+        aos-base-extn:identity-num 7043;
+        base "fm-type:fm-condition-identity";
+        description "TCA for frame priority dropped";
+    }
+
+    identity tca-incoming-network-utilization-hi {
+        aos-base-extn:nickname "trxnwuth";
+        aos-base-extn:identity-num 5176;
+        base "fm-type:fm-condition-identity";
+        description "High TCA for incoming pkts throughput";
+    }
+
+    identity tca-incoming-network-utilization-lo {
+        aos-base-extn:nickname "trxnwutl";
+        aos-base-extn:identity-num 5179;
+        base "fm-type:fm-condition-identity";
+        description "Low TCA for incoming pkts throughput";
+    }
+
+    identity tca-outgoing-network-utilization-hi {
+        aos-base-extn:nickname "ttxnwuth";
+        aos-base-extn:identity-num 5177;
+        base "fm-type:fm-condition-identity";
+        description "High TCA for outgoing pkts throughput";
+    }
+
+    identity tca-outgoing-network-utilization-lo {
+        aos-base-extn:nickname "ttxnwutl";
+        aos-base-extn:identity-num 5178;
+        base "fm-type:fm-condition-identity";
+        description "Low TCA for outgoing pkts throughput";
+    }
+
+    /*define eth loopback type*/
+    identity vlan-terminal {
+        aos-base-extn:nickname "vlantem";
+        aos-base-extn:identity-num 101;
+        base "fac-type:loopback-type-identity";
+    }
+    
+    identity vlan-facility {
+        aos-base-extn:nickname "vlanfac";
+        aos-base-extn:identity-num 102;
+        base "fac-type:loopback-type-identity";
+    }
+
+    grouping loopback-option-group {
+        leaf src-mac {
+            aos-base-extn:nickname "srcmac";
+            type yang:mac-address;
+        }
+        leaf src-mac-enabled {
+            aos-base-extn:nickname "smacen";
+            type boolean;
+        }
+        leaf dest-mac {
+            aos-base-extn:nickname "destmac";
+            type yang:mac-address;
+        }
+        leaf dest-mac-enabled {
+            aos-base-extn:nickname "dmacen";
+            type boolean;
+        }
+        leaf swap {
+            aos-base-extn:nickname "swap";
+            type loopback-swap-type;
+        }
+        leaf service-frames-block-enabled {
+            aos-base-extn:nickname "srvblk";
+            type boolean;
+        }
+        
+        uses fac-type:loopback-attr-group;
+    }
+
+    grouping eth-vlan-attr-group {
+        leaf default-member-enabled {
+            aos-base-extn:nickname "defmem";
+            type boolean;
+            default false;
+        }
+        leaf ingress-untagged-enabled {
+            aos-base-extn:nickname "inguntag";
+            type boolean;
+            default false;
+        }
+        leaf egress-ctag-control {
+            aos-base-extn:nickname "ctagctl";
+            type tag-control-type;
+        }
+        leaf egress-vlan-ctag {
+            aos-base-extn:nickname "ctag";
+            type vlan-tag-type;
+        }
+        leaf egress-stag-control {
+            aos-base-extn:nickname "stagctl";
+            type tag-control-type;
+        }
+        leaf egress-vlan-stag {
+            aos-base-extn:nickname "stag";
+            type vlan-tag-type;
+        }
+    }
+
+    grouping eth-link-status-group {
+        leaf link-status {
+            aos-base-extn:nickname "lnkst";
+            type link-status-type;
+        }
+    }
+
+    grouping flow-point-acl-rule-group {
+        leaf priority {
+            aos-base-extn:nickname "prio";
+            type uint32;
+            description "acl rule priortiy";
+        }
+        leaf cos-override-control {
+            aos-base-extn:nickname "cosovrd";
+            type boolean;
+            description "COS override control flag";
+        }
+        leaf cos-override {
+            aos-base-extn:nickname "cos";
+            type cos-type;
+            description "COS override value ";
+        }
+    } /* end of flow-point-acl-rule complex-def */
+
+    /*** start of vlan-struct complex-def */
+    grouping vlan-struct-group {
+        description   "vlan struct";
+
+        leaf vlan-stack-position {
+            aos-base-extn:nickname "vlanpos";
+            type vlan-stack-position-type;
+            description "vlan stack position type.";
+        }
+
+        leaf ether-type {
+            aos-base-extn:nickname "ethtyp";
+            type vlan-tag-ether-type;
+            default c-tag-type;
+            description "vlan tag ether type.";
+        }
+
+        leaf vlan-tag {
+            aos-base-extn:nickname "vlantag";
+            type vlan-tag-type;
+            description "VLAN-PIR, VLAN[1, 4095], PIR[0, 7]";
+       }
+    }/* end of vlan-struct complex-def */
+
+    grouping ethernet-group {
+        description  "ethernet traffic rate mode type";
+
+        leaf rate-mode-type {
+            aos-base-extn:nickname "ratetyp";
+            type rate-mode-type;
+        }
+    }
+
+    grouping acl-setting-group {
+        description  "acl setting configurations";
+
+        leaf ip-feature-enabled {
+            aos-base-extn:nickname "ipen";
+            status deprecated;
+
+            type boolean;
+            default false;
+        }
+    }
+
+    /*** Begin Trait definition for weighted-fair-queue */
+    grouping weighted-fair-queue-group {
+        description   "weighted-fair-queue trait";
+
+        leaf wfq-qid {
+            aos-base-extn:nickname "wfqid";
+            type uint32{
+                range "0..7";
+            }
+            default 0;
+            description "Weighted fair queue - id.";
+        }
+
+        leaf wfq-priority {
+            aos-base-extn:nickname "wfqprio";
+            type uint32{
+                range "0..7";
+            }
+            default 0;
+            description "Weighted fair queue - priority.";
+        }
+
+        leaf wfq-group-eir {
+            aos-base-extn:nickname "geir";
+            type uint64;
+            default 0;
+            units "bps";
+            description "Weighted fair queue - group eir.";
+        }
+
+    }/*** End of motrait - weighted-fair-queue ***/
+
+    grouping wfq-queue-profile-group {
+        description  "weight for wfq-queue-profile";
+
+        leaf wfq-weight {
+            aos-base-extn:nickname "wfqwt";
+            type uint32;
+            default 0;
+        }
+    }
+
+    grouping wred-queue-profile-group {
+        description  "Weighted random early discard for wred-queue-profile";
+
+        leaf wred-enabled {
+            aos-base-extn:nickname "wreden";
+            type boolean;
+            default false;
+        }
+
+        leaf wred-green-max-threshold {
+            aos-base-extn:nickname "wgmax";
+            type uint32{
+                range "0..100";
+            }
+            default 100;
+            units "percent";
+        }
+        leaf wred-green-min-threshold {
+            aos-base-extn:nickname "wgmin";
+            type uint32{
+                range "0..100";
+            }
+            default 100;
+            units "percent";
+        }
+        leaf wred-green-drop-probability {
+            aos-base-extn:nickname "wgdp";
+            type uint32{
+                range "0..100";
+            }
+            default 100;
+            units "percent";
+        }
+        leaf wred-yellow-max-threshold {
+            aos-base-extn:nickname "wymax";
+            type uint32{
+                range "0..100";
+            }
+            default 75;
+            units "percent";
+        }
+        leaf wred-yellow-min-threshold {
+            aos-base-extn:nickname "wymin";
+            type uint32{
+                range "0..100";
+            }
+            default 75;
+            units "percent";
+        }
+        leaf wred-yellow-drop-probability {
+            aos-base-extn:nickname "wydp";
+            type uint32{
+                range "0..100";
+            }
+            default 100;
+            units "percent";
+        }
+    }
+
+    grouping mgmt-tunnel-group {
+        description  "management tunnel under flow-point";
+
+        leaf cos {
+            aos-base-extn:nickname "cos";
+            type cos-type;
+            description "COS value ";
+        }
+
+        /*
+        leaf bandwidth-profile {
+            aos-base-extn:nickname "bwprof";
+            type instance-identifier;
+        }
+
+        leaf buffersize-profile {
+            aos-base-extn:nickname "bsprof";
+            type instance-identifier;
+        }
+        */
+    }
+
+    /*** Begin definition for Ethernet PHY layer */
+    /* common ethernet phy grouping */
+    grouping common-ethernet-phy-group {
+        leaf config-speed {
+            aos-base-extn:nickname "cfgspeed";
+            type eth-if-speed-type;
+        }
+
+        leaf negotiated-speed {
+            aos-base-extn:nickname "negspeed";
+            type eth-if-speed-type;
+            config false;
+        }
+
+        leaf duplex-mode {
+            aos-base-extn:nickname "dupmode";
+            type eth-duplex-mode-type;
+        }
+
+        leaf auto-neg-enabled {
+            aos-base-extn:nickname "autoneg";
+            type boolean;
+            default true;
+        }
+
+        leaf mdix-type {
+            aos-base-extn:nickname "mdix";
+            type eth-mdix-type;
+        }
+
+        leaf mdix-status {
+            aos-base-extn:nickname "mdixst";
+            config false;
+            type eth-mdix-type;
+        }
+    }
+    grouping ety-group {
+        description   "Ethernet PHY MO Trait attributes";
+        
+        leaf layer-rate {
+            aos-base-extn:nickname "rate";
+            type fac-type:layer-type;
+            config false;
+            description "The max line rate PHY supports.";
+        }
+
+        uses common-ethernet-phy-group;
+
+    }/*** End of grouping - ety ***/
+
+    /* ety4 for 10gb rate */
+    grouping ety4-group {
+        description   "10Gb PHY MO Trait attributes";
+
+        leaf layer-rate {
+            aos-base-extn:nickname "rate";
+            type fac-type:layer-type;
+            config false;
+            description "The value of this attribute corresponds to lr-ety4 layer rate.";
+        }
+
+        leaf phy-type {
+            aos-base-extn:nickname "phy";
+            type phy-type;
+            config true;
+            description "You can configure this attribute
+                         as WAN or LAN if PHY supports both network types.
+                         The value of the attribute depends on the card capability.";
+        }
+
+        leaf media {
+          aos-base-extn:nickname "media";
+          type fac-type:media-type;
+          status deprecated;
+          description "ETY4 service underlying media type.";
+        }
+
+        uses fac-type:fec-configuration-group;
+
+    }/*** End of - ety4-group ***/
+
+    /* ety5 for 40gb rate */
+    grouping ety5-group {
+        description   "40Gb PHY MO Trait attributes";
+
+        leaf layer-rate {
+            aos-base-extn:nickname "rate";
+            type fac-type:layer-type;
+            config false;
+            description "This value corresponds to the lr-ety5 layer rate.";
+        }
+
+        uses fac-type:fec-configuration-group;
+
+    }/*** End of - ety5-group ***/
+
+    /* ety6 for 100gb rate */
+    grouping ety6-group {
+        description   "100Gb PHY MO Trait attributes";
+
+        leaf layer-rate {
+            aos-base-extn:nickname "rate";
+            type fac-type:layer-type;
+            config false;
+            description "This value corresponds to lr-ety6 layer rate.";
+        }
+
+        uses fac-type:fec-configuration-group;
+
+    }/*** End of  ety6-group ***/
+
+    /* ety25g for 25g rate */
+    grouping ety25g-group {
+        description   "25g PHY MO Trait attributes";
+
+        leaf layer-rate {
+            aos-base-extn:nickname "rate";
+            type fac-type:layer-type;
+            config false;
+            description "corresponds to lr-ety25g layer rate";
+        }
+
+        uses fac-type:fec-configuration-group;
+
+    }/*** End of  ety25g-group ***/
+
+    /* ety200 for 200g rate */
+    grouping ety200-group {
+        description   "200g PHY MO Trait attributes";
+
+        leaf layer-rate {
+            aos-base-extn:nickname "rate";
+            type fac-type:layer-type;
+            config false;
+            description "This attribute corresponds to lr-ety200g layer rate.";
+        }
+
+        uses fac-type:fec-configuration-group;
+
+    }/*** End of ety200g-group ***/
+
+    /* ety400 for 400g rate */
+    grouping ety400-group {
+        description   "400g PHY MO Trait attributes";
+
+        leaf layer-rate {
+            aos-base-extn:nickname "rate";
+            type fac-type:layer-type;
+            config false;
+            description "This attribute corresponds to lr-ety400g layer rate.";
+        }
+
+        uses fac-type:fec-configuration-group;
+
+    }/*** End of  ety400g-group ***/
+
+    /* ety800 for 800g rate */
+    grouping ety800-group {
+        description   "800g PHY MO Trait attributes";
+
+        leaf layer-rate {
+            aos-base-extn:nickname "rate";
+            type fac-type:layer-type;
+            config false;
+            description "This attribute corresponds to lr-ety800g layer rate.";
+        }
+
+        uses fac-type:fec-configuration-group;
+    }
+
+    /* ethernet-100g-zr for 100GBASE-ZR rate */
+    grouping ethernet-100g-zr-group {
+        description "ethernet-100g-zr Trait attributes";
+
+        uses fac-type:fec-configuration-group;
+    }
+
+    grouping clock-configuration-group {
+        description "Configure clock behavior to master/slave.";
+
+        leaf master-slave-config {
+            aos-base-extn:nickname "mtslcfg";
+            type master-slave-config-type;
+            default auto-negotiated;
+        }
+        leaf master-slave-status {
+            aos-base-extn:nickname "mtslstat";
+            type master-slave-type;
+            config false;
+        }
+    }
+
+    /* MAC attrs */
+    grouping eth-mac-group {
+        description   "Ethernet MAC MO Trait attributes";
+
+        leaf layer-rate {
+            aos-base-extn:nickname "rate";
+            type fac-type:layer-type;
+            config false;
+            description "Corresponds to lr-eth layer rate.";
+        }
+
+        leaf mac-address {
+            aos-base-extn:nickname "macaddr";
+            type yang:mac-address;
+            config false;
+            description "MAC address.";
+        }
+        
+        leaf rx-pause-enabled {
+            aos-base-extn:nickname "rxpause";
+            type boolean;
+            default false;
+            description "Enable or disable Receive Pause Handling.";
+        }
+
+        leaf tx-pause-enabled {
+            aos-base-extn:nickname "txpause";
+            type boolean;
+            default false;
+            description "Enable or disable Transmit Pause Handling.";
+        }
+
+        leaf mtu-size {   
+            aos-base-extn:nickname "mtusz";
+            type uint32 {
+                range "1500..9638";
+            }
+            default 9600;
+            units "Byte";
+        }
+
+    }/*** End of motrait definition - eth-mac ***/
+
+    grouping enhanced-mac-group {
+        description   "Ethernet port level Traffic attributes";
+          /*** Ingress Properties ***/
+        leaf ingress-service-type {
+            aos-base-extn:nickname "ingsvc";
+            type eth-traffic-service-type;
+        }
+
+        leaf ingress-afp-control {
+            aos-base-extn:nickname "ingafp";
+            type afp-control-type;
+        }
+
+        /*** Egress Properties ***/
+        leaf egress-shaping-enabled {
+            aos-base-extn:nickname "egshapen";
+            type boolean;
+            default false;
+        }
+    
+        leaf egress-shaped-speed {
+            aos-base-extn:nickname "egshpspd";
+            type uint64;
+            units "bps";
+        }
+
+        /* 
+        leaf network-overlay {
+            aos-base-extn:nickname "novlay";
+            type boolean;
+            default false;
+        }*/
+
+    }/*** End of grouping - Enhanced-Mac ***/
+
+    grouping flow-point-common-group {
+        leaf egress-shaping-type {
+            aos-base-extn:nickname "eshapetp";
+            type shaping-type;
+            default flow-based;
+        }
+    }
+
+    /*** Begin definition for VLAN holder */
+    grouping vlan-holder-group {
+        description   "VLAN holder is used to record VLAN resource";
+
+        leaf outer-untag-enabled-identity {
+            aos-base-extn:nickname "outeruid";
+            type string {
+                length "0..253";
+            }
+        }
+
+        leaf inner1-untag-enabled-identity {
+            aos-base-extn:nickname "inneruid";
+            type string {
+                length "0..253";
+            }
+        }
+
+        leaf default-enabled-identity {
+            aos-base-extn:nickname "deftid";
+            type string {
+                length "0..253";
+            }
+        }       
+    }/*** End of vlan-holder-group ***/
+
+    grouping eth-bandwidth-profile-group {
+        uses profile:profile-group;
+
+        leaf cir {
+            aos-base-extn:nickname "cir";
+            type uint64;
+            units "bps";
+        }
+        leaf eir {
+            aos-base-extn:nickname "eir";
+            type uint64;
+            units "bps";
+            default 0;
+        }
+    }
+
+    grouping eth-buffersize-profile-group {
+        uses profile:profile-group;
+
+        leaf buffer-size {
+            aos-base-extn:nickname "bufsz";
+            type uint32;
+            units "kilobyte";
+        }
+    }
+
+    grouping eth-membership-range-profile-group {
+        uses profile:profile-group;
+
+        leaf vid-high {
+            aos-base-extn:nickname "vidhigh";
+            type vlan-id-type;
+        }
+
+        leaf vid-low {
+            aos-base-extn:nickname "vidlow";
+            type vlan-id-type;
+        }
+    }
+
+    /*** queue ***/
+    grouping queue-group {
+        leaf type {
+            aos-base-extn:nickname "type";
+            type queue-type;
+        }
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint32{
+                range "0..7";
+            }
+        }
+        leaf average-frame-size {
+            aos-base-extn:nickname "avsz";
+            type uint32;
+            default 256; 
+        }
+
+    }/*** End of queue-group ***/
+
+    /* grouping used for pm bulk-data for queue pm */
+    grouping queue-pm-data-group {
+        leaf type {
+            aos-base-extn:nickname "type";
+            type queue-type;
+        }
+        leaf id {
+            aos-base-extn:nickname "id";
+            type uint32{
+                range "0..7";
+            }
+        }
+
+    }/*** End of queue-pm-data-queue-group ***/
+    
+        /* grouping */
+   grouping acl-bank-allocation-group {
+        leaf bank-id {
+            aos-base-extn:nickname "bkid";
+            type uint8;
+        }
+        leaf acl-bank-type {
+            aos-base-extn:nickname "abktype";
+            type bank-type;
+        }
+    }
+
+    /*** Begin Trait definition for hierarchical-cos */
+    grouping hierarchical-cos-group {
+        leaf hcos-enabled {
+            aos-base-extn:nickname "hcosen";
+            type boolean;
+            default false;
+            description "Hierarchical COS toggle.";
+        }
+
+        leaf guaranteed-flow-bandwidth {
+            aos-base-extn:nickname "gfb";
+            type uint64;
+            default 10000000;
+            units "bps";
+            description "HCOS Guaranteed Flow Bandwidth.";
+        }
+
+        leaf maximum-flow-bandwidth {
+            aos-base-extn:nickname "mfb";
+            type uint64;
+            default 20000000;
+            units "bps";
+            description "HCOS Maximum Flow Bandwidth.";
+        }
+    }/*** End of motrait - hierarchical-cos ***/
+
+    /* configuration to insert maint signal in CL TX dirn */
+    grouping client-maintenance-configuration-group {
+        leaf maintenance-signal {
+            aos-base-extn:nickname "maint";
+            type maintainence-signal-type;
+            description "Client transmit maintenance signal configuration.";
+        }
+    }
+
+    grouping global-hashing-field-group {
+        leaf-list hash-fields {
+            aos-base-extn:nickname "hashflds";
+            type aos-core-common-types:header-field-type;
+        }
+    }
+
+    grouping eth-loopback-operate-group {
+        leaf loopback {
+            aos-base-extn:nickname "lpbk";
+            type fac-type:loopback-type;
+        }
+
+        leaf-list vlan-list {
+            aos-base-extn:nickname "vlanlist";
+            type string;
+        }
+    }
+
+    grouping eth-loopback-release-group {
+        leaf loopback {
+            aos-base-extn:nickname "lpbk";
+            type fac-type:loopback-type;
+        }
+
+        leaf-list vlan-list {
+            aos-base-extn:nickname "vlanlist";
+            type string;
+        }
+    }
+
+    grouping remote-loopback-operate-group {
+        leaf loopback {
+            aos-base-extn:nickname "lpbk";
+            type fac-type:loopback-type;
+        }
+    }
+
+    grouping remote-loopback-release-group {
+        leaf loopback {
+            aos-base-extn:nickname "lpbk";
+            type fac-type:loopback-type;
+        }
+    }
+
+    grouping eth-mac-prbs-config-group {
+        leaf frame-length {
+            aos-base-extn:nickname "frlen";
+            type uint16 {
+                range 64..1518;
+            }
+            default 64;
+            description "Length of the generated MAC frames";
+        }
+        leaf link-load {
+            aos-base-extn:nickname "lnkload";
+            type uint8 {
+                range 1..100;
+            }
+            default 100;
+            units "percent";
+            description "Link load percentage.";
+        }
+        leaf src-mac {
+            aos-base-extn:nickname "srcmac";
+            type yang:mac-address;
+            description "Optional Source MAC address for test frames.";
+        }
+        leaf dest-mac {
+            aos-base-extn:nickname "destmac";
+            type yang:mac-address;
+            description "Optional Destination MAC address for test frames.";
+        }
+        leaf ether-type {
+            aos-base-extn:nickname "ethtyp";
+            type ether-type {
+                range 0|1536..65535;
+            }
+            default 0;
+            description
+                "Optional EtherType for test frames.
+                 When not set or set to 0, generator shall insert frame-length.";
+        }
+    }
+}/*** module aos-core-ethernet-types ***/

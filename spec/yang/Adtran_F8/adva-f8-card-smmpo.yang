@@ -1,0 +1,30 @@
+module adva-f8-card-smmpo {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-smmpo";
+    prefix "f8-card-smxmpo";
+    aos-base-extn:nickname smmpo;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for the Shuffle Module cards.";
+
+    identity sm1-7mpo12 {
+        aos-base-extn:nickname "sm17mpo";
+        aos-base-extn:identity-num 64;
+        base "eq-type:card-type-identity";
+        description "Shuffle Module 1 (SM1-7MPO12) Card identity type";
+    }
+
+    identity sm2-mpo12-12lc {
+        aos-base-extn:nickname "sm2mpolc";
+        aos-base-extn:identity-num 65;
+        base "eq-type:card-type-identity";
+        description "Shuffle Module 2 (SM2-MPO12-12LC) Card identity type";
+    }
+}/*** module adva-f8-card-smmpo ***/ 

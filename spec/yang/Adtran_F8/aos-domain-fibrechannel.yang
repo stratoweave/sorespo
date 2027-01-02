@@ -1,0 +1,202 @@
+module aos-domain-fibrechannel {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-domain-fibrechannel";
+   prefix  "adom-fc";
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-core-managed-element  { prefix "me"; }
+   import aos-core-state      { prefix "state"; }
+   import aos-core-pm         { prefix "pm"; }
+   import aos-core-fm         { prefix "fm"; }
+   import aos-core-snmp       { prefix "snmp"; }
+   import aos-core-facility-types   { prefix "fac-type"; }
+   import aos-domain-fc-types { prefix "dom-fct"; }   
+   import aos-core-facility   { prefix "fac"; }
+
+   organization "Adva Optical Networking";
+   description  "AOS Domain FibreChannel Model (types).";
+
+   /* augment CTP */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container fibre-channel-physical-8g {
+         presence "FC-8G layer object";
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+	    uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring { 
+                uses fac-type:prbs-monitoring-group;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+                key lane-id;
+            }
+         }
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait for Fiber channel 8G layer that extends 
+                       connection-termination-point.";
+      }
+
+      container fibre-channel-physical-16g {
+         presence "FC-16G layer object";
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+	    uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring { 
+                uses fac-type:prbs-monitoring-group;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+                key lane-id;
+            }
+         }
+         container fc-maintenance-signal-configuration {
+            presence "fibrechannel maintenance signal configuration";
+            uses dom-fct:fc-maintenance-configuration-group;
+         }
+         container fc-management {
+            presence "fibrechannel management";            
+            uses dom-fct:port-fencing-group;
+            uses fm:alarms-and-conditions-group;
+            description "fc-management extends fibre-channel-physical-16g.";
+            action clear-port-fenced {
+                description "Clearing port-fenced alarm.";
+            }   
+         }
+         container trunk-member {
+            presence "trunk member";  
+            uses dom-fct:trunk-member-group;
+            leaf trunk-assembly {
+              type instance-identifier; 
+              mandatory true;
+            }     
+            description "trunk-member extends fibre-channel-physical-16g.";
+         }
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait for Fiber channel 16G layer that extends 
+                       connection-termination-point.";
+      }
+
+      container fibre-channel-physical-32g {
+         presence "FC-32G layer object";
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         container fc-maintenance-signal-configuration {
+            presence "fibrechannel maintenance signal configuration";
+            uses dom-fct:fc-maintenance-configuration-group;
+         }         
+         container prbs {
+            presence "Enables PRBS functionality";
+	         uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring { 
+                uses fac-type:prbs-monitoring-group;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+                key lane-id;
+            }
+         }
+         container fc-management {
+            presence "fibrechannel management";            
+            uses dom-fct:port-fencing-group;
+            uses fm:alarms-and-conditions-group;
+            description "fc-management extends fibre-channel-physical-32g.";
+            action clear-port-fenced {
+                description "Clearing port-fenced alarm.";
+            }   
+         }
+         container trunk-member {
+            presence "trunk member";  
+            uses dom-fct:trunk-member-group;
+            leaf trunk-assembly {
+              type instance-identifier; 
+              mandatory true;
+            }     
+            description "trunk-member extends fibre-channel-physical-32g.";
+         }
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait for Fiber channel 32G layer that extends 
+                       connection-termination-point.";
+      }
+
+      container fibre-channel-physical-64g {
+         presence "FC-64G layer object";
+         container loopback {
+            presence "Enables Loopback functionality";
+            uses fac-type:loopback-attr-group;
+            uses fm:alarms-and-conditions-group;
+         }
+         container fc-maintenance-signal-configuration {
+            presence "fibrechannel maintenance signal configuration";
+            uses dom-fct:fc-maintenance-configuration-group;
+         }
+         container pam4-precoding-configuration {
+            presence "pam4 precoding configuration";
+            uses dom-fct:pam4-precoding-configuration-group;
+         }
+         container prbs {
+            presence "Enables PRBS functionality";
+	         uses fac-type:prbs-attr-group;
+            uses fm:alarms-and-conditions-group;
+            list prbs-monitoring { 
+                uses fac-type:prbs-monitoring-group;
+                uses pm:aos-core-pm-group;
+                uses fm:alarms-and-conditions-group;
+                key lane-id;
+            }
+         }
+         container fc-management {
+            presence "fibrechannel management";            
+            uses dom-fct:port-fencing-group;
+            uses fm:alarms-and-conditions-group;
+            description "fc-management extends fibre-channel-physical-64g.";
+            action clear-port-fenced {
+                description "Clearing port-fenced alarm.";
+            }   
+         }
+         container trunk-member {
+            presence "trunk member";  
+            uses dom-fct:trunk-member-group;
+            leaf trunk-assembly {
+              type instance-identifier; 
+              mandatory true;
+            }
+            description "trunk-member extends fibre-channel-physical-64g.";
+         }
+         uses state:operational-secondary-state-group;
+         uses pm:aos-core-pm-group;
+         uses fm:alarms-and-conditions-group;
+         uses snmp:snmp-facility-group;
+         description "Trait for Fiber channel 64G layer that extends 
+                       connection-termination-point.";
+      }
+   }
+   augment /me:managed-element/fac:interface/fac:floating-interface {
+      container trunk-assembly {
+         presence "fibrechannel trunk-assembly";
+         uses dom-fct:trunk-assembly-group;
+         description "trunk-assembly extends floating interface.";
+      }
+   }         
+}   

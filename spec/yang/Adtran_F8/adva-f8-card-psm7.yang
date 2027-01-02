@@ -1,0 +1,26 @@
+module adva-f8-card-psm7 {
+
+   namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-psm7";
+   prefix "f8-card-psm7";
+   aos-base-extn:nickname eqpsm7;
+
+   /*** LINKAGE (IMPORTS / INCLUDES) ***/
+   import aos-base-extensions { prefix "aos-base-extn"; }
+   import aos-core-eq-types   { prefix "eq-type"; }
+
+   organization "Adva Optical Networking";
+   description  "AOS model for PSM-Power Supply Cards PSM-DC7, PSM-AC7.";
+
+   identity psm-dc7-card {
+      aos-base-extn:nickname "psmdc7";
+      aos-base-extn:identity-num 55;
+      base "eq-type:card-type-identity";
+      description "PSM-DC7 variant PSU card identity type";
+   }
+   identity psm-ac7-card {
+      aos-base-extn:nickname "psmac7";
+      aos-base-extn:identity-num 56;
+      base "eq-type:card-type-identity";
+      description "PSM-AC7 variant PSU card identity type";
+   }
+}

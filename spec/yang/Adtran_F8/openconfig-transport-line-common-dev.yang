@@ -1,0 +1,35 @@
+module openconfig-transport-line-common-dev {
+
+  // namespace
+  namespace "http://www.advaoptical.com/openconfig/transport-line-common-dev";
+
+  prefix "oc-line-com-dev";
+
+  import openconfig-transport-line-common { prefix oc-line-com; }
+  import openconfig-platform { prefix oc-platform; }
+
+  revision "2020-02-26" {
+    description "Follow openconfig changes: oc-line-com:optical-port moved under oc-platform:port.";
+  }
+
+  revision "2019-02-28" {
+    description "Initial revision.";
+  }
+
+  deviation  /oc-platform:components/oc-platform:component/oc-platform:port/oc-line-com:optical-port/oc-line-com:state/oc-line-com:input-power/oc-line-com:min-time {
+    deviate not-supported;
+  }
+
+  deviation  /oc-platform:components/oc-platform:component/oc-platform:port/oc-line-com:optical-port/oc-line-com:state/oc-line-com:input-power/oc-line-com:max-time {
+    deviate not-supported;
+  }
+
+  deviation  /oc-platform:components/oc-platform:component/oc-platform:port/oc-line-com:optical-port/oc-line-com:state/oc-line-com:output-power/oc-line-com:min-time {
+    deviate not-supported;
+  }
+
+  deviation  /oc-platform:components/oc-platform:component/oc-platform:port/oc-line-com:optical-port/oc-line-com:state/oc-line-com:output-power/oc-line-com:max-time {
+    deviate not-supported;
+  }
+
+}

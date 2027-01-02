@@ -1,0 +1,23 @@
+module adva-f8-card-fd-2cl {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-2cl";
+    prefix "f8-card-fd-2cl";
+    aos-base-extn:nickname fd2cl;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for FD-2CL card.";
+
+    identity fd-2cl {
+        aos-base-extn:nickname "fd2cl";
+        aos-base-extn:identity-num 627; 
+        base "eq-type:card-type-identity";
+        description "FD-2CL Card identity type";
+    }
+}/*** module adva-f8-card-fd2cl-card ***/ 

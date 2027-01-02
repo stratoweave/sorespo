@@ -1,0 +1,24 @@
+module adva-f8-card-cm-6xfp {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-cm-6xfp";
+    prefix "f8-card-cm-6xfp";
+    aos-base-extn:nickname cm6xfp;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions {  prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for CM-6XFP carrier module w/ 6 XFP plugs.";
+
+    identity cm-6xfp {
+        aos-base-extn:nickname "cm6xfp";
+        aos-base-extn:identity-num 19;
+        base "eq-type:card-type-identity";
+        description "Generic carrier module CM-6XFP Card identity type";
+    }
+
+}/*** module adva-f8-card-cm-6xfp ***/ 

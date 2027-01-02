@@ -1,0 +1,31 @@
+module adva-f8-card-tcem {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-tcem";
+    prefix "f8-card-tcem";
+    aos-base-extn:nickname eqtcem;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for TeraFlex fixed T-CEM-1/T-CEM-2 Cards.";
+
+    identity t-cem-1 {
+        aos-base-extn:nickname "tcem1";
+        aos-base-extn:identity-num 301;
+        base "eq-type:card-type-identity";
+        description "T-CEM-1 Card identity type";
+    }
+
+    identity t-cem-2 {
+        aos-base-extn:nickname "tcem2";
+        aos-base-extn:identity-num 302;
+        base "eq-type:card-type-identity";
+        description "T-CEM-2 Card identity type";
+    }
+
+}/* module adva-f8-card-tcem */ 

@@ -1,0 +1,26 @@
+module aos-core-interlaken {
+   yang-version 1.1;
+   namespace "http://www.advaoptical.com/aos/netconf/aos-core-interlaken";
+   prefix "acor-ilk";
+
+   /* LINKAGE (IMPORTS / INCLUDES) */
+   import aos-core-managed-element  { prefix "me"; }
+   import aos-core-facility         { prefix "fac"; }
+   import aos-core-interlaken-types { prefix "ilk-type"; }
+
+   organization      "Adva Optical Networking";
+
+   description       "Core CIM Interlaken Facility Model.";
+
+   revision "2022-04-22" {
+      description "Initial version";
+   }
+
+   /* augment CTP with interlaken-channel trait */
+   augment /me:managed-element/fac:interface/fac:logical-interface {
+      container interlaken-channel {
+         presence "Interlaken layer object";
+         uses ilk-type:interlaken-channel-group;
+      }
+   }
+}

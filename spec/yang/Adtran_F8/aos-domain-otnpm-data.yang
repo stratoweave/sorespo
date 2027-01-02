@@ -1,0 +1,421 @@
+module aos-domain-otnpm-data {
+    namespace "http://www.advaoptical.com/aos/netconf/aos-domain-otnpm-data";
+    prefix "adom-otnpm-data";
+
+    import aos-core-bulk-data        { prefix "bulk"; }
+    import aos-core-me-bulk          { prefix "me-bulk"; }
+    import aos-core-facpm-data       { prefix "facpm-data"; }
+    import aos-core-pm-data          { prefix "pm-data"; }
+    import aos-domain-otn-types      { prefix "otn-types"; }
+
+    revision 2019-05-28 {
+        description "Initial draft";
+    }
+
+    /* OTN pm data xpath definition */
+    augment /bulk:bulk-data/me-bulk:managed-element/facpm-data:interface/facpm-data:logical-interface {
+            container ots {
+	       presence "OTS Layer PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container oms {
+	       presence "OMS Layer PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otsomsso {
+	       presence "OTSOMSSo Layer PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otsomssk {
+	       presence "OTSOMSSk Layer PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container phy-omsa-so {
+	       presence "PHYOMSA-So Layer PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container phy-omsa-sk {
+	       presence "PHYOMSA-Sk Layer PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container optical-channel {
+	       presence "Optical Channel Layer PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container optical-signal {
+	       presence "Optical signal PM data on a optical coupler/splitter, 
+	                 optical-protection module ";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container fiber-connection-monitor {
+	       presence "fiber-connection-monitor pm data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otsia {
+	       presence "Optical Transport Signal Assembly Layer PM data";
+               uses pm-data:aos-core-pm-data-group;
+               list otsi {
+                   key id;
+                   leaf id {
+                       type uint32;
+                       description "The OTSI index.";
+                   }
+                   uses pm-data:aos-core-pm-data-group;
+               }
+            }
+            container otsi { 
+	       presence "OTSI PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c8pa { 
+	       presence "Optical Transport Unit Layer 800G OTU PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c7pa { 
+	       presence "Optical Transport Unit Layer 700G OTU PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c6pa { 
+	       presence "Optical Transport Unit Layer 600G OTU PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c5pa { 
+	       presence "Optical Transport Unit Layer 500G OTU PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c4pa { 
+	       presence "Optical Transport Unit Layer 400G OTU PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c3pa { 
+	       presence "Optical Transport Unit Layer 300G OTU PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c2pa { 
+	       presence "Optical Transport Unit Layer 200G OTU PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c1p5a { 
+	       presence "Optical Transport Unit Layer 150G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c2pa { 
+	       presence "Optical Transport Unit Layer 200G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c2p5a { 
+	       presence "Optical Transport Unit Layer 250G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c3pa { 
+	       presence "Optical Transport Unit Layer 300G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c3p5a { 
+	       presence "Optical Transport Unit Layer 350G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c4pa { 
+	       presence "Optical Transport Unit Layer 400G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c4p5a { 
+	       presence "Optical Transport Unit Layer 450G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c5pa { 
+	       presence "Optical Transport Unit Layer 500G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c5p5a { 
+	       presence "Optical Transport Unit Layer 550G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otl-c6pa { 
+	       presence "Optical Transport Unit Layer 600G Optical Lane PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo8 { 
+	       presence "FlexO-8 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo4 { 
+	       presence "Flexo4 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo3 { 
+	       presence "Flexo3 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo2 { 
+	       presence "Flexo2 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo1 {
+               presence "Flexo1 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo8e {
+               presence "FlexO-8e PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo4e {
+               presence "Flexo4e PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo3e {
+               presence "Flexo3e PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo2e {
+               presence "Flexo2e PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container flexo1e {
+               presence "Flexo1e PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otuc4 { 
+	       presence "OTUC4 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otuc3 { 
+	       presence "OTUC3 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otuc2 { 
+	       presence "OTUC2 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otuc1 {
+               presence "OTUC1 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu4 { 
+	       presence "OTU4 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu2e {
+	       presence "OTU2e PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu2 {
+	       presence "OTU2 PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container oduc4 { 
+	       presence "ODUc4 PM data";
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane for each
+                                       opt-lane list. For a non-lane based PRBS
+                                       test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container oduc3 { 
+	       presence "ODUc3 PM data";
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane for each
+                                       opt-lane list. For a non-lane based PRBS
+                                       test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container oduc2 { 
+	       presence "ODUc2 PM data";
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane for each
+                                       opt-lane list. For a non-lane based PRBS
+                                       test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container oduc1 { 
+	       presence "ODUc1 PM data";
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane for each
+                                       opt-lane list. For a non-lane based PRBS
+                                       test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container odu4 {
+	       presence "ODU4 PM data";
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane for each
+                                       opt-lane list. For a non-lane based PRBS
+                                       test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container odu3 {
+	       presence "ODU3 PM data";
+               uses pm-data:aos-core-pm-data-group;
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container odu2e {
+	       presence "ODU2e PM data";
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane for each
+                                       opt-lane list. For a non-lane based PRBS
+                                       test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container odu2 {
+	       presence "ODU2 PM data";
+               uses pm-data:aos-core-pm-data-group;
+               container prbs {
+                  list prbs-monitoring { 
+                      key lane-id;
+                      leaf lane-id {
+                          type uint8;
+                          description "This setting identifies the lane for each
+                                       opt-lane list. For a non-lane based PRBS
+                                       test, use 0.";
+                      }
+                      uses pm-data:aos-core-pm-data-group;
+                  }
+               }
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container odu1 {
+	       presence "ODU1 PM data";
+               uses pm-data:aos-core-pm-data-group;
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container odu0 {
+	       presence "ODU0 PM data";
+               uses pm-data:aos-core-pm-data-group;
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+            container oduflex {
+	       presence "ODUFlex PM data";
+               uses pm-data:aos-core-pm-data-group;
+	       list tandem-connection-monitor {
+	            key "tcm-level";
+		    uses otn-types:tandem-connection-monitor-group;
+                    uses pm-data:aos-core-pm-data-group;
+	       }
+            }
+    }
+
+    augment /bulk:bulk-data/me-bulk:managed-element/facpm-data:interface/facpm-data:floating-interface {
+            container otu-c3pa { 
+	       presence "OTUC3PA PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c4pa { 
+	       presence "OTUC4PA PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c8pa { 
+	       presence "OTUC8PA PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otu-c12pa { 
+	       presence "OTUC12PA PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+            container otsi { 
+	       presence "OTSI PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+    }
+
+    augment /bulk:bulk-data/me-bulk:managed-element/facpm-data:interface/facpm-data:grouped-interface {
+            container otsia { 
+	       presence "OSTiA PM data";
+               uses pm-data:aos-core-pm-data-group;
+            }
+    }
+
+} /* end of aos-domain-otnpm-data module */

@@ -1,0 +1,20 @@
+module adva-f8-card-bd-3b8le {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-bd-3b8le";
+    prefix "f8-card-bd-3b8le";
+    aos-base-extn:nickname bd3b8le;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization "Adva Optical Networking";
+    description  "AOS model for BD-3B-8LE, passive wideband broadcast & add-drop filter card.";
+
+    identity bd-3b-8le {
+        aos-base-extn:nickname "bd3b8le";
+        aos-base-extn:identity-num 612;
+        base "eq-type:card-type-identity";
+        description "BD-3B-8LE card identity type";
+    }
+ }/*** module adva-f8-card-bd-3b8le ***/ 

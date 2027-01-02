@@ -1,0 +1,300 @@
+module aos-core-srdm-types {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-srdm-types";
+    prefix  "acor-dbmgtt";
+    aos-base-extn:nickname srdmtyp;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import ietf-yang-types     { prefix "yang"; }
+    import aos-core-fm-types   { prefix "fm-types";}
+    import aos-core-common-types     { prefix "aos-core-common"; }
+    import aos-core-sched-types      { prefix "sched-types"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS Core Native Yang common types for System Recovery 
+                      & Database Management SRDM) Model.";
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+
+    /* database related typedefs */
+    typedef db-location-type {
+       aos-base-extn:nickname "locn";
+       type enumeration {
+           enum active  { aos-base-extn:nickname active;value 1;}
+           enum standby { aos-base-extn:nickname standby;value 2;}
+           enum staging { aos-base-extn:nickname staging;value 3;}
+           enum mirror  { aos-base-extn:nickname mirror;value 4;}
+           enum system-defaults { aos-base-extn:nickname sysdef;value 5;}
+       }
+       description "db store location types.
+           active  : active;
+           standby : standby;
+           staging : staging";
+    }
+
+    typedef db-backup-type {
+        aos-base-extn:nickname "bktyp";
+        type enumeration {
+            enum binary { aos-base-extn:nickname binary;value 1;}
+            enum json   { aos-base-extn:nickname json;value 2;}
+        }
+        description "back db in
+            binary : format;
+            json   : text format";
+    }
+
+    typedef db-backup-export-type {
+        aos-base-extn:nickname "dbbexpt";
+        type enumeration {
+            enum remote-server { aos-base-extn:nickname remote;value 1;}
+        }
+        description
+            "Type of destination for scheduled DB backup.";
+    }
+
+    typedef db-security-type {
+        aos-base-extn:nickname "dbsec";
+        type enumeration {
+            enum authentication { aos-base-extn:nickname auth;value 1;}
+            enum encryption     { aos-base-extn:nickname encr;value 2;}
+        }
+        description "db secutity type";
+    }
+
+    typedef mirror-restore-mode-type {
+        aos-base-extn:nickname "mrstp";
+        type enumeration {
+            enum manual     { aos-base-extn:nickname man;value 1;}
+            enum automatic  { aos-base-extn:nickname aut;value 2;}
+        }
+    }
+
+    typedef mirror-status-type {
+        aos-base-extn:nickname "mirstat";
+        type enumeration {
+            enum uninitialized {
+                aos-base-extn:nickname uninit;
+                value 1;
+            }
+            enum initializing {
+                aos-base-extn:nickname init;
+                value 2;
+            }
+            enum synchronizing {
+                aos-base-extn:nickname sync;
+                value 3;
+            }
+            enum ready {
+                aos-base-extn:nickname rdy;
+                value 4;
+            }
+            enum suspended {
+                aos-base-extn:nickname susp;
+                value 5;
+            }
+            enum disconnected {
+                aos-base-extn:nickname discon;
+                value 6;
+            }
+            enum error {
+                aos-base-extn:nickname err;
+                value 7;
+            }
+        }
+        description "db mirror status type";
+    }
+
+    /* Defining database-mirror-group */
+    grouping database-mirror-group {
+
+        leaf enable-mirroring {
+            aos-base-extn:nickname "enable";
+            type boolean;
+            default false;
+            description
+                "Enable database mirroring, which requires that
+                you configure mirror-storage to use mirroring.";
+        }
+
+        leaf restore-mode {
+            aos-base-extn:nickname "rstm";
+            type mirror-restore-mode-type;
+            default manual;
+            description
+                "Select the restoration mode for database mirror
+                in case of entering DB Maintenance Mode";
+        }
+
+        leaf status {
+            aos-base-extn:nickname "stat";
+            type mirror-status-type;
+            config false;
+            description "Current status of database mirroring.";
+        }
+
+        leaf last-synced-change {
+            aos-base-extn:nickname "lst";
+            type yang:date-and-time;
+            config false;
+            description
+                "Timestamp of last synchronized database change.";
+        }
+    }
+
+    /* Defining database-group */
+    grouping database-group {
+
+       leaf location {
+           aos-base-extn:nickname "locn";
+           type db-location-type;
+       }
+
+       leaf version {
+           aos-base-extn:nickname "ver";
+           type string {
+               length "0..128";
+           }
+       }
+
+       leaf size {
+           aos-base-extn:nickname "siz";
+           type uint32;
+	   units "KB";
+       }
+
+       leaf last-modified-time {
+           aos-base-extn:nickname "lmtm";
+           type yang:date-and-time;
+       }
+
+    } /* end of grouping database-group */
+
+    /* Defining db-certificate-group */
+    grouping db-certificate-group {
+
+       leaf type {
+           aos-base-extn:nickname "type";
+           type db-security-type;
+	   description "Certifcate type used for authentication or
+	      encryption.";
+       }
+
+       leaf is-activated {
+           aos-base-extn:nickname "isact";
+           type boolean;
+	   description "is-activated is false after certifcate xfer, once
+	      activated, it changes to true.";
+       }
+
+    } /* end of grouping db-certificate-group */
+
+    grouping scheduled-db-backup-group {
+        leaf id {
+            aos-base-extn:nickname "id";
+            type string {
+                length "1..16";
+            }
+            description "Type of destination of the export of the DB backup.";
+        }
+        leaf dest-type {
+            aos-base-extn:nickname "dtype";
+            type db-backup-export-type;
+            description "Type of destination of the export of the DB backup.";
+        }
+
+        uses aos-core-common:file-transfer-params;
+        leaf server-directory {
+            aos-base-extn:nickname "srvdir";
+            type string {
+                        length "0..255";
+            }
+            description
+                "Name of directory on the server where to copy data to.";
+        }
+
+        // attributes to expose export status
+        leaf last-successful-backup {
+            aos-base-extn:nickname "lstsuccb";
+            type yang:date-and-time;
+            config false;
+            description
+                "Name of last file successfully exported to server";
+        }
+        leaf last-successful-file {
+            aos-base-extn:nickname "lstsuccf";
+            type string;
+            config false;
+            description
+                "Name of last file successfully exported to server";
+        }
+        leaf last-failed-backup {
+            aos-base-extn:nickname "lstfailb";
+            type yang:date-and-time;
+            config false;
+            description
+                "Name of last file failed exported to server";
+        }
+        leaf status {
+            aos-base-extn:nickname "status";
+            type aos-core-common:common-action-status-type;
+            config false;
+            description
+                "Status of currently running or last run export process.";
+        }
+    }
+
+    /* FM identity definitions */
+    identity fm-db-mirror {
+        aos-base-extn:nickname "dbmirror";
+        aos-base-extn:identity-num 111;
+        base "fm-types:fm-entity-identity";
+        description "FM entity for DB mirroring.";
+    }
+
+    identity db-mirror-unavailable {
+        aos-base-extn:nickname "dbmruav";
+        aos-base-extn:identity-num 5102;
+        base "fm-types:fm-condition-identity";
+        description
+            "DB mirror location unavailable, either not configured
+             or physically absent.";
+    }
+
+    identity db-mirror-incompatible-sw {
+        aos-base-extn:nickname "dbmrinsw";
+        aos-base-extn:identity-num 5103;
+        base "fm-types:fm-condition-identity";
+        description
+            "DB mirror location is running SW which cannot
+             support mirroring function for current database.";
+    }
+
+    identity db-mirror-failure {
+        aos-base-extn:nickname "dbmrf";
+        aos-base-extn:identity-num 5104;
+        base "fm-types:fm-condition-identity";
+        description
+            "DB mirror failure occurred, e.g. unsufficient storage
+             space available on mirror location.";
+    }
+
+    /* database integration with cert mgr */
+    identity database {
+        aos-base-extn:nickname "db";
+        aos-base-extn:identity-num 5;
+	base aos-core-common:certificate-application-identity;
+        description "Certificate used for database transfers.";
+    }
+
+    /* extend base sched operation identity with backup-db operation */
+    identity backup-db {
+        aos-base-extn:nickname "bakdb";
+        aos-base-extn:identity-num 5;
+        base "sched-types:sched-operation-identity";
+        description "DB backup schedule-operation.";
+    }
+}/*** module aos-core-srdm-types ***/ 

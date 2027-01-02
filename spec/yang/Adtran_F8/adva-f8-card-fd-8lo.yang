@@ -1,0 +1,21 @@
+module adva-f8-card-fd-8lo {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-8lo";
+    prefix "f8-card-fd-8lo";
+    aos-base-extn:nickname fd8lo;
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+    
+    organization "Adva Optical Networking";
+    description  "AOS model for FD-8LO, passive wideband add-drop filter card.";
+
+    identity fd-8lo {
+        aos-base-extn:nickname "fd8lo";
+        aos-base-extn:identity-num 617;
+        base "eq-type:card-type-identity";
+        description "FD-8LO card identity type";
+    }
+ }      
+ /*** module adva-f8-card-fd-8lo ***/ 

@@ -1,0 +1,22 @@
+module adva-f8-card-fd-m10x-e {
+    
+    namespace "http://www.advaoptical.com/aos/netconf/adva-f8-card-fd-m10x-e";
+    prefix "f8-card-fd-m10x-e";
+    aos-base-extn:nickname fdm10xe;
+
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-base-extensions { prefix "aos-base-extn";}
+    import aos-core-eq-types   { prefix "eq-type"; }
+
+    organization      "Adva Optical Networking";
+    
+    description       "AOS model for FD-M10X-E AWG filter card.";
+
+    identity fd-m10x-e-card {
+        aos-base-extn:nickname "fdm10xe";
+        aos-base-extn:identity-num 661;
+        base "eq-type:card-type-identity";
+        description "AWG filter FD-M10X-E Card identity type";
+    }
+} 

@@ -1,0 +1,124 @@
+module aos-core-state {
+    yang-version 1.1;
+    namespace "http://www.advaoptical.com/aos/netconf/aos-core-state";
+    prefix    "acor-state";
+    
+    /*** LINKAGE (IMPORTS / INCLUDES) ***/
+    import aos-core-state-types { prefix "state-type"; }
+    
+    organization      "Adva Optical Networking";
+    
+    description 
+        "AOS generic state model on managed objects";
+    
+    revision "2021-08-10" {
+        description "Added yang-version 1.1";
+        reference "";
+    }
+    revision 2017-02-06 {
+        description "Draft version";
+    }
+    
+    grouping state-attribute-group {
+        container state {
+            presence "State management";
+            uses state-type:generic-state-group;
+        }
+    }
+
+    grouping operational-secondary-state-group {
+        container operation-secondary-state {
+            presence "Operation and secondary state";
+            uses state-type:operation-secondary-state-group;
+            config false;
+        }
+    }
+
+    /** state change notification for MO which supports admin,operational
+        & secondary state ***/
+    notification state-change-notif {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Pointer to the entity that raises the state 
+                         change notification.";
+        }
+        leaf sub-entity-state-propagate {
+            type boolean;
+            description "State Notification sent on parent entity with 
+	        sub-entity-state-propagate flag set. This helps server from not
+		sending notifications for child entities"; 
+        }
+        leaf admin-state {
+            type state-type:admin-state-type;
+            description "Provisionable admin-state"; 
+        }
+        leaf operation-state {
+            type state-type:operation-state-type;
+            description "The software sets the operation state,
+                         which is read-only for the user."; 
+        }
+        leaf-list admin-is-sub-states {
+            type state-type:admin-is-sub-state-type;
+            min-elements 0; 
+                        /* The admin-is-sub-state is an array that can contain 
+                         multiple "active" admin-is-sub-states. 
+                         The array can be empty, which means none of the
+                         is-sub-state is set. */
+                            
+            description "A persistent admin-is-sub-state that you can provision.";
+        }
+        leaf-list admin-oos-sub-states {
+            type state-type:admin-oos-sub-state-type;
+            min-elements 0;
+                        /* The admin-oos-sub-state is an array that can contain 
+                         "active" admin-oos-sub-states. state management app
+                         will determine the valid oos-sub-state. 
+                         The array can be empty, which means none of the
+                         oos-sub-state is set. */
+            description "A persistent admin-oos-sub-state that you can provision.";
+        }
+        leaf-list secondary-states {
+            type state-type:secondary-state-type;
+            min-elements 0;
+                        /* The secondary-states is an array that can contain 
+                         multiple "active" seconary states. 
+                         The array can be empty, which means none of the
+                         secondary state is activated. */
+            description "secondary state(s) are set by software and read-only 
+                      for user";
+        }
+    }
+
+    /** state change notification for MO which only supports operational
+        & secondary states ***/
+    notification oper-sec-change-notif {
+        leaf target-entity {
+            type instance-identifier;
+            mandatory true;
+            description "Pointer to the entity that raises the state 
+                         change notification.";
+        }
+        leaf sub-entity-state-propagate {
+            type boolean;
+            description "State Notification sent on parent entity with 
+	        sub-entity-state-propagate flag set. This helps server from not
+		sending notifications for child entities"; 
+        }
+        leaf operation-state {
+            type state-type:operation-state-type;
+            description "The software sets the operation state,
+                         which is read-only for the user."; 
+        }
+        leaf-list secondary-states {
+            type state-type:secondary-state-type;
+            min-elements 0;
+                        /* The secondary-states is an array that can contain 
+                         multiple "active" seconary states. 
+                         The array can be empty, which means none of the
+                         secondary state is activated. */
+            description "secondary state(s) are set by software and read-only 
+                      for user";
+        }
+    }
+}/*** end of module aos-core-state ***/ 
